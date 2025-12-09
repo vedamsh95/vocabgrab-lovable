@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type, Play } from 'lucide-react';
+import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type } from 'lucide-react';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useGroqChat } from '../../hooks/useGroqChat';
