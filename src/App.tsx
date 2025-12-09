@@ -5,6 +5,7 @@ import VocabTable from './components/Vocab/VocabTable';
 import FlashcardDeck from './components/Flashcards/FlashcardDeck';
 import PracticeArena from './components/Practice/PracticeArena';
 import RoleplayArena from './components/Practice/RoleplayArena';
+import ProsodyLab from './components/Practice/ProsodyLab';
 import AppLayout from './components/Layout/AppLayout';
 
 import Library from './components/Library/Library';
@@ -37,6 +38,7 @@ function App() {
           <Route path="/grammar" element={<GrammarLessonView />} />
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/roleplay" element={<RoleplayArena />} />
+          <Route path="/prosody" element={<ProsodyLab />} />
         </Routes>
       </AppLayout>
     </Router>

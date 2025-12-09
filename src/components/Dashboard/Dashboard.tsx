@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles } from 'lucide-react';
+import { Upload, Sparkles, Activity } from 'lucide-react';
 import { getAllSets, getActiveSet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -241,6 +241,35 @@ const Dashboard: React.FC = () => {
                             </div>
                             <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
                                 <Sparkles size={20} className="text-purple-400" />
+                            </div>
+                        </div>
+                    </motion.div>
+
+                    {/* Prosody Lab Tile */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.45 }}
+                        className="glass-card p-6 rounded-2xl border border-white/10 relative overflow-hidden group cursor-pointer"
+                        onClick={() => navigate('/prosody')}
+                    >
+                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <Activity size={80} />
+                        </div>
+                        <div className="relative z-10 flex items-center justify-between">
+                            <div>
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                                        <Activity size={20} />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-white">Prosody Lab</h3>
+                                </div>
+                                <p className="text-slate-400 text-sm max-w-md">
+                                    Master your pronunciation with the "Ghost Trace" visualizer. Shadow native speakers and perfect your flow.
+                                </p>
+                            </div>
+                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                                <Activity size={20} className="text-emerald-400" />
                             </div>
                         </div>
                     </motion.div>
