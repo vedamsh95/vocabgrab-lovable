@@ -12,8 +12,8 @@ type GenerationType = 'vocabulary' | 'reading' | 'grammar';
 type AIProvider = 'gemini' | 'groq';
 
 const GROQ_MODELS = [
-    { id: 'llama3-8b-8192', name: 'Llama 3 8B (Fast)' },
-    { id: 'llama3-70b-8192', name: 'Llama 3 70B (Smart)' },
+    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
+    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
     { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
 ];
 
