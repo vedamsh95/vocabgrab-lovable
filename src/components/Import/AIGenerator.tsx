@@ -238,6 +238,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                                     onChange={(e) => setTargetLanguage(e.target.value)}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500/50"
                                 >
+                                    <option value="English" className="bg-slate-900">English</option>
                                     <option value="Spanish" className="bg-slate-900">Spanish</option>
                                     <option value="French" className="bg-slate-900">French</option>
                                     <option value="German" className="bg-slate-900">German</option>
