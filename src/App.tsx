@@ -4,6 +4,7 @@ import JsonImporter from './components/Import/JsonImporter';
 import VocabTable from './components/Vocab/VocabTable';
 import FlashcardDeck from './components/Flashcards/FlashcardDeck';
 import PracticeArena from './components/Practice/PracticeArena';
+import RoleplayArena from './components/Practice/RoleplayArena';
 import AppLayout from './components/Layout/AppLayout';
 
 import Library from './components/Library/Library';
@@ -35,6 +36,7 @@ function App() {
           <Route path="/reading" element={<ReadingPage />} />
           <Route path="/grammar" element={<GrammarLessonView />} />
           <Route path="/guide" element={<GuidePage />} />
+          <Route path="/roleplay" element={<RoleplayArena />} />
         </Routes>
       </AppLayout>
     </Router>

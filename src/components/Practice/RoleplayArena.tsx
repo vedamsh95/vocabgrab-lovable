@@ -1,0 +1,266 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useRoleplay } from '../../hooks/useRoleplay';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { clsx } from 'clsx';
+
+const SCENARIOS = [
+    { id: 'interview', name: 'Job Interview', icon: Briefcase, defaultRegister: 90, description: 'You are interviewing for a job. Impress the hiring manager.' },
+    { id: 'cafe', name: 'Ordering Coffee', icon: Coffee, defaultRegister: 50, description: 'Order a drink and a pastry at a local cafe.' },
+    { id: 'date', name: 'First Date', icon: Heart, defaultRegister: 20, description: 'Get to know someone on a casual first date.' },
+];
+
+const RoleplayArena: React.FC = () => {
+    const [apiKey, setApiKey] = useState('');
+    const [scenarioId, setScenarioId] = useState('interview');
+    const [register, setRegister] = useState(90);
+    const [input, setInput] = useState('');
+    const [targetLanguage, setTargetLanguage] = useState('Spanish');
+
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const key = localStorage.getItem('gemini_api_key');
+        if (key) setApiKey(key);
+    }, []);
+
+    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({ apiKey });
+
+    const activeScenario = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
+
+    useEffect(() => {
+        setRegister(activeScenario.defaultRegister);
+        clearChat();
+    }, [scenarioId, activeScenario.defaultRegister, clearChat]);
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages]);
+
+    const handleSend = () => {
+        if (!input.trim() || isLoading) return;
+        sendMessage(input, activeScenario.name, register, targetLanguage);
+        setInput('');
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+        }
+    };
+
+    const getRegisterLabel = (val: number) => {
+        if (val < 30) return "Casual / Intimate";
+        if (val < 70) return "Neutral / Polite";
+        return "Formal / Professional";
+    };
+
+    const getRegisterColor = (val: number) => {
+        if (val < 30) return "text-purple-400";
+        if (val < 70) return "text-blue-400";
+        return "text-emerald-400";
+    };
+
+    return (
+        <div className="h-full flex flex-col md:flex-row gap-6 p-6 max-w-7xl mx-auto">
+            {/* Sidebar: Settings & Controls */}
+            <div className="w-full md:w-80 flex flex-col gap-6 shrink-0">
+                {/* Scenario Selector */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10">
+                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <Settings size={14} /> Scenario
+                    </h3>
+                    <div className="grid grid-cols-1 gap-2">
+                        {SCENARIOS.map(s => (
+                            <button
+                                key={s.id}
+                                onClick={() => setScenarioId(s.id)}
+                                className={clsx(
+                                    "p-3 rounded-xl flex items-center gap-3 transition-all text-left",
+                                    scenarioId === s.id
+                                        ? "bg-emerald-500/20 border border-emerald-500/50 text-white"
+                                        : "bg-white/5 border border-transparent hover:bg-white/10 text-slate-400"
+                                )}
+                            >
+                                <div className={clsx("p-2 rounded-lg", scenarioId === s.id ? "bg-emerald-500/20 text-emerald-400" : "bg-black/20 text-slate-500")}>
+                                    <s.icon size={18} />
+                                </div>
+                                <div>
+                                    <div className="font-medium text-sm">{s.name}</div>
+                                    <div className="text-[10px] opacity-60 line-clamp-1">{s.description}</div>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Register Slider */}
+                <div className="glass-panel p-6 rounded-2xl border border-white/10 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                        <Settings size={60} />
+                    </div>
+
+                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-6">Register (Tone)</h3>
+
+                    <div className="mb-6 text-center">
+                        <div className={clsx("text-xl font-bold mb-1 transition-colors", getRegisterColor(register))}>
+                            {getRegisterLabel(register)}
+                        </div>
+                        <div className="text-xs text-slate-500 font-mono">Level: {register}/100</div>
+                    </div>
+
+                    <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={register}
+                        onChange={(e) => setRegister(parseInt(e.target.value))}
+                        className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500 mb-4"
+                    />
+
+                    <div className="flex justify-between text-[10px] text-slate-500 uppercase font-bold tracking-wider">
+                        <span>Casual</span>
+                        <span>Formal</span>
+                    </div>
+                </div>
+
+                {/* Language Selector */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10">
+                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
+                    <select
+                        value={targetLanguage}
+                        onChange={(e) => setTargetLanguage(e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                    >
+                        <option value="Spanish" className="bg-slate-900">Spanish</option>
+                        <option value="French" className="bg-slate-900">French</option>
+                        <option value="German" className="bg-slate-900">German</option>
+                        <option value="Japanese" className="bg-slate-900">Japanese</option>
+                        <option value="Chinese" className="bg-slate-900">Chinese</option>
+                    </select>
+                </div>
+            </div>
+
+            {/* Main Chat Area */}
+            <div className="flex-1 flex flex-col glass-panel rounded-3xl border border-white/10 overflow-hidden relative">
+                {/* Header */}
+                <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                            <activeScenario.icon size={20} />
+                        </div>
+                        <div>
+                            <h2 className="font-bold text-white">{activeScenario.name}</h2>
+                            <p className="text-xs text-slate-400">AI Roleplay Partner</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={clearChat}
+                        className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
+                        title="Reset Chat"
+                    >
+                        <RefreshCw size={18} />
+                    </button>
+                </div>
+
+                {/* Messages */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                    {messages.length === 0 && (
+                        <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-50">
+                            <MessageSquare size={48} className="mb-4" />
+                            <p>Start the conversation!</p>
+                        </div>
+                    )}
+
+                    <AnimatePresence initial={false}>
+                        {messages.map((msg) => (
+                            <motion.div
+                                key={msg.id}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className={clsx(
+                                    "flex gap-4 max-w-[80%]",
+                                    msg.role === 'user' ? "ml-auto flex-row-reverse" : "mr-auto"
+                                )}
+                            >
+                                <div className={clsx(
+                                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                                    msg.role === 'user' ? "bg-purple-500/20 text-purple-400" : "bg-emerald-500/20 text-emerald-400"
+                                )}>
+                                    {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
+                                </div>
+
+                                <div className={clsx(
+                                    "p-4 rounded-2xl text-sm leading-relaxed",
+                                    msg.role === 'user'
+                                        ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
+                                        : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
+                                )}>
+                                    {msg.text}
+                                </div>
+                            </motion.div>
+                        ))}
+                    </AnimatePresence>
+
+                    {isLoading && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex gap-4 mr-auto max-w-[80%]"
+                        >
+                            <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                <Bot size={14} />
+                            </div>
+                            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
+                                <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {error && (
+                        <div className="flex justify-center">
+                            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                                <AlertCircle size={14} />
+                                {error}
+                            </div>
+                        </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                </div>
+
+                {/* Input Area */}
+                <div className="p-4 bg-black/20 border-t border-white/5">
+                    <div className="flex gap-3">
+                        <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            placeholder={`Say something in ${targetLanguage}...`}
+                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                            disabled={isLoading}
+                        />
+                        <button
+                            onClick={handleSend}
+                            disabled={isLoading || !input.trim()}
+                            className={clsx(
+                                "p-3 rounded-xl transition-all flex items-center justify-center",
+                                isLoading || !input.trim()
+                                    ? "bg-white/5 text-slate-500 cursor-not-allowed"
+                                    : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
+                            )}
+                        >
+                            <Send size={20} />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default RoleplayArena;

@@ -216,6 +216,35 @@ const Dashboard: React.FC = () => {
 
 
 
+                    {/* Roleplay Arena Tile */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="glass-card p-6 rounded-2xl border border-white/10 relative overflow-hidden group cursor-pointer"
+                        onClick={() => navigate('/roleplay')}
+                    >
+                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <Sparkles size={80} />
+                        </div>
+                        <div className="relative z-10 flex items-center justify-between">
+                            <div>
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className="p-2 rounded-lg bg-purple-500/20 text-purple-400">
+                                        <Sparkles size={20} />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-white">AI Roleplay Arena</h3>
+                                </div>
+                                <p className="text-slate-400 text-sm max-w-md">
+                                    Practice real-world scenarios with an AI partner. Adjust the tone from casual to formal instantly!
+                                </p>
+                            </div>
+                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                                <Sparkles size={20} className="text-purple-400" />
+                            </div>
+                        </div>
+                    </motion.div>
+
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
