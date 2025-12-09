@@ -20,7 +20,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
     const audioContextRef = useRef<AudioContext | null>(null);
     const analyserRef = useRef<AnalyserNode | null>(null);
     const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
-    const requestRef = useRef<number>();
+    const requestRef = useRef<number | null>(null);
     const [audioData, setAudioData] = useState<Uint8Array>(new Uint8Array(0));
 
     const startRecording = useCallback(async () => {

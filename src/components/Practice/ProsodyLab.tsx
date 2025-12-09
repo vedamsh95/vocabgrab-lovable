@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Play, Square, Activity, RefreshCw, Wand2, Volume2 } from 'lucide-react';
+import { Mic, Square, Activity, RefreshCw, Wand2, Volume2 } from 'lucide-react';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
@@ -34,7 +34,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     targetLanguage = "en",
     onClose
 }) => {
-    const [targetSentence, setTargetSentence] = useState(initialSentence);
+    const [targetSentence] = useState(initialSentence);
     const [transcript, setTranscript] = useState<string | null>(null);
     const [score, setScore] = useState<number | null>(null);
     const [feedback, setFeedback] = useState<string | null>(null);
