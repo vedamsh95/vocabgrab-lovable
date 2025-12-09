@@ -270,16 +270,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         }
     };
 
-    const handleKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setApiKey(e.target.value);
-    };
-
-    const handleKeyBlur = () => {
-        handleSaveKey();
-        if (apiKey && models.length === 0) {
-            fetchModels(apiKey);
-        }
-    };
+    // handleKeyChange and handleKeyBlur removed as they are now inline
 
     const handleGenerate = async () => {
         const activeKey = provider === 'gemini' ? apiKey : groqKey;
