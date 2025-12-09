@@ -84,7 +84,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     const { isRecording, startRecording, stopRecording, audioData, devices } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing } = useGroqWhisper();
     const { generateSentence, isLoading: isGenerating } = useGroqChat();
-    const { speak, isSpeaking: isTTSPlaying } = useTTS();
+    const { speak, stop, isSpeaking: isTTSPlaying } = useTTS();
 
     // Load API Key
     const [apiKey, setApiKey] = useState('');
@@ -399,7 +399,22 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
 
                         {mode === 'speech' ? (
                             <div className="text-lg leading-relaxed text-slate-300 text-left max-h-60 overflow-y-auto p-6 bg-white/5 rounded-2xl border border-white/10 shadow-inner scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-                                {targetSentence}
+                                {targetSentence.match(/[^.!?]+[.!?]+/g)?.map((sentence, idx) => (
+                                    <span
+                                        key={idx}
+                                        onClick={() => speak(sentence.trim(), targetLanguage)}
+                                        className="cursor-pointer hover:bg-emerald-500/20 hover:text-emerald-300 transition-colors rounded px-1"
+                                    >
+                                        {sentence}
+                                    </span>
+                                )) || (
+                                        <span
+                                            onClick={() => speak(targetSentence, targetLanguage)}
+                                            className="cursor-pointer hover:bg-emerald-500/20 hover:text-emerald-300 transition-colors rounded px-1"
+                                        >
+                                            {targetSentence}
+                                        </span>
+                                    )}
                             </div>
                         ) : (
                             <h1 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight px-12">
@@ -409,7 +424,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
 
                         <div className="flex items-center justify-center gap-4 mt-6">
                             <button
-                                onClick={() => speak(targetSentence, getTTSLangCode(targetLanguage))}
+                                onClick={() => speak(targetSentence, targetLanguage)}
                                 disabled={isTTSPlaying}
                                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 text-emerald-400 transition-colors"
                             >
@@ -418,7 +433,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                             </button>
                             {isTTSPlaying && (
                                 <button
-                                    onClick={() => speak('', '')} // Passing empty string triggers cancel in useTTS
+                                    onClick={stop}
                                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-400 transition-colors"
                                 >
                                     <Square size={14} fill="currentColor" />
