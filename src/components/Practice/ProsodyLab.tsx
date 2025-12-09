@@ -39,9 +39,10 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     const [score, setScore] = useState<number | null>(null);
     const [feedback, setFeedback] = useState<string | null>(null);
     const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+    const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
 
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const { isRecording, startRecording, stopRecording, audioData } = useAudioRecorder();
+    const { isRecording, startRecording, stopRecording, audioData, devices } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing } = useGroqWhisper();
     const { speak, isSpeaking: isTTSPlaying } = useTTS();
 
@@ -51,6 +52,13 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
         const key = localStorage.getItem('groq_api_key');
         if (key) setApiKey(key);
     }, []);
+
+    // Set default device
+    useEffect(() => {
+        if (devices.length > 0 && !selectedDeviceId) {
+            setSelectedDeviceId(devices[0].deviceId);
+        }
+    }, [devices]);
 
     // Visualizer Effect (The Ghost Trace)
     useEffect(() => {
@@ -129,7 +137,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
             setScore(null);
             setFeedback(null);
             setAudioBlob(null);
-            await startRecording();
+            await startRecording(selectedDeviceId);
         }
     };
 
@@ -243,6 +251,24 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                 <p className="mt-4 text-slate-400 text-sm">
                     {isRecording ? "Recording... Tap to stop" : "Tap to Record"}
                 </p>
+
+                {/* Device Selector */}
+                {!isRecording && devices.length > 0 && (
+                    <div className="mt-6 flex items-center gap-2">
+                        <span className="text-xs text-slate-500 uppercase tracking-wider font-bold">Mic:</span>
+                        <select
+                            value={selectedDeviceId}
+                            onChange={(e) => setSelectedDeviceId(e.target.value)}
+                            className="bg-black/40 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                        >
+                            {devices.map(device => (
+                                <option key={device.deviceId} value={device.deviceId}>
+                                    {device.label || `Microphone ${device.deviceId.slice(0, 5)}...`}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
 
                 {/* Results & Feedback */}
                 <AnimatePresence>

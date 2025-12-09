@@ -2,15 +2,18 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 
 interface UseAudioRecorderReturn {
     isRecording: boolean;
-    startRecording: () => Promise<void>;
+    startRecording: (deviceId?: string) => Promise<void>;
     stopRecording: () => Promise<Blob | null>;
     audioData: Uint8Array;
     duration: number;
+    devices: MediaDeviceInfo[];
 }
 
 export const useAudioRecorder = (): UseAudioRecorderReturn => {
     const [isRecording, setIsRecording] = useState(false);
     const [duration, setDuration] = useState(0);
+    const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
     const startTimeRef = useRef<number>(0);
@@ -23,16 +26,36 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
     const requestRef = useRef<number | null>(null);
     const [audioData, setAudioData] = useState<Uint8Array>(new Uint8Array(0));
 
-    const startRecording = useCallback(async () => {
+    // Fetch devices on mount
+    useEffect(() => {
+        const getDevices = async () => {
+            try {
+                // Request permission first to get labels
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+                const devs = await navigator.mediaDevices.enumerateDevices();
+                const audioInputs = devs.filter(d => d.kind === 'audioinput');
+                setDevices(audioInputs);
+                console.log("Available Audio Devices:", audioInputs);
+            } catch (err) {
+                console.error("Error fetching devices:", err);
+            }
+        };
+        getDevices();
+    }, []);
+
+    const startRecording = useCallback(async (deviceId?: string) => {
         try {
-            // Disable default processing to get raw audio (fixes gating/suppression)
-            const stream = await navigator.mediaDevices.getUserMedia({
+            const constraints: MediaStreamConstraints = {
                 audio: {
+                    deviceId: deviceId ? { exact: deviceId } : undefined,
                     echoCancellation: false,
                     noiseSuppression: false,
                     autoGainControl: false
                 }
-            });
+            };
+
+            console.log("Starting recording with constraints:", constraints);
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
             // Setup Visualizer
             if (!audioContextRef.current) {
@@ -40,13 +63,13 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
             }
             const audioContext = audioContextRef.current;
 
-            // CRITICAL: Ensure context is running (browsers suspend it by default)
+            // CRITICAL: Ensure context is running
             if (audioContext.state === 'suspended') {
                 await audioContext.resume();
             }
 
             const analyser = audioContext.createAnalyser();
-            analyser.fftSize = 2048; // Larger buffer for smoother waveform
+            analyser.fftSize = 2048;
             const source = audioContext.createMediaStreamSource(stream);
             source.connect(analyser);
 
@@ -58,9 +81,8 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
             const updateVisualizer = () => {
                 if (!analyserRef.current) return;
-                // Use TimeDomainData for waveform (oscilloscope style)
                 analyserRef.current.getByteTimeDomainData(dataArray);
-                setAudioData(new Uint8Array(dataArray)); // Copy to trigger re-render
+                setAudioData(new Uint8Array(dataArray));
                 requestRef.current = requestAnimationFrame(updateVisualizer);
             };
             updateVisualizer();
@@ -76,7 +98,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
                 }
             };
 
-            mediaRecorder.start(200); // Collect chunks every 200ms
+            mediaRecorder.start(200);
             startTimeRef.current = Date.now();
             setIsRecording(true);
 
@@ -109,7 +131,6 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
                 // Disconnect audio nodes
                 sourceRef.current?.disconnect();
-                // Don't close context, reuse it
 
                 setIsRecording(false);
                 setDuration(0);
@@ -138,6 +159,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
         startRecording,
         stopRecording,
         audioData,
-        duration
+        duration,
+        devices
     };
 };
