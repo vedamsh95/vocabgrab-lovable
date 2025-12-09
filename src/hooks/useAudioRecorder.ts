@@ -32,6 +32,12 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
                 audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
             }
             const audioContext = audioContextRef.current;
+
+            // CRITICAL: Ensure context is running (browsers suspend it by default)
+            if (audioContext.state === 'suspended') {
+                await audioContext.resume();
+            }
+
             const analyser = audioContext.createAnalyser();
             analyser.fftSize = 256;
             const source = audioContext.createMediaStreamSource(stream);
