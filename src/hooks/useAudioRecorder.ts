@@ -18,6 +18,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
     const audioChunksRef = useRef<Blob[]>([]);
     const startTimeRef = useRef<number>(0);
     const timerRef = useRef<number | null>(null);
+    const mimeTypeRef = useRef<string>('');
 
     // Web Audio API for visualization
     const audioContextRef = useRef<AudioContext | null>(null);
@@ -57,6 +58,25 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
             console.log("Starting recording with constraints:", constraints);
             const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
+            // Determine supported MIME type
+            const mimeTypes = [
+                'audio/webm;codecs=opus',
+                'audio/webm',
+                'audio/mp4',
+                'audio/ogg;codecs=opus'
+            ];
+
+            let selectedMimeType = '';
+            for (const type of mimeTypes) {
+                if (MediaRecorder.isTypeSupported(type)) {
+                    selectedMimeType = type;
+                    break;
+                }
+            }
+
+            console.log("Selected MIME Type:", selectedMimeType);
+            mimeTypeRef.current = selectedMimeType;
+
             // Setup Visualizer
             if (!audioContextRef.current) {
                 audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -88,7 +108,8 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
             updateVisualizer();
 
             // Setup Recorder
-            const mediaRecorder = new MediaRecorder(stream);
+            const options = selectedMimeType ? { mimeType: selectedMimeType } : undefined;
+            const mediaRecorder = new MediaRecorder(stream, options);
             mediaRecorderRef.current = mediaRecorder;
             audioChunksRef.current = [];
 
@@ -119,7 +140,8 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
             }
 
             mediaRecorderRef.current.onstop = () => {
-                const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                const mimeType = mimeTypeRef.current || 'audio/webm';
+                const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
                 console.log("Recording stopped. Blob size:", audioBlob.size, "Type:", audioBlob.type);
 
                 // Cleanup
