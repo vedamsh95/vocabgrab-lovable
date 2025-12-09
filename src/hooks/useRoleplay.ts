@@ -7,12 +7,15 @@ export interface Message {
     timestamp: number;
 }
 
+export type AIProvider = 'gemini' | 'groq';
+
 interface UseRoleplayProps {
     apiKey: string;
     model?: string;
+    provider?: AIProvider;
 }
 
-export const useRoleplay = ({ apiKey, model = 'models/gemini-1.5-flash' }: UseRoleplayProps) => {
+export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayProps) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -35,7 +38,6 @@ export const useRoleplay = ({ apiKey, model = 'models/gemini-1.5-flash' }: UseRo
         setError(null);
 
         try {
-            // Construct the system prompt based on parameters
             const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
                 registerLevel < 70 ? "Neutral/Polite" : "Very Formal/Honorific";
 
@@ -54,33 +56,69 @@ export const useRoleplay = ({ apiKey, model = 'models/gemini-1.5-flash' }: UseRo
             5. Do NOT act as an AI assistant. Stay in character.
             `;
 
-            // Build chat history for context
-            const history = messages.map(m => ({
-                role: m.role,
-                parts: [{ text: m.text }]
-            }));
+            let aiText = '';
 
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [
-                        ...history,
-                        { role: 'user', parts: [{ text: `[System: Register=${registerLevel}/100] ${text}` }] }
-                    ],
-                    systemInstruction: {
-                        parts: [{ text: systemInstruction }]
-                    }
-                })
-            });
+            if (provider === 'gemini') {
+                const history = messages.map(m => ({
+                    role: m.role,
+                    parts: [{ text: m.text }]
+                }));
 
-            if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.error?.message || "Failed to generate response");
+                const finalModel = model || 'models/gemini-1.5-flash';
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${finalModel}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [
+                            ...history,
+                            { role: 'user', parts: [{ text: `[System: Register=${registerLevel}/100] ${text}` }] }
+                        ],
+                        systemInstruction: {
+                            parts: [{ text: systemInstruction }]
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || "Gemini API Error");
+                }
+
+                const data = await response.json();
+                aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            } else if (provider === 'groq') {
+                const history = messages.map(m => ({
+                    role: m.role === 'model' ? 'assistant' : 'user',
+                    content: m.text
+                }));
+
+                const finalModel = model || 'llama3-8b-8192';
+
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            { role: 'system', content: systemInstruction },
+                            ...history,
+                            { role: 'user', content: `[System: Register=${registerLevel}/100] ${text}` }
+                        ],
+                        model: finalModel
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || "Groq API Error");
+                }
+
+                const data = await response.json();
+                aiText = data.choices?.[0]?.message?.content;
             }
-
-            const data = await response.json();
-            const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
             if (!aiText) throw new Error("No content generated");
 
@@ -95,11 +133,10 @@ export const useRoleplay = ({ apiKey, model = 'models/gemini-1.5-flash' }: UseRo
 
         } catch (err) {
             setError((err as Error).message);
-            // Remove user message if failed? Or just show error.
         } finally {
             setIsLoading(false);
         }
-    }, [apiKey, model, messages]);
+    }, [apiKey, model, provider, messages]);
 
     const clearChat = useCallback(() => {
         setMessages([]);

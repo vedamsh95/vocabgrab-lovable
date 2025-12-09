@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useRoleplay } from '../../hooks/useRoleplay';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu } from 'lucide-react';
+import { useRoleplay, AIProvider } from '../../hooks/useRoleplay';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
@@ -10,29 +10,49 @@ const SCENARIOS = [
     { id: 'date', name: 'First Date', icon: Heart, defaultRegister: 20, description: 'Get to know someone on a casual first date.' },
 ];
 
+const GROQ_MODELS = [
+    { id: 'llama3-8b-8192', name: 'Llama 3 8B (Fast)' },
+    { id: 'llama3-70b-8192', name: 'Llama 3 70B (Smart)' },
+    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
+    { id: 'gemma-7b-it', name: 'Gemma 7B' },
+];
+
 const RoleplayArena: React.FC = () => {
-    const [apiKey, setApiKey] = useState('');
+    // State
+    const [provider, setProvider] = useState<AIProvider>('gemini');
+    const [geminiKey, setGeminiKey] = useState('');
+    const [groqKey, setGroqKey] = useState('');
+
     const [scenarioId, setScenarioId] = useState('interview');
     const [register, setRegister] = useState(90);
     const [input, setInput] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
 
     // Model Selection
-    const [models, setModels] = useState<any[]>([]);
-    const [selectedModel, setSelectedModel] = useState('models/gemini-2.0-flash-exp');
+    const [geminiModels, setGeminiModels] = useState<any[]>([]);
+    const [selectedModel, setSelectedModel] = useState('');
     const [isLoadingModels, setIsLoadingModels] = useState(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
+    // Load Keys
     useEffect(() => {
-        const key = localStorage.getItem('gemini_api_key');
-        if (key) {
-            setApiKey(key);
-            fetchModels(key);
-        }
+        const gKey = localStorage.getItem('gemini_api_key');
+        const grKey = localStorage.getItem('groq_api_key');
+        if (gKey) setGeminiKey(gKey);
+        if (grKey) setGroqKey(grKey);
     }, []);
 
-    const fetchModels = async (key: string) => {
+    // Fetch Gemini Models
+    useEffect(() => {
+        if (provider === 'gemini' && geminiKey) {
+            fetchGeminiModels(geminiKey);
+        } else if (provider === 'groq') {
+            setSelectedModel(GROQ_MODELS[0].id);
+        }
+    }, [provider, geminiKey]);
+
+    const fetchGeminiModels = async (key: string) => {
         setIsLoadingModels(true);
         try {
             const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
@@ -41,7 +61,7 @@ const RoleplayArena: React.FC = () => {
             const available = data.models?.filter((m: any) =>
                 m.supportedGenerationMethods?.includes('generateContent')
             ) || [];
-            setModels(available);
+            setGeminiModels(available);
 
             // Auto-select best model
             const preferred = available.find((m: any) => m.name.includes('gemini-2.0-flash')) ||
@@ -56,7 +76,23 @@ const RoleplayArena: React.FC = () => {
         }
     };
 
-    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({ apiKey, model: selectedModel });
+    const handleKeyChange = (val: string) => {
+        if (provider === 'gemini') {
+            setGeminiKey(val);
+            localStorage.setItem('gemini_api_key', val);
+        } else {
+            setGroqKey(val);
+            localStorage.setItem('groq_api_key', val);
+        }
+    };
+
+    const activeKey = provider === 'gemini' ? geminiKey : groqKey;
+
+    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({
+        apiKey: activeKey,
+        model: selectedModel,
+        provider
+    });
 
     const activeScenario = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
 
@@ -98,6 +134,48 @@ const RoleplayArena: React.FC = () => {
         <div className="h-full flex flex-col md:flex-row gap-6 p-6 max-w-7xl mx-auto">
             {/* Sidebar: Settings & Controls */}
             <div className="w-full md:w-80 flex flex-col gap-6 shrink-0">
+
+                {/* Provider Selector */}
+                <div className="glass-panel p-1 rounded-xl border border-white/10 flex">
+                    <button
+                        onClick={() => setProvider('gemini')}
+                        className={clsx(
+                            "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <Cpu size={14} /> Gemini
+                    </button>
+                    <button
+                        onClick={() => setProvider('groq')}
+                        className={clsx(
+                            "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <Zap size={14} /> Groq (Free)
+                    </button>
+                </div>
+
+                {/* API Key Input */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10">
+                    <label className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2 block">
+                        {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
+                    </label>
+                    <input
+                        type="password"
+                        value={activeKey}
+                        onChange={(e) => handleKeyChange(e.target.value)}
+                        placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                    />
+                    {provider === 'groq' && !activeKey && (
+                        <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" className="text-[10px] text-orange-400 hover:underline mt-2 block text-right">
+                            Get Free Groq Key &rarr;
+                        </a>
+                    )}
+                </div>
+
                 {/* Scenario Selector */}
                 <div className="glass-panel p-4 rounded-2xl border border-white/10">
                     <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -176,9 +254,9 @@ const RoleplayArena: React.FC = () => {
 
                     <div>
                         <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                            <Cpu size={12} /> AI Model
+                            {provider === 'gemini' ? <Cpu size={12} /> : <Zap size={12} />} AI Model
                         </h3>
-                        {isLoadingModels ? (
+                        {provider === 'gemini' && isLoadingModels ? (
                             <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
                         ) : (
                             <select
@@ -186,14 +264,22 @@ const RoleplayArena: React.FC = () => {
                                 onChange={(e) => setSelectedModel(e.target.value)}
                                 className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
                             >
-                                {models.length > 0 ? (
-                                    models.map(m => (
-                                        <option key={m.name} value={m.name} className="bg-slate-900">
-                                            {m.displayName || m.name.split('/').pop()}
+                                {provider === 'gemini' ? (
+                                    geminiModels.length > 0 ? (
+                                        geminiModels.map(m => (
+                                            <option key={m.name} value={m.name} className="bg-slate-900">
+                                                {m.displayName || m.name.split('/').pop()}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
+                                    )
+                                ) : (
+                                    GROQ_MODELS.map(m => (
+                                        <option key={m.id} value={m.id} className="bg-slate-900">
+                                            {m.name}
                                         </option>
                                     ))
-                                ) : (
-                                    <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
                                 )}
                             </select>
                         )}
@@ -211,7 +297,10 @@ const RoleplayArena: React.FC = () => {
                         </div>
                         <div>
                             <h2 className="font-bold text-white">{activeScenario.name}</h2>
-                            <p className="text-xs text-slate-400">AI Roleplay Partner • {selectedModel.split('/').pop()}</p>
+                            <p className="text-xs text-slate-400 flex items-center gap-1">
+                                {provider === 'gemini' ? <Cpu size={10} /> : <Zap size={10} />}
+                                {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
+                            </p>
                         </div>
                     </div>
                     <button
