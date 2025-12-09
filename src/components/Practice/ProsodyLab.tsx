@@ -83,7 +83,10 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     // Set default device
     useEffect(() => {
         if (devices.length > 0 && !selectedDeviceId) {
-            setSelectedDeviceId(devices[0].deviceId);
+            // Try to find a device that ISN'T Stereo Mix
+            const bestDevice = devices.find(d => !d.label.toLowerCase().includes('stereo mix')) || devices[0];
+            console.log("Setting default device:", bestDevice.label);
+            setSelectedDeviceId(bestDevice.deviceId);
         }
     }, [devices]);
 
@@ -194,15 +197,25 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
         }
 
         try {
+            console.log("handleAnalyze: Transcribing...");
             const langCode = getTTSLangCode(targetLanguage);
-            const text = await transcribe(blob, apiKey, langCode);
+            let text = await transcribe(blob, apiKey, langCode);
+            console.log("handleAnalyze: Transcription result:", text);
+
+            if (!text || text.trim().length === 0) {
+                text = "[No speech detected]";
+                setFeedback("We didn't hear anything. Check your microphone settings (avoid 'Stereo Mix').");
+            }
+
             setTranscript(text);
 
             const similarity = calculateSimilarity(targetSentence, text);
             setScore(similarity);
 
             // Vibe Check Feedback
-            if (similarity >= 80) {
+            if (text === "[No speech detected]") {
+                setScore(0);
+            } else if (similarity >= 80) {
                 setFeedback("Perfect flow! You nailed the rhythm.");
             } else if (similarity >= 50) {
                 setFeedback("Good effort! Watch the highlighted words.");
@@ -212,7 +225,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
 
         } catch (err) {
             setFeedback("Error analyzing audio. Please try again.");
-            console.error(err);
+            console.error("handleAnalyze Error:", err);
         }
     };
 
