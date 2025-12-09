@@ -1,25 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, BookOpen, MessageSquare, Languages, Loader2, AlertCircle, Check, RefreshCw, Save, ChevronDown, ChevronUp, Cpu, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
+import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Pilcrow } from 'lucide-react';
+import { addStudySet } from '../../lib/storage';
+import { v4 as uuidv4 } from 'uuid';
+import type { StudySet } from '../../types/schema';
 
-interface AIGeneratorProps {
-    onGenerate: (data: any) => void;
-    onClose: () => void;
-}
-
-const GROQ_MODELS = [
-    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
-    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
-    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
-];
-
-// Prompts copied from JsonImporter to ensure consistency
 const SYSTEM_PROMPT_VOCAB = `
 You are a language learning content generator. Output ONLY valid JSON.
 Schema:
 {
   "title": "Topic Name",
   "targetLanguage": "German",
+  "difficulty": "Beginner",
   "vocabulary": [
     { 
       "word": "Apfel", 
@@ -52,23 +44,24 @@ Schema:
 {
   "title": "Story Title",
   "targetLanguage": "German",
+  "difficulty": "Intermediate",
   "readingSections": [
     {
       "id": "unique_section_id",
       "title": "Chapter 1",
-      "targetLanguage": "German", // Optional, inherits from set
+      "targetLanguage": "German",
       "mode": "Story", // or "Conversation"
       "content": [
         {
           "id": "sent_1",
-          "speaker": "Narrator", // Optional for Story, Required for Conversation
+          "speaker": "Narrator",
           "sentence": "Der alte Mann saß auf der Bank.",
           "translation": "The old man sat on the bench.",
-          "formationNote": "Verb 'saß' is in Präteritum (past tense). Do not just define words. Explain the structure. (Example: 'Notice that the adjective comes after the noun here, which is common in this language.') If it is a dialogue, explain the social tone (e.g., 'This is a formal way to ask, appropriate for a waiter.').",
+          "formationNote": "Verb 'saß' is in Präteritum (past tense).",
           "smartLesson": {
-            "construction": "clause: Subject (Der alte Mann) + Verb (saß) + Place (auf der Bank). This is the most important part. Explain the grammar lesson about this construction for example why verb is before adjective. Do not be generic. Bad Construction Note: 'This is a verb.' Good Construction Note: 'Notice that the verb 'kaufe' is at the start because this is a Yes/No question'",
-            "constructionNote": "explain the above construction grammar tips in words",
-            "situation": "Narrative past tense, used in written stories. Bad Situation Note: 'Used in German.' Good Situation Note: 'This phrase is very polite. Use it with strangers or bosses, but never with close friends.'"
+            "construction": "clause: Subject + Verb + Place",
+            "constructionNote": "Standard main clause word order.",
+            "situation": "Narrative past tense."
           },
           "grammarTags": ["Präteritum", "Dative Preposition"],
           "grammarAnalysis": [
@@ -82,31 +75,13 @@ Schema:
   ]
 }
 Generate a short story or conversation with 8-12 sentences.
-For "Story" mode, ensure sentences flow naturally like a book paragraph.
-For "Conversation" mode, include "speaker" names.
-Color Rules for grammarAnalysis:
-"blue": Subject / Actor
-"red": Verb / Action
-"green": Object / Receiver / Place / Time
-"yellow": Adjectives, Adverbs, Connectors
-"gray": Other
 `;
 
 const SYSTEM_PROMPT_GRAMMAR = `
-You are an expert Applied Linguist and Curriculum Designer specializing in Second Language Acquisition (SLA).
-Your goal is to generate a high-quality, modern grammar lesson structured in strict JSON format using the PPP Method (Presentation, Practice, Production).
-
-Pedagogical Guidelines:
-1. Context First: Always start with a functional "Hook" (a situation where the grammar is strictly necessary).
-2. Inductive Approach: Prioritize showing examples before explaining the rule.
-3. Contrastive Analysis: Explicitly highlight "false friends" or common errors learners make with this specific topic.
-4. Tone: Encouraging, clear, and culturally relevant to the target language.
-5. Linguistic Precision: Use Universal Dependencies for structure and Leipzig Glossing Rules for morphology (split roots/suffixes).
-
-Output ONLY valid JSON.
+You are a language learning content generator. Output ONLY valid JSON.
 Schema:
 {
-  "title": "Topic Name",
+  "title": "Grammar Topic",
   "targetLanguage": "German",
   "difficulty": "B1",
   "grammarLessons": [
@@ -147,208 +122,223 @@ Schema:
           "common_pitfalls": [
             { "incorrect": "...", "correct": "...", "explanation": "..." }
           ]
+        },
+        "morphology_focus": {
+            "description": "Detailed breakdown of key words...",
+            "examples": [
+                {
+                    "word": "Unfreundlichkeit",
+                    "translation": "Unfriendliness",
+                    "morphology": [
+                        { "segment": "Un", "gloss": "not", "type": "prefix" },
+                        { "segment": "freund", "gloss": "friend", "type": "root" },
+                        { "segment": "lich", "gloss": "adj", "type": "suffix" },
+                        { "segment": "keit", "gloss": "noun", "type": "suffix" }
+                    ]
+                }
+            ]
         }
       },
       "practice": {
         "scaffolded_exercises": [
-          { "type": "multiple_choice", "question": "...", "options": ["..."], "correct_answer": "...", "hint": "..." }
+          { "type": "multiple_choice", "question": "...", "options": ["..."], "correct_answer": "...", "hint": "..." },
+          { 
+            "type": "morpheme_builder", 
+            "word": "Unfriendliness", 
+            "translation": "Unfreundlichkeit", 
+            "segments": [
+              { "text": "un", "type": "prefix", "meaning": "not" },
+              { "text": "friend", "type": "root", "meaning": "friend" },
+              { "text": "li", "type": "suffix", "meaning": "adjective former" },
+              { "text": "ness", "type": "suffix", "meaning": "noun former" }
+            ],
+            "hint": "Start with the prefix meaning 'not'."
+          }
         ]
       }
     }
   ],
   "vocabulary": [
-    { "word": "...", "translation": "...", "exampleSentence": "...", "grammarTip": "..." }
+    { 
+      "word": "...", 
+      "translation": "...", 
+      "exampleSentence": "...", 
+      "grammarTip": "...",
+      "morphology": [ { "segment": "...", "gloss": "...", "type": "root" } ]
+    }
   ],
   "flashcards": [
     { "front": "...", "back": "..." }
-  ],
-  "readingSections": [
-    {
-      "id": "reading_1",
-      "title": "Short Story",
-      "targetLanguage": "German",
-      "mode": "Story",
-      "content": [
-        {
-          "id": "sent_1",
-          "speaker": "Narrator",
-          "sentence": "...",
-          "translation": "...",
-          "formationNote": "...",
-          "smartLesson": { "construction": "...", "situation": "..." },
-          "grammarTags": ["..."]
-        }
-      ]
-    }
   ],
   "exercises": {
     "fillInBlanks": [ { "id": "...", "question": "...", "answer": "..." } ],
     "multipleChoice": [ { "id": "...", "question": "...", "answer": "...", "options": ["..."] } ]
   }
 }
-Generate a complete lesson with 5 vocab items, 5 flashcards, 1 short story (5-8 sentences), and 5 exercises of each type.
+Generate a complete lesson with detailed academic explanations, extensive contrastive analysis, and interactive exercises.
+IMPORTANT: You MUST generate the 'vocabulary', 'flashcards', and 'exercises' sections in addition to the 'grammarLessons' section. Do not omit them.
 `;
 
-const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
-    const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
+interface AIGeneratorProps {
+    onSuccess: () => void;
+}
+
+interface Model {
+    name: string;
+    displayName: string;
+    description: string;
+}
+
+const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
+    const [apiKey, setApiKey] = useState('');
     const [topic, setTopic] = useState('');
-    const [targetLanguage, setTargetLanguage] = useState('Spanish');
+    const [targetLanguage, setTargetLanguage] = useState('German');
     const [difficulty, setDifficulty] = useState('Beginner');
-    const [count, setCount] = useState(10);
-    const [scenarioType, setScenarioType] = useState('General');
-    const [grammarExamples, setGrammarExamples] = useState(3);
-
-    // API & Provider State
-    const [provider, setProvider] = useState<'gemini' | 'groq'>('gemini');
-    const [apiKey, setApiKey] = useState(''); // Gemini Key
-    const [groqKey, setGroqKey] = useState(''); // Groq Key
-    const [selectedGroqModel, setSelectedGroqModel] = useState(GROQ_MODELS[0].id);
-
-    // Dynamic Gemini Models
-    const [geminiModels, setGeminiModels] = useState<any[]>([]);
-    const [selectedGeminiModel, setSelectedGeminiModel] = useState('');
-    const [isLoadingModels, setIsLoadingModels] = useState(false);
-
+    const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedJson, setGeneratedJson] = useState<string | null>(null);
+    const [showHelp, setShowHelp] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
+    const [showAdvanced, setShowAdvanced] = useState(false);
 
+    // Advanced Options State
+    const [vocabCount, setVocabCount] = useState(15);
+    const [readingLength, setReadingLength] = useState(12);
+    const [grammarExamples, setGrammarExamples] = useState(5);
+    const [scenarioType, setScenarioType] = useState('General');
+    const [tone, setTone] = useState('Neutral');
+
+    // Model selection state
+    const [models, setModels] = useState<Model[]>([]);
+    const [selectedModel, setSelectedModel] = useState<string>('');
+    const [isLoadingModels, setIsLoadingModels] = useState(false);
+
+    // Load API Key from local storage
     useEffect(() => {
-        const storedGemini = localStorage.getItem('gemini_api_key');
-        const storedGroq = localStorage.getItem('groq_api_key');
-        if (storedGemini) setApiKey(storedGemini);
-        if (storedGroq) setGroqKey(storedGroq);
+        const storedKey = localStorage.getItem('gemini_api_key');
+        if (storedKey) {
+            setApiKey(storedKey);
+            fetchModels(storedKey);
+        }
     }, []);
 
-    // Fetch Gemini Models
-    useEffect(() => {
-        if (provider === 'gemini' && apiKey) {
-            fetchGeminiModels(apiKey);
-        }
-    }, [provider, apiKey]);
+    const handleSaveKey = () => {
+        localStorage.setItem('gemini_api_key', apiKey);
+    };
 
-    const fetchGeminiModels = async (key: string) => {
+    const fetchModels = async (key: string) => {
+        if (!key) return;
         setIsLoadingModels(true);
+        setError(null);
         try {
             const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-            if (!response.ok) return;
+            if (!response.ok) {
+                console.warn("Failed to fetch models");
+                return;
+            }
             const data = await response.json();
-            const available = data.models?.filter((m: any) =>
+            const availableModels = data.models?.filter((m: any) =>
                 m.supportedGenerationMethods?.includes('generateContent')
             ) || [];
-            setGeminiModels(available);
 
-            // Auto-select best model
-            const preferred = available.find((m: any) => m.name.includes('gemini-2.0-flash')) ||
-                available.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
-                available.find((m: any) => m.name.includes('gemini-1.5-flash'));
+            setModels(availableModels);
 
-            if (preferred) setSelectedGeminiModel(preferred.name);
-            else if (available.length > 0) setSelectedGeminiModel(available[0].name);
+            const preferred = availableModels.find((m: any) => m.name.includes('flash')) ||
+                availableModels.find((m: any) => m.name.includes('pro')) ||
+                availableModels[0];
 
-        } catch (e) {
-            console.error("Failed to fetch models", e);
+            if (preferred) setSelectedModel(preferred.name);
+
+        } catch (err) {
+            console.error("Error fetching models:", err);
         } finally {
             setIsLoadingModels(false);
         }
     };
 
-    const handleKeyChange = (val: string) => {
-        if (provider === 'gemini') {
-            setApiKey(val);
-            localStorage.setItem('gemini_api_key', val);
-        } else {
-            setGroqKey(val);
-            localStorage.setItem('groq_api_key', val);
+    const handleKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setApiKey(e.target.value);
+    };
+
+    const handleKeyBlur = () => {
+        handleSaveKey();
+        if (apiKey && models.length === 0) {
+            fetchModels(apiKey);
         }
     };
 
-    const activeKey = provider === 'gemini' ? apiKey : groqKey;
-
     const handleGenerate = async () => {
-        if (!activeKey) {
-            setError("Please enter an API Key");
+        if (!apiKey) {
+            setError("Please enter a valid API Key.");
             return;
         }
+        if (!topic) {
+            setError("Please enter a topic.");
+            return;
+        }
+
+        const modelToUse = selectedModel || 'models/gemini-1.5-flash';
 
         setIsLoading(true);
         setError(null);
         setGeneratedJson(null);
+        handleSaveKey();
 
         try {
-            let systemPrompt = '';
-            let userPrompt = '';
+            let systemPrompt = mode === 'vocab' ? SYSTEM_PROMPT_VOCAB :
+                mode === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR;
 
+            // Inject advanced constraints into system prompt
             if (mode === 'vocab') {
-                systemPrompt = SYSTEM_PROMPT_VOCAB;
-                userPrompt = `Topic: ${topic}\nTarget Language: ${targetLanguage}\nLevel: ${difficulty}\nCount: ${count} words`;
+                systemPrompt = systemPrompt.replace(/Generate \d+-\d+ vocab items/, `Generate ${vocabCount} vocab items`);
             } else if (mode === 'reading') {
-                systemPrompt = SYSTEM_PROMPT_READING;
-                userPrompt = `Topic: ${topic}\nTarget Language: ${targetLanguage}\nLevel: ${difficulty}\nScenario: ${scenarioType}`;
-            } else {
-                systemPrompt = SYSTEM_PROMPT_GRAMMAR;
-                userPrompt = `Topic: ${topic}\nTarget Language: ${targetLanguage}\nLevel: ${difficulty}\nExamples: ${grammarExamples}`;
+                systemPrompt = systemPrompt.replace(/Generate a short story or conversation with \d+-\d+ sentences/, `Generate a short story or conversation with ${readingLength} sentences`);
+            } else if (mode === 'grammar') {
+                systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
             }
 
-            let resultText = '';
+            const prompt = `
+            Topic: ${topic}
+            Target Language: ${targetLanguage}
+            Difficulty: ${difficulty}
+            Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : 'Grammar Lesson'}
+            Tone: ${tone}
+            Scenario Context: ${scenarioType}
+            
+            ${systemPrompt}
+            `;
 
-            if (provider === 'gemini') {
-                const modelToUse = selectedGeminiModel || 'models/gemini-1.5-flash';
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${activeKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [
-                                { text: systemPrompt },
-                                { text: userPrompt }
-                            ]
-                        }],
-                        generationConfig: { responseMimeType: "application/json" }
-                    })
-                });
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
 
-                if (!response.ok) {
-                    const errData = await response.json();
-                    throw new Error(errData.error?.message || "Gemini API Error");
-                }
-                const data = await response.json();
-                resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            } else {
-                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${activeKey}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        messages: [
-                            { role: 'system', content: systemPrompt },
-                            { role: 'user', content: userPrompt }
-                        ],
-                        model: selectedGroqModel,
-                        response_format: { type: "json_object" }
-                    })
-                });
-
-                if (!response.ok) {
-                    const errData = await response.json();
-                    throw new Error(errData.error?.message || "Groq API Error");
-                }
-                const data = await response.json();
-                resultText = data.choices?.[0]?.message?.content;
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error?.message || "Failed to generate content");
             }
 
-            if (!resultText) throw new Error("No content generated");
+            const data = await response.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-            // Validate JSON
-            try {
-                JSON.parse(resultText);
-                setGeneratedJson(resultText);
-            } catch (e) {
-                throw new Error("AI generated invalid JSON. Please try again.");
+            if (!text) throw new Error("No content generated");
+
+            const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
+            const jsonString = jsonMatch ? jsonMatch[1] : text;
+
+            const parsed = JSON.parse(jsonString);
+            if (!parsed.title) {
+                throw new Error("Generated JSON is missing required fields");
             }
+
+            // Inject difficulty if missing
+            if (!parsed.difficulty) parsed.difficulty = difficulty;
+
+            setGeneratedJson(JSON.stringify(parsed, null, 2));
 
         } catch (err) {
             setError((err as Error).message);
@@ -358,257 +348,356 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
     };
 
     const handleImport = () => {
-        if (generatedJson) {
-            try {
-                const parsed = JSON.parse(generatedJson);
+        if (!generatedJson) return;
 
-                let dataToPass = parsed;
+        try {
+            const parsed = JSON.parse(generatedJson);
+            const newSet: StudySet = {
+                ...parsed,
+                id: uuidv4(),
+                createdAt: new Date().toISOString(),
+                vocabulary: parsed.vocabulary || [],
+                flashcards: parsed.flashcards || [],
+                exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
+                readingSections: parsed.readingSections || [],
+                grammarLessons: parsed.grammarLessons || [],
+                difficulty: parsed.difficulty || difficulty
+            };
 
-                if (mode === 'vocab') {
-                    // JsonImporter expects array of items for 'vocabulary' type
-                    dataToPass = (parsed.vocabulary || []).map((item: any) => ({
-                        term: item.word,
-                        definition: item.translation,
-                        example: item.exampleSentence
-                    }));
-                } else if (mode === 'reading') {
-                    // For reading, we'll just take the first sentence of the first section as 'content' 
-                    // because that's all the importer supports currently.
-                    const firstSection = parsed.readingSections?.[0];
-                    const firstSentence = firstSection?.content?.[0]?.sentence || '';
-                    dataToPass = {
-                        title: parsed.title,
-                        content: firstSentence
-                    };
-                } else {
-                    // Grammar
-                    // Importer expects array of questions for multiple choice
-                    dataToPass = parsed.exercises?.multipleChoice || [];
-                }
-
-                onGenerate({
-                    type: mode === 'vocab' ? 'vocabulary' : mode,
-                    data: dataToPass,
-                    topic: parsed.title || topic,
-                    language: targetLanguage
-                });
-            } catch (e) {
-                setError("Failed to parse generated content for import.");
-            }
+            addStudySet(newSet);
+            onSuccess();
+            setTopic('');
+            setGeneratedJson(null);
+        } catch (err) {
+            setError("Failed to import: " + (err as Error).message);
         }
     };
 
     return (
         <div className="h-full flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                        <Sparkles className="text-emerald-400" />
-                        AI Generator
-                    </h2>
-                    <p className="text-slate-400 text-sm">Create custom study sets instantly.</p>
+
+            {/* Promo Tile */}
+            <div className="glass-card p-8 rounded-3xl relative overflow-hidden border border-purple-500/30">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-900/40 to-black/60 z-0" />
+                <div className="absolute top-0 right-0 p-8 opacity-20">
+                    <Sparkles size={120} className="text-purple-400" />
                 </div>
-                <button onClick={onClose} className="text-slate-400 hover:text-white">
-                    Close
+
+                <div className="relative z-10">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4">
+                        <Sparkles size={12} />
+                        Powered by Gemini
+                    </div>
+                    <h2 className="text-3xl font-bold text-white mb-4">
+                        Generate Unlimited Study Sets <span className="text-purple-400">For Free</span>
+                    </h2>
+                    <p className="text-slate-300 mb-6 max-w-lg">
+                        Use your own Gemini API key to create custom vocabulary lists, stories, and grammar lessons instantly. No subscription required.
+                    </p>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Gemini API has Free Tier
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Context-Aware Definitions
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Smart Example Sentences
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Grammar Tips Included
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Instant Generation
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Help Guide */}
+            <div className="glass-panel rounded-xl border border-white/10 overflow-hidden">
+                <button
+                    onClick={() => setShowHelp(!showHelp)}
+                    className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors"
+                >
+                    <div className="flex items-center gap-2 text-emerald-400">
+                        <HelpCircle size={18} />
+                        <span className="font-medium text-sm">How to use AI Generator</span>
+                    </div>
+                    {showHelp ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
                 </button>
+
+                {showHelp && (
+                    <div className="p-4 pt-0 text-sm text-slate-400 border-t border-white/5 bg-black/20">
+                        <ol className="list-decimal list-inside space-y-2">
+                            <li><strong>Get a Key:</strong> Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-emerald-400 hover:underline">Google AI Studio</a> and create a free API key.</li>
+                            <li><strong>Paste Key:</strong> Paste it below. It's stored locally on your device.</li>
+                            <li><strong>Select Mode:</strong> Choose "Vocabulary" for words/flashcards or "Reading" for stories.</li>
+                            <li><strong>Enter Topic:</strong> Be specific! e.g., "Ordering at a French Bakery" or "Business Email Etiquette".</li>
+                            <li><strong>Generate:</strong> Click generate and wait for the magic. Review and import!</li>
+                        </ol>
+                    </div>
+                )}
+            </div>
+
+            {/* API Key Section */}
+            <div className="glass-panel p-4 rounded-xl border border-white/10 flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                    <div className="p-2 bg-emerald-500/20 rounded-lg text-emerald-400">
+                        <Key size={20} />
+                    </div>
+                    <div className="flex-1">
+                        <label className="text-xs text-slate-400 block mb-1">Gemini API Key</label>
+                        <input
+                            type="password"
+                            value={apiKey}
+                            onChange={handleKeyChange}
+                            onBlur={handleKeyBlur}
+                            placeholder="Paste your Google Gemini API Key here"
+                            className="w-full bg-transparent border-none p-0 text-white focus:ring-0 placeholder:text-slate-600 font-mono text-sm"
+                        />
+                    </div>
+                    {!apiKey && (
+                        <a
+                            href="https://aistudio.google.com/app/apikey"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 rounded-lg text-xs font-medium transition-colors border border-emerald-500/30 whitespace-nowrap"
+                        >
+                            Get API Key
+                        </a>
+                    )}
+                </div>
+
+                {apiKey && (
+                    <div className="flex items-center gap-4 pt-4 border-t border-white/5">
+                        <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
+                            <Cpu size={20} />
+                        </div>
+                        <div className="flex-1">
+                            <label className="text-xs text-slate-400 block mb-1">AI Model</label>
+                            {isLoadingModels ? (
+                                <div className="flex items-center gap-2 text-xs text-slate-500">
+                                    <Loader2 size={12} className="animate-spin" />
+                                    Fetching available models...
+                                </div>
+                            ) : models.length > 0 ? (
+                                <select
+                                    value={selectedModel}
+                                    onChange={(e) => setSelectedModel(e.target.value)}
+                                    className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
+                                >
+                                    {models.map(m => (
+                                        <option key={m.name} value={m.name} className="bg-[#0a0c14]">
+                                            {m.displayName || m.name.replace('models/', '')}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
+                                    <button
+                                        onClick={() => fetchModels(apiKey)}
+                                        className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                                    >
+                                        <RefreshCw size={10} /> Check Models
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
                 {/* Controls */}
-                <div className="glass-panel rounded-2xl p-6 flex flex-col gap-6 overflow-y-auto">
-
-                    {/* Provider Selection */}
-                    <div className="p-4 bg-black/20 rounded-xl border border-white/5">
-                        <label className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-3 block">AI Provider</label>
-                        <div className="flex gap-2 mb-4">
-                            <button
-                                onClick={() => setProvider('gemini')}
-                                className={clsx(
-                                    "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                                    provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "bg-white/5 text-slate-400 hover:text-white"
-                                )}
-                            >
-                                <Cpu size={14} /> Gemini
-                            </button>
-                            <button
-                                onClick={() => setProvider('groq')}
-                                className={clsx(
-                                    "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                                    provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "bg-white/5 text-slate-400 hover:text-white"
-                                )}
-                            >
-                                <Zap size={14} /> Groq
-                            </button>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div>
-                                <label className="text-xs text-slate-500 block mb-1">
-                                    {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
-                                </label>
-                                <input
-                                    type="password"
-                                    value={activeKey}
-                                    onChange={(e) => handleKeyChange(e.target.value)}
-                                    placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                                />
-                            </div>
-
-                            {provider === 'groq' && (
-                                <div>
-                                    <label className="text-xs text-slate-500 block mb-1">Model</label>
-                                    <select
-                                        value={selectedGroqModel}
-                                        onChange={(e) => setSelectedGroqModel(e.target.value)}
-                                        className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                                    >
-                                        {GROQ_MODELS.map(m => (
-                                            <option key={m.id} value={m.id} className="bg-slate-900">{m.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                <div className="glass-panel rounded-2xl p-6 flex flex-col gap-6">
+                    {/* Mode Toggle */}
+                    <div className="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                        <button
+                            onClick={() => setMode('vocab')}
+                            className={clsx(
+                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
+                                mode === 'vocab' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
                             )}
-
-                            {provider === 'gemini' && (
-                                <div>
-                                    <label className="text-xs text-slate-500 block mb-1">Model</label>
-                                    {isLoadingModels ? (
-                                        <div className="text-xs text-slate-500 animate-pulse py-2">Loading models...</div>
-                                    ) : (
-                                        <select
-                                            value={selectedGeminiModel}
-                                            onChange={(e) => setSelectedGeminiModel(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                                        >
-                                            {geminiModels.length > 0 ? (
-                                                geminiModels.map(m => (
-                                                    <option key={m.name} value={m.name} className="bg-slate-900">
-                                                        {m.displayName || m.name.split('/').pop()}
-                                                    </option>
-                                                ))
-                                            ) : (
-                                                <option value="" className="bg-slate-900">Default (Gemini 1.5 Flash)</option>
-                                            )}
-                                        </select>
-                                    )}
-                                </div>
+                        >
+                            <List size={16} /> Vocabulary
+                        </button>
+                        <button
+                            onClick={() => setMode('reading')}
+                            className={clsx(
+                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
+                                mode === 'reading' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
                             )}
-                        </div>
+                        >
+                            <BookOpen size={16} /> Reading
+                        </button>
+                        <button
+                            onClick={() => setMode('grammar')}
+                            className={clsx(
+                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
+                                mode === 'grammar' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                            )}
+                        >
+                            <Pilcrow size={16} /> Grammar
+                        </button>
                     </div>
 
-                    {/* Mode Selection */}
                     <div>
-                        <label className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-3 block">Generation Mode</label>
-                        <div className="grid grid-cols-3 gap-2">
-                            {[
-                                { id: 'vocab', label: 'Vocabulary', icon: BookOpen },
-                                { id: 'reading', label: 'Reading', icon: Languages },
-                                { id: 'grammar', label: 'Grammar', icon: MessageSquare },
-                            ].map((item) => (
-                                <button
-                                    key={item.id}
-                                    onClick={() => setMode(item.id as any)}
-                                    className={clsx(
-                                        "p-3 rounded-xl flex flex-col items-center gap-2 transition-all border",
-                                        mode === item.id
-                                            ? "bg-emerald-500/20 border-emerald-500/50 text-white"
-                                            : "bg-white/5 border-transparent hover:bg-white/10 text-slate-400"
-                                    )}
-                                >
-                                    <item.icon size={20} />
-                                    <span className="text-xs font-medium">{item.label}</span>
-                                </button>
-                            ))}
-                        </div>
+                        <label className="text-sm text-slate-400 block mb-2">Topic</label>
+                        <input
+                            type="text"
+                            value={topic}
+                            onChange={(e) => setTopic(e.target.value)}
+                            placeholder={mode === 'vocab' ? "e.g., Ordering Coffee" : mode === 'reading' ? "e.g., A Mystery Story" : "e.g., The Subjunctive Mood"}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                        />
                     </div>
 
-                    {/* Common Inputs */}
-                    <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="text-xs text-slate-400 block mb-2">Topic / Theme</label>
-                            <input
-                                type="text"
-                                value={topic}
-                                onChange={(e) => setTopic(e.target.value)}
-                                placeholder="e.g., Travel, Food, Business..."
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50"
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <label className="text-xs text-slate-400 block mb-2">Target Language</label>
+                            <label className="text-sm text-slate-400 block mb-2">Target Language</label>
+                            <div className="relative">
+                                <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <select
                                     value={targetLanguage}
                                     onChange={(e) => setTargetLanguage(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
                                 >
-                                    <option value="English" className="bg-slate-900">English</option>
+                                    <option value="German" className="bg-slate-900">German</option>
                                     <option value="Spanish" className="bg-slate-900">Spanish</option>
                                     <option value="French" className="bg-slate-900">French</option>
-                                    <option value="German" className="bg-slate-900">German</option>
+                                    <option value="Italian" className="bg-slate-900">Italian</option>
                                     <option value="Japanese" className="bg-slate-900">Japanese</option>
                                     <option value="Chinese" className="bg-slate-900">Chinese</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="text-xs text-slate-400 block mb-2">Difficulty</label>
-                                <select
-                                    value={difficulty}
-                                    onChange={(e) => setDifficulty(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                                >
-                                    <option value="Beginner" className="bg-slate-900">Beginner (A1-A2)</option>
-                                    <option value="Intermediate" className="bg-slate-900">Intermediate (B1-B2)</option>
-                                    <option value="Advanced" className="bg-slate-900">Advanced (C1-C2)</option>
+                                    <option value="Korean" className="bg-slate-900">Korean</option>
+                                    <option value="Russian" className="bg-slate-900">Russian</option>
+                                    <option value="Portuguese" className="bg-slate-900">Portuguese</option>
                                 </select>
                             </div>
                         </div>
+                        <div>
+                            <label className="text-sm text-slate-400 block mb-2">Difficulty</label>
+                            <select
+                                value={difficulty}
+                                onChange={(e) => setDifficulty(e.target.value)}
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
+                            >
+                                <option value="Beginner" className="bg-slate-900">Beginner (A1-A2)</option>
+                                <option value="Intermediate" className="bg-slate-900">Intermediate (B1-B2)</option>
+                                <option value="Advanced" className="bg-slate-900">Advanced (C1-C2)</option>
+                            </select>
+                        </div>
+                    </div>
 
-                        {/* Mode Specific Inputs */}
-                        {mode === 'vocab' && (
-                            <div>
-                                <label className="text-xs text-slate-400 block mb-2">Word Count: {count}</label>
-                                <input
-                                    type="range"
-                                    min="5"
-                                    max="20"
-                                    value={count}
-                                    onChange={(e) => setCount(parseInt(e.target.value))}
-                                    className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                                />
-                            </div>
-                        )}
+                    {/* Advanced Options Toggle */}
+                    <div className="border-t border-white/5 pt-4">
+                        <button
+                            onClick={() => setShowAdvanced(!showAdvanced)}
+                            className="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors font-medium"
+                        >
+                            {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                            Advanced Options
+                        </button>
 
-                        {mode === 'reading' && (
-                            <div>
-                                <label className="text-xs text-slate-400 block mb-2">Scenario Context</label>
-                                <select
-                                    value={scenarioType}
-                                    onChange={(e) => setScenarioType(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                                >
-                                    <option value="General" className="bg-slate-900">General</option>
-                                    <option value="Business" className="bg-slate-900">Business</option>
-                                    <option value="Travel" className="bg-slate-900">Travel</option>
-                                    <option value="Academic" className="bg-slate-900">Academic</option>
-                                    <option value="Casual" className="bg-slate-900">Casual</option>
-                                </select>
-                            </div>
-                        )}
+                        {showAdvanced && (
+                            <div className="mt-4 space-y-4 animate-in slide-in-from-top-2">
+                                {/* Tone Selection */}
+                                <div>
+                                    <label className="text-xs text-slate-400 block mb-2">Tone / Style</label>
+                                    <div className="flex gap-2">
+                                        {['Neutral', 'Formal', 'Informal', 'Humorous'].map((t) => (
+                                            <button
+                                                key={t}
+                                                onClick={() => setTone(t)}
+                                                className={clsx(
+                                                    "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all",
+                                                    tone === t
+                                                        ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400"
+                                                        : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/10"
+                                                )}
+                                            >
+                                                {t}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
 
-                        {mode === 'grammar' && (
-                            <div>
-                                <label className="text-xs text-slate-400 block mb-2">Examples Count: {grammarExamples}</label>
-                                <input
-                                    type="range"
-                                    min="1"
-                                    max="5"
-                                    value={grammarExamples}
-                                    onChange={(e) => setGrammarExamples(parseInt(e.target.value))}
-                                    className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                                />
+                                {/* Mode Specific Options */}
+                                {mode === 'vocab' && (
+                                    <div>
+                                        <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                            <span>Vocabulary Count</span>
+                                            <span className="text-emerald-400">{vocabCount} items</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            min="5"
+                                            max="50"
+                                            step="5"
+                                            value={vocabCount}
+                                            onChange={(e) => setVocabCount(parseInt(e.target.value))}
+                                            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                                        />
+                                    </div>
+                                )}
+
+                                {mode === 'reading' && (
+                                    <div>
+                                        <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                            <span>Story Length</span>
+                                            <span className="text-emerald-400">{readingLength} sentences</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            min="5"
+                                            max="40"
+                                            value={readingLength}
+                                            onChange={(e) => setReadingLength(parseInt(e.target.value))}
+                                            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                                        />
+                                    </div>
+                                )}
+
+                                {mode === 'grammar' && (
+                                    <div className="space-y-4">
+                                        <div>
+                                            <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                                <span>Example Sentences</span>
+                                                <span className="text-emerald-400">{grammarExamples} examples</span>
+                                            </div>
+                                            <input
+                                                type="range"
+                                                min="3"
+                                                max="10"
+                                                value={grammarExamples}
+                                                onChange={(e) => setGrammarExamples(parseInt(e.target.value))}
+                                                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-400 block mb-2">Scenario Context</label>
+                                            <select
+                                                value={scenarioType}
+                                                onChange={(e) => setScenarioType(e.target.value)}
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                            >
+                                                <option value="General" className="bg-slate-900">General</option>
+                                                <option value="Business" className="bg-slate-900">Business / Professional</option>
+                                                <option value="Travel" className="bg-slate-900">Travel / Tourism</option>
+                                                <option value="Academic" className="bg-slate-900">Academic</option>
+                                                <option value="Casual" className="bg-slate-900">Casual Conversation</option>
+                                                <option value="Medical" className="bg-slate-900">Medical</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>
@@ -624,10 +713,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                         <div className="flex gap-3">
                             <button
                                 onClick={handleGenerate}
-                                disabled={isLoading || !topic || !activeKey}
+                                disabled={isLoading || !topic || !apiKey}
                                 className={clsx(
                                     "flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg",
-                                    isLoading || !topic || !activeKey
+                                    isLoading || !topic || !apiKey
                                         ? "bg-white/5 text-slate-500 cursor-not-allowed"
                                         : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
                                 )}
@@ -704,7 +793,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                             </div>
                             <h3 className="text-lg font-medium text-white mb-2">AI Generator</h3>
                             <p className="max-w-xs mx-auto">
-                                Enter a topic and let AI create a custom study set for you in seconds.
+                                Enter a topic and let Gemini create a custom study set for you in seconds.
                             </p>
                         </div>
                     )}

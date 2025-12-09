@@ -184,302 +184,232 @@ Generate a complete lesson with 5 vocab items, 5 flashcards, 1 short story (5-8 
 `;
 
 const JsonImporter: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const [jsonInput, setJsonInput] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-  const [showSyntax, setShowSyntax] = useState(false);
-  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
-  const [mode, setMode] = useState<'json' | 'ai'>('json');
+    const [searchParams] = useSearchParams();
+    const [jsonInput, setJsonInput] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState(false);
+    const [showSyntax, setShowSyntax] = useState(false);
+    const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
+    const [mode, setMode] = useState<'json' | 'ai'>('json');
 
-  useEffect(() => {
-    const modeParam = searchParams.get('mode');
-    if (modeParam === 'ai') {
-      setMode('ai');
-    } else {
-      setMode('json');
-    }
-  }, [searchParams]);
+    useEffect(() => {
+        const modeParam = searchParams.get('mode');
+        if (modeParam === 'ai') {
+            setMode('ai');
+        } else {
+            setMode('json');
+        }
+    }, [searchParams]);
 
-  const handleImport = () => {
-    try {
-      const parsed = JSON.parse(jsonInput);
+    const handleImport = () => {
+        try {
+            const parsed = JSON.parse(jsonInput);
 
-      // Basic validation
-      if (!parsed.title || !parsed.targetLanguage) {
-        throw new Error("Missing 'title' or 'targetLanguage'");
-      }
+            // Basic validation
+            if (!parsed.title || !parsed.targetLanguage) {
+                throw new Error("Missing 'title' or 'targetLanguage'");
+            }
 
-      // Ensure ID and Date
-      const newSet: StudySet = {
-        ...parsed,
-        id: uuidv4(),
-        createdAt: new Date().toISOString(),
-        vocabulary: parsed.vocabulary || [],
-        flashcards: parsed.flashcards || [],
-        exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
-        readingSections: (parsed.readingSections || []).map((section: any) => ({
-          ...section,
-          targetLanguage: parsed.targetLanguage // Inherit from set
-        })),
-        grammarLessons: parsed.grammarLessons || [],
-        difficulty: parsed.difficulty || 'Beginner'
-      };
+            // Ensure ID and Date
+            const newSet: StudySet = {
+                ...parsed,
+                id: uuidv4(),
+                createdAt: new Date().toISOString(),
+                vocabulary: parsed.vocabulary || [],
+                flashcards: parsed.flashcards || [],
+                exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
+                readingSections: (parsed.readingSections || []).map((section: any) => ({
+                    ...section,
+                    targetLanguage: parsed.targetLanguage // Inherit from set
+                })),
+                grammarLessons: parsed.grammarLessons || [],
+                difficulty: parsed.difficulty || 'Beginner'
+            };
 
-      addStudySet(newSet);
-      setSuccess(true);
-      setError(null);
-      setJsonInput('');
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err) {
-      setError((err as Error).message);
-      setSuccess(false);
-    }
-  };
-
-  const copyPrompt = () => {
-    const prompt = activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-      activeTab === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR;
-    navigator.clipboard.writeText(prompt);
-  };
-
-  const handleAIGenerated = (result: any) => {
-    const { type, data, topic, language } = result;
-
-    let newSet: any = {
-      title: topic || 'AI Generated Set',
-      targetLanguage: language,
-      vocabulary: [],
-      flashcards: [],
-      exercises: { fillInBlanks: [], multipleChoice: [] },
-      readingSections: [],
-      grammarLessons: [],
-      difficulty: 'Beginner'
+            addStudySet(newSet);
+            setSuccess(true);
+            setError(null);
+            setJsonInput('');
+            setTimeout(() => setSuccess(false), 3000);
+        } catch (err) {
+            setError((err as Error).message);
+            setSuccess(false);
+        }
     };
 
-    if (type === 'vocabulary') {
-      newSet.vocabulary = Array.isArray(data) ? data.map((item: any) => ({
-        word: item.term,
-        translation: item.definition,
-        exampleSentence: item.example,
-        grammarTip: "",
-        morphology: []
-      })) : [];
+    const copyPrompt = () => {
+        const prompt = activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
+            activeTab === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR;
+        navigator.clipboard.writeText(prompt);
+    };
 
-      newSet.flashcards = Array.isArray(data) ? data.map((item: any) => ({
-        front: item.term,
-        back: item.definition
-      })) : [];
-
-    } else if (type === 'reading') {
-      newSet.readingSections = [{
-        id: uuidv4(),
-        title: data.title || 'Reading Practice',
-        targetLanguage: language,
-        mode: 'Story',
-        content: [{
-          id: uuidv4(),
-          sentence: data.content || '',
-          translation: "",
-          speaker: "Narrator"
-        }]
-      }];
-    } else if (type === 'grammar') {
-      newSet.exercises.multipleChoice = Array.isArray(data) ? data.map((item: any) => ({
-        id: uuidv4(),
-        question: item.question,
-        options: item.options,
-        answer: item.answer
-      })) : [];
-    }
-
-    // Auto-import the generated set
-    try {
-      const setWithId = {
-        ...newSet,
-        id: uuidv4(),
-        createdAt: new Date().toISOString(),
-        readingSections: newSet.readingSections.map((s: any) => ({ ...s, targetLanguage: language }))
-      };
-
-      addStudySet(setWithId);
-      setSuccess(true);
-      setError(null);
-      setJsonInput(JSON.stringify(newSet, null, 2)); // Still show it in case they want to copy
-      setMode('json');
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err) {
-      setError("Failed to auto-import: " + (err as Error).message);
-    }
-  };
-
-  return (
-    <div className="h-full flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <Logo size="small" />
-        <div>
-          <h2 className="text-3xl font-bold text-white mb-2">Import Studio</h2>
-          <p className="text-slate-400">Create new study sets from JSON or AI.</p>
-        </div>
-
-        <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
-          <button
-            onClick={() => setMode('json')}
-            className={clsx(
-              "px-4 py-1.5 rounded-md text-sm font-medium transition-all",
-              mode === 'json' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-            )}
-          >
-            JSON Paste
-          </button>
-          <button
-            onClick={() => setMode('ai')}
-            className={clsx(
-              "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
-              mode === 'ai' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-            )}
-          >
-            <Sparkles size={14} />
-            AI Generator
-          </button>
-        </div>
-      </div>
-
-      {mode === 'ai' ? (
-        <AIGenerator onGenerate={handleAIGenerated} onClose={() => setMode('json')} />
-      ) : (
-        <>
-          <div className="flex justify-end">
-            <button
-              onClick={() => setShowSyntax(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-slate-300 transition-colors text-sm"
-            >
-              <FileJson size={16} />
-              View Syntax Guide
-            </button>
-          </div>
-
-          {/* Editor Area */}
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
-            {/* Input */}
-            <div className="glass-panel rounded-2xl p-1 flex flex-col">
-              <textarea
-                value={jsonInput}
-                onChange={(e) => setJsonInput(e.target.value)}
-                placeholder="Paste JSON here..."
-                className="flex-1 bg-transparent border-none resize-none p-4 text-sm font-mono text-slate-300 focus:ring-0 focus:outline-none"
-                spellCheck={false}
-              />
-            </div>
-
-            {/* Preview / Status */}
-            <div className="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
-              {success ? (
-                <div className="animate-in fade-in zoom-in duration-300">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4 text-emerald-400">
-                    <Check size={32} />
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">Import Successful!</h3>
-                  <p className="text-slate-400">Your new study set has been added to the library.</p>
-                </div>
-              ) : error ? (
-                <div className="animate-in fade-in zoom-in duration-300">
-                  <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4 text-red-400">
-                    <AlertCircle size={32} />
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">Invalid JSON</h3>
-                  <p className="text-red-400/80 max-w-xs mx-auto break-words">{error}</p>
-                </div>
-              ) : (
-                <div className="text-slate-500">
-                  <Upload size={48} className="mx-auto mb-4 opacity-20" />
-                  <p>Paste your JSON code to preview<br />and import your content.</p>
-                </div>
-              )}
-
-              <div className="absolute bottom-6 left-0 right-0 px-6">
-                <button
-                  onClick={handleImport}
-                  disabled={!jsonInput}
-                  className={clsx(
-                    "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
-                    jsonInput
-                      ? "bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/20"
-                      : "bg-white/5 text-slate-500 cursor-not-allowed"
-                  )}
-                >
-                  <Upload size={18} />
-                  Import Study Set
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Syntax Modal */}
-          {showSyntax && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-              <div className="bg-[#0a0c14] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
-                <div className="p-6 border-b border-white/10 flex items-center justify-between">
-                  <h3 className="text-xl font-bold text-white">JSON Syntax Guide</h3>
-                  <button onClick={() => setShowSyntax(false)} className="text-slate-400 hover:text-white">
-                    <AlertCircle size={24} className="rotate-45" />
-                  </button>
+    return (
+        <div className="h-full flex flex-col gap-6">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <Logo size="small" />
+                <div>
+                    <h2 className="text-3xl font-bold text-white mb-2">Import Studio</h2>
+                    <p className="text-slate-400">Create new study sets from JSON or AI.</p>
                 </div>
 
-                {/* Tabs */}
-                <div className="flex border-b border-white/10">
-                  <button
-                    onClick={() => setActiveTab('vocab')}
-                    className={clsx(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'vocab' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
-                    )}
-                  >
-                    <List size={16} /> Vocabulary & Exercises
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('reading')}
-                    className={clsx(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'reading' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
-                    )}
-                  >
-                    <BookOpen size={16} /> Reading & Stories
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('grammar')}
-                    className={clsx(
-                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'grammar' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
-                    )}
-                  >
-                    <Pilcrow size={16} /> Grammar Lesson
-                  </button>
-                </div>
-
-                <div className="p-6 overflow-y-auto flex-1 bg-[#02040a]">
-                  <div className="flex items-center justify-between mb-4">
-                    <p className="text-slate-400 text-sm">Copy this prompt to ChatGPT/Gemini to generate content.</p>
+                <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
                     <button
-                      onClick={copyPrompt}
-                      className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-bold transition-colors"
+                        onClick={() => setMode('json')}
+                        className={clsx(
+                            "px-4 py-1.5 rounded-md text-sm font-medium transition-all",
+                            mode === 'json' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
                     >
-                      <Copy size={14} /> Copy Prompt
+                        JSON Paste
                     </button>
-                  </div>
-                  <pre className="bg-white/5 p-4 rounded-xl text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap border border-white/10">
-                    {activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-                      activeTab === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR}
-                  </pre>
+                    <button
+                        onClick={() => setMode('ai')}
+                        className={clsx(
+                            "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
+                            mode === 'ai' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <Sparkles size={14} />
+                        AI Generator
+                    </button>
                 </div>
-              </div>
             </div>
-          )}
-        </>
-      )}
-    </div>
-  );
+
+            {mode === 'ai' ? (
+                <AIGenerator onSuccess={() => setSuccess(true)} />
+            ) : (
+                <>
+                    <div className="flex justify-end">
+                        <button
+                            onClick={() => setShowSyntax(true)}
+                            className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-slate-300 transition-colors text-sm"
+                        >
+                            <FileJson size={16} />
+                            View Syntax Guide
+                        </button>
+                    </div>
+
+                    {/* Editor Area */}
+                    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+                        {/* Input */}
+                        <div className="glass-panel rounded-2xl p-1 flex flex-col">
+                            <textarea
+                                value={jsonInput}
+                                onChange={(e) => setJsonInput(e.target.value)}
+                                placeholder="Paste JSON here..."
+                                className="flex-1 bg-transparent border-none resize-none p-4 text-sm font-mono text-slate-300 focus:ring-0 focus:outline-none"
+                                spellCheck={false}
+                            />
+                        </div>
+
+                        {/* Preview / Status */}
+                        <div className="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                            {success ? (
+                                <div className="animate-in fade-in zoom-in duration-300">
+                                    <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+                                        <Check size={32} />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">Import Successful!</h3>
+                                    <p className="text-slate-400">Your new study set has been added to the library.</p>
+                                </div>
+                            ) : error ? (
+                                <div className="animate-in fade-in zoom-in duration-300">
+                                    <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4 text-red-400">
+                                        <AlertCircle size={32} />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">Invalid JSON</h3>
+                                    <p className="text-red-400/80 max-w-xs mx-auto break-words">{error}</p>
+                                </div>
+                            ) : (
+                                <div className="text-slate-500">
+                                    <Upload size={48} className="mx-auto mb-4 opacity-20" />
+                                    <p>Paste your JSON code to preview<br />and import your content.</p>
+                                </div>
+                            )}
+
+                            <div className="absolute bottom-6 left-0 right-0 px-6">
+                                <button
+                                    onClick={handleImport}
+                                    disabled={!jsonInput}
+                                    className={clsx(
+                                        "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
+                                        jsonInput
+                                            ? "bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/20"
+                                            : "bg-white/5 text-slate-500 cursor-not-allowed"
+                                    )}
+                                >
+                                    <Upload size={18} />
+                                    Import Study Set
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Syntax Modal */}
+                    {showSyntax && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+                            <div className="bg-[#0a0c14] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
+                                <div className="p-6 border-b border-white/10 flex items-center justify-between">
+                                    <h3 className="text-xl font-bold text-white">JSON Syntax Guide</h3>
+                                    <button onClick={() => setShowSyntax(false)} className="text-slate-400 hover:text-white">
+                                        <AlertCircle size={24} className="rotate-45" />
+                                    </button>
+                                </div>
+
+                                {/* Tabs */}
+                                <div className="flex border-b border-white/10">
+                                    <button
+                                        onClick={() => setActiveTab('vocab')}
+                                        className={clsx(
+                                            "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
+                                            activeTab === 'vocab' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                                        )}
+                                    >
+                                        <List size={16} /> Vocabulary & Exercises
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('reading')}
+                                        className={clsx(
+                                            "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
+                                            activeTab === 'reading' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                                        )}
+                                    >
+                                        <BookOpen size={16} /> Reading & Stories
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('grammar')}
+                                        className={clsx(
+                                            "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
+                                            activeTab === 'grammar' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                                        )}
+                                    >
+                                        <Pilcrow size={16} /> Grammar Lesson
+                                    </button>
+                                </div>
+
+                                <div className="p-6 overflow-y-auto flex-1 bg-[#02040a]">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <p className="text-slate-400 text-sm">Copy this prompt to ChatGPT/Gemini to generate content.</p>
+                                        <button
+                                            onClick={copyPrompt}
+                                            className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-bold transition-colors"
+                                        >
+                                            <Copy size={14} /> Copy Prompt
+                                        </button>
+                                    </div>
+                                    <pre className="bg-white/5 p-4 rounded-xl text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap border border-white/10">
+                                        {activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
+                                            activeTab === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR}
+                                    </pre>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    );
 };
 
 export default JsonImporter;
