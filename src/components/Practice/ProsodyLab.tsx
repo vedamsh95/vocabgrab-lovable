@@ -416,6 +416,15 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                 {isTTSPlaying ? <Volume2 size={18} className="animate-pulse" /> : <Volume2 size={18} />}
                                 Listen
                             </button>
+                            {isTTSPlaying && (
+                                <button
+                                    onClick={() => speak('', '')} // Passing empty string triggers cancel in useTTS
+                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/20 hover:bg-red-500/30 text-red-400 transition-colors"
+                                >
+                                    <Square size={14} fill="currentColor" />
+                                    Stop
+                                </button>
+                            )}
                             {mode === 'story' && (
                                 <span className="text-xs text-slate-500 font-mono">
                                     {currentIndex + 1} / {playlist.length}
