@@ -105,7 +105,7 @@ const GrammarLessonView: React.FC = () => {
                                         <Book size={20} className="text-emerald-400" />
                                         Context
                                     </h3>
-                                    <p className="text-slate-300 mb-6 italic border-l-2 border-emerald-500/30 pl-4">
+                                    <p className="text-slate-300 mb-6 italic border-l-2 border-emerald-500/30 pl-4 whitespace-pre-wrap">
                                         {pedagogy.hook.description}
                                     </p>
                                     <div className="bg-black/30 rounded-xl p-6 border border-white/5 relative group">
@@ -130,7 +130,7 @@ const GrammarLessonView: React.FC = () => {
                                         <Lightbulb size={20} className="text-yellow-400" />
                                         Discover the Pattern
                                     </h3>
-                                    <p className="text-slate-300 mb-6">{pedagogy.inductive_discovery.description}</p>
+                                    <p className="text-slate-300 mb-6 whitespace-pre-wrap">{pedagogy.inductive_discovery.description}</p>
 
                                     <div className="space-y-4">
                                         {pedagogy.inductive_discovery.examples.map((ex, idx) => (
@@ -172,8 +172,8 @@ const GrammarLessonView: React.FC = () => {
 
                                     <div className="mb-8">
                                         <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Morphology (Form)</h4>
-                                        <p className="text-slate-300 mb-4">{pedagogy.deductive_explanation.morphology.description}</p>
-                                        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 text-blue-100 font-mono text-center text-lg">
+                                        <p className="text-slate-300 mb-4 whitespace-pre-wrap">{pedagogy.deductive_explanation.morphology.description}</p>
+                                        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 text-blue-100 font-mono text-center text-lg whitespace-pre-wrap">
                                             {pedagogy.deductive_explanation.morphology.formula}
                                         </div>
                                         {pedagogy.deductive_explanation.morphology.exceptions.length > 0 && (
@@ -190,7 +190,7 @@ const GrammarLessonView: React.FC = () => {
 
                                     <div>
                                         <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Pragmatics (Usage)</h4>
-                                        <p className="text-slate-300 mb-2">{pedagogy.deductive_explanation.pragmatics.description}</p>
+                                        <p className="text-slate-300 mb-2 whitespace-pre-wrap">{pedagogy.deductive_explanation.pragmatics.description}</p>
                                         <div className="bg-white/5 rounded-xl p-4 text-slate-300 text-sm italic">
                                             "{pedagogy.deductive_explanation.pragmatics.usage_notes}"
                                         </div>
@@ -206,7 +206,7 @@ const GrammarLessonView: React.FC = () => {
                                         <AlertTriangle size={20} className="text-orange-400" />
                                         Common Pitfalls
                                     </h3>
-                                    <p className="text-slate-300 mb-6">{pedagogy.contrastive_analysis.description}</p>
+                                    <p className="text-slate-300 mb-6 whitespace-pre-wrap">{pedagogy.contrastive_analysis.description}</p>
 
                                     <div className="space-y-4">
                                         {pedagogy.contrastive_analysis.common_pitfalls.map((pitfall, idx) => (
@@ -247,7 +247,7 @@ const GrammarLessonView: React.FC = () => {
 
                                     {pedagogy.morphology_focus ? (
                                         <div className="space-y-8">
-                                            <p className="text-lg text-slate-300 leading-relaxed">
+                                            <p className="text-lg text-slate-300 leading-relaxed whitespace-pre-wrap">
                                                 {pedagogy.morphology_focus.description}
                                             </p>
 
