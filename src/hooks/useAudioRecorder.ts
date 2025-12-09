@@ -46,6 +46,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
     const startRecording = useCallback(async (deviceId?: string) => {
         try {
+            console.log("startRecording: Requesting microphone access...", { deviceId });
             const constraints: MediaStreamConstraints = {
                 audio: {
                     deviceId: deviceId ? { exact: deviceId } : undefined,
@@ -55,7 +56,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
                 }
             };
 
-            console.log("Starting recording with constraints:", constraints);
+            console.log("startRecording: Constraints:", constraints);
             const stream = await navigator.mediaDevices.getUserMedia(constraints);
 
             // Determine supported MIME type
@@ -115,6 +116,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
             mediaRecorder.ondataavailable = (event) => {
                 if (event.data.size > 0) {
+                    console.log("ondataavailable: Got chunk size:", event.data.size);
                     audioChunksRef.current.push(event.data);
                 }
             };
@@ -135,11 +137,21 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
     const stopRecording = useCallback(async (): Promise<Blob | null> => {
         return new Promise((resolve) => {
             if (!mediaRecorderRef.current) {
+                console.warn("stopRecording: mediaRecorderRef is null");
                 resolve(null);
                 return;
             }
 
+            if (mediaRecorderRef.current.state === 'inactive') {
+                console.warn("stopRecording: Recorder is already inactive");
+                resolve(null);
+                return;
+            }
+
+            console.log("stopRecording: Stopping media recorder...");
+
             mediaRecorderRef.current.onstop = () => {
+                console.log("stopRecording: onstop event fired");
                 const mimeType = mimeTypeRef.current || 'audio/webm';
                 const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
                 console.log("Recording stopped. Blob size:", audioBlob.size, "Type:", audioBlob.type);
@@ -149,10 +161,17 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
                 if (requestRef.current) cancelAnimationFrame(requestRef.current);
 
                 // Stop tracks
-                mediaRecorderRef.current?.stream.getTracks().forEach(track => track.stop());
+                mediaRecorderRef.current?.stream.getTracks().forEach(track => {
+                    console.log("Stopping track:", track.label);
+                    track.stop();
+                });
 
                 // Disconnect audio nodes
-                sourceRef.current?.disconnect();
+                try {
+                    sourceRef.current?.disconnect();
+                } catch (e) {
+                    console.warn("Error disconnecting source:", e);
+                }
 
                 setIsRecording(false);
                 setDuration(0);
@@ -161,7 +180,12 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
                 resolve(audioBlob);
             };
 
-            mediaRecorderRef.current.stop();
+            try {
+                mediaRecorderRef.current.stop();
+            } catch (error) {
+                console.error("Error calling mediaRecorder.stop():", error);
+                resolve(null);
+            }
         });
     }, []);
 

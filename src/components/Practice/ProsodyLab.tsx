@@ -166,7 +166,10 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
 
     const handleToggleRecording = async () => {
         if (isRecording) {
+            console.log("handleToggleRecording: Stopping...");
             const blob = await stopRecording();
+            console.log("handleToggleRecording: Stopped, blob:", blob);
+
             if (blob) {
                 setAudioBlob(blob);
                 handleAnalyze(blob);
@@ -175,6 +178,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                 setFeedback("Recording failed. Please try again.");
             }
         } else {
+            console.log("handleToggleRecording: Starting...");
             setTranscript(null);
             setScore(null);
             setFeedback(null);
