@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, BookOpen, MessageSquare, Languages, ArrowRight, Loader2, AlertCircle, Check, RefreshCw, Save, ChevronDown, ChevronUp, Cpu, Zap } from 'lucide-react';
+import { Sparkles, BookOpen, MessageSquare, Languages, Loader2, AlertCircle, Check, RefreshCw, Save, ChevronDown, ChevronUp, Cpu, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
-import { motion, AnimatePresence } from 'framer-motion';
+
 
 interface AIGeneratorProps {
     onGenerate: (data: any) => void;
@@ -165,7 +165,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                 // Let's construct that:
                 onGenerate({
                     type: mode,
-                    data: parsed.vocabulary || parsed, // For vocab, pass array? Or full object? JsonImporter handles both?
+
                     // Let's look at JsonImporter.handleAIGenerated again.
                     // It expects:
                     // vocab: data is array of {term, definition, example}
