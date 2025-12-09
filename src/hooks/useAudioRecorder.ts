@@ -25,7 +25,14 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
     const startRecording = useCallback(async () => {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            // Disable default processing to get raw audio (fixes gating/suppression)
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false
+                }
+            });
 
             // Setup Visualizer
             if (!audioContextRef.current) {
@@ -39,7 +46,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
             }
 
             const analyser = audioContext.createAnalyser();
-            analyser.fftSize = 256;
+            analyser.fftSize = 2048; // Larger buffer for smoother waveform
             const source = audioContext.createMediaStreamSource(stream);
             source.connect(analyser);
 
@@ -51,7 +58,8 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
             const updateVisualizer = () => {
                 if (!analyserRef.current) return;
-                analyserRef.current.getByteFrequencyData(dataArray);
+                // Use TimeDomainData for waveform (oscilloscope style)
+                analyserRef.current.getByteTimeDomainData(dataArray);
                 setAudioData(new Uint8Array(dataArray)); // Copy to trigger re-render
                 requestRef.current = requestAnimationFrame(updateVisualizer);
             };
