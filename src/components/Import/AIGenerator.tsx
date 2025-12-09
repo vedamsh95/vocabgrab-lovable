@@ -80,7 +80,8 @@ Schema:
     }
   ]
 }
-Generate a short story or conversation with 8-12 sentences.
+Generate a short story or conversation.
+IMPORTANT: The length must be EXACTLY as requested by the user (plus or minus 2-3 sentences). Do not generate a very short text if a longer one is requested.
 `;
 
 const SYSTEM_PROMPT_GRAMMAR = `
@@ -411,7 +412,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             if (mode === 'vocab') {
                 systemPrompt = systemPrompt.replace(/Generate \d+-\d+ vocab items/, `Generate ${vocabCount} vocab items`);
             } else if (mode === 'reading') {
-                systemPrompt = systemPrompt.replace(/Generate a short story or conversation with \d+-\d+ sentences/, `Generate a short story or conversation with ${readingLength} sentences`);
+                systemPrompt += `\nGenerate a story with approximately ${readingLength} sentences.`;
             } else if (mode === 'grammar') {
                 systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
             }
