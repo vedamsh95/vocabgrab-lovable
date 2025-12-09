@@ -184,7 +184,12 @@ Schema:
 Generate a complete lesson with detailed academic explanations, extensive contrastive analysis, and interactive exercises.
 IMPORTANT: You MUST generate the 'vocabulary', 'flashcards', and 'exercises' sections in addition to the 'grammarLessons' section. Do not omit them.
 
-EXAMPLE OF EXPECTED DEPTH AND QUALITY (Follow this structure and detail level):
+CRITICAL INSTRUCTIONS FOR QUANTITY AND STRUCTURE:
+1. **QUANTITY**: You MUST generate between 8 and 15 items for 'vocabulary', 'flashcards', and 'exercises'. Do NOT generate just 1 example.
+2. **HOOK**: The 'hook' section in 'pedagogy' is MANDATORY. You must include a relevant story or dialogue that introduces the grammar concept.
+3. **DEPTH**: Do not be brief. Provide detailed explanations and multiple examples.
+
+EXAMPLE OF EXPECTED DEPTH AND QUALITY (Follow this structure and detail level, but generate MORE items):
 {
   "title": "Verbs in Warehouse Jobs: Action and Process",
   "targetLanguage": "German",
