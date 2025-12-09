@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRoleplay } from '../../hooks/useRoleplay';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
@@ -17,14 +17,46 @@ const RoleplayArena: React.FC = () => {
     const [input, setInput] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
 
+    // Model Selection
+    const [models, setModels] = useState<any[]>([]);
+    const [selectedModel, setSelectedModel] = useState('models/gemini-2.0-flash-exp');
+    const [isLoadingModels, setIsLoadingModels] = useState(false);
+
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const key = localStorage.getItem('gemini_api_key');
-        if (key) setApiKey(key);
+        if (key) {
+            setApiKey(key);
+            fetchModels(key);
+        }
     }, []);
 
-    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({ apiKey });
+    const fetchModels = async (key: string) => {
+        setIsLoadingModels(true);
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const available = data.models?.filter((m: any) =>
+                m.supportedGenerationMethods?.includes('generateContent')
+            ) || [];
+            setModels(available);
+
+            // Auto-select best model
+            const preferred = available.find((m: any) => m.name.includes('gemini-2.0-flash')) ||
+                available.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
+                available.find((m: any) => m.name.includes('gemini-1.5-flash'));
+
+            if (preferred) setSelectedModel(preferred.name);
+        } catch (e) {
+            console.error("Failed to fetch models", e);
+        } finally {
+            setIsLoadingModels(false);
+        }
+    };
+
+    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({ apiKey, model: selectedModel });
 
     const activeScenario = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
 
@@ -125,20 +157,47 @@ const RoleplayArena: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Language Selector */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10">
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
-                    <select
-                        value={targetLanguage}
-                        onChange={(e) => setTargetLanguage(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                    >
-                        <option value="Spanish" className="bg-slate-900">Spanish</option>
-                        <option value="French" className="bg-slate-900">French</option>
-                        <option value="German" className="bg-slate-900">German</option>
-                        <option value="Japanese" className="bg-slate-900">Japanese</option>
-                        <option value="Chinese" className="bg-slate-900">Chinese</option>
-                    </select>
+                {/* Language & Model Selector */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-4">
+                    <div>
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
+                        <select
+                            value={targetLanguage}
+                            onChange={(e) => setTargetLanguage(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                        >
+                            <option value="Spanish" className="bg-slate-900">Spanish</option>
+                            <option value="French" className="bg-slate-900">French</option>
+                            <option value="German" className="bg-slate-900">German</option>
+                            <option value="Japanese" className="bg-slate-900">Japanese</option>
+                            <option value="Chinese" className="bg-slate-900">Chinese</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Cpu size={12} /> AI Model
+                        </h3>
+                        {isLoadingModels ? (
+                            <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
+                        ) : (
+                            <select
+                                value={selectedModel}
+                                onChange={(e) => setSelectedModel(e.target.value)}
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                            >
+                                {models.length > 0 ? (
+                                    models.map(m => (
+                                        <option key={m.name} value={m.name} className="bg-slate-900">
+                                            {m.displayName || m.name.split('/').pop()}
+                                        </option>
+                                    ))
+                                ) : (
+                                    <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
+                                )}
+                            </select>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -152,7 +211,7 @@ const RoleplayArena: React.FC = () => {
                         </div>
                         <div>
                             <h2 className="font-bold text-white">{activeScenario.name}</h2>
-                            <p className="text-xs text-slate-400">AI Roleplay Partner</p>
+                            <p className="text-xs text-slate-400">AI Roleplay Partner • {selectedModel.split('/').pop()}</p>
                         </div>
                     </div>
                     <button
