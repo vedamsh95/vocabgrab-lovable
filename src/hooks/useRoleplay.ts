@@ -1,10 +1,18 @@
 import { useState, useCallback } from 'react';
 
+export interface Feedback {
+    grammar_correction: string | null;
+    explanation: string;
+    better_ways_to_say: string[];
+    pragmatic_analysis: string;
+}
+
 export interface Message {
     id: string;
     role: 'user' | 'model';
     text: string;
     timestamp: number;
+    feedback?: Feedback;
 }
 
 export type AIProvider = 'gemini' | 'groq';
@@ -51,12 +59,23 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
             INSTRUCTIONS:
             1. Roleplay the scenario naturally in ${targetLanguage}.
             2. Adapt your tone and vocabulary strictly to the Register Level.
-            3. If the user makes a pragmatic error (e.g., being too casual in a formal setting), react naturally as the character would (e.g., be confused or offended), but then provide a subtle parenthetical hint in English like "(Hint: That was a bit rude for a boss!)".
-            4. Keep responses concise (1-3 sentences) to keep the conversation flowing.
-            5. Do NOT act as an AI assistant. Stay in character.
+            3. Analyze the user's latest message for grammar and pragmatics.
+            4. Provide your response AND feedback in the following JSON format:
+            {
+                "roleplay_response": "Your character's reply in ${targetLanguage}",
+                "feedback": {
+                    "grammar_correction": "Corrected sentence in ${targetLanguage} or null if perfect",
+                    "explanation": "Brief explanation of the error or suggestion in English",
+                    "better_ways_to_say": ["Alternative 1", "Alternative 2"],
+                    "pragmatic_analysis": "Brief comment on tone/appropriateness in English"
+                }
+            }
+            5. Do NOT act as an AI assistant in the 'roleplay_response'. Stay in character.
+            6. Ensure the output is valid JSON.
             `;
 
             let aiText = '';
+            let feedback: Feedback | undefined;
 
             if (provider === 'gemini') {
                 const history = messages.map(m => ({
@@ -75,6 +94,9 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         ],
                         systemInstruction: {
                             parts: [{ text: systemInstruction }]
+                        },
+                        generationConfig: {
+                            responseMimeType: "application/json"
                         }
                     })
                 });
@@ -85,7 +107,17 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 }
 
                 const data = await response.json();
-                aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error("No content generated");
+
+                try {
+                    const parsed = JSON.parse(rawText);
+                    aiText = parsed.roleplay_response;
+                    feedback = parsed.feedback;
+                } catch (e) {
+                    console.error("Failed to parse JSON", e);
+                    aiText = rawText; // Fallback
+                }
 
             } else if (provider === 'groq') {
                 const history = messages.map(m => ({
@@ -107,7 +139,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                             ...history,
                             { role: 'user', content: `[System: Register=${registerLevel}/100] ${text}` }
                         ],
-                        model: finalModel
+                        model: finalModel,
+                        response_format: { type: "json_object" }
                     })
                 });
 
@@ -117,7 +150,16 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 }
 
                 const data = await response.json();
-                aiText = data.choices?.[0]?.message?.content;
+                const rawText = data.choices?.[0]?.message?.content;
+
+                try {
+                    const parsed = JSON.parse(rawText);
+                    aiText = parsed.roleplay_response;
+                    feedback = parsed.feedback;
+                } catch (e) {
+                    console.error("Failed to parse JSON", e);
+                    aiText = rawText;
+                }
             }
 
             if (!aiText) throw new Error("No content generated");
@@ -126,7 +168,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 id: (Date.now() + 1).toString(),
                 role: 'model',
                 text: aiText,
-                timestamp: Date.now()
+                timestamp: Date.now(),
+                feedback
             };
 
             setMessages(prev => [...prev, aiMessage]);
