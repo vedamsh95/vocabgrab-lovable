@@ -62,7 +62,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
                 }
             };
 
-            mediaRecorder.start();
+            mediaRecorder.start(200); // Collect chunks every 200ms
             startTimeRef.current = Date.now();
             setIsRecording(true);
 
@@ -84,6 +84,7 @@ export const useAudioRecorder = (): UseAudioRecorderReturn => {
 
             mediaRecorderRef.current.onstop = () => {
                 const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+                console.log("Recording stopped. Blob size:", audioBlob.size, "Type:", audioBlob.type);
 
                 // Cleanup
                 if (timerRef.current) clearInterval(timerRef.current);

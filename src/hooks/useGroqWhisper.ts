@@ -19,8 +19,7 @@ export const useGroqWhisper = (): UseGroqWhisperReturn => {
             // Groq requires a file with a name and extension
             formData.append('file', audioBlob, 'recording.webm');
             formData.append('model', 'whisper-large-v3');
-            // Optional: prompt to guide the style or vocabulary
-            // formData.append('prompt', 'Language learning practice'); 
+            formData.append('prompt', 'The user is practicing pronunciation. Transcribe the speech exactly as spoken.');
 
             const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
                 method: 'POST',
