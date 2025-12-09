@@ -353,7 +353,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     }, []);
 
     const handleSaveKey = () => {
-        localStorage.setItem('gemini_api_key', apiKey);
+        if (apiKey) localStorage.setItem('gemini_api_key', apiKey);
+        if (groqKey) localStorage.setItem('groq_api_key', groqKey);
     };
 
     const fetchModels = async (key: string) => {
