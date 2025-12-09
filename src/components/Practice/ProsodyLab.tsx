@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type, X, PanelRightClose, PanelRightOpen, Globe, AlertCircle } from 'lucide-react';
+import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type, X, PanelRightClose, PanelRightOpen, Globe, AlertCircle, Mic2 } from 'lucide-react';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useGroqChat } from '../../hooks/useGroqChat';
@@ -31,6 +31,12 @@ interface ProsodyLabProps {
     initialPlaylist?: string[]; // For Story Mode
 }
 
+interface Word {
+    word: string;
+    start: number;
+    end: number;
+}
+
 const LANGUAGES = [
     { code: 'en', name: 'English' },
     { code: 'de', name: 'German' },
@@ -51,17 +57,24 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     const [targetSentence, setTargetSentence] = useState(initialSentence);
     const [targetLanguage, setTargetLanguage] = useState(initialLang);
     const [transcript, setTranscript] = useState<string | null>(null);
+    const [words, setWords] = useState<Word[]>([]); // For Magic Mirror Karaoke
     const [score, setScore] = useState<number | null>(null);
     const [feedback, setFeedback] = useState<string | null>(null);
     const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
     const [isPanelOpen, setIsPanelOpen] = useState(true);
 
+    // Playback State
+    const [playbackTime, setPlaybackTime] = useState(0);
+    const [isPlayingUserAudio, setIsPlayingUserAudio] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
     // Dynamic Content State
-    const [mode, setMode] = useState<'quick' | 'custom' | 'story'>(initialPlaylist.length > 0 ? 'story' : 'quick');
+    const [mode, setMode] = useState<'quick' | 'custom' | 'story' | 'speech'>(initialPlaylist.length > 0 ? 'story' : 'quick');
     const [topic, setTopic] = useState('');
     const [customText, setCustomText] = useState('');
     const [storyText, setStoryText] = useState(''); // For pasting stories
+    const [speechText, setSpeechText] = useState(''); // For pasting speeches
     const [playlist, setPlaylist] = useState<string[]>(initialPlaylist.length > 0 ? initialPlaylist : [initialSentence]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [aiError, setAiError] = useState<string | null>(null);
@@ -96,9 +109,11 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
             setTargetSentence(playlist[currentIndex]);
             // Reset results when changing sentence
             setTranscript(null);
+            setWords([]);
             setScore(null);
             setFeedback(null);
             setAudioBlob(null);
+            setPlaybackTime(0);
         }
     }, [currentIndex, playlist]);
 
@@ -183,9 +198,11 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
         } else {
             console.log("handleToggleRecording: Starting...");
             setTranscript(null);
+            setWords([]);
             setScore(null);
             setFeedback(null);
             setAudioBlob(null);
+            setPlaybackTime(0);
             await startRecording(selectedDeviceId);
         }
     };
@@ -201,8 +218,13 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
         try {
             console.log("handleAnalyze: Transcribing...");
             const langCode = getTTSLangCode(targetLanguage);
-            let text = await transcribe(blob, apiKey, langCode);
-            console.log("handleAnalyze: Transcription result:", text);
+
+            // Expect structured response with words
+            const result = await transcribe(blob, apiKey, langCode);
+            console.log("handleAnalyze: Transcription result:", result);
+
+            let text = result.text;
+            let wordData = result.words || [];
 
             if (!text || text.trim().length === 0) {
                 text = "[No speech detected]";
@@ -210,6 +232,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
             }
 
             setTranscript(text);
+            setWords(wordData);
 
             const similarity = calculateSimilarity(targetSentence, text);
             setScore(similarity);
@@ -265,10 +288,41 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
         }
     };
 
+    const handleLoadSpeech = () => {
+        if (!speechText) return;
+        // Treat the entire text as one "sentence"
+        setPlaylist([speechText]);
+        setCurrentIndex(0);
+    };
+
     const playUserAudio = () => {
         if (audioBlob) {
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current = null;
+                setIsPlayingUserAudio(false);
+            }
+
             const url = URL.createObjectURL(audioBlob);
             const audio = new Audio(url);
+            audioRef.current = audio;
+
+            audio.onplay = () => {
+                setIsPlayingUserAudio(true);
+                const trackTime = () => {
+                    if (audioRef.current && !audioRef.current.paused) {
+                        setPlaybackTime(audioRef.current.currentTime);
+                        requestAnimationFrame(trackTime);
+                    }
+                };
+                requestAnimationFrame(trackTime);
+            };
+
+            audio.onended = () => {
+                setIsPlayingUserAudio(false);
+                setPlaybackTime(0);
+            };
+
             audio.play();
         }
     };
@@ -343,11 +397,17 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                             </div>
                         )}
 
-                        <h1 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight px-12">
-                            "{targetSentence}"
-                        </h1>
+                        {mode === 'speech' ? (
+                            <div className="text-lg leading-relaxed text-slate-300 text-left max-h-60 overflow-y-auto p-6 bg-white/5 rounded-2xl border border-white/10 shadow-inner scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                                {targetSentence}
+                            </div>
+                        ) : (
+                            <h1 className="text-3xl md:text-4xl font-bold text-white mb-6 leading-tight px-12">
+                                "{targetSentence}"
+                            </h1>
+                        )}
 
-                        <div className="flex items-center justify-center gap-4">
+                        <div className="flex items-center justify-center gap-4 mt-6">
                             <button
                                 onClick={() => speak(targetSentence, getTTSLangCode(targetLanguage))}
                                 disabled={isTTSPlaying}
@@ -408,7 +468,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 20 }}
-                                className="absolute bottom-0 left-0 right-0 bg-black/80 backdrop-blur-xl border-t border-white/10 p-8 rounded-t-3xl z-20"
+                                className="absolute bottom-0 left-0 right-0 bg-black/80 backdrop-blur-xl border-t border-white/10 p-8 rounded-t-3xl z-20 max-h-[60vh] overflow-y-auto"
                             >
                                 <div className="max-w-3xl mx-auto">
                                     <div className="flex items-start justify-between gap-8">
@@ -431,7 +491,26 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                             {transcript && (
                                                 <div className="p-4 bg-white/5 rounded-xl border border-white/5">
                                                     <p className="text-slate-400 text-sm mb-1">You said:</p>
-                                                    <p className="text-white italic">"{transcript}"</p>
+                                                    {words.length > 0 ? (
+                                                        <p className="text-white text-lg leading-relaxed">
+                                                            {words.map((word, i) => {
+                                                                const isActive = isPlayingUserAudio && playbackTime >= word.start && playbackTime <= word.end;
+                                                                return (
+                                                                    <span
+                                                                        key={i}
+                                                                        className={clsx(
+                                                                            "transition-all duration-100 px-0.5 rounded",
+                                                                            isActive ? "bg-emerald-500 text-white font-bold scale-110 inline-block" : "text-slate-300"
+                                                                        )}
+                                                                    >
+                                                                        {word.word}
+                                                                    </span>
+                                                                );
+                                                            })}
+                                                        </p>
+                                                    ) : (
+                                                        <p className="text-white italic">"{transcript}"</p>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
@@ -440,14 +519,18 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                             <button
                                                 onClick={playUserAudio}
                                                 disabled={!audioBlob}
-                                                className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors w-full justify-center disabled:opacity-50"
+                                                className={clsx(
+                                                    "flex items-center gap-2 px-4 py-3 rounded-xl transition-colors w-full justify-center disabled:opacity-50",
+                                                    isPlayingUserAudio ? "bg-emerald-500 text-white animate-pulse" : "bg-white/10 hover:bg-white/20 text-white"
+                                                )}
                                             >
-                                                <Wand2 size={18} className="text-purple-400" />
-                                                <span>Magic Mirror</span>
+                                                <Wand2 size={18} className={isPlayingUserAudio ? "text-white" : "text-purple-400"} />
+                                                <span>{isPlayingUserAudio ? "Playing..." : "Magic Mirror"}</span>
                                             </button>
                                             <button
                                                 onClick={() => {
                                                     setTranscript(null);
+                                                    setWords([]);
                                                     setScore(null);
                                                     setFeedback(null);
                                                 }}
@@ -539,6 +622,9 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                     <button onClick={() => setMode('story')} className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase flex items-center justify-center gap-2", mode === 'story' ? "bg-purple-500 text-white shadow" : "text-slate-400 hover:text-white")}>
                                         <BookOpen size={14} /> Story
                                     </button>
+                                    <button onClick={() => setMode('speech')} className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase flex items-center justify-center gap-2", mode === 'speech' ? "bg-pink-500 text-white shadow" : "text-slate-400 hover:text-white")}>
+                                        <Mic2 size={14} /> Speech
+                                    </button>
                                 </div>
 
                                 {/* Mode Specific Controls */}
@@ -608,6 +694,25 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                                     Current: {currentIndex + 1} / {playlist.length}
                                                 </p>
                                             )}
+                                        </div>
+                                    )}
+
+                                    {mode === 'speech' && (
+                                        <div className="space-y-3">
+                                            <label className="text-xs text-slate-400">Paste Speech / Interview</label>
+                                            <textarea
+                                                value={speechText}
+                                                onChange={(e) => setSpeechText(e.target.value)}
+                                                placeholder="Paste the full text here. We'll analyze it as one continuous block."
+                                                rows={8}
+                                                className="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-pink-500/50 resize-none"
+                                            />
+                                            <button
+                                                onClick={handleLoadSpeech}
+                                                className="w-full py-2 bg-pink-500 hover:bg-pink-400 text-white rounded-lg font-medium text-sm transition-colors"
+                                            >
+                                                Load Speech
+                                            </button>
                                         </div>
                                     )}
                                 </div>
