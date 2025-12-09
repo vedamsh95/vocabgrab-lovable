@@ -192,7 +192,9 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
 
     const handleAnalyze = async (blob: Blob) => {
         if (!apiKey) {
-            setFeedback("Please add your Groq API Key in Settings.");
+            console.warn("handleAnalyze: Missing API Key");
+            setFeedback("Please add your Groq API Key in Settings to analyze speech.");
+            setIsPanelOpen(true); // Auto-open settings
             return;
         }
 
@@ -401,7 +403,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
 
                     {/* Results & Feedback */}
                     <AnimatePresence>
-                        {transcript && (
+                        {(transcript || feedback) && (
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -413,27 +415,32 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                         <div className="flex-1">
                                             <div className="flex items-center gap-3 mb-2">
                                                 <h3 className="text-lg font-bold text-white">Vibe Check</h3>
-                                                <span className={clsx(
-                                                    "px-2 py-0.5 rounded text-xs font-bold uppercase",
-                                                    (score || 0) >= 80 ? "bg-emerald-500/20 text-emerald-400" :
-                                                        (score || 0) >= 50 ? "bg-yellow-500/20 text-yellow-400" :
-                                                            "bg-red-500/20 text-red-400"
-                                                )}>
-                                                    {score}% Match
-                                                </span>
+                                                {score !== null && (
+                                                    <span className={clsx(
+                                                        "px-2 py-0.5 rounded text-xs font-bold uppercase",
+                                                        (score || 0) >= 80 ? "bg-emerald-500/20 text-emerald-400" :
+                                                            (score || 0) >= 50 ? "bg-yellow-500/20 text-yellow-400" :
+                                                                "bg-red-500/20 text-red-400"
+                                                    )}>
+                                                        {score}% Match
+                                                    </span>
+                                                )}
                                             </div>
                                             <p className="text-slate-300 mb-4">{feedback}</p>
 
-                                            <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                                                <p className="text-slate-400 text-sm mb-1">You said:</p>
-                                                <p className="text-white italic">"{transcript}"</p>
-                                            </div>
+                                            {transcript && (
+                                                <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                                                    <p className="text-slate-400 text-sm mb-1">You said:</p>
+                                                    <p className="text-white italic">"{transcript}"</p>
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="flex flex-col gap-3">
                                             <button
                                                 onClick={playUserAudio}
-                                                className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors w-full justify-center"
+                                                disabled={!audioBlob}
+                                                className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors w-full justify-center disabled:opacity-50"
                                             >
                                                 <Wand2 size={18} className="text-purple-400" />
                                                 <span>Magic Mirror</span>
@@ -442,6 +449,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                                 onClick={() => {
                                                     setTranscript(null);
                                                     setScore(null);
+                                                    setFeedback(null);
                                                 }}
                                                 className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 transition-colors w-full justify-center"
                                             >
