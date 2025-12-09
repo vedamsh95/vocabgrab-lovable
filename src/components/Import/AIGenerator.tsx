@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, BookOpen, MessageSquare, Languages, ArrowRight, Loader2, AlertCircle, CheckCircle, Cpu, Zap } from 'lucide-react';
+import { Sparkles, BookOpen, MessageSquare, Languages, ArrowRight, Loader2, AlertCircle, Cpu, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 interface AIGeneratorProps {
     onGenerate: (data: any) => void;
@@ -18,7 +18,6 @@ const GROQ_MODELS = [
 ];
 
 const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
-    const [step, setStep] = useState(1);
     const [type, setType] = useState<GenerationType>('vocabulary');
     const [topic, setTopic] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
