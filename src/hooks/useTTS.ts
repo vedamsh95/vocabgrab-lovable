@@ -1,13 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { getLanguageCode } from '../lib/languages';
 
 export const useTTS = () => {
     const [isSpeaking, setIsSpeaking] = useState(false);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
     // Load voices on mount
-    useState(() => {
+    useEffect(() => {
         const loadVoices = () => {
             const vs = window.speechSynthesis.getVoices();
             setVoices(vs);
@@ -15,7 +14,14 @@ export const useTTS = () => {
 
         loadVoices();
         window.speechSynthesis.onvoiceschanged = loadVoices;
-    });
+    }, []);
+
+    // Log loaded voices to debug and fix "unused variable" error
+    useEffect(() => {
+        if (voices.length > 0) {
+            console.log(`TTS: Loaded ${voices.length} voices`);
+        }
+    }, [voices]);
 
     const speak = useCallback((text: string, languageName?: string) => {
         if (!text) return;
