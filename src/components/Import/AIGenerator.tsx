@@ -387,7 +387,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                 }
 
                 onGenerate({
-                    type: mode,
+                    type: mode === 'vocab' ? 'vocabulary' : mode,
                     data: dataToPass,
                     topic: parsed.title || topic,
                     language: targetLanguage

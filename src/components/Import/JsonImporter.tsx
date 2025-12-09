@@ -293,8 +293,24 @@ const JsonImporter: React.FC = () => {
       })) : [];
     }
 
-    setJsonInput(JSON.stringify(newSet, null, 2));
-    setMode('json');
+    // Auto-import the generated set
+    try {
+      const setWithId = {
+        ...newSet,
+        id: uuidv4(),
+        createdAt: new Date().toISOString(),
+        readingSections: newSet.readingSections.map((s: any) => ({ ...s, targetLanguage: language }))
+      };
+
+      addStudySet(setWithId);
+      setSuccess(true);
+      setError(null);
+      setJsonInput(JSON.stringify(newSet, null, 2)); // Still show it in case they want to copy
+      setMode('json');
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setError("Failed to auto-import: " + (err as Error).message);
+    }
   };
 
   return (
