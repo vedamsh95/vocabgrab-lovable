@@ -183,6 +183,116 @@ Schema:
 }
 Generate a complete lesson with detailed academic explanations, extensive contrastive analysis, and interactive exercises.
 IMPORTANT: You MUST generate the 'vocabulary', 'flashcards', and 'exercises' sections in addition to the 'grammarLessons' section. Do not omit them.
+
+EXAMPLE OF EXPECTED DEPTH AND QUALITY (Follow this structure and detail level):
+{
+  "title": "Verbs in Warehouse Jobs: Action and Process",
+  "targetLanguage": "German",
+  "difficulty": "B1",
+  "grammarLessons": [
+    {
+      "lesson_meta": {
+        "topic_id": "verbs_warehouse_jobs_b1",
+        "target_language": "German",
+        "topic_name": "Verbs in Warehouse Jobs: Action and Process",
+        "cefr_level": "B1",
+        "learning_objective": "By the end of this lesson, learners will be able to identify and correctly use common German verbs related to warehouse operations, understanding their prefixes, typical contexts, and grammatical cases."
+      },
+      "pedagogy": {
+        "hook": {
+          "description": "Imagine a busy day at a large logistics center. What actions are happening all around you? People are moving things, checking lists, packing boxes, and operating machines. Every one of these actions is described by a verb. Today, we'll explore the German verbs essential for understanding and working in a warehouse environment.",
+          "content": "Ein Blick in ein modernes Lager:\nTeamleiterin Anna: 'Guten Morgen, Leute! Lasst uns heute die neuen Lieferungen schnell **einlagern** und die Bestellungen für den Versand **kommissionieren**. Herr Müller, bitte **prüfen** Sie die Lieferscheine. Frau Schmidt, könnten Sie bitte die fertig gepackten Paletten **verladen**?'\nLagermitarbeiter Marc: 'Verstanden! Ich **entlade** gerade den LKW und **sortiere** die Waren nach Kategorie.'\nTeamleiterin Anna: 'Sehr gut. Und vergessen Sie nicht, alles im System zu **scannen** und zu **verpacken**, bevor es **versendet** wird. Effizienz ist der Schlüssel!'",
+          "audio_script": "Ein Blick in ein modernes Lager:\nTeamleiterin Anna: 'Guten Morgen, Leute! Lasst uns heute die neuen Lieferungen schnell einlagern und die Bestellungen für den Versand kommissionieren. Herr Müller, bitte prüfen Sie die Lieferscheine. Frau Schmidt, könnten Sie bitte die fertig gepackten Paletten verladen?'\nLagermitarbeiter Marc: 'Verstanden! Ich entlade gerade den LKW und sortiere die Waren nach Kategorie.'\nTeamleiterin Anna: 'Sehr gut. Und vergessen Sie nicht, alles im System zu scannen und zu verpacken, bevor es versendet wird. Effizienz ist der Schlüssel!'"
+        },
+        "inductive_discovery": {
+          "description": "Observe the following sentences, focusing on the highlighted verbs. Pay attention to how the verbs change and what meaning they convey in the context of a warehouse.",
+          "examples": [
+            {
+              "sentence": "Die Mitarbeiter **lagern** die Pakete sorgfältig **ein**.",
+              "translation": "The employees carefully **store** the packages.",
+              "highlight_indices": [15, 23, 39, 41],
+              "morphology": [
+                { "segment": "ein", "gloss": "in", "type": "prefix" },
+                { "segment": "lagern", "gloss": "to store", "type": "root" }
+              ]
+            }
+          ]
+        },
+        "deductive_explanation": {
+          "morphology": {
+            "description": "Many verbs related to warehouse jobs involve prefixes that modify their meaning, often indicating direction (in, out, off) or completion of an action. These can be separable or inseparable. Separable prefixes (like 'ein-', 'aus-', 'auf-') detach from the verb in present tense and simple past, moving to the end of the clause. Inseparable prefixes (like 'ver-', 'ent-', 'be-', 'zer-') always remain attached to the verb. Verbs without prefixes are often direct borrowings (e.g., 'scannen', 'kommissionieren'). Understanding these prefixes is crucial for grasping the precise action in a logistical context.",
+            "formula": "Separable Prefix Verb: Subjekt + Verb (stem) + Objekt + Separable Prefix\nExample: 'Wir laden die Waren **aus**.'\n\nInseparable Prefix Verb: Subjekt + Inseparable Prefix + Verb (stem) + Objekt\nExample: 'Wir **verladen** die Waren.'",
+            "exceptions": [
+              "Some verbs can have both separable and inseparable prefixes, leading to different meanings (e.g., 'übersetzen' - to translate (inseparable) vs. 'übersetzen' - to ferry across (separable)). For warehouse verbs, this is less common but good to be aware of.",
+              "Verbs ending in '-ieren' (e.g., 'kommissionieren', 'transportieren') are typically of foreign origin and do not take a 'ge-' prefix in the Partizip II (e.g., 'kommissioniert', not 'gekommissioniert')."
+            ]
+          },
+          "pragmatics": {
+            "description": "These verbs are commonly used in a professional, often formal, context within logistics, supply chain management, and general labor. They are typically found in work instructions, reports, and professional communication. The choice between a separable and inseparable verb, even if both exist (e.g., 'laden' vs. 'verladen' vs. 'einladen'), often dictates the precise nuance of the action and its completion or direction.",
+            "usage_notes": "When communicating instructions, the imperative mood is frequently used (e.g., 'Lagern Sie ein!', 'Verpacken Sie!'). In reports, passive voice (e.g., 'Die Waren werden eingelagert.') is also very common to emphasize the action rather than the actor. Many of these verbs require an accusative object, specifying what is being acted upon (e.g., 'Wir verladen die Paletten' - 'Paletten' is accusative)."
+          }
+        },
+        "contrastive_analysis": {
+          "description": "German prefixes can be tricky for English speakers, as English often uses prepositions or different verbs to convey similar meanings. Misunderstanding these prefixes can lead to incorrect verb usage and confusion about the direction or completion of an action. Also, distinguishing between similar-sounding verbs is crucial.",
+          "common_pitfalls": [
+            {
+              "incorrect": "Wir laden die Pakete.",
+              "correct": "Wir **verladen** die Pakete. / Wir **laden** die Pakete **auf**.",
+              "explanation": "Simply 'laden' (to load) without a prefix is often incomplete in meaning in a warehouse context. 'Verladen' implies loading for transport (often onto a vehicle), while 'aufladen' means to load something onto something specific. The simple 'laden' could mean 'to invite' in other contexts."
+            }
+          ]
+        },
+        "morphology_focus": {
+          "description": "Let's examine the structure of some key verbs, paying close attention to their prefixes and how they contribute to the overall meaning. This will help you understand how new verbs can be formed and what their implications are.",
+          "examples": [
+            {
+              "word": "einlagern",
+              "translation": "to store (in)",
+              "morphology": [
+                { "segment": "ein", "gloss": "in, into", "type": "prefix" },
+                { "segment": "lagern", "gloss": "to store, to lie", "type": "root" }
+              ]
+            }
+          ]
+        }
+      },
+      "practice": {
+        "scaffolded_exercises": [
+          {
+            "type": "multiple_choice",
+            "question": "Welches Verb passt am besten, wenn man Waren aus dem Lager holt?",
+            "options": ["einlagern", "verladen", "auslagern", "entladen"],
+            "correct_answer": "auslagern",
+            "hint": "Think about the direction: 'out' of the warehouse."
+          }
+        ]
+      }
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "einlagern",
+      "translation": "to store (in)",
+      "exampleSentence": "Wir müssen die neuen Produkte schnell einlagern.",
+      "grammarTip": "Separable verb. The prefix 'ein-' moves to the end in present tense: 'Ich lagere die Produkte ein.'",
+      "morphology": [
+        { "segment": "ein", "gloss": "in", "type": "prefix" },
+        { "segment": "lagern", "gloss": "to store", "type": "root" }
+      ]
+    }
+  ],
+  "flashcards": [
+    { "front": "einlagern", "back": "to store (in)" }
+  ],
+  "exercises": {
+    "fillInBlanks": [
+      { "id": "fib-1", "question": "Die neuen Waren müssen schnell ____ werden.", "answer": "eingelagert" }
+    ],
+    "multipleChoice": [
+      { "id": "mc-1", "question": "Was bedeutet 'auslagern'?", "answer": "To retrieve from storage", "options": ["To store in", "To unload", "To retrieve from storage", "To pack"] }
+    ]
+  }
+}
 `;
 
 interface AIGeneratorProps {
