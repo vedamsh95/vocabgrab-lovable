@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Pilcrow } from 'lucide-react';
+import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Pilcrow, Zap } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
+
+const GROQ_MODELS = [
+    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
+    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
+    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
+];
 
 const SYSTEM_PROMPT_VOCAB = `
 You are a language learning content generator. Output ONLY valid JSON.
@@ -190,7 +196,9 @@ interface Model {
 }
 
 const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
+    const [provider, setProvider] = useState<'gemini' | 'groq'>('gemini');
     const [apiKey, setApiKey] = useState('');
+    const [groqKey, setGroqKey] = useState('');
     const [topic, setTopic] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('German');
     const [difficulty, setDifficulty] = useState('Beginner');
@@ -212,14 +220,19 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     // Model selection state
     const [models, setModels] = useState<Model[]>([]);
     const [selectedModel, setSelectedModel] = useState<string>('');
+    const [selectedGroqModel, setSelectedGroqModel] = useState(GROQ_MODELS[0].id);
     const [isLoadingModels, setIsLoadingModels] = useState(false);
 
     // Load API Key from local storage
     useEffect(() => {
         const storedKey = localStorage.getItem('gemini_api_key');
+        const storedGroqKey = localStorage.getItem('groq_api_key');
         if (storedKey) {
             setApiKey(storedKey);
             fetchModels(storedKey);
+        }
+        if (storedGroqKey) {
+            setGroqKey(storedGroqKey);
         }
     }, []);
 
@@ -269,16 +282,15 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     };
 
     const handleGenerate = async () => {
-        if (!apiKey) {
-            setError("Please enter a valid API Key.");
+        const activeKey = provider === 'gemini' ? apiKey : groqKey;
+        if (!activeKey) {
+            setError(`Please enter a valid ${provider === 'gemini' ? 'Gemini' : 'Groq'} API Key.`);
             return;
         }
         if (!topic) {
             setError("Please enter a topic.");
             return;
         }
-
-        const modelToUse = selectedModel || 'models/gemini-1.5-flash';
 
         setIsLoading(true);
         setError(null);
@@ -298,32 +310,67 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
             }
 
-            const prompt = `
+            const userPrompt = `
             Topic: ${topic}
             Target Language: ${targetLanguage}
             Difficulty: ${difficulty}
             Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : 'Grammar Lesson'}
             Tone: ${tone}
             Scenario Context: ${scenarioType}
-            
-            ${systemPrompt}
             `;
 
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }]
-                })
-            });
+            let text = '';
 
-            if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.error?.message || "Failed to generate content");
+            if (provider === 'gemini') {
+                const modelToUse = selectedModel || 'models/gemini-1.5-flash';
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${activeKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: systemPrompt },
+                                { text: userPrompt }
+                            ]
+                        }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || "Failed to generate content");
+                }
+
+                const data = await response.json();
+                text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            } else {
+                // Groq API
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${activeKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: userPrompt }
+                        ],
+                        model: selectedGroqModel,
+                        response_format: { type: "json_object" }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || "Groq API Error");
+                }
+
+                const data = await response.json();
+                text = data.choices?.[0]?.message?.content;
             }
-
-            const data = await response.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
             if (!text) throw new Error("No content generated");
 
@@ -448,22 +495,52 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             {/* API Key Section */}
             <div className="glass-panel p-4 rounded-xl border border-white/10 flex flex-col gap-4">
+                {/* Provider Toggle */}
+                <div className="flex bg-white/5 p-1 rounded-lg border border-white/10 self-start">
+                    <button
+                        onClick={() => setProvider('gemini')}
+                        className={clsx(
+                            "px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                            provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <Cpu size={14} /> Gemini
+                    </button>
+                    <button
+                        onClick={() => setProvider('groq')}
+                        className={clsx(
+                            "px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                            provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <Zap size={14} /> Groq
+                    </button>
+                </div>
+
                 <div className="flex items-center gap-4">
-                    <div className="p-2 bg-emerald-500/20 rounded-lg text-emerald-400">
+                    <div className={clsx("p-2 rounded-lg", provider === 'gemini' ? "bg-emerald-500/20 text-emerald-400" : "bg-orange-500/20 text-orange-400")}>
                         <Key size={20} />
                     </div>
                     <div className="flex-1">
-                        <label className="text-xs text-slate-400 block mb-1">Gemini API Key</label>
+                        <label className="text-xs text-slate-400 block mb-1">
+                            {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
+                        </label>
                         <input
                             type="password"
-                            value={apiKey}
-                            onChange={handleKeyChange}
-                            onBlur={handleKeyBlur}
-                            placeholder="Paste your Google Gemini API Key here"
+                            value={provider === 'gemini' ? apiKey : groqKey}
+                            onChange={(e) => {
+                                if (provider === 'gemini') setApiKey(e.target.value);
+                                else setGroqKey(e.target.value);
+                            }}
+                            onBlur={() => {
+                                handleSaveKey();
+                                if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
+                            }}
+                            placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
                             className="w-full bg-transparent border-none p-0 text-white focus:ring-0 placeholder:text-slate-600 font-mono text-sm"
                         />
                     </div>
-                    {!apiKey && (
+                    {provider === 'gemini' && !apiKey && (
                         <a
                             href="https://aistudio.google.com/app/apikey"
                             target="_blank"
@@ -473,42 +550,66 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             Get API Key
                         </a>
                     )}
+                    {provider === 'groq' && !groqKey && (
+                        <a
+                            href="https://console.groq.com/keys"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg text-xs font-medium transition-colors border border-orange-500/30 whitespace-nowrap"
+                        >
+                            Get Groq Key
+                        </a>
+                    )}
                 </div>
 
-                {apiKey && (
+                {(provider === 'gemini' ? apiKey : groqKey) && (
                     <div className="flex items-center gap-4 pt-4 border-t border-white/5">
                         <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
-                            <Cpu size={20} />
+                            {provider === 'gemini' ? <Cpu size={20} /> : <Zap size={20} />}
                         </div>
                         <div className="flex-1">
                             <label className="text-xs text-slate-400 block mb-1">AI Model</label>
-                            {isLoadingModels ? (
-                                <div className="flex items-center gap-2 text-xs text-slate-500">
-                                    <Loader2 size={12} className="animate-spin" />
-                                    Fetching available models...
-                                </div>
-                            ) : models.length > 0 ? (
+                            {provider === 'gemini' ? (
+                                isLoadingModels ? (
+                                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                                        <Loader2 size={12} className="animate-spin" />
+                                        Fetching available models...
+                                    </div>
+                                ) : models.length > 0 ? (
+                                    <select
+                                        value={selectedModel}
+                                        onChange={(e) => setSelectedModel(e.target.value)}
+                                        className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
+                                    >
+                                        {models.map(m => (
+                                            <option key={m.name} value={m.name} className="bg-[#0a0c14]">
+                                                {m.displayName || m.name.replace('models/', '')}
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
+                                        <button
+                                            onClick={() => fetchModels(apiKey)}
+                                            className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                                        >
+                                            <RefreshCw size={10} /> Check Models
+                                        </button>
+                                    </div>
+                                )
+                            ) : (
                                 <select
-                                    value={selectedModel}
-                                    onChange={(e) => setSelectedModel(e.target.value)}
+                                    value={selectedGroqModel}
+                                    onChange={(e) => setSelectedGroqModel(e.target.value)}
                                     className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
                                 >
-                                    {models.map(m => (
-                                        <option key={m.name} value={m.name} className="bg-[#0a0c14]">
-                                            {m.displayName || m.name.replace('models/', '')}
+                                    {GROQ_MODELS.map(m => (
+                                        <option key={m.id} value={m.id} className="bg-[#0a0c14]">
+                                            {m.name}
                                         </option>
                                     ))}
                                 </select>
-                            ) : (
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
-                                    <button
-                                        onClick={() => fetchModels(apiKey)}
-                                        className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
-                                    >
-                                        <RefreshCw size={10} /> Check Models
-                                    </button>
-                                </div>
                             )}
                         </div>
                     </div>
