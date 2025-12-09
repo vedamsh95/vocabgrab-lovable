@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Sparkles, BookOpen, MessageSquare, Languages, Loader2, AlertCircle, Check, RefreshCw, Save, ChevronDown, ChevronUp, Cpu, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
 
-
 interface AIGeneratorProps {
     onGenerate: (data: any) => void;
     onClose: () => void;
@@ -13,6 +12,182 @@ const GROQ_MODELS = [
     { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
     { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
 ];
+
+// Prompts copied from JsonImporter to ensure consistency
+const SYSTEM_PROMPT_VOCAB = `
+You are a language learning content generator. Output ONLY valid JSON.
+Schema:
+{
+  "title": "Topic Name",
+  "targetLanguage": "German",
+  "vocabulary": [
+    { 
+      "word": "Apfel", 
+      "translation": "Apple", 
+      "exampleSentence": "Ich esse einen Apfel.", 
+      "grammarTip": "Masculine noun (der Apfel)",
+      "morphology": [
+        { "segment": "Apfel", "gloss": "apple", "type": "root" }
+      ]
+    }
+  ],
+  "flashcards": [
+    { "front": "Apfel", "back": "Apple" }
+  ],
+  "exercises": {
+    "fillInBlanks": [
+        { "id": "unique_id_1", "question": "Ich esse einen ___.", "answer": "Apfel" }
+    ],
+    "multipleChoice": [
+        { "id": "unique_id_2", "question": "What is 'Apple'?", "answer": "Apfel", "options": ["Apfel", "Birne", "Banane"] }
+    ]
+  }
+}
+Generate 10-15 vocab items, flashcards, and mixed exercises.
+`;
+
+const SYSTEM_PROMPT_READING = `
+You are a language learning content generator. Output ONLY valid JSON.
+Schema:
+{
+  "title": "Story Title",
+  "targetLanguage": "German",
+  "readingSections": [
+    {
+      "id": "unique_section_id",
+      "title": "Chapter 1",
+      "targetLanguage": "German", // Optional, inherits from set
+      "mode": "Story", // or "Conversation"
+      "content": [
+        {
+          "id": "sent_1",
+          "speaker": "Narrator", // Optional for Story, Required for Conversation
+          "sentence": "Der alte Mann saß auf der Bank.",
+          "translation": "The old man sat on the bench.",
+          "formationNote": "Verb 'saß' is in Präteritum (past tense). Do not just define words. Explain the structure. (Example: 'Notice that the adjective comes after the noun here, which is common in this language.') If it is a dialogue, explain the social tone (e.g., 'This is a formal way to ask, appropriate for a waiter.').",
+          "smartLesson": {
+            "construction": "clause: Subject (Der alte Mann) + Verb (saß) + Place (auf der Bank). This is the most important part. Explain the grammar lesson about this construction for example why verb is before adjective. Do not be generic. Bad Construction Note: 'This is a verb.' Good Construction Note: 'Notice that the verb 'kaufe' is at the start because this is a Yes/No question'",
+            "constructionNote": "explain the above construction grammar tips in words",
+            "situation": "Narrative past tense, used in written stories. Bad Situation Note: 'Used in German.' Good Situation Note: 'This phrase is very polite. Use it with strangers or bosses, but never with close friends.'"
+          },
+          "grammarTags": ["Präteritum", "Dative Preposition"],
+          "grammarAnalysis": [
+             { "segment": "Der alte Mann", "color": "blue", "label": "Subject" },
+             { "segment": "saß", "color": "red", "label": "Verb" },
+             { "segment": "auf der Bank", "color": "green", "label": "Place" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+Generate a short story or conversation with 8-12 sentences.
+For "Story" mode, ensure sentences flow naturally like a book paragraph.
+For "Conversation" mode, include "speaker" names.
+Color Rules for grammarAnalysis:
+"blue": Subject / Actor
+"red": Verb / Action
+"green": Object / Receiver / Place / Time
+"yellow": Adjectives, Adverbs, Connectors
+"gray": Other
+`;
+
+const SYSTEM_PROMPT_GRAMMAR = `
+You are an expert Applied Linguist and Curriculum Designer specializing in Second Language Acquisition (SLA).
+Your goal is to generate a high-quality, modern grammar lesson structured in strict JSON format using the PPP Method (Presentation, Practice, Production).
+
+Pedagogical Guidelines:
+1. Context First: Always start with a functional "Hook" (a situation where the grammar is strictly necessary).
+2. Inductive Approach: Prioritize showing examples before explaining the rule.
+3. Contrastive Analysis: Explicitly highlight "false friends" or common errors learners make with this specific topic.
+4. Tone: Encouraging, clear, and culturally relevant to the target language.
+5. Linguistic Precision: Use Universal Dependencies for structure and Leipzig Glossing Rules for morphology (split roots/suffixes).
+
+Output ONLY valid JSON.
+Schema:
+{
+  "title": "Topic Name",
+  "targetLanguage": "German",
+  "difficulty": "B1",
+  "grammarLessons": [
+    {
+      "lesson_meta": {
+        "topic_id": "unique_id",
+        "target_language": "German",
+        "topic_name": "Topic Name",
+        "cefr_level": "B1",
+        "learning_objective": "By the end of this lesson..."
+      },
+      "pedagogy": {
+        "hook": {
+          "description": "Short scenario...",
+          "content": "Dialogue or story...",
+          "audio_script": "Optional script..."
+        },
+        "inductive_discovery": {
+          "description": "Examples...",
+          "examples": [
+            { 
+              "sentence": "...", 
+              "translation": "...", 
+              "highlight_indices": [0, 5],
+              "morphology": [
+                { "segment": "...", "gloss": "...", "type": "root" },
+                { "segment": "...", "gloss": "...", "type": "suffix" }
+              ]
+            }
+          ]
+        },
+        "deductive_explanation": {
+          "morphology": { "description": "...", "formula": "...", "exceptions": ["..."] },
+          "pragmatics": { "description": "...", "usage_notes": "..." }
+        },
+        "contrastive_analysis": {
+          "description": "Common mistakes...",
+          "common_pitfalls": [
+            { "incorrect": "...", "correct": "...", "explanation": "..." }
+          ]
+        }
+      },
+      "practice": {
+        "scaffolded_exercises": [
+          { "type": "multiple_choice", "question": "...", "options": ["..."], "correct_answer": "...", "hint": "..." }
+        ]
+      }
+    }
+  ],
+  "vocabulary": [
+    { "word": "...", "translation": "...", "exampleSentence": "...", "grammarTip": "..." }
+  ],
+  "flashcards": [
+    { "front": "...", "back": "..." }
+  ],
+  "readingSections": [
+    {
+      "id": "reading_1",
+      "title": "Short Story",
+      "targetLanguage": "German",
+      "mode": "Story",
+      "content": [
+        {
+          "id": "sent_1",
+          "speaker": "Narrator",
+          "sentence": "...",
+          "translation": "...",
+          "formationNote": "...",
+          "smartLesson": { "construction": "...", "situation": "..." },
+          "grammarTags": ["..."]
+        }
+      ]
+    }
+  ],
+  "exercises": {
+    "fillInBlanks": [ { "id": "...", "question": "...", "answer": "..." } ],
+    "multipleChoice": [ { "id": "...", "question": "...", "answer": "...", "options": ["..."] } ]
+  }
+}
+Generate a complete lesson with 5 vocab items, 5 flashcards, 1 short story (5-8 sentences), and 5 exercises of each type.
+`;
 
 const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
     const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
@@ -29,6 +204,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
     const [groqKey, setGroqKey] = useState(''); // Groq Key
     const [selectedGroqModel, setSelectedGroqModel] = useState(GROQ_MODELS[0].id);
 
+    // Dynamic Gemini Models
+    const [geminiModels, setGeminiModels] = useState<any[]>([]);
+    const [selectedGeminiModel, setSelectedGeminiModel] = useState('');
+    const [isLoadingModels, setIsLoadingModels] = useState(false);
+
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedJson, setGeneratedJson] = useState<string | null>(null);
@@ -40,6 +220,39 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
         if (storedGemini) setApiKey(storedGemini);
         if (storedGroq) setGroqKey(storedGroq);
     }, []);
+
+    // Fetch Gemini Models
+    useEffect(() => {
+        if (provider === 'gemini' && apiKey) {
+            fetchGeminiModels(apiKey);
+        }
+    }, [provider, apiKey]);
+
+    const fetchGeminiModels = async (key: string) => {
+        setIsLoadingModels(true);
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const available = data.models?.filter((m: any) =>
+                m.supportedGenerationMethods?.includes('generateContent')
+            ) || [];
+            setGeminiModels(available);
+
+            // Auto-select best model
+            const preferred = available.find((m: any) => m.name.includes('gemini-2.0-flash')) ||
+                available.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
+                available.find((m: any) => m.name.includes('gemini-1.5-flash'));
+
+            if (preferred) setSelectedGeminiModel(preferred.name);
+            else if (available.length > 0) setSelectedGeminiModel(available[0].name);
+
+        } catch (e) {
+            console.error("Failed to fetch models", e);
+        } finally {
+            setIsLoadingModels(false);
+        }
+    };
 
     const handleKeyChange = (val: string) => {
         if (provider === 'gemini') {
@@ -64,40 +277,34 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
         setGeneratedJson(null);
 
         try {
-            let prompt = '';
+            let systemPrompt = '';
+            let userPrompt = '';
 
             if (mode === 'vocab') {
-                prompt = `Generate a vocabulary list for ${targetLanguage} learners.
-                Topic: ${topic}
-                Level: ${difficulty}
-                Count: ${count} words.
-                Format: JSON object with a "vocabulary" array containing objects: { "term": "word", "definition": "english definition", "example": "sentence in target language" }.
-                Also include a "title" field for the set.
-                Ensure strictly valid JSON output.`;
+                systemPrompt = SYSTEM_PROMPT_VOCAB;
+                userPrompt = `Topic: ${topic}\nTarget Language: ${targetLanguage}\nLevel: ${difficulty}\nCount: ${count} words`;
             } else if (mode === 'reading') {
-                prompt = `Generate a reading passage in ${targetLanguage}.
-                Topic: ${topic}
-                Level: ${difficulty}
-                Scenario: ${scenarioType}
-                Format: JSON object with fields: "title", "content" (the story text), and "questions" (array of objects with "question", "options" (array), "answer").
-                Ensure strictly valid JSON output.`;
+                systemPrompt = SYSTEM_PROMPT_READING;
+                userPrompt = `Topic: ${topic}\nTarget Language: ${targetLanguage}\nLevel: ${difficulty}\nScenario: ${scenarioType}`;
             } else {
-                prompt = `Generate a grammar lesson for ${targetLanguage}.
-                Topic: ${topic}
-                Level: ${difficulty}
-                Include ${grammarExamples} examples.
-                Format: JSON object with fields: "title", "explanation", "examples" (array of strings), and "quiz" (array of objects with "question", "options", "answer").
-                Ensure strictly valid JSON output.`;
+                systemPrompt = SYSTEM_PROMPT_GRAMMAR;
+                userPrompt = `Topic: ${topic}\nTarget Language: ${targetLanguage}\nLevel: ${difficulty}\nExamples: ${grammarExamples}`;
             }
 
             let resultText = '';
 
             if (provider === 'gemini') {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${activeKey}`, {
+                const modelToUse = selectedGeminiModel || 'models/gemini-1.5-flash';
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${activeKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }],
+                        contents: [{
+                            parts: [
+                                { text: systemPrompt },
+                                { text: userPrompt }
+                            ]
+                        }],
                         generationConfig: { responseMimeType: "application/json" }
                     })
                 });
@@ -117,8 +324,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                     },
                     body: JSON.stringify({
                         messages: [
-                            { role: 'system', content: "You are a helpful language teacher. Output strictly valid JSON." },
-                            { role: 'user', content: prompt }
+                            { role: 'system', content: systemPrompt },
+                            { role: 'user', content: userPrompt }
                         ],
                         model: selectedGroqModel,
                         response_format: { type: "json_object" }
@@ -154,34 +361,34 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
         if (generatedJson) {
             try {
                 const parsed = JSON.parse(generatedJson);
-                // Adapt the parsed data to the expected format for onGenerate
-                // The previous AIGenerator likely passed raw data or a specific structure.
-                // Based on JsonImporter usage, it expects { type, data, topic, language }
 
-                // We need to map the "old" style generation to the "new" handler in JsonImporter
-                // OR, since we reverted, we might need to check what JsonImporter expects.
-                // Checking JsonImporter (which we just edited), it expects: { type, data, topic, language }
+                let dataToPass = parsed;
 
-                // Let's construct that:
+                if (mode === 'vocab') {
+                    // JsonImporter expects array of items for 'vocabulary' type
+                    dataToPass = (parsed.vocabulary || []).map((item: any) => ({
+                        term: item.word,
+                        definition: item.translation,
+                        example: item.exampleSentence
+                    }));
+                } else if (mode === 'reading') {
+                    // For reading, we'll just take the first sentence of the first section as 'content' 
+                    // because that's all the importer supports currently.
+                    const firstSection = parsed.readingSections?.[0];
+                    const firstSentence = firstSection?.content?.[0]?.sentence || '';
+                    dataToPass = {
+                        title: parsed.title,
+                        content: firstSentence
+                    };
+                } else {
+                    // Grammar
+                    // Importer expects array of questions for multiple choice
+                    dataToPass = parsed.exercises?.multipleChoice || [];
+                }
+
                 onGenerate({
                     type: mode,
-
-                    // Let's look at JsonImporter.handleAIGenerated again.
-                    // It expects:
-                    // vocab: data is array of {term, definition, example}
-                    // reading: data is {title, content}
-                    // grammar: data is array of questions?
-
-                    // My prompt above generates:
-                    // Vocab: { vocabulary: [...] }
-                    // Reading: { title, content, questions }
-                    // Grammar: { title, explanation, quiz }
-
-                    // So I should pass the relevant part:
-                    data: mode === 'vocab' ? parsed.vocabulary :
-                        mode === 'reading' ? parsed :
-                            parsed.quiz, // For grammar, JsonImporter expects array of questions for 'grammar' type?
-
+                    data: dataToPass,
                     topic: parsed.title || topic,
                     language: targetLanguage
                 });
@@ -260,6 +467,31 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onGenerate, onClose }) => {
                                             <option key={m.id} value={m.id} className="bg-slate-900">{m.name}</option>
                                         ))}
                                     </select>
+                                </div>
+                            )}
+
+                            {provider === 'gemini' && (
+                                <div>
+                                    <label className="text-xs text-slate-500 block mb-1">Model</label>
+                                    {isLoadingModels ? (
+                                        <div className="text-xs text-slate-500 animate-pulse py-2">Loading models...</div>
+                                    ) : (
+                                        <select
+                                            value={selectedGeminiModel}
+                                            onChange={(e) => setSelectedGeminiModel(e.target.value)}
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                        >
+                                            {geminiModels.length > 0 ? (
+                                                geminiModels.map(m => (
+                                                    <option key={m.name} value={m.name} className="bg-slate-900">
+                                                        {m.displayName || m.name.split('/').pop()}
+                                                    </option>
+                                                ))
+                                            ) : (
+                                                <option value="" className="bg-slate-900">Default (Gemini 1.5 Flash)</option>
+                                            )}
+                                        </select>
+                                    )}
                                 </div>
                             )}
                         </div>
