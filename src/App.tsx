@@ -12,6 +12,7 @@ import Library from './components/Library/Library';
 import ReadingPage from './components/Reading/ReadingPage';
 import GrammarLessonView from './components/Grammar/GrammarLessonView';
 import GuidePage from './components/Guide/GuidePage';
+import SessionManager from './components/Sessions/SessionManager';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
@@ -39,6 +40,7 @@ function App() {
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/roleplay" element={<RoleplayArena />} />
           <Route path="/prosody" element={<ProsodyLab />} />
+          <Route path="/sessions" element={<SessionManager />} />
         </Routes>
       </AppLayout>
     </Router>
