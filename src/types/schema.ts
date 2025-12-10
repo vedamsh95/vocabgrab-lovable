@@ -139,9 +139,25 @@ export interface StudySet {
     exercises: {
         fillInBlanks: FillInBlankExercise[];
         multipleChoice: MultipleChoiceExercise[];
+        scrambledSentences?: {
+            id: string;
+            sentence: string;
+            translation: string;
+            chunks: string[];
+        }[];
     };
     readingSections?: ReadingContent[];
     grammarLessons?: GrammarLesson[];
+    generatedContent?: {
+        text: string;
+        title: string;
+        translation?: string;
+    };
+    roleplayScenario?: {
+        role: string;
+        objective: string;
+        starterMessage: string;
+    };
     createdAt: string;
     lastUsed?: string;
 }
@@ -153,47 +169,3 @@ export interface AppState {
 
 export type SessionPhase = 'generation' | 'decoding' | 'scaffolding' | 'phonology' | 'transfer' | 'completed';
 
-export interface Session {
-    id: string;
-    topic: string;
-    targetLanguage: string;
-    level: string;
-    createdAt: string;
-
-    // Phase 1: Contextual Generation
-    generatedContent: {
-        text: string;
-        title: string;
-        translation?: string;
-    };
-
-    // Phase 2: Inductive Decoding (Reading)
-    // Uses 'content' above. Progress tracked by 'wordsClicked'.
-
-    // Phase 3: Syntactic Scaffolding (Practice)
-    vocabulary: VocabItem[];
-    exercises: {
-        fillInBlanks: FillInBlankExercise[];
-        scrambledSentences: {
-            id: string;
-            sentence: string;
-            translation: string;
-            chunks: string[];
-        }[];
-    };
-
-    // Phase 4: Phonological Enforcement (Prosody)
-    // Uses 'vocabulary' above.
-
-    // Phase 5: Communicative Transfer (Roleplay)
-    roleplayScenario: {
-        role: string;
-        objective: string;
-        starterMessage: string;
-    };
-
-    // State
-    currentPhase: SessionPhase;
-    progress: number; // 0-100
-    completedPhases: SessionPhase[];
-}

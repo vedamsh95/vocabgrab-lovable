@@ -20,15 +20,14 @@ const GROQ_MODELS = [
     { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
 ];
 
-import type { Session } from '../../types/schema';
+import type { StudySet } from '../../types/schema';
 
 interface RoleplayArenaProps {
     sessionMode?: boolean;
-    sessionData?: Session;
-    onComplete?: () => void;
+    sessionData?: StudySet;
 }
 
-const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData, onComplete }) => {
+const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData }) => {
     // State
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
@@ -115,10 +114,11 @@ const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData,
 
     const sessionScenario = sessionMode && sessionData ? {
         id: 'session',
-        name: sessionData.topic,
+        name: sessionData.roleplayScenario?.role || sessionData.title,
         icon: Sparkles,
         defaultRegister: 50,
-        description: `Practice: ${sessionData.topic}`
+        description: sessionData.roleplayScenario?.objective || `Practice: ${sessionData.title}`,
+        starterMessage: sessionData.roleplayScenario?.starterMessage
     } : null;
 
     const activeScenario = sessionScenario || SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
@@ -423,15 +423,6 @@ const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData,
                         >
                             <RefreshCw size={18} />
                         </button>
-                        {sessionMode && onComplete && (
-                            <button
-                                onClick={onComplete}
-                                className="p-2 bg-emerald-500 hover:bg-emerald-400 text-white rounded-lg transition-colors flex items-center gap-2"
-                                title="Finish Session"
-                            >
-                                <CheckCircle size={18} />
-                            </button>
-                        )}
                     </div>
 
                     {/* Voice Mode Toggle */}

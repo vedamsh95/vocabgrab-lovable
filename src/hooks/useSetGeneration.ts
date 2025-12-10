@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Session } from '../types/schema';
+import type { StudySet } from '../types/schema';
 import { v4 as uuidv4 } from 'uuid';
 
 interface GenerationState {
@@ -9,11 +9,11 @@ interface GenerationState {
     error: string | null;
 }
 
-interface UseSessionGenerationReturn extends GenerationState {
-    generateSession: (topic: string, level: string, apiKey: string, targetLanguage?: string) => Promise<Session | null>;
+interface UseSetGenerationReturn extends GenerationState {
+    generateSet: (topic: string, level: string, apiKey: string, targetLanguage?: string) => Promise<StudySet | null>;
 }
 
-export const useSessionGeneration = (): UseSessionGenerationReturn => {
+export const useSetGeneration = (): UseSetGenerationReturn => {
     const [state, setState] = useState<GenerationState>({
         isGenerating: false,
         stage: 'idle',
@@ -21,7 +21,7 @@ export const useSessionGeneration = (): UseSessionGenerationReturn => {
         error: null
     });
 
-    const generateSession = async (topic: string, level: string, apiKey: string, targetLanguage: string = 'German'): Promise<Session | null> => {
+    const generateSet = async (topic: string, level: string, apiKey: string, targetLanguage: string = 'German'): Promise<StudySet | null> => {
         setState({ isGenerating: true, stage: 'text', progress: 10, error: null });
 
         try {
@@ -82,27 +82,29 @@ export const useSessionGeneration = (): UseSessionGenerationReturn => {
             setState({ isGenerating: true, stage: 'complete', progress: 100, error: null });
 
             // --- Stage 3: Aggregation ---
-            const newSession: Session = {
+            const newSet: StudySet = {
                 id: uuidv4(),
-                topic,
+                title: vocabData.title || topic,
                 targetLanguage,
-                level,
+                difficulty: level,
                 createdAt: new Date().toISOString(),
-                currentPhase: 'decoding',
-                progress: 0,
-                completedPhases: [],
-
-                generatedContent: {
-                    title: vocabData.title || topic,
-                    text: generatedText,
-                    translation: vocabData.translation
-                },
+                lastUsed: new Date().toISOString(),
 
                 vocabulary: vocabData.vocabulary || [],
 
                 exercises: {
                     fillInBlanks: exercisesData.fillInBlanks || [],
+                    multipleChoice: [], // Explicitly empty as per current generation logic
                     scrambledSentences: exercisesData.scrambledSentences || []
+                },
+
+                flashcards: [], // Default empty
+
+                // New Fields
+                generatedContent: {
+                    title: vocabData.title || topic,
+                    text: generatedText,
+                    translation: vocabData.translation
                 },
 
                 roleplayScenario: {
@@ -112,10 +114,10 @@ export const useSessionGeneration = (): UseSessionGenerationReturn => {
                 }
             };
 
-            return newSession;
+            return newSet;
 
         } catch (err) {
-            console.error("Session Generation Error:", err);
+            console.error("Set Generation Error:", err);
             setState(prev => ({ ...prev, isGenerating: false, stage: 'error', error: (err as Error).message }));
             return null;
         } finally {
@@ -126,7 +128,7 @@ export const useSessionGeneration = (): UseSessionGenerationReturn => {
     };
 
     return {
-        generateSession,
+        generateSet,
         ...state
     };
 };

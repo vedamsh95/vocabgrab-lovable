@@ -11,7 +11,7 @@ const QuickActionsCarousel: React.FC = () => {
 
     // All available actions
     const allActions = [
-        { id: 'ai', icon: <Sparkles size={24} className="text-purple-400" />, label: 'AI Gen', bg: 'bg-purple-500/10 hover:bg-purple-500/20 border-purple-500/20', action: () => navigate('/import?mode=ai') },
+        { id: 'ai', icon: <Sparkles size={24} className="text-purple-400" />, label: 'Create Set', bg: 'bg-purple-500/10 hover:bg-purple-500/20 border-purple-500/20', action: () => navigate('/create-set') },
         { id: 'import', icon: <Upload size={24} className="text-emerald-400" />, label: 'Import Set', bg: 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/20', action: () => navigate('/import?mode=json') },
         { id: 'vocab', icon: <BookOpen size={24} className="text-blue-400" />, label: 'Vocab', bg: 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/20', action: () => navigate('/vocab') },
         { id: 'practice', icon: <Zap size={24} className="text-yellow-400" />, label: 'Practice', bg: 'bg-yellow-500/10 hover:bg-yellow-500/20 border-yellow-500/20', action: () => navigate('/practice') },

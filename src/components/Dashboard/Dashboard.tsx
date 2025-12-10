@@ -1,12 +1,3 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { Sparkles, Activity } from 'lucide-react';
-import { getAllSets, getActiveSet } from '../../lib/storage';
-import type { StudySet } from '../../types/schema';
-import Logo from '../Common/Logo';
-import HelpButton from '../Common/HelpButton';
-
 // Components
 import StatsSlider from './StatsSlider';
 import QuickActionsCarousel from './QuickActionsCarousel';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type, X, PanelRightClose, PanelRightOpen, Globe, AlertCircle, Mic2, CheckCircle } from 'lucide-react';
+import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type, X, PanelRightClose, PanelRightOpen, Globe, AlertCircle, Mic2 } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
@@ -25,7 +25,7 @@ const calculateSimilarity = (str1: string, str2: string): number => {
     return Math.round(overlap);
 };
 
-import type { Session } from '../../types/schema';
+import type { StudySet } from '../../types/schema';
 
 interface ProsodyLabProps {
     initialSentence?: string;
@@ -33,7 +33,7 @@ interface ProsodyLabProps {
     onClose?: () => void;
     initialPlaylist?: string[]; // For Story Mode
     sessionMode?: boolean;
-    sessionData?: Session;
+    sessionData?: StudySet;
     onComplete?: () => void;
 }
 
@@ -59,8 +59,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     onClose,
     initialPlaylist = [],
     sessionMode,
-    sessionData,
-    onComplete
+    sessionData
 }) => {
     // Determine initial playlist from session data if available
     const sessionPlaylist = sessionMode && sessionData?.vocabulary
@@ -395,15 +394,6 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                         {onClose && (
                             <button onClick={onClose} className="text-slate-400 hover:text-white">
                                 <X size={24} />
-                            </button>
-                        )}
-                        {sessionMode && onComplete && (
-                            <button
-                                onClick={onComplete}
-                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full font-bold text-sm transition-colors flex items-center gap-2"
-                            >
-                                <CheckCircle size={16} />
-                                Next Phase
                             </button>
                         )}
                     </div>

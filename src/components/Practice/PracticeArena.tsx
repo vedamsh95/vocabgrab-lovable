@@ -15,13 +15,13 @@ import SpeedMatchGame from './SpeedMatchGame';
 import SentenceBuilderGame from './SentenceBuilderGame';
 import { TranslationClient } from '../../lib/translationClient';
 
-import type { Session } from '../../types/schema';
+import type { StudySet } from '../../types/schema';
 
 type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder';
 
 interface PracticeArenaProps {
     sessionMode?: boolean;
-    sessionData?: Session;
+    sessionData?: StudySet;
     onComplete?: () => void;
 }
 
@@ -30,7 +30,7 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
 
     // Use session data if in session mode, otherwise use active set
     const data = sessionMode && sessionData ? {
-        title: sessionData.topic,
+        title: sessionData.title,
         vocabulary: sessionData.vocabulary,
         exercises: sessionData.exercises
     } : activeSet;
@@ -154,15 +154,6 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
                                     </div>
                                 </div>
                             </div>
-                        )}
-                        {sessionMode && onComplete && (
-                            <button
-                                onClick={onComplete}
-                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full font-bold text-sm transition-colors flex items-center gap-2"
-                            >
-                                <CheckCircle2 size={16} />
-                                Next Phase
-                            </button>
                         )}
                     </div>
                 </div>

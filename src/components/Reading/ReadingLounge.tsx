@@ -14,12 +14,12 @@ import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages'
 import { useTTS } from '../../hooks/useTTS';
 import { tokenizeText } from '../../lib/tokenizer';
 
-import type { Session } from '../../types/schema';
+import type { StudySet } from '../../types/schema';
 
 interface ReadingLoungeProps {
     content?: ReadingContent;
     sessionMode?: boolean;
-    sessionData?: Session;
+    sessionData?: StudySet;
     onComplete?: () => void;
 }
 
@@ -36,7 +36,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, ses
 
             return {
                 id: sessionData.id,
-                title: sessionData.topic,
+                title: sessionData.title,
                 targetLanguage: targetLang,
                 mode: 'Story',
                 content: segments.map((seg, i) => ({
@@ -46,7 +46,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, ses
                     formationNote: 'AI Generated Session',
                     smartLesson: {
                         construction: 'Generated Content',
-                        situation: sessionData.topic
+                        situation: sessionData.title
                     },
                     grammarTags: []
                 })).filter(s => s.sentence.length > 0)
@@ -369,11 +369,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, ses
                         <button
                             onClick={() => {
                                 useProgressStore.getState().addXP(50);
-                                if (onComplete) {
-                                    onComplete();
-                                } else {
-                                    alert("Story Completed! +50 XP");
-                                }
+                                alert("Story Completed! +50 XP");
                             }}
                             className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl font-bold text-white shadow-lg hover:scale-105 transition-transform flex items-center gap-2"
                         >

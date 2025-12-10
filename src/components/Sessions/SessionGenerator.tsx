@@ -1,30 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { Sparkles, Loader, AlertCircle } from 'lucide-react';
-import { useSessionStore } from '../../store/useSessionStore';
-import { useSessionGeneration } from '../../hooks/useSessionGeneration';
+import { useSetGeneration } from '../../hooks/useSetGeneration';
+import { addStudySet } from '../../lib/storage';
 
 const SessionGenerator: React.FC = () => {
-    const { startSession, setGenerating, setError: setStoreError, error: storeError } = useSessionStore();
-    const { generateSession, isGenerating, stage, progress, error: genError } = useSessionGeneration();
+    const navigate = useNavigate();
+    const { generateSet, isGenerating, stage, progress, error: genError } = useSetGeneration();
 
     const [topic, setTopic] = useState('');
     const [level, setLevel] = useState('B1');
     const [apiKey, setApiKey] = useState('');
+    const [storeError, setStoreError] = useState<string | null>(null);
 
     useEffect(() => {
         const key = localStorage.getItem('groq_api_key');
         if (key) setApiKey(key);
     }, []);
 
-    // Sync local generation state with global store
-    useEffect(() => {
-        setGenerating(isGenerating);
-    }, [isGenerating, setGenerating]);
-
     useEffect(() => {
         if (genError) setStoreError(genError);
-    }, [genError, setStoreError]);
+    }, [genError]);
 
     const handleGenerate = async () => {
         if (!topic.trim()) return;
@@ -35,10 +32,12 @@ const SessionGenerator: React.FC = () => {
 
         setStoreError(null);
 
-        const session = await generateSession(topic, level, apiKey);
+        const newSet = await generateSet(topic, level, apiKey);
 
-        if (session) {
-            startSession(session);
+        if (newSet) {
+            addStudySet(newSet); // Adds and sets as active
+            // Navigate to the Guided Mode (Session Manager)
+            navigate('/sessions');
         }
     };
 
@@ -46,8 +45,8 @@ const SessionGenerator: React.FC = () => {
         switch (stage) {
             case 'text': return "Drafting Story...";
             case 'analysis': return "Analyzing Vocabulary & Grammar...";
-            case 'complete': return "Finalizing Session...";
-            default: return "Generating Session...";
+            case 'complete': return "Finalizing Set...";
+            default: return "Generating Study Set...";
         }
     };
 
@@ -62,9 +61,9 @@ const SessionGenerator: React.FC = () => {
                     <div className="w-16 h-16 bg-purple-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
                         <Sparkles size={32} className="text-purple-400" />
                     </div>
-                    <h1 className="text-3xl font-black text-white">New Session</h1>
+                    <h1 className="text-3xl font-black text-white">Create Study Set</h1>
                     <p className="text-slate-400">
-                        Enter a topic, and AI will build a complete 20-minute lesson for you.
+                        Enter a topic, and AI will build a complete lesson with story, vocab, and roleplay.
                     </p>
                 </div>
 
@@ -75,7 +74,7 @@ const SessionGenerator: React.FC = () => {
                             type="text"
                             value={topic}
                             onChange={(e) => setTopic(e.target.value)}
-                            placeholder="e.g., Ordering Coffee, Space Travel, The Beatles"
+                            placeholder="e.g., Ordering Coffee, Space Travel"
                             className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
                             disabled={isGenerating}
                         />
@@ -122,7 +121,7 @@ const SessionGenerator: React.FC = () => {
                     ) : (
                         <>
                             <Sparkles size={20} />
-                            Start Session
+                            Generate Set
                         </>
                     )}
                 </button>
