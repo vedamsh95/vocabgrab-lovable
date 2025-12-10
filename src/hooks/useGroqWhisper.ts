@@ -51,7 +51,7 @@ export const useGroqWhisper = (): UseGroqWhisperReturn => {
             if (provider === 'local') {
                 const client = getAIClient();
                 const audioData = await convertBlobToFloat32(audioBlob);
-                const text = await client.transcribe(audioData);
+                const text = await client.transcribe(audioData, language || 'en');
 
                 // Local whisper (tiny) doesn't return timestamps/words easily in this setup yet, 
                 // but we can fake it or just return text.

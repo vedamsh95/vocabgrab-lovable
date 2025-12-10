@@ -20,7 +20,7 @@ class SpeechWorker {
 }
 
 self.addEventListener('message', async (event) => {
-    const { type, audio } = event.data;
+    const { type, audio, language, task } = event.data;
 
     if (type === 'transcribe') {
         try {
@@ -32,8 +32,8 @@ self.addEventListener('message', async (event) => {
             });
 
             const output = await transcriber(audio, {
-                language: 'german', // Force German for now, or make dynamic
-                task: 'transcribe'
+                language: language || 'english',
+                task: task || 'transcribe'
             });
 
             self.postMessage({

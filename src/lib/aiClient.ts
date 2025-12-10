@@ -35,7 +35,7 @@ export class AIClient {
         }
     }
 
-    public async transcribe(audio: Float32Array): Promise<string> {
+    public async transcribe(audio: Float32Array, language?: string, task?: string): Promise<string> {
         this.initSpeechWorker();
         return new Promise((resolve, reject) => {
             if (!this.speechWorker) return reject("Worker init failed");
@@ -53,7 +53,7 @@ export class AIClient {
             };
 
             this.speechWorker.addEventListener('message', handleMessage);
-            this.speechWorker.postMessage({ type: 'transcribe', audio });
+            this.speechWorker.postMessage({ type: 'transcribe', audio, language, task });
         });
     }
 
