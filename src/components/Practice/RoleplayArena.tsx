@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle } from 'lucide-react';
+import { useAudioRecorder } from '../../hooks/useAudioRecorder';
+import { useGroqWhisper } from '../../hooks/useGroqWhisper';
+import { useTTS } from '../../hooks/useTTS';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
@@ -30,7 +33,14 @@ const RoleplayArena: React.FC = () => {
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
     const [selectedModel, setSelectedModel] = useState('');
+    const [selectedModel, setSelectedModel] = useState('');
     const [isLoadingModels, setIsLoadingModels] = useState(false);
+
+    // Voice State
+    const [autoPlay, setAutoPlay] = useState(false);
+    const { isRecording, startRecording, stopRecording } = useAudioRecorder();
+    const { transcribe, isLoading: isTranscribing } = useGroqWhisper();
+    const { speak, stop: stopTTS, isSpeaking } = useTTS();
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -102,7 +112,45 @@ const RoleplayArena: React.FC = () => {
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages]);
+
+        // Auto-play TTS for AI messages if enabled
+        const lastMsg = messages[messages.length - 1];
+        if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
+            speak(lastMsg.text, targetLanguage === 'English' ? 'en' :
+                targetLanguage === 'Spanish' ? 'es' :
+                    targetLanguage === 'French' ? 'fr' :
+                        targetLanguage === 'German' ? 'de' :
+                            targetLanguage === 'Japanese' ? 'ja' :
+                                targetLanguage === 'Chinese' ? 'zh' : 'en');
+        }
+    }, [messages, autoPlay, isLoading]);
+
+    const handleToggleRecording = async () => {
+        if (isRecording) {
+            const blob = await stopRecording();
+            if (blob && activeKey) {
+                // Transcribe
+                const langCode = targetLanguage === 'English' ? 'en' :
+                    targetLanguage === 'Spanish' ? 'es' :
+                        targetLanguage === 'French' ? 'fr' :
+                            targetLanguage === 'German' ? 'de' :
+                                targetLanguage === 'Japanese' ? 'ja' :
+                                    targetLanguage === 'Chinese' ? 'zh' : 'en';
+
+                const result = await transcribe(blob, activeKey, langCode);
+                if (result.text) {
+                    setInput(result.text);
+                    // Optional: Auto-send if in "Voice Mode" (Conversational feel)
+                    if (autoPlay) {
+                        sendMessage(result.text, activeScenario.name, register, targetLanguage);
+                        setInput('');
+                    }
+                }
+            }
+        } else {
+            await startRecording();
+        }
+    };
 
     const handleSend = () => {
         if (!input.trim() || isLoading) return;
@@ -313,6 +361,21 @@ const RoleplayArena: React.FC = () => {
                     >
                         <RefreshCw size={18} />
                     </button>
+
+                    {/* Voice Mode Toggle */}
+                    <button
+                        onClick={() => {
+                            setAutoPlay(!autoPlay);
+                            if (isSpeaking) stopTTS();
+                        }}
+                        className={clsx(
+                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                            autoPlay ? "bg-emerald-500/20 text-emerald-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                        )}
+                        title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
+                    >
+                        {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
+                    </button>
                 </div>
 
                 {/* Messages */}
@@ -393,8 +456,22 @@ const RoleplayArena: React.FC = () => {
                             onKeyDown={handleKeyDown}
                             placeholder={`Say something in ${targetLanguage}...`}
                             className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
-                            disabled={isLoading}
+                            disabled={isLoading || isRecording}
                         />
+
+                        <button
+                            onClick={handleToggleRecording}
+                            className={clsx(
+                                "p-3 rounded-xl transition-all flex items-center justify-center",
+                                isRecording
+                                    ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/20"
+                                    : "bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                            )}
+                            title={isRecording ? "Stop Recording" : "Speak"}
+                        >
+                            {isRecording ? <StopCircle size={20} /> : <Mic size={20} />}
+                        </button>
+
                         <button
                             onClick={handleSend}
                             disabled={isLoading || !input.trim()}
