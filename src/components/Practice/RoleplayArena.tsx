@@ -37,7 +37,6 @@ const RoleplayArena: React.FC = () => {
 
     // Voice State
     const [autoPlay, setAutoPlay] = useState(false);
-
     const [audioInputDeviceId, setAudioInputDeviceId] = useState('');
     const { isRecording, startRecording, stopRecording, devices: audioInputDevices } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing } = useGroqWhisper();
@@ -117,9 +116,7 @@ const RoleplayArena: React.FC = () => {
         // Auto-play TTS for AI messages if enabled
         const lastMsg = messages[messages.length - 1];
         if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
-            if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
-                speak(lastMsg.text, targetLanguage);
-            }
+            speak(lastMsg.text, targetLanguage);
         }
     }, [messages, autoPlay, isLoading]);
 
@@ -354,234 +351,233 @@ const RoleplayArena: React.FC = () => {
                     </select>
                 </div>
             </div>
-        </div>
 
-            {/* Center: Chat Area */ }
-    <div className="flex-1 flex flex-col glass-panel rounded-3xl border border-white/10 overflow-hidden relative min-w-[350px]">
-        {/* Header */}
-        <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
-            <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                    <activeScenario.icon size={20} />
-                </div>
-                <div>
-                    <h2 className="font-bold text-white">{activeScenario.name}</h2>
-                    <p className="text-xs text-slate-400 flex items-center gap-1">
-                        {provider === 'gemini' ? <Cpu size={10} /> : <Zap size={10} />}
-                        {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
-                    </p>
-                </div>
-            </div>
-            <button
-                onClick={clearChat}
-                className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
-                title="Reset Chat"
-            >
-                <RefreshCw size={18} />
-            </button>
-
-            {/* Voice Mode Toggle */}
-            <button
-                onClick={() => {
-                    setAutoPlay(!autoPlay);
-                    if (isSpeaking) stopTTS();
-                }}
-                className={clsx(
-                    "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                    autoPlay ? "bg-emerald-500/20 text-emerald-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
-                )}
-                title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
-            >
-                {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
-            </button>
-        </div>
-
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            {messages.length === 0 && (
-                <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-50">
-                    <MessageSquare size={48} className="mb-4" />
-                    <p>Start the conversation!</p>
-                </div>
-            )}
-
-            <AnimatePresence initial={false}>
-                {messages.map((msg) => (
-                    <motion.div
-                        key={msg.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className={clsx(
-                            "flex gap-4 max-w-[90%]",
-                            msg.role === 'user' ? "ml-auto flex-row-reverse" : "mr-auto"
-                        )}
-                    >
-                        <div className={clsx(
-                            "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                            msg.role === 'user' ? "bg-purple-500/20 text-purple-400" : "bg-emerald-500/20 text-emerald-400"
-                        )}>
-                            {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
+            {/* Center: Chat Area */}
+            <div className="flex-1 flex flex-col glass-panel rounded-3xl border border-white/10 overflow-hidden relative min-w-[350px]">
+                {/* Header */}
+                <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                            <activeScenario.icon size={20} />
                         </div>
-
-                        <div className={clsx(
-                            "p-4 rounded-2xl text-sm leading-relaxed",
-                            msg.role === 'user'
-                                ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
-                                : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
-                        )}>
-                            {msg.text}
-                        </div>
-                    </motion.div>
-                ))}
-            </AnimatePresence>
-
-            {isLoading && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="flex gap-4 mr-auto max-w-[80%]"
-                >
-                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                        <Bot size={14} />
-                    </div>
-                    <div className="bg-white/5 border border-white/10 p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
-                        <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                    </div>
-                </motion.div>
-            )}
-
-            {error && (
-                <div className="flex justify-center">
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
-                        <AlertCircle size={14} />
-                        {error}
-                    </div>
-                </div>
-            )}
-
-            <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input Area */}
-        <div className="p-4 bg-black/20 border-t border-white/5">
-            <div className="flex gap-3">
-                <input
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder={`Say something in ${targetLanguage}...`}
-                    className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
-                    disabled={isLoading || isRecording || isTranscribing}
-                />
-
-                <button
-                    onClick={handleToggleRecording}
-                    className={clsx(
-                        "p-3 rounded-xl transition-all flex items-center justify-center",
-                        isRecording
-                            ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/20"
-                            : "bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
-                    )}
-                    title={isRecording ? "Stop Recording" : "Speak"}
-                    disabled={isLoading || isTranscribing}
-                >
-                    {isTranscribing ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
-                </button>
-
-                <button
-                    onClick={handleSend}
-                    disabled={isLoading || !input.trim() || isTranscribing}
-                    className={clsx(
-                        "p-3 rounded-xl transition-all flex items-center justify-center",
-                        isLoading || !input.trim()
-                            ? "bg-white/5 text-slate-500 cursor-not-allowed"
-                            : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
-                    )}
-                >
-                    <Send size={20} />
-                </button>
-            </div>
-        </div>
-    </div>
-
-    {/* Right Sidebar: Lesson Panel */ }
-    <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
-        <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
-            <BookOpen size={18} className="text-emerald-400" />
-            <h2 className="font-bold text-white text-sm uppercase tracking-wider">Lesson Panel</h2>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-4 space-y-6">
-            {!latestFeedback ? (
-                <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
-                    <Lightbulb size={48} className="mb-4" />
-                    <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
-                </div>
-            ) : (
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={messages.length} // Re-animate on new message
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        className="space-y-6"
-                    >
-                        {/* Grammar Correction */}
-                        <div className="space-y-2">
-                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                <CheckCircle size={14} /> Grammar Check
-                            </h3>
-                            <div className={clsx(
-                                "p-3 rounded-xl text-sm border",
-                                latestFeedback.grammar_correction
-                                    ? "bg-red-500/10 border-red-500/20 text-red-200"
-                                    : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
-                            )}>
-                                {latestFeedback.grammar_correction ? (
-                                    <>
-                                        <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
-                                        <div className="font-medium">{latestFeedback.grammar_correction}</div>
-                                    </>
-                                ) : (
-                                    "Perfect grammar! 🎉"
-                                )}
-                            </div>
-                            <p className="text-xs text-slate-400 leading-relaxed">
-                                {latestFeedback.explanation}
+                        <div>
+                            <h2 className="font-bold text-white">{activeScenario.name}</h2>
+                            <p className="text-xs text-slate-400 flex items-center gap-1">
+                                {provider === 'gemini' ? <Cpu size={10} /> : <Zap size={10} />}
+                                {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
                             </p>
                         </div>
+                    </div>
+                    <button
+                        onClick={clearChat}
+                        className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
+                        title="Reset Chat"
+                    >
+                        <RefreshCw size={18} />
+                    </button>
 
-                        {/* Better Ways to Say It */}
-                        <div className="space-y-2">
-                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                <MessageCircle size={14} /> Better Phrasing
-                            </h3>
-                            <div className="space-y-2">
-                                {latestFeedback.better_ways_to_say.map((phrase, i) => (
-                                    <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
-                                        {phrase}
+                    {/* Voice Mode Toggle */}
+                    <button
+                        onClick={() => {
+                            setAutoPlay(!autoPlay);
+                            if (isSpeaking) stopTTS();
+                        }}
+                        className={clsx(
+                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                            autoPlay ? "bg-emerald-500/20 text-emerald-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                        )}
+                        title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
+                    >
+                        {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
+                    </button>
+                </div>
+
+                {/* Messages */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                    {messages.length === 0 && (
+                        <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-50">
+                            <MessageSquare size={48} className="mb-4" />
+                            <p>Start the conversation!</p>
+                        </div>
+                    )}
+
+                    <AnimatePresence initial={false}>
+                        {messages.map((msg) => (
+                            <motion.div
+                                key={msg.id}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className={clsx(
+                                    "flex gap-4 max-w-[90%]",
+                                    msg.role === 'user' ? "ml-auto flex-row-reverse" : "mr-auto"
+                                )}
+                            >
+                                <div className={clsx(
+                                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                                    msg.role === 'user' ? "bg-purple-500/20 text-purple-400" : "bg-emerald-500/20 text-emerald-400"
+                                )}>
+                                    {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
+                                </div>
+
+                                <div className={clsx(
+                                    "p-4 rounded-2xl text-sm leading-relaxed",
+                                    msg.role === 'user'
+                                        ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
+                                        : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
+                                )}>
+                                    {msg.text}
+                                </div>
+                            </motion.div>
+                        ))}
+                    </AnimatePresence>
+
+                    {isLoading && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex gap-4 mr-auto max-w-[80%]"
+                        >
+                            <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                <Bot size={14} />
+                            </div>
+                            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
+                                <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {error && (
+                        <div className="flex justify-center">
+                            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                                <AlertCircle size={14} />
+                                {error}
+                            </div>
+                        </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                </div>
+
+                {/* Input Area */}
+                <div className="p-4 bg-black/20 border-t border-white/5">
+                    <div className="flex gap-3">
+                        <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            placeholder={`Say something in ${targetLanguage}...`}
+                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                            disabled={isLoading || isRecording || isTranscribing}
+                        />
+
+                        <button
+                            onClick={handleToggleRecording}
+                            className={clsx(
+                                "p-3 rounded-xl transition-all flex items-center justify-center",
+                                isRecording
+                                    ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/20"
+                                    : "bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
+                            )}
+                            title={isRecording ? "Stop Recording" : "Speak"}
+                            disabled={isLoading || isTranscribing}
+                        >
+                            {isTranscribing ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
+                        </button>
+
+                        <button
+                            onClick={handleSend}
+                            disabled={isLoading || !input.trim() || isTranscribing}
+                            className={clsx(
+                                "p-3 rounded-xl transition-all flex items-center justify-center",
+                                isLoading || !input.trim()
+                                    ? "bg-white/5 text-slate-500 cursor-not-allowed"
+                                    : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
+                            )}
+                        >
+                            <Send size={20} />
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {/* Right Sidebar: Lesson Panel */}
+            <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
+                <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
+                    <BookOpen size={18} className="text-emerald-400" />
+                    <h2 className="font-bold text-white text-sm uppercase tracking-wider">Lesson Panel</h2>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                    {!latestFeedback ? (
+                        <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
+                            <Lightbulb size={48} className="mb-4" />
+                            <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
+                        </div>
+                    ) : (
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={messages.length} // Re-animate on new message
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                className="space-y-6"
+                            >
+                                {/* Grammar Correction */}
+                                <div className="space-y-2">
+                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                        <CheckCircle size={14} /> Grammar Check
+                                    </h3>
+                                    <div className={clsx(
+                                        "p-3 rounded-xl text-sm border",
+                                        latestFeedback.grammar_correction
+                                            ? "bg-red-500/10 border-red-500/20 text-red-200"
+                                            : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
+                                    )}>
+                                        {latestFeedback.grammar_correction ? (
+                                            <>
+                                                <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
+                                                <div className="font-medium">{latestFeedback.grammar_correction}</div>
+                                            </>
+                                        ) : (
+                                            "Perfect grammar! 🎉"
+                                        )}
                                     </div>
-                                ))}
-                            </div>
-                        </div>
+                                    <p className="text-xs text-slate-400 leading-relaxed">
+                                        {latestFeedback.explanation}
+                                    </p>
+                                </div>
 
-                        {/* Pragmatic Analysis */}
-                        <div className="space-y-2">
-                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                <Settings size={14} /> Tone Analysis
-                            </h3>
-                            <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
-                                {latestFeedback.pragmatic_analysis}
-                            </div>
-                        </div>
-                    </motion.div>
-                </AnimatePresence>
-            )}
+                                {/* Better Ways to Say It */}
+                                <div className="space-y-2">
+                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                        <MessageCircle size={14} /> Better Phrasing
+                                    </h3>
+                                    <div className="space-y-2">
+                                        {latestFeedback.better_ways_to_say.map((phrase, i) => (
+                                            <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
+                                                {phrase}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Pragmatic Analysis */}
+                                <div className="space-y-2">
+                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                        <Settings size={14} /> Tone Analysis
+                                    </h3>
+                                    <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
+                                        {latestFeedback.pragmatic_analysis}
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+                    )}
+                </div>
+            </div>
         </div>
-    </div>
-        </div >
     );
 };
 
