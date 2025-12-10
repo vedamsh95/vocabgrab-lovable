@@ -60,7 +60,7 @@ export const useGroqWhisper = (): UseGroqWhisperReturn => {
 
                 return {
                     text,
-                    words: text.split(' ').map((w, i) => ({ word: w, start: 0, end: 0 })) // Placeholder words
+                    words: text.split(' ').map((w) => ({ word: w, start: 0, end: 0 })) // Placeholder words
                 };
             }
 
@@ -119,7 +119,6 @@ export const useGroqWhisper = (): UseGroqWhisperReturn => {
     };
 
     return {
-        transcribe,
         transcribe,
         isLoading,
         error,

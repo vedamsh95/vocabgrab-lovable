@@ -1,0 +1,82 @@
+# VocabGrab - Application Feature Report
+
+## 1. Executive Summary
+VocabGrab is a modern, AI-powered language learning application designed to bridge the gap between passive consumption and active mastery. It leverages local and cloud-based AI to provide personalized content generation, real-time feedback, and immersive practice environments.
+
+## 2. Core Modules & Features
+
+### A. Dashboard
+- **Smart Focus**: An AI-driven recommendation engine that suggests the next best activity based on user progress.
+- **Quick Actions**: A customizable carousel for fast access to frequently used tools.
+- **Stats Slider**: A compact view of streaks, XP, and words learned.
+
+### B. Library & Study Sets
+- **Smart Sorting**: Sort study sets by language, difficulty, date, or last used.
+- **Filtering**: Easily find content with robust filter controls.
+- **Study Set Management**: Create, edit, and organize vocabulary collections.
+
+### C. Import Studio
+- **AI Generator**: 
+  - Generate custom vocabulary lists, flashcards, and sentences using Gemini or Groq.
+  - Granular controls for word count, tone, and scenario.
+- **JSON Import**: Import existing data structures directly.
+
+### D. Reading Lounge
+- **X-Ray Mode**: Click any word in a text to instantly see its definition and translation.
+- **Contextual Grammar**: AI-powered explanation of how a word functions within the specific sentence context.
+- **Translation**: Full-text translation support.
+
+### E. Practice Arena
+- **Smart Sentences**: Interactive sentence building with tokenized words.
+- **Cloze Exercises**: Fill-in-the-blank challenges with immediate validation.
+- **Multiple Choice**: Rapid-fire vocabulary testing.
+- **Validation**: Intelligent checking that ignores punctuation and case for fair scoring.
+
+### F. Flashcards
+- **Interactive UI**: Click-to-flip cards with smooth animations.
+- **Text-to-Speech (TTS)**: High-quality audio pronunciation for all terms.
+- **Spaced Repetition**: (Planned) Logic to prioritize difficult terms.
+
+### G. Grammar Lab
+- **Inductive Learning**: "Rules" tab presents grammar concepts through examples first.
+- **Morphology Builder**: Drag-and-drop interface to deconstruct complex words into morphemes.
+- **Interactive Exercises**: Hands-on practice for grammatical structures.
+
+### H. Roleplay Arena (AI Conversation)
+- **Voice Mode**: Hands-free conversation with auto-play and auto-send.
+- **Scenarios**: Pre-defined situations like "Job Interview", "Cafe", and "First Date".
+- **Register Slider**: Adjust the AI's tone from "Casual" to "Formal".
+- **Real-time Feedback**: Instant analysis of grammar, phrasing, and tone for every message.
+- **Speech-to-Text**: 
+  - **Groq Cloud**: High-accuracy transcription (Requires API Key).
+  - **Local Device**: Free, private transcription using `whisper-tiny` (Runs in browser).
+
+### I. Prosody Lab (Speech Analysis)
+- **Ghost Trace**: Visual overlay comparing user's speech pitch/rhythm against a native speaker's.
+- **Vibe Check**: AI analysis of intonation and emotional delivery.
+- **Speech Providers**: Select between Cloud (Groq) and Local (Whisper) engines.
+
+## 3. Technical Architecture
+
+### AI Integration
+- **Hybrid Approach**: Combines cloud power (Gemini, Groq) with local privacy (Transformers.js).
+- **Local Models**:
+  - **Translation**: NLLB-200 (No Language Left Behind) runs locally in a web worker.
+  - **Speech-to-Text**: OpenAI Whisper (Tiny variant) runs locally for free transcription.
+- **Cloud Models**:
+  - **Gemini 1.5/2.0**: Powers content generation, roleplay logic, and grammar explanations.
+  - **Groq (Llama/Mixtral)**: Powers high-speed chat and high-fidelity transcription.
+
+### Data & Privacy
+- **Local Storage**: All API keys and user data are stored locally in the browser (`localStorage`).
+- **Privacy-First**: Local models ensure sensitive audio data never leaves the device if chosen.
+
+### UX/UI Design
+- **Glassmorphism**: Modern, translucent aesthetic.
+- **Responsive**: Adapts to different screen sizes (Sidebar toggles, grid layouts).
+- **Contextual Help**: "How-to" guides embedded in every feature page.
+
+## 4. Getting Started
+1.  **API Keys**: Optional but recommended. Get free keys from Google AI Studio (Gemini) and Groq Console.
+2.  **Local Mode**: Use the "Local Device" option in settings for a completely free experience.
+3.  **Explore**: Start with the "New Here?" guide on the Dashboard.
