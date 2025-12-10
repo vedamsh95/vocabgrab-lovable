@@ -33,7 +33,6 @@ const RoleplayArena: React.FC = () => {
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
     const [selectedModel, setSelectedModel] = useState('');
-    const [selectedModel, setSelectedModel] = useState('');
     const [isLoadingModels, setIsLoadingModels] = useState(false);
 
     // Voice State
@@ -456,7 +455,7 @@ const RoleplayArena: React.FC = () => {
                             onKeyDown={handleKeyDown}
                             placeholder={`Say something in ${targetLanguage}...`}
                             className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
-                            disabled={isLoading || isRecording}
+                            disabled={isLoading || isRecording || isTranscribing}
                         />
 
                         <button
@@ -468,13 +467,14 @@ const RoleplayArena: React.FC = () => {
                                     : "bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
                             )}
                             title={isRecording ? "Stop Recording" : "Speak"}
+                            disabled={isLoading || isTranscribing}
                         >
-                            {isRecording ? <StopCircle size={20} /> : <Mic size={20} />}
+                            {isTranscribing ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
                         </button>
 
                         <button
                             onClick={handleSend}
-                            disabled={isLoading || !input.trim()}
+                            disabled={isLoading || !input.trim() || isTranscribing}
                             className={clsx(
                                 "p-3 rounded-xl transition-all flex items-center justify-center",
                                 isLoading || !input.trim()
