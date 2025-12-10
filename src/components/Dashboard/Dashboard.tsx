@@ -5,6 +5,7 @@ import { Upload, Sparkles, Activity } from 'lucide-react';
 import { getAllSets, getActiveSet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';
+import HelpButton from '../Common/HelpButton';
 
 // Components
 import StatsSlider from './StatsSlider';
@@ -137,8 +138,11 @@ const Dashboard: React.FC = () => {
             <CursorLetters />
 
             {/* Logo - Top Right Corner */}
-            <div className="absolute top-6 right-6 z-50 opacity-60 hover:opacity-100 transition-opacity">
-                <Logo size="large" />
+            <div className="absolute top-6 right-6 z-50 flex items-center gap-4">
+                <HelpButton feature="dashboard" />
+                <div className="opacity-60 hover:opacity-100 transition-opacity">
+                    <Logo size="large" />
+                </div>
             </div>
 
             {/* 1. HERO SECTION */}

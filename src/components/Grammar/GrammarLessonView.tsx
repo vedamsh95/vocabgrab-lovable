@@ -7,6 +7,7 @@ import { useTTS } from '../../hooks/useTTS';
 import SmartSentence from '../Practice/SmartSentence';
 import MorphologyViewer from './MorphologyViewer';
 import MorphemeBuilder from '../Practice/MorphemeBuilder';
+import HelpButton from '../Common/HelpButton';
 
 const GrammarLessonView: React.FC = () => {
     const activeSet = getActiveSet();
@@ -65,6 +66,7 @@ const GrammarLessonView: React.FC = () => {
                         <h1 className="text-2xl font-bold text-white mt-2">{lesson_meta.topic_name}</h1>
                         <p className="text-slate-400 text-sm mt-1">{lesson_meta.learning_objective}</p>
                     </div>
+                    <HelpButton feature="grammar" />
                 </div>
 
                 {/* Navigation Tabs */}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, Square, Activity, RefreshCw, Wand2, Volume2, Settings, ChevronRight, ChevronLeft, Sparkles, BookOpen, Type, X, PanelRightClose, PanelRightOpen, Globe, AlertCircle, Mic2 } from 'lucide-react';
+import HelpButton from '../Common/HelpButton';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useGroqChat } from '../../hooks/useGroqChat';
@@ -363,6 +364,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                         </div>
                     </div>
                     <div className="flex items-center gap-4">
+                        <HelpButton feature="prosody" />
                         <button
                             onClick={() => setIsPanelOpen(!isPanelOpen)}
                             className="text-slate-400 hover:text-white transition-colors"

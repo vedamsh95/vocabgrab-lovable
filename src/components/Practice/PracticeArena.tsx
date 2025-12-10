@@ -6,6 +6,7 @@ import { useProgressStore } from '../../store/useProgressStore';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from '../Common/Logo';
+import HelpButton from '../Common/HelpButton';
 
 import SmartSentence from './SmartSentence';
 import ClozeInput from './ClozeInput';
@@ -107,6 +108,7 @@ const PracticeArena: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-3">
+                        <HelpButton feature="practice" />
                         <button
                             onClick={handleResetAll}
                             className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"

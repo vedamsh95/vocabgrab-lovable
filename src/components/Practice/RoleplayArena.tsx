@@ -4,6 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle } from 'lucide-react';
+import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
@@ -368,13 +369,16 @@ const RoleplayArena: React.FC = () => {
                             </p>
                         </div>
                     </div>
-                    <button
-                        onClick={clearChat}
-                        className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
-                        title="Reset Chat"
-                    >
-                        <RefreshCw size={18} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <HelpButton feature="roleplay" />
+                        <button
+                            onClick={clearChat}
+                            className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
+                            title="Reset Chat"
+                        >
+                            <RefreshCw size={18} />
+                        </button>
+                    </div>
 
                     {/* Voice Mode Toggle */}
                     <button

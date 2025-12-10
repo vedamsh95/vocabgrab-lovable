@@ -6,6 +6,7 @@ import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import type { ReadingContent, AnalyzedSentence } from '../../types/schema';
 import Logo from '../Common/Logo';
+import HelpButton from '../Common/HelpButton';
 
 import { useReadStore } from '../../store/useReadStore';
 import { useProgressStore } from '../../store/useProgressStore';
@@ -206,6 +207,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                     </div>
 
                     <div className="flex items-center gap-3">
+                        <HelpButton feature="reading" />
                         {modelLoading && (
                             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-medium border border-blue-500/20">
                                 <Loader2 size={14} className="animate-spin" />

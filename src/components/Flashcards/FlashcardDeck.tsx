@@ -4,6 +4,7 @@ import { ArrowLeft, RotateCcw, Check, X, Layers, Volume2, ArrowRightLeft } from 
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import Logo from '../Common/Logo';
+import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
 import { clsx } from 'clsx';
 
@@ -74,16 +75,19 @@ const FlashcardDeck: React.FC = () => {
                         <p className="text-slate-400 text-sm">Card {currentIndex + 1} of {cards.length}</p>
                     </div>
 
-                    <button
-                        onClick={() => setInvertCards(!invertCards)}
-                        className={clsx(
-                            "p-2 rounded-full transition-colors",
-                            invertCards ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-slate-400 hover:bg-white/10"
-                        )}
-                        title="Invert Cards"
-                    >
-                        <ArrowRightLeft className="w-5 h-5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <HelpButton feature="flashcards" />
+                        <button
+                            onClick={() => setInvertCards(!invertCards)}
+                            className={clsx(
+                                "p-2 rounded-full transition-colors",
+                                invertCards ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-slate-400 hover:bg-white/10"
+                            )}
+                            title="Invert Cards"
+                        >
+                            <ArrowRightLeft className="w-5 h-5" />
+                        </button>
+                    </div>
                 </div>
 
                 {completed ? (

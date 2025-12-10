@@ -6,6 +6,7 @@ import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import Logo from '../Common/Logo';
+import HelpButton from '../Common/HelpButton';
 
 const Library: React.FC = () => {
     const [sets, setSets] = useState<StudySet[]>([]);
@@ -154,6 +155,7 @@ const Library: React.FC = () => {
                         <h1 className="text-3xl font-bold text-white mb-2">My Library</h1>
                         <p className="text-slate-400">Manage your study sets and progress.</p>
                     </div>
+                    <HelpButton feature="library" />
                 </div>
                 <div className="flex flex-col items-end gap-3">
                     {/* Controls Row */}

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { clsx } from 'clsx';
 import Logo from '../Common/Logo';
+import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
 import MorphologyViewer from '../Grammar/MorphologyViewer';
 
@@ -50,6 +51,7 @@ const VocabTable: React.FC = () => {
                         <h1 className="text-3xl font-bold text-white">{activeSet.title}</h1>
                         <p className="text-slate-400">Vocabulary List • {activeSet.vocabulary?.length || 0} words</p>
                     </div>
+                    <HelpButton feature="vocab" />
                 </div>
 
                 <div className="relative">
