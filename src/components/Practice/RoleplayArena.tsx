@@ -25,9 +25,10 @@ import type { Session } from '../../types/schema';
 interface RoleplayArenaProps {
     sessionMode?: boolean;
     sessionData?: Session;
+    onComplete?: () => void;
 }
 
-const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData }) => {
+const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData, onComplete }) => {
     // State
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
@@ -422,6 +423,15 @@ const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData 
                         >
                             <RefreshCw size={18} />
                         </button>
+                        {sessionMode && onComplete && (
+                            <button
+                                onClick={onComplete}
+                                className="p-2 bg-emerald-500 hover:bg-emerald-400 text-white rounded-lg transition-colors flex items-center gap-2"
+                                title="Finish Session"
+                            >
+                                <CheckCircle size={18} />
+                            </button>
+                        )}
                     </div>
 
                     {/* Voice Mode Toggle */}

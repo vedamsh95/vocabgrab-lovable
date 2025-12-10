@@ -22,9 +22,10 @@ type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder';
 interface PracticeArenaProps {
     sessionMode?: boolean;
     sessionData?: Session;
+    onComplete?: () => void;
 }
 
-const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData }) => {
+const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData, onComplete }) => {
     const activeSet = sessionMode ? null : getActiveSet();
 
     // Use session data if in session mode, otherwise use active set
@@ -153,6 +154,15 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData 
                                     </div>
                                 </div>
                             </div>
+                        )}
+                        {sessionMode && onComplete && (
+                            <button
+                                onClick={onComplete}
+                                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full font-bold text-sm transition-colors flex items-center gap-2"
+                            >
+                                <CheckCircle2 size={16} />
+                                Next Phase
+                            </button>
                         )}
                     </div>
                 </div>

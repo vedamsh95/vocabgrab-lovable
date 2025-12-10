@@ -20,9 +20,10 @@ interface ReadingLoungeProps {
     content?: ReadingContent;
     sessionMode?: boolean;
     sessionData?: Session;
+    onComplete?: () => void;
 }
 
-const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, sessionMode, sessionData }) => {
+const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, sessionMode, sessionData, onComplete }) => {
     // If in session mode, adapt sessionData to ReadingContent structure
     const content: ReadingContent = React.useMemo(() => {
         if (sessionMode && sessionData && sessionData.generatedContent) {
@@ -368,7 +369,11 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, ses
                         <button
                             onClick={() => {
                                 useProgressStore.getState().addXP(50);
-                                alert("Story Completed! +50 XP");
+                                if (onComplete) {
+                                    onComplete();
+                                } else {
+                                    alert("Story Completed! +50 XP");
+                                }
                             }}
                             className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl font-bold text-white shadow-lg hover:scale-105 transition-transform flex items-center gap-2"
                         >
