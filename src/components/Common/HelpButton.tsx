@@ -79,13 +79,13 @@ const HELP_DATA: Record<HelpFeature, HelpContent> = {
         title: 'Prosody Lab',
         icon: Mic,
         steps: [
-            { title: 'Listen & Repeat', description: 'Listen to the native audio, then hold the Mic button to record yourself repeating it.' },
-            { title: 'Visual Feedback', description: 'The app visualizes your pitch and rhythm (Ghost Trace) on top of the native speaker\'s wave.' },
-            { title: 'Score', description: 'You get a match score (0-100%) based on how close your intonation was.' }
+            { title: 'Listen & Repeat', description: 'Listen to the target sentence, then tap the Mic button to record yourself.' },
+            { title: 'Vibe Check', description: 'The AI analyzes your rhythm and flow, giving you a match score (0-100%).' },
+            { title: 'Magic Mirror', description: 'Playback your own recording to compare it with the native speaker.' }
         ],
         tips: [
             'REQUIRED: A Groq API Key is needed for the high-accuracy Whisper transcription.',
-            'Try to match the "shape" of the wave, not just the words.'
+            'Focus on matching the speed and intonation of the speaker.'
         ]
     },
     library: {
@@ -153,10 +153,10 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
                 {isOpen && (
                     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            initial={{ opacity: 0, scale: 0.95, y: 0 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                            className="w-full max-w-lg bg-[#0f172a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+                            exit={{ opacity: 0, scale: 0.95, y: 0 }}
+                            className="w-full max-w-lg bg-[#0f172a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
                         >
                             {/* Header */}
                             <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/5">
