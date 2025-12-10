@@ -7,20 +7,64 @@ interface Word {
 }
 
 interface UseGroqWhisperReturn {
-    transcribe: (audioBlob: Blob, apiKey: string, language?: string) => Promise<{ text: string; words: Word[] }>;
+    transcribe: (audioBlob: Blob, apiKey: string, language?: string, provider?: 'groq' | 'local') => Promise<{ text: string; words: Word[] }>;
     isLoading: boolean;
     error: string | null;
+    progress: { status: string; file?: string; progress?: number } | null;
 }
+
+import { useRef } from 'react';
+import { AIClient } from '../lib/aiClient';
 
 export const useGroqWhisper = (): UseGroqWhisperReturn => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [progress, setProgress] = useState<{ status: string; file?: string; progress?: number } | null>(null);
 
-    const transcribe = async (audioBlob: Blob, apiKey: string, language?: string): Promise<{ text: string; words: Word[] }> => {
+    const aiClientRef = useRef<AIClient | null>(null);
+
+    // Initialize AI Client lazily
+    const getAIClient = () => {
+        if (!aiClientRef.current) {
+            aiClientRef.current = new AIClient((type, data) => {
+                if (type === 'speech') {
+                    setProgress(data);
+                }
+            });
+        }
+        return aiClientRef.current;
+    };
+
+    const convertBlobToFloat32 = async (blob: Blob): Promise<Float32Array> => {
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
+        const arrayBuffer = await blob.arrayBuffer();
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+        return audioBuffer.getChannelData(0);
+    };
+
+    const transcribe = async (audioBlob: Blob, apiKey: string, language?: string, provider: 'groq' | 'local' = 'groq'): Promise<{ text: string; words: Word[] }> => {
         setIsLoading(true);
         setError(null);
+        setProgress(null);
 
         try {
+            if (provider === 'local') {
+                const client = getAIClient();
+                const audioData = await convertBlobToFloat32(audioBlob);
+                const text = await client.transcribe(audioData);
+
+                // Local whisper (tiny) doesn't return timestamps/words easily in this setup yet, 
+                // but we can fake it or just return text.
+                // For now, we'll return empty words array or split by space if needed for simple highlighting.
+                // TODO: Update worker to return chunks if possible.
+
+                return {
+                    text,
+                    words: text.split(' ').map((w, i) => ({ word: w, start: 0, end: 0 })) // Placeholder words
+                };
+            }
+
+            // GROQ Implementation
             const formData = new FormData();
             formData.append('file', audioBlob, 'recording.webm');
             formData.append('model', 'whisper-large-v3');
@@ -76,7 +120,9 @@ export const useGroqWhisper = (): UseGroqWhisperReturn => {
 
     return {
         transcribe,
+        transcribe,
         isLoading,
-        error
+        error,
+        progress
     };
 };

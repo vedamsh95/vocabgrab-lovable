@@ -3,7 +3,7 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -25,6 +25,7 @@ const RoleplayArena: React.FC = () => {
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
     const [groqKey, setGroqKey] = useState('');
+    const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
 
     const [scenarioId, setScenarioId] = useState('interview');
     const [register, setRegister] = useState(90);
@@ -40,7 +41,7 @@ const RoleplayArena: React.FC = () => {
     const [autoPlay, setAutoPlay] = useState(false);
     const [audioInputDeviceId, setAudioInputDeviceId] = useState('');
     const { isRecording, startRecording, stopRecording, devices: audioInputDevices } = useAudioRecorder();
-    const { transcribe, isLoading: isTranscribing } = useGroqWhisper();
+    const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
     const { speak, stop: stopTTS, isSpeaking } = useTTS();
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -133,7 +134,7 @@ const RoleplayArena: React.FC = () => {
                                 targetLanguage === 'Japanese' ? 'ja' :
                                     targetLanguage === 'Chinese' ? 'zh' : 'en';
 
-                const result = await transcribe(blob, activeKey, langCode);
+                const result = await transcribe(blob, activeKey, langCode, sttProvider);
                 if (result.text) {
                     setInput(result.text);
                     // Optional: Auto-send if in "Voice Mode" (Conversational feel)
@@ -350,6 +351,32 @@ const RoleplayArena: React.FC = () => {
                             </option>
                         ))}
                     </select>
+                </select>
+
+                {/* Speech Provider Selector */}
+                <div>
+                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <Activity size={12} /> Speech Provider
+                    </h3>
+                    <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
+                        <button
+                            onClick={() => setSttProvider('groq')}
+                            className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'groq' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                        >
+                            Groq Cloud
+                        </button>
+                        <button
+                            onClick={() => setSttProvider('local')}
+                            className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'local' ? "bg-blue-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                        >
+                            Local Device
+                        </button>
+                    </div>
+                    {sttProvider === 'local' && (
+                        <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
+                            Runs in browser (Free). First use requires ~40MB download. Less accurate than Groq.
+                        </p>
+                    )}
                 </div>
             </div>
 
@@ -488,7 +515,11 @@ const RoleplayArena: React.FC = () => {
                             title={isRecording ? "Stop Recording" : "Speak"}
                             disabled={isLoading || isTranscribing}
                         >
-                            {isTranscribing ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
+                            {isTranscribing ? (
+                                <div className="flex items-center justify-center">
+                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                </div>
+                            ) : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
                         </button>
 
                         <button
@@ -506,82 +537,90 @@ const RoleplayArena: React.FC = () => {
                     </div>
                 </div>
             </div>
-
-            {/* Right Sidebar: Lesson Panel */}
-            <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
-                <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
-                    <BookOpen size={18} className="text-emerald-400" />
-                    <h2 className="font-bold text-white text-sm uppercase tracking-wider">Lesson Panel</h2>
+            {isTranscribing && sttProgress && (
+                <div className="mt-2 text-xs text-slate-400 text-center animate-pulse">
+                    {sttProgress.status === 'progress'
+                        ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
+                        : sttProgress.status}
                 </div>
-
-                <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                    {!latestFeedback ? (
-                        <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
-                            <Lightbulb size={48} className="mb-4" />
-                            <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
-                        </div>
-                    ) : (
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={messages.length} // Re-animate on new message
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="space-y-6"
-                            >
-                                {/* Grammar Correction */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <CheckCircle size={14} /> Grammar Check
-                                    </h3>
-                                    <div className={clsx(
-                                        "p-3 rounded-xl text-sm border",
-                                        latestFeedback.grammar_correction
-                                            ? "bg-red-500/10 border-red-500/20 text-red-200"
-                                            : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
-                                    )}>
-                                        {latestFeedback.grammar_correction ? (
-                                            <>
-                                                <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
-                                                <div className="font-medium">{latestFeedback.grammar_correction}</div>
-                                            </>
-                                        ) : (
-                                            "Perfect grammar! 🎉"
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        {latestFeedback.explanation}
-                                    </p>
-                                </div>
-
-                                {/* Better Ways to Say It */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <MessageCircle size={14} /> Better Phrasing
-                                    </h3>
-                                    <div className="space-y-2">
-                                        {latestFeedback.better_ways_to_say.map((phrase, i) => (
-                                            <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
-                                                {phrase}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Pragmatic Analysis */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <Settings size={14} /> Tone Analysis
-                                    </h3>
-                                    <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
-                                        {latestFeedback.pragmatic_analysis}
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
-                    )}
-                </div>
-            </div>
+            )}
         </div>
+
+        {/* Right Sidebar: Lesson Panel */ }
+    <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
+        <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
+            <BookOpen size={18} className="text-emerald-400" />
+            <h2 className="font-bold text-white text-sm uppercase tracking-wider">Lesson Panel</h2>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+            {!latestFeedback ? (
+                <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
+                    <Lightbulb size={48} className="mb-4" />
+                    <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
+                </div>
+            ) : (
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={messages.length} // Re-animate on new message
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        className="space-y-6"
+                    >
+                        {/* Grammar Correction */}
+                        <div className="space-y-2">
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <CheckCircle size={14} /> Grammar Check
+                            </h3>
+                            <div className={clsx(
+                                "p-3 rounded-xl text-sm border",
+                                latestFeedback.grammar_correction
+                                    ? "bg-red-500/10 border-red-500/20 text-red-200"
+                                    : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
+                            )}>
+                                {latestFeedback.grammar_correction ? (
+                                    <>
+                                        <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
+                                        <div className="font-medium">{latestFeedback.grammar_correction}</div>
+                                    </>
+                                ) : (
+                                    "Perfect grammar! 🎉"
+                                )}
+                            </div>
+                            <p className="text-xs text-slate-400 leading-relaxed">
+                                {latestFeedback.explanation}
+                            </p>
+                        </div>
+
+                        {/* Better Ways to Say It */}
+                        <div className="space-y-2">
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <MessageCircle size={14} /> Better Phrasing
+                            </h3>
+                            <div className="space-y-2">
+                                {latestFeedback.better_ways_to_say.map((phrase, i) => (
+                                    <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
+                                        {phrase}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Pragmatic Analysis */}
+                        <div className="space-y-2">
+                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <Settings size={14} /> Tone Analysis
+                            </h3>
+                            <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
+                                {latestFeedback.pragmatic_analysis}
+                            </div>
+                        </div>
+                    </motion.div>
+                </AnimatePresence>
+            )}
+        </div>
+    </div>
+    </div >
     );
 };
 

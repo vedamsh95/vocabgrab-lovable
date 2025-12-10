@@ -57,6 +57,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     // Core State
     const [targetSentence, setTargetSentence] = useState(initialSentence);
     const [targetLanguage, setTargetLanguage] = useState(initialLang);
+    const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
     const [transcript, setTranscript] = useState<string | null>(null);
     const [words, setWords] = useState<Word[]>([]); // For Magic Mirror Karaoke
     const [score, setScore] = useState<number | null>(null);
@@ -83,7 +84,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     // Hooks
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { isRecording, startRecording, stopRecording, audioData, devices } = useAudioRecorder();
-    const { transcribe, isLoading: isTranscribing } = useGroqWhisper();
+    const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
     const { generateSentence, isLoading: isGenerating } = useGroqChat();
     const { speak, stop, isSpeaking: isTTSPlaying } = useTTS();
 
@@ -209,7 +210,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     };
 
     const handleAnalyze = async (blob: Blob) => {
-        if (!apiKey) {
+        if (sttProvider === 'groq' && !apiKey) {
             console.warn("handleAnalyze: Missing API Key");
             setFeedback("Please add your Groq API Key in Settings to analyze speech.");
             setIsPanelOpen(true); // Auto-open settings
@@ -221,7 +222,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
             const langCode = getTTSLangCode(targetLanguage);
 
             // Expect structured response with words
-            const result = await transcribe(blob, apiKey, langCode);
+            const result = await transcribe(blob, apiKey, langCode, sttProvider);
             console.log("handleAnalyze: Transcription result:", result);
 
             let text = result.text;
@@ -596,6 +597,13 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                 <p className="text-emerald-400 font-medium animate-pulse">
                                     {isGenerating ? "Generating Content..." : "Analyzing Vibe..."}
                                 </p>
+                                {isTranscribing && sttProgress && (
+                                    <div className="mt-2 text-xs text-slate-400">
+                                        {sttProgress.status === 'progress'
+                                            ? `Downloading Model... ${Math.round(sttProgress.progress || 0)}%`
+                                            : sttProgress.status}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}
@@ -621,7 +629,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                 <select
                                     value={selectedDeviceId}
                                     onChange={(e) => setSelectedDeviceId(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500/50 mb-4"
                                 >
                                     {devices.map(device => (
                                         <option key={device.deviceId} value={device.deviceId}>
@@ -629,6 +637,29 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                                         </option>
                                     ))}
                                 </select>
+
+                                <h3 className="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2">
+                                    <Activity size={14} /> Speech Provider
+                                </h3>
+                                <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
+                                    <button
+                                        onClick={() => setSttProvider('groq')}
+                                        className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'groq' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                                    >
+                                        Groq Cloud
+                                    </button>
+                                    <button
+                                        onClick={() => setSttProvider('local')}
+                                        className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'local' ? "bg-blue-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                                    >
+                                        Local Device
+                                    </button>
+                                </div>
+                                {sttProvider === 'local' && (
+                                    <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
+                                        Runs in browser (Free). First use requires ~40MB download. Less accurate than Groq.
+                                    </p>
+                                )}
                             </div>
 
                             {/* Language Settings */}
