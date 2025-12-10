@@ -295,13 +295,18 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
         setCurrentIndex(0);
     };
 
+    const stopUserAudio = () => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current = null;
+            setIsPlayingUserAudio(false);
+            setPlaybackTime(0);
+        }
+    };
+
     const playUserAudio = () => {
         if (audioBlob) {
-            if (audioRef.current) {
-                audioRef.current.pause();
-                audioRef.current = null;
-                setIsPlayingUserAudio(false);
-            }
+            stopUserAudio(); // Stop any existing playback first
 
             const url = URL.createObjectURL(audioBlob);
             const audio = new Audio(url);
@@ -485,85 +490,96 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
                         {isRecording ? "Recording... Tap to stop" : "Tap to Record"}
                     </p>
 
-                    {/* Results & Feedback */}
+                    {/* Results & Feedback - Now Static Below Controls */}
                     <AnimatePresence>
                         {(transcript || feedback) && (
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 20 }}
-                                className="absolute bottom-0 left-0 right-0 bg-black/80 backdrop-blur-xl border-t border-white/10 p-8 rounded-t-3xl z-20 max-h-[60vh] overflow-y-auto"
+                                className="w-full max-w-3xl mt-8 bg-black/40 border border-white/10 p-8 rounded-2xl"
                             >
-                                <div className="max-w-3xl mx-auto">
-                                    <div className="flex items-start justify-between gap-8">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <h3 className="text-lg font-bold text-white">Vibe Check</h3>
-                                                {score !== null && (
-                                                    <span className={clsx(
-                                                        "px-2 py-0.5 rounded text-xs font-bold uppercase",
-                                                        (score || 0) >= 80 ? "bg-emerald-500/20 text-emerald-400" :
-                                                            (score || 0) >= 50 ? "bg-yellow-500/20 text-yellow-400" :
-                                                                "bg-red-500/20 text-red-400"
-                                                    )}>
-                                                        {score}% Match
-                                                    </span>
+                                <div className="flex items-start justify-between gap-8">
+                                    <div className="flex-1">
+                                        <div className="flex items-center gap-3 mb-2">
+                                            <h3 className="text-lg font-bold text-white">Vibe Check</h3>
+                                            {score !== null && (
+                                                <span className={clsx(
+                                                    "px-2 py-0.5 rounded text-xs font-bold uppercase",
+                                                    (score || 0) >= 80 ? "bg-emerald-500/20 text-emerald-400" :
+                                                        (score || 0) >= 50 ? "bg-yellow-500/20 text-yellow-400" :
+                                                            "bg-red-500/20 text-red-400"
+                                                )}>
+                                                    {score}% Match
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-slate-300 mb-4">{feedback}</p>
+
+                                        {transcript && (
+                                            <div className="p-4 bg-white/5 rounded-xl border border-white/5">
+                                                <p className="text-slate-400 text-sm mb-1">You said:</p>
+                                                {words.length > 0 ? (
+                                                    <p className="text-white text-lg leading-relaxed">
+                                                        {words.map((word, i) => {
+                                                            const isActive = isPlayingUserAudio && playbackTime >= word.start && playbackTime <= word.end;
+                                                            return (
+                                                                <span
+                                                                    key={i}
+                                                                    className={clsx(
+                                                                        "transition-all duration-100 px-0.5 rounded",
+                                                                        isActive ? "bg-emerald-500 text-white font-bold scale-110 inline-block" : "text-slate-300"
+                                                                    )}
+                                                                >
+                                                                    {word.word}
+                                                                </span>
+                                                            );
+                                                        })}
+                                                    </p>
+                                                ) : (
+                                                    <p className="text-white italic">"{transcript}"</p>
                                                 )}
                                             </div>
-                                            <p className="text-slate-300 mb-4">{feedback}</p>
+                                        )}
+                                    </div>
 
-                                            {transcript && (
-                                                <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                                                    <p className="text-slate-400 text-sm mb-1">You said:</p>
-                                                    {words.length > 0 ? (
-                                                        <p className="text-white text-lg leading-relaxed">
-                                                            {words.map((word, i) => {
-                                                                const isActive = isPlayingUserAudio && playbackTime >= word.start && playbackTime <= word.end;
-                                                                return (
-                                                                    <span
-                                                                        key={i}
-                                                                        className={clsx(
-                                                                            "transition-all duration-100 px-0.5 rounded",
-                                                                            isActive ? "bg-emerald-500 text-white font-bold scale-110 inline-block" : "text-slate-300"
-                                                                        )}
-                                                                    >
-                                                                        {word.word}
-                                                                    </span>
-                                                                );
-                                                            })}
-                                                        </p>
-                                                    ) : (
-                                                        <p className="text-white italic">"{transcript}"</p>
-                                                    )}
-                                                </div>
+                                    <div className="flex flex-col gap-3">
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                onClick={playUserAudio}
+                                                disabled={!audioBlob || isPlayingUserAudio}
+                                                className={clsx(
+                                                    "flex items-center gap-2 px-4 py-3 rounded-xl transition-colors flex-1 justify-center disabled:opacity-50",
+                                                    isPlayingUserAudio ? "bg-emerald-500/50 text-white cursor-default" : "bg-emerald-500 text-white hover:bg-emerald-400"
+                                                )}
+                                            >
+                                                <Wand2 size={18} />
+                                                <span>{isPlayingUserAudio ? "Playing..." : "Magic Mirror"}</span>
+                                            </button>
+
+                                            {isPlayingUserAudio && (
+                                                <button
+                                                    onClick={stopUserAudio}
+                                                    className="p-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 transition-colors"
+                                                >
+                                                    <Square size={18} fill="currentColor" />
+                                                </button>
                                             )}
                                         </div>
 
-                                        <div className="flex flex-col gap-3">
-                                            <button
-                                                onClick={playUserAudio}
-                                                disabled={!audioBlob}
-                                                className={clsx(
-                                                    "flex items-center gap-2 px-4 py-3 rounded-xl transition-colors w-full justify-center disabled:opacity-50",
-                                                    isPlayingUserAudio ? "bg-emerald-500 text-white animate-pulse" : "bg-white/10 hover:bg-white/20 text-white"
-                                                )}
-                                            >
-                                                <Wand2 size={18} className={isPlayingUserAudio ? "text-white" : "text-purple-400"} />
-                                                <span>{isPlayingUserAudio ? "Playing..." : "Magic Mirror"}</span>
-                                            </button>
-                                            <button
-                                                onClick={() => {
-                                                    setTranscript(null);
-                                                    setWords([]);
-                                                    setScore(null);
-                                                    setFeedback(null);
-                                                }}
-                                                className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 transition-colors w-full justify-center"
-                                            >
-                                                <RefreshCw size={18} />
-                                                <span>Try Again</span>
-                                            </button>
-                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                setTranscript(null);
+                                                setWords([]);
+                                                setScore(null);
+                                                setFeedback(null);
+                                                stopUserAudio();
+                                            }}
+                                            className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 transition-colors w-full justify-center"
+                                        >
+                                            <RefreshCw size={18} />
+                                            <span>Try Again</span>
+                                        </button>
                                     </div>
                                 </div>
                             </motion.div>
