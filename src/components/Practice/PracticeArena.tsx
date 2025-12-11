@@ -15,26 +15,10 @@ import SpeedMatchGame from './SpeedMatchGame';
 import SentenceBuilderGame from './SentenceBuilderGame';
 import { TranslationClient } from '../../lib/translationClient';
 
-import type { StudySet } from '../../types/schema';
-
 type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder';
 
-interface PracticeArenaProps {
-    sessionMode?: boolean;
-    sessionData?: StudySet;
-    onComplete?: () => void;
-}
-
-const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData, onComplete }) => {
-    const activeSet = sessionMode ? null : getActiveSet();
-
-    // Use session data if in session mode, otherwise use active set
-    const data = sessionMode && sessionData ? {
-        title: sessionData.title,
-        vocabulary: sessionData.vocabulary,
-        exercises: sessionData.exercises
-    } : activeSet;
-
+const PracticeArena: React.FC = () => {
+    const activeSet = getActiveSet();
     const [activeTab, setActiveTab] = useState<Tab>('vocab');
     const [progress, setProgress] = useState(0);
     const addXP = useProgressStore(state => state.addXP);
@@ -59,11 +43,11 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
 
     // Stable Vocab List (Fixes infinite loop)
     const shuffledVocab = useMemo(() => {
-        if (!data?.vocabulary) return [];
-        return [...data.vocabulary].sort(() => 0.5 - Math.random());
-    }, [data, resetKey]);
+        if (!activeSet?.vocabulary) return [];
+        return [...activeSet.vocabulary].sort(() => 0.5 - Math.random());
+    }, [activeSet, resetKey]);
 
-    if (!data) {
+    if (!activeSet) {
         return (
             <div className="p-10 text-center">
                 <h2 className="text-xl font-bold text-white">No Study Set Selected</h2>
@@ -72,11 +56,9 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
         );
     }
 
-    const exercises = data.exercises || {};
+    const exercises = activeSet.exercises || {};
     const fillInBlanks = exercises.fillInBlanks || [];
-    // Handle both StudySet (multipleChoice) and Session (scrambledSentences) structures
-    // For now, we'll just treat scrambledSentences as empty multipleChoice if needed, or hide the tab
-    const multipleChoice = 'multipleChoice' in exercises ? (exercises as any).multipleChoice : [];
+    const multipleChoice = exercises.multipleChoice || [];
 
     // Calculate total for current tab
     const getTotalQuestions = () => {
@@ -120,7 +102,7 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
                             <ArrowLeft className="w-5 h-5 text-slate-400" />
                         </Link>
                         <div>
-                            <h1 className="text-xl font-bold text-white">{data.title}</h1>
+                            <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
                             <p className="text-slate-400 text-sm">Practice Arena</p>
                         </div>
                     </div>
@@ -145,7 +127,7 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
                                     <div
                                         className="w-full h-full rounded-full border-4 border-emerald-500/20 flex items-center justify-center relative"
                                         style={{
-                                            background: `conic-gradient(#10b981 ${getTotalQuestions() > 0 ? (progress / getTotalQuestions() * 360) : 0}deg, transparent 0deg)`
+                                            background: `conic-gradient(#10b981 ${progress / getTotalQuestions() * 360}deg, transparent 0deg)`
                                         }}
                                     >
                                         <div className="absolute inset-1 bg-background rounded-full flex items-center justify-center">
@@ -247,7 +229,7 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
                                 {multipleChoice.length === 0 ? (
                                     <div className="text-center text-slate-500 py-10">No Multiple Choice exercises available.</div>
                                 ) : (
-                                    multipleChoice.map((ex: any, i: number) => (
+                                    multipleChoice.map((ex, i) => (
                                         <div key={ex.id} className="glass-card p-6 border-l-4 border-l-blue-500/50">
                                             <div className="flex items-start gap-3">
                                                 <span className="text-slate-400 font-mono text-sm mt-1">{i + 1}.</span>
@@ -267,11 +249,11 @@ const PracticeArena: React.FC<PracticeArenaProps> = ({ sessionMode, sessionData,
                         )}
 
                         {activeTab === 'speed' && (
-                            <SpeedMatchGame vocabulary={data.vocabulary} />
+                            <SpeedMatchGame vocabulary={activeSet.vocabulary} />
                         )}
 
                         {activeTab === 'builder' && (
-                            <SentenceBuilderGame vocabulary={data.vocabulary} />
+                            <SentenceBuilderGame vocabulary={activeSet.vocabulary} />
                         )}
 
                     </motion.div>

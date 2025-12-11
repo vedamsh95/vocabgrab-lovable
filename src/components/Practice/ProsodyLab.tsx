@@ -25,16 +25,11 @@ const calculateSimilarity = (str1: string, str2: string): number => {
     return Math.round(overlap);
 };
 
-import type { StudySet } from '../../types/schema';
-
 interface ProsodyLabProps {
     initialSentence?: string;
     targetLanguage?: string;
     onClose?: () => void;
     initialPlaylist?: string[]; // For Story Mode
-    sessionMode?: boolean;
-    sessionData?: StudySet;
-    onComplete?: () => void;
 }
 
 interface Word {
@@ -57,21 +52,11 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     initialSentence = "Hello, how are you doing today?",
     targetLanguage: initialLang = "en",
     onClose,
-    initialPlaylist = [],
-    sessionMode,
-    sessionData
+    initialPlaylist = []
 }) => {
-    // Determine initial playlist from session data if available
-    const sessionPlaylist = sessionMode && sessionData?.vocabulary
-        ? sessionData.vocabulary.map(v => v.word)
-        : [];
-
-    const effectivePlaylist = sessionPlaylist.length > 0 ? sessionPlaylist : initialPlaylist;
-    const effectiveInitialSentence = effectivePlaylist.length > 0 ? effectivePlaylist[0] : initialSentence;
-
     // Core State
-    const [targetSentence, setTargetSentence] = useState(effectiveInitialSentence);
-    const [targetLanguage, setTargetLanguage] = useState(sessionData?.targetLanguage || initialLang);
+    const [targetSentence, setTargetSentence] = useState(initialSentence);
+    const [targetLanguage, setTargetLanguage] = useState(initialLang);
     const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
     const [transcript, setTranscript] = useState<string | null>(null);
     const [words, setWords] = useState<Word[]>([]); // For Magic Mirror Karaoke
@@ -79,7 +64,7 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     const [feedback, setFeedback] = useState<string | null>(null);
     const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
-    const [isPanelOpen, setIsPanelOpen] = useState(!sessionMode); // Auto-close panel in session mode
+    const [isPanelOpen, setIsPanelOpen] = useState(true);
 
     // Playback State
     const [playbackTime, setPlaybackTime] = useState(0);
@@ -87,16 +72,12 @@ const ProsodyLab: React.FC<ProsodyLabProps> = ({
     const audioRef = useRef<HTMLAudioElement | null>(null);
 
     // Dynamic Content State
-    const [mode, setMode] = useState<'quick' | 'custom' | 'story' | 'speech'>(
-        sessionMode ? 'story' : (effectivePlaylist.length > 0 ? 'story' : 'quick')
-    );
+    const [mode, setMode] = useState<'quick' | 'custom' | 'story' | 'speech'>(initialPlaylist.length > 0 ? 'story' : 'quick');
     const [topic, setTopic] = useState('');
     const [customText, setCustomText] = useState('');
     const [storyText, setStoryText] = useState(''); // For pasting stories
     const [speechText, setSpeechText] = useState(''); // For pasting speeches
-    const [playlist, setPlaylist] = useState<string[]>(
-        effectivePlaylist.length > 0 ? effectivePlaylist : [effectiveInitialSentence]
-    );
+    const [playlist, setPlaylist] = useState<string[]>(initialPlaylist.length > 0 ? initialPlaylist : [initialSentence]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [aiError, setAiError] = useState<string | null>(null);
 

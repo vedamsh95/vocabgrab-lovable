@@ -332,11 +332,11 @@ const Library: React.FC = () => {
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleActivate(set.id);
-                                        navigate('/sessions');
+                                        navigate('/dashboard');
                                     }}
-                                    className="flex-1 py-1.5 rounded-md bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold transition-colors flex items-center justify-center gap-1 border border-emerald-500/20"
+                                    className="flex-1 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1"
                                 >
-                                    <Play size={10} /> Guided Mode
+                                    <Play size={10} /> Study
                                 </button>
                                 <button
                                     onClick={(e) => handleDelete(e, set.id)}

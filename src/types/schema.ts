@@ -139,25 +139,9 @@ export interface StudySet {
     exercises: {
         fillInBlanks: FillInBlankExercise[];
         multipleChoice: MultipleChoiceExercise[];
-        scrambledSentences?: {
-            id: string;
-            sentence: string;
-            translation: string;
-            chunks: string[];
-        }[];
     };
     readingSections?: ReadingContent[];
     grammarLessons?: GrammarLesson[];
-    generatedContent?: {
-        text: string;
-        title: string;
-        translation?: string;
-    };
-    roleplayScenario?: {
-        role: string;
-        objective: string;
-        starterMessage: string;
-    };
     createdAt: string;
     lastUsed?: string;
 }
@@ -166,6 +150,3 @@ export interface AppState {
     studySets: StudySet[];
     activeSetId: string | null;
 }
-
-export type SessionPhase = 'generation' | 'decoding' | 'scaffolding' | 'phonology' | 'transfer' | 'completed';
-
