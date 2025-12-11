@@ -14,11 +14,46 @@ import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages'
 import { useTTS } from '../../hooks/useTTS';
 import { tokenizeText } from '../../lib/tokenizer';
 
+import type { StudySet } from '../../types/schema';
+
 interface ReadingLoungeProps {
-    content: ReadingContent;
+    content?: ReadingContent;
+    sessionMode?: boolean;
+    sessionData?: StudySet;
+    onComplete?: () => void;
 }
 
-const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
+const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content: propContent, sessionMode, sessionData, onComplete }) => {
+    // If in session mode, adapt sessionData to ReadingContent structure
+    const content: ReadingContent = React.useMemo(() => {
+        if (sessionMode && sessionData && sessionData.generatedContent) {
+            const text = sessionData.generatedContent.text;
+            const targetLang = sessionData.targetLanguage || 'English';
+
+            // Use Intl.Segmenter for robust sentence splitting
+            const segmenter = new Intl.Segmenter(getLanguageCode(targetLang), { granularity: 'sentence' });
+            const segments = Array.from(segmenter.segment(text));
+
+            return {
+                id: sessionData.id,
+                title: sessionData.title,
+                targetLanguage: targetLang,
+                mode: 'Story',
+                content: segments.map((seg, i) => ({
+                    id: `s-${i}`,
+                    sentence: seg.segment.trim(),
+                    translation: 'Tap word to translate', // Placeholder until we have sentence alignment
+                    formationNote: 'AI Generated Session',
+                    smartLesson: {
+                        construction: 'Generated Content',
+                        situation: sessionData.title
+                    },
+                    grammarTags: []
+                })).filter(s => s.sentence.length > 0)
+            };
+        }
+        return propContent || { id: '', title: '', targetLanguage: '', mode: 'Story', content: [] };
+    }, [propContent, sessionMode, sessionData]);
     const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
     const [xRayMode, setXRayMode] = useState(false);
     const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');

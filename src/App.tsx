@@ -13,6 +13,15 @@ import ReadingPage from './components/Reading/ReadingPage';
 import GrammarLessonView from './components/Grammar/GrammarLessonView';
 import GuidePage from './components/Guide/GuidePage';
 
+import GuidedMode from './components/Sessions/GuidedMode';
+import SessionGenerator from './components/Sessions/SessionGenerator';
+
+// ... (imports)
+
+// Inside Routes:
+          <Route path="/sessions" element={<GuidedMode />} />
+          <Route path="/create-set" element={<SessionGenerator />} />
+
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
 
@@ -39,6 +48,8 @@ function App() {
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/roleplay" element={<RoleplayArena />} />
           <Route path="/prosody" element={<ProsodyLab />} />
+          <Route path="/sessions" element={<GuidedMode />} />
+          <Route path="/create-set" element={<SessionGenerator />} />
         </Routes>
       </AppLayout>
     </Router>

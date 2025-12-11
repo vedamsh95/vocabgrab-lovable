@@ -1,12 +1,3 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles, Activity } from 'lucide-react';
-import { getAllSets, getActiveSet } from '../../lib/storage';
-import type { StudySet } from '../../types/schema';
-import Logo from '../Common/Logo';
-import HelpButton from '../Common/HelpButton';
-
 // Components
 import StatsSlider from './StatsSlider';
 import QuickActionsCarousel from './QuickActionsCarousel';
@@ -145,7 +136,7 @@ const Dashboard: React.FC = () => {
                 </div>
             </div>
 
-            {/* 1. HERO SECTION */}
+            {/* 1. HERO SECTION (Sessions) */}
             <section className="relative rounded-3xl overflow-hidden glass-card min-h-[300px] flex items-center justify-center text-center p-8 border border-white/10 shadow-2xl group">
                 <FloatingLetters />
 
@@ -155,33 +146,28 @@ const Dashboard: React.FC = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8 }}
                     >
-                        <h1 className="text-4xl md:text-5xl font-black text-white mb-4 leading-tight">
-                            Stuck in a preset app? <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-500">Your Rules, Your Learning.</span>
-                        </h1>
-                        <p className="text-base md:text-lg text-slate-300 mb-6 max-w-2xl mx-auto leading-relaxed">
-                            You decide what you learn, how you practice, and when you succeed. No forced drills. Just pure mastery.
-                        </p>
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => navigate('/import?mode=json')}
-                                className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-base shadow-lg shadow-emerald-500/30 transition-all flex items-center gap-2"
-                            >
-                                <Upload size={20} />
-                                Import Content
-                            </motion.button>
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => navigate('/import?mode=ai')}
-                                className="px-6 py-3 bg-purple-500 hover:bg-purple-600 text-white rounded-xl font-bold text-base shadow-lg shadow-purple-500/30 transition-all flex items-center gap-2"
-                            >
-                                <Sparkles size={20} />
-                                Generate with AI
-                            </motion.button>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">
+                            <Sparkles size={12} />
+                            New Feature
                         </div>
+                        <h1 className="text-4xl md:text-5xl font-black text-white mb-4 leading-tight">
+                            Your Daily <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-500">Generative Session</span>
+                        </h1>
+                        <p className="text-base md:text-lg text-slate-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+                            A complete 20-minute learning cycle generated just for you. <br />
+                            Create, Read, Practice, Speak, and Roleplay in one flow.
+                        </p>
+
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => navigate('/sessions')}
+                            className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-blue-500 text-white rounded-2xl font-black text-lg shadow-xl shadow-emerald-500/30 transition-all flex items-center gap-3 mx-auto"
+                        >
+                            <Sparkles size={24} />
+                            Start New Session
+                        </motion.button>
                     </motion.div>
                 </div>
             </section>

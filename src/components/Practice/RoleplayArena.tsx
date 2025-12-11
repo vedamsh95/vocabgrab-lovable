@@ -3,7 +3,7 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, Sparkles } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -20,7 +20,14 @@ const GROQ_MODELS = [
     { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
 ];
 
-const RoleplayArena: React.FC = () => {
+import type { StudySet } from '../../types/schema';
+
+interface RoleplayArenaProps {
+    sessionMode?: boolean;
+    sessionData?: StudySet;
+}
+
+const RoleplayArena: React.FC<RoleplayArenaProps> = ({ sessionMode, sessionData }) => {
     // State
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
@@ -30,7 +37,7 @@ const RoleplayArena: React.FC = () => {
     const [scenarioId, setScenarioId] = useState('interview');
     const [register, setRegister] = useState(90);
     const [input, setInput] = useState('');
-    const [targetLanguage, setTargetLanguage] = useState('Spanish');
+    const [targetLanguage, setTargetLanguage] = useState(sessionData?.targetLanguage || 'Spanish');
 
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
@@ -105,12 +112,21 @@ const RoleplayArena: React.FC = () => {
         provider
     });
 
-    const activeScenario = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
+    const sessionScenario = sessionMode && sessionData ? {
+        id: 'session',
+        name: sessionData.roleplayScenario?.role || sessionData.title,
+        icon: Sparkles,
+        defaultRegister: 50,
+        description: sessionData.roleplayScenario?.objective || `Practice: ${sessionData.title}`,
+        starterMessage: sessionData.roleplayScenario?.starterMessage
+    } : null;
+
+    const activeScenario = sessionScenario || SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
 
     useEffect(() => {
         setRegister(activeScenario.defaultRegister);
         clearChat();
-    }, [scenarioId, activeScenario.defaultRegister, clearChat]);
+    }, [scenarioId, activeScenario.defaultRegister, clearChat, sessionMode]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
