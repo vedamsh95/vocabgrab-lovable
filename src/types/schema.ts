@@ -192,8 +192,16 @@ export interface Immersion {
     dialogueScript: DialogueLine[];
 }
 
+export interface GrammarHack {
+    ruleName: string;
+    explanation: string;
+    nativeShortcut: string;
+    example?: string;
+}
+
 export interface Deconstruction {
     vocabulary: LessonVocabulary[];
+    grammarHacks?: GrammarHack[];
 }
 
 export interface LessonModule {

@@ -223,6 +223,13 @@ Schema:
                         "exampleSentence": "Example",
                         "exampleTranslation": "Example Meaning"
                     }
+                ],
+                "grammarHacks": [
+                    {
+                        "ruleName": "Rule Name",
+                        "explanation": "Standard Textbooks say X...",
+                        "nativeShortcut": "But Locals say Y..."
+                    }
                 ]
             },
             "grammarPoints": [
