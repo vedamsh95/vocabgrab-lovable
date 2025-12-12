@@ -1,18 +1,91 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles, Activity, Bot } from 'lucide-react';
-import { getAllSets, getActiveSet } from '../../lib/storage';
+import { Upload, Sparkles, Activity, Bot, BookOpen, Clock, Play, Plus, ArrowRight, LayoutGrid, Zap } from 'lucide-react';
+import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 
 // Components
+import AppDrawer from './AppDrawer';
+import SmartSearch from './SmartSearch';
 import StatsSlider from './StatsSlider';
-import QuickActionsCarousel from './QuickActionsCarousel';
-import LibraryTile from './LibraryTile';
 import SetupGuideTile from './SetupGuideTile';
 import SmartFocusTile from './SmartFocusTile';
+
+// Library Highlight Component (Inline)
+const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
+    const navigate = useNavigate();
+    const handleSetClick = (id: string) => {
+        setActiveSetId(id);
+        navigate('/practice');
+    };
+
+    const recentSets = [...sets]
+        .filter(s => s.lastUsed)
+        .sort((a, b) => new Date(b.lastUsed!).getTime() - new Date(a.lastUsed!).getTime())
+        .slice(0, 3); // Top 3
+
+    return (
+        <div className="bg-[#0a0c14]/50 border border-white/5 rounded-3xl p-6 flex flex-col h-full relative overflow-hidden">
+
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+                <h3 className="text-white font-bold flex items-center gap-2 text-sm uppercase tracking-wider">
+                    <BookOpen size={16} className="text-cyan-400" />
+                    Library
+                </h3>
+                <button
+                    onClick={() => navigate('/library')}
+                    className="p-1.5 hover:bg-white/10 rounded-lg text-slate-400 hover:text-cyan-400 transition-colors"
+                >
+                    <ArrowRight size={14} />
+                </button>
+            </div>
+
+            {/* List */}
+            <div className="flex-1 space-y-3 overflow-y-auto pr-1 custom-scrollbar">
+                {recentSets.length > 0 ? (
+                    recentSets.map(set => (
+                        <div
+                            key={set.id}
+                            onClick={() => handleSetClick(set.id)}
+                            className="bg-white/5 hover:bg-white/10 border border-white/5 hover:border-cyan-500/30 rounded-xl p-3 cursor-pointer group transition-all"
+                        >
+                            <div className="flex justify-between items-start mb-1">
+                                <h4 className="font-bold text-slate-200 text-sm line-clamp-1 group-hover:text-cyan-400 transition-colors">{set.title}</h4>
+                                <Play size={10} className="text-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity mt-1" fill="currentColor" />
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] text-slate-500">
+                                <span>{set.targetLanguage}</span>
+                                <div>{set.vocabulary.length} words</div>
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    <div className="text-center py-10 text-slate-500 text-xs italic opacity-50">
+                        <Clock className="w-8 h-8 mx-auto mb-2 opacity-20" />
+                        No recent activity.
+                    </div>
+                )}
+
+                {/* Create New Prompt */}
+                <button
+                    onClick={() => navigate('/import')}
+                    className="w-full py-3 border border-dashed border-white/10 rounded-xl text-slate-500 text-xs hover:text-slate-300 hover:border-white/20 transition-colors flex items-center justify-center gap-2 mt-2"
+                >
+                    <Plus size={12} /> New Set
+                </button>
+            </div>
+
+            {/* App Drawer Trigger (Bottom of Left Panel) */}
+            <div className="mt-6 pt-6 border-t border-white/5">
+                <AppDrawer />
+            </div>
+        </div>
+    );
+}
 
 
 // Floating Letters Component (Background)
@@ -23,46 +96,33 @@ const FloatingLetters = () => {
         '文', '你', '好', '学', '书',
         '한', '글', '가', '나',
         'ا', 'ب', 'ت', 'ث',
-        'अ', 'आ', 'क', 'ख',
-        'Ж', 'Д', 'Я', 'Ф',
         'Ω', 'Σ', 'Δ', 'Φ',
-        'א', 'ב', 'ג',
-        'ก', 'ข', 'ค',
-        'த', 'ம', 'ன',
         '☕', '🚀', '⭐', '📚', '✨'
     ];
-    const colors = ['text-emerald-500/10', 'text-blue-500/10', 'text-purple-500/10', 'text-orange-500/10', 'text-pink-500/10'];
+    const colors = ['text-emerald-500/5', 'text-blue-500/5', 'text-purple-500/5', 'text-orange-500/5', 'text-pink-500/5'];
 
     const [positions] = useState(() =>
-        Array.from({ length: 50 }).map(() => ({
+        Array.from({ length: 30 }).map(() => ({
             x: Math.random() * 100,
             y: Math.random() * 100,
             char: characters[Math.floor(Math.random() * characters.length)],
             color: colors[Math.floor(Math.random() * colors.length)],
-            duration: Math.random() * 20 + 10,
+            duration: Math.random() * 20 + 20,
             delay: Math.random() * 10
         }))
     );
 
     return (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
             {positions.map((pos, i) => (
                 <motion.div
                     key={i}
-                    className={`absolute font-bold text-2xl md:text-4xl ${pos.color}`}
-                    style={{
-                        left: `${pos.x}%`,
-                        top: `${pos.y}%`
-                    }}
-                    initial={{
-                        opacity: 0,
-                        scale: 0.5,
-                        rotate: Math.random() * 360
-                    }}
+                    className={`absolute font-bold text-4xl md:text-6xl ${pos.color}`}
+                    style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                     animate={{
                         y: [0, -100, -200],
-                        opacity: [0, 0.8, 0],
-                        rotate: [null as any, Math.random() * 360]
+                        opacity: [0, 0.5, 0],
+                        rotate: [0, 360]
                     }}
                     transition={{
                         duration: pos.duration,
@@ -72,44 +132,6 @@ const FloatingLetters = () => {
                     }}
                 >
                     {pos.char}
-                </motion.div>
-            ))}
-        </div>
-    );
-};
-
-// Cursor Follower Component
-const CursorLetters = () => {
-    const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-    const characters = ['వో', 'с', 'а', 'ぼ', '고', 'я', 'ά', '本'];
-
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            setMousePos({ x: e.clientX, y: e.clientY });
-        };
-        window.addEventListener('mousemove', handleMouseMove);
-        return () => window.removeEventListener('mousemove', handleMouseMove);
-    }, []);
-
-    return (
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-            {characters.map((char, i) => (
-                <motion.div
-                    key={i}
-                    className="absolute text-emerald-500/20 font-bold text-xl"
-                    animate={{
-                        x: mousePos.x + Math.cos(Date.now() / 1000 + i) * 50,
-                        y: mousePos.y + Math.sin(Date.now() / 1000 + i) * 50,
-                        opacity: [0.2, 0.5, 0.2],
-                    }}
-                    transition={{
-                        type: "spring",
-                        damping: 10,
-                        stiffness: 50,
-                        opacity: { duration: 2, repeat: Infinity }
-                    }}
-                >
-                    {char}
                 </motion.div>
             ))}
         </div>
@@ -134,157 +156,113 @@ const Dashboard: React.FC = () => {
     }, []);
 
     return (
-        <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 relative pb-24">
-            <CursorLetters />
+        <div className="h-screen w-full bg-[#0a0c14] overflow-hidden text-slate-200 font-sans relative flex flex-col">
+            <FloatingLetters />
 
-            {/* Logo - Top Right Corner */}
-            <div className="absolute top-6 right-6 z-50 flex items-center gap-4">
-                <HelpButton feature="dashboard" />
-                <div className="opacity-60 hover:opacity-100 transition-opacity">
-                    <Logo size="large" />
+            {/* Header / Top Bar (Minimal) */}
+            <div className="w-full px-6 py-4 flex items-center justify-between z-20 border-b border-white/5 bg-black/20 backdrop-blur-sm">
+                {/* Logo Left */}
+                <div className="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
+                    <Logo size="small" />
+                </div>
+
+                {/* Right Actions */}
+                <div className="flex items-center gap-4">
+                    <HelpButton feature="dashboard" />
                 </div>
             </div>
 
-            {/* 1. HERO SECTION */}
-            <section className="relative rounded-3xl overflow-hidden glass-card min-h-[300px] flex items-center justify-center text-center p-8 border border-white/10 shadow-2xl group">
-                <FloatingLetters />
+            {/* Main Grid Content */}
+            <div className="flex-1 p-6 grid grid-cols-12 gap-6 overflow-hidden relative z-10">
 
-                <div className="relative z-10 max-w-3xl">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                    >
-                        <h1 className="text-4xl md:text-5xl font-black text-white mb-4 leading-tight">
-                            Stuck in a preset app? <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-blue-500">Your Rules, Your Learning.</span>
+                {/* LEFT COLUMN (3/12): Library & Drawer */}
+                <div className="col-span-12 lg:col-span-3 h-full flex flex-col gap-6 overflow-hidden">
+                    <LibraryHighlights sets={sets} />
+                </div>
+
+                {/* CENTER COLUMN (6/12): Core Features */}
+                <div className="col-span-12 lg:col-span-6 h-full flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
+
+                    {/* Hero (Compact) */}
+                    <div className="relative rounded-3xl overflow-hidden glass-card p-8 border border-white/10 shadow-xl group shrink-0">
+                        <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-700">
+                            <Sparkles size={120} className="text-emerald-500" />
+                        </div>
+                        <h1 className="text-3xl font-black text-white mb-2">
+                            Learn on <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-500">Your Terms.</span>
                         </h1>
-                        <p className="text-base md:text-lg text-slate-300 mb-6 max-w-2xl mx-auto leading-relaxed">
-                            You decide what you learn, how you practice, and when you succeed. No forced drills. Just pure mastery.
-                        </p>
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => navigate('/import?mode=json')}
-                                className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-base shadow-lg shadow-emerald-500/30 transition-all flex items-center gap-2"
-                            >
-                                <Upload size={20} />
-                                Import Content
-                            </motion.button>
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => navigate('/import?mode=ai')}
-                                className="px-6 py-3 bg-purple-500 hover:bg-purple-600 text-white rounded-xl font-bold text-base shadow-lg shadow-purple-500/30 transition-all flex items-center gap-2"
-                            >
-                                <Sparkles size={20} />
-                                Generate with AI
-                            </motion.button>
-                        </div>
-                    </motion.div>
-                </div>
-            </section>
+                        <p className="text-sm text-slate-400 mb-6 max-w-md">No forced drills. Just pure mastery.</p>
 
-            {/* 2. MAIN GRID */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left Column: Stats & Quick Actions */}
-                <div className="space-y-6">
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.1 }}
-                    >
-                        <StatsSlider />
-                    </motion.div>
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="h-[240px]"
-                    >
-                        <QuickActionsCarousel />
-                    </motion.div>
-                </div>
-
-                {/* Middle & Right Column: Smart Focus & Library */}
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="md:col-span-2">
-                            <SmartFocusTile activeSet={activeSet} allSets={sets} />
-                        </div>
-                        <div className="md:col-span-1">
-                            <SetupGuideTile />
+                        <div className="flex gap-3">
+                            <button onClick={() => navigate('/import?mode=ai')} className="px-4 py-2 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                                <Sparkles size={16} /> Generate Course
+                            </button>
+                            <button onClick={() => navigate('/import?mode=json')} className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center gap-2">
+                                <Upload size={16} /> Import
+                            </button>
                         </div>
                     </div>
 
+                    {/* Smart Focus */}
+                    <SmartFocusTile activeSet={activeSet} allSets={sets} />
 
-
-                    {/* Roleplay Arena Tile */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4 }}
-                        className="glass-card p-6 rounded-2xl border border-white/10 relative overflow-hidden group cursor-pointer"
-                        onClick={() => navigate('/roleplay')}
-                    >
-                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <Bot size={80} />
-                        </div>
-                        <div className="relative z-10 flex items-center justify-between">
-                            <div>
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 rounded-lg bg-purple-500/20 text-purple-400">
-                                        <Bot size={20} />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-white">AI Roleplay Arena</h3>
-                                </div>
-                                <p className="text-slate-400 text-sm max-w-md">
-                                    Practice real-world scenarios with an AI partner. Adjust the tone from casual to formal instantly!
-                                </p>
+                    {/* Features Tiles */}
+                    <div className="grid gap-4">
+                        {/* Roleplay */}
+                        <div onClick={() => navigate('/roleplay')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-purple-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
+                            <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                                <Bot size={28} />
                             </div>
-                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-                                <Bot size={20} className="text-purple-400" />
+                            <div className="flex-1">
+                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">AI Roleplay Arena</h3>
+                                <p className="text-xs text-slate-500 leading-relaxed">Practice real conversations with an AI partner. Adjust tone and difficulty.</p>
+                            </div>
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-purple-500/20 group-hover:text-purple-400 transition-colors">
+                                <ArrowRight size={14} />
                             </div>
                         </div>
-                    </motion.div>
 
-                    {/* Prosody Lab Tile */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.45 }}
-                        className="glass-card p-6 rounded-2xl border border-white/10 relative overflow-hidden group cursor-pointer"
-                        onClick={() => navigate('/prosody')}
-                    >
-                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <Activity size={80} />
-                        </div>
-                        <div className="relative z-10 flex items-center justify-between">
-                            <div>
-                                <div className="flex items-center gap-3 mb-2">
-                                    <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                                        <Activity size={20} />
-                                    </div>
-                                    <h3 className="text-lg font-bold text-white">Prosody Lab</h3>
-                                </div>
-                                <p className="text-slate-400 text-sm max-w-md">
-                                    Master your pronunciation with the "Ghost Trace" visualizer. Shadow native speakers and perfect your flow.
-                                </p>
+                        {/* Prosody */}
+                        <div onClick={() => navigate('/prosody')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-emerald-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
+                            <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                                <Activity size={28} />
                             </div>
-                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-                                <Activity size={20} className="text-emerald-400" />
+                            <div className="flex-1">
+                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors">Prosody Lab</h3>
+                                <p className="text-xs text-slate-500 leading-relaxed">Perfect your accent with visual "Ghost Trace" analysis and TTS comparison.</p>
+                            </div>
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 group-hover:text-emerald-400 transition-colors">
+                                <ArrowRight size={14} />
                             </div>
                         </div>
-                    </motion.div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                    >
-                        <LibraryTile sets={sets} />
-                    </motion.div>
+                        {/* Practice */}
+                        <div onClick={() => navigate('/practice')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-yellow-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
+                            <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform">
+                                <Zap size={28} />
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-yellow-400 transition-colors">Practice Arena</h3>
+                                <p className="text-xs text-slate-500 leading-relaxed">Drill vocabulary, fill-in-blanks, and speed match games.</p>
+                            </div>
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-yellow-500/20 group-hover:text-yellow-400 transition-colors">
+                                <ArrowRight size={14} />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                {/* RIGHT COLUMN (3/12): Search & Stats */}
+                <div className="col-span-12 lg:col-span-3 h-full flex flex-col gap-6 overflow-hidden">
+                    <SmartSearch />
+
+                    <div className="flex-1 overflow-y-auto space-y-6 pr-1 custom-scrollbar">
+                        <div className="bg-[#0a0c14]/50 border border-white/5 rounded-3xl p-1">
+                            <StatsSlider />
+                        </div>
+                        <SetupGuideTile />
+                    </div>
                 </div>
             </div>
         </div>
