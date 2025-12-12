@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { getActiveSet } from '../../lib/storage';
-import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Hammer, Play, Layers, Star } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Layers, Star } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { LessonModule, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
