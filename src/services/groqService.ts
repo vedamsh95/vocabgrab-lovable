@@ -33,7 +33,7 @@ export class GroqService implements AIService {
         const content = completion.choices[0]?.message?.content;
         if (!content) throw new Error("No content from Groq");
 
-        const result = JSON.parse(content);
+        const result = this.cleanAndParseJSON(content);
         return {
             ...result,
             language
@@ -89,7 +89,7 @@ export class GroqService implements AIService {
         const content = completion.choices[0]?.message?.content;
         if (!content) throw new Error("No analysis from Groq");
 
-        return JSON.parse(content) as FeedbackResult;
+        return this.cleanAndParseJSON(content) as FeedbackResult;
     }
 
     private mapLanguageCode(lang: string): string {
@@ -102,5 +102,25 @@ export class GroqService implements AIService {
             'Hindi': 'hi'
         };
         return map[lang] || 'en';
+    }
+
+    private cleanAndParseJSON(text: string): any {
+        try {
+            // 1. Remove Markdown Code Blocks
+            let clean = text.replace(/```json/g, '').replace(/```/g, '');
+
+            // 2. Find first '{' and last '}' to handle introductory/conclusion text
+            const firstBrace = clean.indexOf('{');
+            const lastBrace = clean.lastIndexOf('}');
+
+            if (firstBrace !== -1 && lastBrace !== -1) {
+                clean = clean.substring(firstBrace, lastBrace + 1);
+            }
+
+            return JSON.parse(clean);
+        } catch (e) {
+            console.error("Failed to parse JSON from Groq:", text);
+            throw new Error("Failed to generate JSON. Please adjust your prompt. " + e);
+        }
     }
 }
