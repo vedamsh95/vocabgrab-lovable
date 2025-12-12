@@ -149,13 +149,22 @@ export interface StudySet {
     courseInfo?: {
         overview: string;
         proficiencyLevel: string;
+        learningStyle?: string;
     };
+}
+
+export interface DialogueLine {
+    speaker: string;
+    nativeText: string;
+    translation: string;
+    toneNote?: string;
 }
 
 export interface LessonVocabulary {
     term: string;
     pronunciation: string;
     translation: string;
+    mnemonic?: string;
     contextNotes: string;
     exampleSentence: string;
     exampleTranslation: string;
@@ -180,9 +189,11 @@ export interface LessonModule {
     title: string;
     duration: string;
     objectives: string[];
+    dialogue?: DialogueLine[];
     vocabulary: LessonVocabulary[];
     grammarPoints: LessonGrammarPoint[];
     culturalInsight?: string;
+    practicalTask?: string;
     quiz: LessonQuiz[];
 }
 

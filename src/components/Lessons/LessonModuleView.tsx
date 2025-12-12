@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { getActiveSet } from '../../lib/storage';
-import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock } from 'lucide-react';
+import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { LessonModule, LessonQuiz } from '../../types/schema';
+import type { LessonModule, LessonQuiz, DialogueLine } from '../../types/schema';
 import Logo from '../Common/Logo';
 
 const LessonModuleView: React.FC = () => {
@@ -95,6 +95,39 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                         </ul>
                     </div>
 
+                    {/* Dialogue Section */}
+                    {lesson.dialogue && lesson.dialogue.length > 0 && (
+                        <div className="mb-10 animate-in slide-in-from-bottom-4 duration-500 delay-100">
+                            <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
+                                <MessageCircle className="text-sky-400" size={20} />
+                                Context Dialogue
+                            </h4>
+                            <div className="space-y-4 bg-white/5 rounded-xl p-6 border border-white/10">
+                                {lesson.dialogue.map((line, dIdx) => (
+                                    <div key={dIdx} className="flex gap-4">
+                                        <div className="flex-shrink-0 flex flex-col items-center w-12">
+                                            <div className="w-8 h-8 rounded-full bg-sky-500/20 flex items-center justify-center text-sky-400 font-bold text-xs mb-1">
+                                                {line.speaker.substring(0, 2).toUpperCase()}
+                                            </div>
+                                        </div>
+                                        <div className="flex-1 space-y-1">
+                                            <div className="flex items-baseline justify-between">
+                                                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{line.speaker}</span>
+                                                {line.toneNote && (
+                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                                        {line.toneNote}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-lg font-medium text-slate-200 leading-relaxed">{line.nativeText}</p>
+                                            <p className="text-sm text-slate-500 italic">{line.translation}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     {/* Vocabulary */}
                     <section>
                         <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
@@ -112,6 +145,18 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                                                 </span>
                                             </div>
                                             <p className="text-lg text-white mb-3">{vocab.translation}</p>
+
+                                            {/* Mnemonic Hook */}
+                                            {vocab.mnemonic && (
+                                                <div className="mb-3 px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm flex gap-3 items-start">
+                                                    <Sparkles size={16} className="mt-0.5 shrink-0 text-purple-400" />
+                                                    <div>
+                                                        <span className="font-bold text-purple-400 block text-xs uppercase mb-0.5">Memory Hack</span>
+                                                        {vocab.mnemonic}
+                                                    </div>
+                                                </div>
+                                            )}
+
                                             <p className="text-sm text-amber-400/90 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
                                                 <span className="font-bold flex items-center gap-1.5 mb-1 text-xs uppercase tracking-wide opacity-75">
                                                     <Brain size={10} /> Context
@@ -165,36 +210,53 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                         </div>
                     </section>
 
-                    {/* Cultural Insight */}
-                    {lesson.culturalInsight && (
-                        <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 p-6 rounded-2xl border border-indigo-500/20 relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-4 opacity-10">
-                                <Globe size={80} />
+                    {/* Practical Task & Culture */}
+                    <div className="grid md:grid-cols-2 gap-6 mb-10">
+                        {lesson.practicalTask && (
+                            <div className="rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 p-6 relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                    <MapPin size={64} />
+                                </div>
+                                <h4 className="flex items-center gap-2 text-emerald-400 font-bold mb-3">
+                                    <MapPin size={20} /> Practical Mission
+                                </h4>
+                                <p className="text-slate-300 relative z-10 leading-relaxed">
+                                    {lesson.practicalTask}
+                                </p>
                             </div>
-                            <h4 className="font-bold text-indigo-300 mb-2 flex items-center gap-2 relative z-10">
-                                <Globe size={18} /> Cultural Insight
-                            </h4>
-                            <p className="text-indigo-100/80 text-sm leading-relaxed relative z-10">
-                                {lesson.culturalInsight}
-                            </p>
-                        </div>
-                    )}
+                        )}
+
+                        {lesson.culturalInsight && (
+                            <div className="rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 border border-indigo-500/20 p-6 relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-4 opacity-10">
+                                    <Globe size={80} />
+                                </div>
+                                <h4 className="font-bold text-indigo-300 mb-2 flex items-center gap-2 relative z-10">
+                                    <Globe size={18} /> Cultural Insight
+                                </h4>
+                                <p className="text-indigo-100/80 text-sm leading-relaxed relative z-10">
+                                    {lesson.culturalInsight}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
 
                     {/* Quiz */}
-                    <section>
-                        <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                            <HelpCircle className="text-emerald-400" size={20} /> Quick Check
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {lesson.quiz.map((q, i) => (
-                                <QuizCard key={i} question={q} />
-                            ))}
-                        </div>
-                    </section>
-
+            <section>
+                <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
+                    <HelpCircle className="text-emerald-400" size={20} /> Quick Check
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {lesson.quiz.map((q, i) => (
+                        <QuizCard key={i} question={q} />
+                    ))}
                 </div>
-            )}
+            </section>
         </div>
+    )
+}
+        </div >
     );
 };
 

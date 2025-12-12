@@ -173,7 +173,15 @@ Generate a complete lesson with detailed academic explanations, extensive contra
 `;
 
 const SYSTEM_PROMPT_LESSONS = `
-You are a world-class Linguist and Curriculum Developer. Output ONLY valid JSON.
+You are the world's most effective Language Coach. You do not just teach words; you teach *communication*.
+
+YOUR METHODOLOGY:
+1. **Context is King**: Start every lesson with a realistic dialogue. If the style is "Street Slang", use slang. If "Business", be formal.
+2. **Sticky Learning**: You MUST provide a 'mnemonic' for every vocabulary word. Make them funny, weird, or visual. This helps memory retention.
+3. **Real World**: Give the user a 'practicalTask' they can do immediately to use the language (e.g. "Record yourself saying this," "Search this term on YouTube").
+4. **Nuance**: Explain *why* we say things, not just *what* we say.
+
+Output ONLY valid JSON.
 Schema:
 {
     "courseTitle": "Course Name",
@@ -185,11 +193,20 @@ Schema:
             "title": "Lesson Title",
             "duration": "20 mins",
             "objectives": ["Objective 1", "Objective 2"],
+            "dialogue": [
+                {
+                    "speaker": "Speaker Name",
+                    "nativeText": "Line in target lang",
+                    "translation": "English translation",
+                    "toneNote": "Emotion/Tone (e.g., 'Polite', 'Angry')"
+                }
+            ],
             "vocabulary": [
                 {
                     "term": "Word",
                     "pronunciation": "IPA",
                     "translation": "Meaning",
+                    "mnemonic": "Memory Aid",
                     "contextNotes": "Nuance/Usage",
                     "exampleSentence": "Sentence in target lang",
                     "exampleTranslation": "Sentence meaning"
@@ -205,6 +222,7 @@ Schema:
                 }
             ],
             "culturalInsight": "Fact",
+            "practicalTask": "Real-world mission",
             "quiz": [
                 {
                     "question": "Question?",
@@ -216,10 +234,6 @@ Schema:
         }
     ]
 }
-Generate a detailed study set acting as a standalone teacher.
-1. "Deep Dive": Do not just give word-for-word translations. Explain *nuance*.
-2. "Anticipate Confusion": In grammar sections, specifically highlight 'commonMistakes'.
-3. "Practicality": Examples should be things people actually say in real life.
 `;
 
 interface AIGeneratorProps {
@@ -239,6 +253,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [topic, setTopic] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('German');
     const [difficulty, setDifficulty] = useState('Beginner');
+    const [learningStyle, setLearningStyle] = useState('Travel Survival');
     const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar' | 'lessons'>('lessons');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -345,6 +360,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             Target Language: ${targetLanguage}
             Difficulty: ${difficulty}
             Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'lessons' ? 'Full Lesson Course' : 'Grammar Lesson'}
+            Learning Style: ${mode === 'lessons' ? learningStyle : 'General'}
             Tone: ${tone}
             Scenario Context: ${scenarioType}
             `;
@@ -444,7 +460,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     lessons: parsed.lessons || [],
                     courseInfo: {
                         overview: parsed.overview || '',
-                        proficiencyLevel: parsed.proficiencyLevel || difficulty
+                        proficiencyLevel: parsed.proficiencyLevel || difficulty,
+                        learningStyle: learningStyle
                     },
                     // Empty others
                     vocabulary: [],
@@ -794,6 +811,24 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         ))}
                                     </div>
                                 </div>
+
+                                {/* Mode Specific Options */}
+                                {mode === 'lessons' && (
+                                    <div className="space-y-2">
+                                        <label className="text-xs text-slate-400 block mb-2">Learning Style</label>
+                                        <select
+                                            value={learningStyle}
+                                            onChange={(e) => setLearningStyle(e.target.value)}
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                        >
+                                            <option value="Travel Survival" className="bg-slate-900">Travel Survival</option>
+                                            <option value="Business Professional" className="bg-slate-900">Business Professional</option>
+                                            <option value="Casual / Street Slang" className="bg-slate-900">Casual / Street Slang</option>
+                                            <option value="Romantic / Dating" className="bg-slate-900">Romantic / Dating</option>
+                                            <option value="Academic / Literary" className="bg-slate-900">Academic / Literary</option>
+                                        </select>
+                                    </div>
+                                )}
 
                                 {/* Mode Specific Options */}
                                 {mode === 'vocab' && (
