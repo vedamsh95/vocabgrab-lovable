@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { clsx } from 'clsx';
-import { Upload, FileJson, AlertCircle, Check, Copy, BookOpen, List, Sparkles, Pilcrow } from 'lucide-react';
+import { Upload, FileJson, AlertCircle, Check, Copy, BookOpen, List, Sparkles, Pilcrow, GraduationCap } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
@@ -184,13 +184,96 @@ Schema:
 Generate a complete lesson with 5 vocab items, 5 flashcards, 1 short story (5-8 sentences), and 5 exercises of each type.
 `;
 
+const SYSTEM_PROMPT_LESSONS = `
+You are an elite Language Hacker and Cultural Coach.
+       
+YOUR GOAL: Create a study set that disrupts traditional learning by focusing on "Native Intuition" rather than rote memorization.
+        
+STRUCTURE YOUR RESPONSE INTO THREE PHASES PER LESSON:
+        
+1. **PHASE 1: IMMERSION**: Start with a story. Describe the setting. Provide dialogue that is *emotional* and *realistic* (include slang, hesitation, interruptions).
+2. **PHASE 2: DECONSTRUCTION**: 
+   - For vocabulary, provide **Etymology** (roots) or **Literal Translations** to build logic.
+   - Provide **Mnemonics** that are vivid or funny.
+   - For grammar, give the **Native Shortcut** (how locals actually speak vs textbooks).
+3. **PHASE 3: ACTIVATION**:
+   - **Mission**: Give them something to DO on the internet or in real life.
+
+Output ONLY valid JSON.
+Schema:
+{
+    "courseTitle": "Course Name",
+    "targetLanguage": "Language",
+    "proficiencyLevel": "Difficulty",
+    "overview": "Summary",
+    "lessons": [
+        {
+            "title": "Lesson Title",
+            "duration": "20 mins",
+            "objectives": ["Objective 1", "Objective 2"],
+            "immersion": {
+                "settingDescription": "Vivid description of scene",
+                "culturalContext": "Social dynamics or unspoken rules",
+                "dialogueScript": [
+                    {
+                        "speaker": "Name",
+                        "nativeText": "Line",
+                        "translation": "Meaning",
+                        "toneNote": "Audio cue/Emotion"
+                    }
+                ]
+            },
+            "deconstruction": {
+                "vocabulary": [
+                    {
+                        "term": "Word",
+                        "pronunciation": "IPA",
+                        "translation": "Meaning",
+                        "etymology": "Origin/Root",
+                        "mnemonic": "Memory Hack",
+                        "contextNotes": "Usage/Nuance",
+                        "exampleSentence": "Example",
+                        "exampleTranslation": "Example Meaning"
+                    }
+                ],
+                "grammarHacks": [
+                    {
+                        "ruleName": "Rule Name",
+                        "explanation": "Standard Textbooks say X...",
+                        "nativeShortcut": "But Locals say Y..."
+                    }
+                ]
+            },
+            "grammarPoints": [
+                {
+                    "concept": "Concept",
+                    "explanation": "Explanation",
+                    "structure": "Formula",
+                    "commonMistakes": "Warning",
+                    "examples": ["Ex 1", "Ex 2"]
+                }
+            ],
+            "practicalTask": "Real-world mission",
+            "quiz": [
+                {
+                    "question": "Question?",
+                    "options": ["A", "B", "C"],
+                    "correctIndex": 0,
+                    "explanation": "Why?"
+                }
+            ]
+        }
+    ]
+}
+`;
+
 const JsonImporter: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [jsonInput, setJsonInput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showSyntax, setShowSyntax] = useState(false);
-  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
+  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'grammar' | 'lessons'>('vocab');
   const [mode, setMode] = useState<'json' | 'ai'>('json');
 
   useEffect(() => {
@@ -240,7 +323,8 @@ const JsonImporter: React.FC = () => {
 
   const copyPrompt = () => {
     const prompt = activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-      activeTab === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR;
+      activeTab === 'reading' ? SYSTEM_PROMPT_READING :
+        activeTab === 'lessons' ? SYSTEM_PROMPT_LESSONS : SYSTEM_PROMPT_GRAMMAR;
     navigator.clipboard.writeText(prompt);
   };
 
@@ -388,6 +472,15 @@ const JsonImporter: React.FC = () => {
                   >
                     <Pilcrow size={16} /> Grammar Lesson
                   </button>
+                  <button
+                    onClick={() => setActiveTab('lessons')}
+                    className={clsx(
+                      "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
+                      activeTab === 'lessons' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                    )}
+                  >
+                    <GraduationCap size={16} /> Course/Lessons
+                  </button>
                 </div>
 
                 <div className="p-6 overflow-y-auto flex-1 bg-[#02040a]">
@@ -402,7 +495,8 @@ const JsonImporter: React.FC = () => {
                   </div>
                   <pre className="bg-white/5 p-4 rounded-xl text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap border border-white/10">
                     {activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-                      activeTab === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR}
+                      activeTab === 'reading' ? SYSTEM_PROMPT_READING :
+                        activeTab === 'lessons' ? SYSTEM_PROMPT_LESSONS : SYSTEM_PROMPT_GRAMMAR}
                   </pre>
                 </div>
               </div>

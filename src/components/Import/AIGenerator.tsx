@@ -272,7 +272,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [topic, setTopic] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('German');
     const [difficulty, setDifficulty] = useState('Beginner');
-    const [learningStyle, setLearningStyle] = useState('Travel Survival');
+    const [learningStyle, setLearningStyle] = useState('General');
     const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar' | 'lessons'>('lessons');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -840,6 +840,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                             onChange={(e) => setLearningStyle(e.target.value)}
                                             className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
                                         >
+                                            <option value="General" className="bg-slate-900">General</option>
                                             <option value="Travel Survival" className="bg-slate-900">Travel Survival</option>
                                             <option value="Business Professional" className="bg-slate-900">Business Professional</option>
                                             <option value="Casual / Street Slang" className="bg-slate-900">Casual / Street Slang</option>
