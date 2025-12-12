@@ -126,25 +126,29 @@ const JsonImporter: React.FC = () => {
         <AIGenerator onSuccess={() => setSuccess(true)} />
       ) : (
         <>
-          <div className="flex justify-end">
+          <div className="flex justify-center py-2">
             <button
               onClick={() => setShowSyntax(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-slate-300 transition-colors text-sm"
+              className="group relative px-6 py-3 rounded-xl overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-lg hover:shadow-emerald-500/25"
             >
-              <FileJson size={16} />
-              View Syntax Guide
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-cyan-500/20 backdrop-blur-md border border-white/10 group-hover:border-emerald-500/50 transition-colors" />
+              <div className="relative flex items-center gap-3 text-emerald-100 font-medium">
+                <FileJson size={20} className="text-emerald-400 group-hover:text-emerald-300" />
+                <span>View JSON Syntax Guide</span>
+              </div>
             </button>
           </div>
 
           {/* Editor Area */}
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[500px]">
             {/* Input */}
-            <div className="glass-panel rounded-2xl p-1 flex flex-col">
+            <div className="glass-panel rounded-2xl p-1 flex flex-col bg-[#050505]/50 backdrop-blur-sm border-white/10 relative group hover:border-emerald-500/20 transition-colors">
+              <div className="absolute top-3 right-4 text-xs font-mono text-slate-500 pointer-events-none">JSON Input</div>
               <textarea
                 value={jsonInput}
                 onChange={(e) => setJsonInput(e.target.value)}
-                placeholder="Paste JSON here..."
-                className="flex-1 bg-transparent border-none resize-none p-4 text-sm font-mono text-slate-300 focus:ring-0 focus:outline-none"
+                placeholder="Paste your JSON content here..."
+                className="flex-1 bg-transparent border-none resize-none p-6 text-sm font-mono text-slate-300 focus:ring-0 focus:outline-none placeholder:text-slate-600/50"
                 spellCheck={false}
               />
             </div>
