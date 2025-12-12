@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Book, Trash2, Play, Plus, Download, Upload, HelpCircle, CheckSquare, Square, BookOpen, List } from 'lucide-react';
+import { Book, Trash2, Play, Plus, Download, Upload, HelpCircle, CheckSquare, Square, BookOpen, List, GraduationCap } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -325,6 +325,11 @@ const Library: React.FC = () => {
                                         <BookOpen size={8} /> Read
                                     </span>
                                 )}
+                                {set.lessons && set.lessons.length > 0 && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                        <GraduationCap size={8} /> Lessons
+                                    </span>
+                                )}
                             </div>
 
                             <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
@@ -332,7 +337,11 @@ const Library: React.FC = () => {
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleActivate(set.id);
-                                        navigate('/dashboard');
+                                        if (set.lessons && set.lessons.length > 0) {
+                                            navigate('/lessons');
+                                        } else {
+                                            navigate('/dashboard');
+                                        }
                                     }}
                                     className="flex-1 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1"
                                 >

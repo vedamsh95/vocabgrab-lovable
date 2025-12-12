@@ -144,6 +144,46 @@ export interface StudySet {
     grammarLessons?: GrammarLesson[];
     createdAt: string;
     lastUsed?: string;
+    // New Module: Lessons
+    lessons?: LessonModule[];
+    courseInfo?: {
+        overview: string;
+        proficiencyLevel: string;
+    };
+}
+
+export interface LessonVocabulary {
+    term: string;
+    pronunciation: string;
+    translation: string;
+    contextNotes: string;
+    exampleSentence: string;
+    exampleTranslation: string;
+}
+
+export interface LessonGrammarPoint {
+    concept: string;
+    explanation: string;
+    structure: string;
+    commonMistakes: string;
+    examples: string[];
+}
+
+export interface LessonQuiz {
+    question: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+}
+
+export interface LessonModule {
+    title: string;
+    duration: string;
+    objectives: string[];
+    vocabulary: LessonVocabulary[];
+    grammarPoints: LessonGrammarPoint[];
+    culturalInsight?: string;
+    quiz: LessonQuiz[];
 }
 
 export interface AppState {

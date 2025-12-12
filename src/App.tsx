@@ -6,6 +6,7 @@ import FlashcardDeck from './components/Flashcards/FlashcardDeck';
 import PracticeArena from './components/Practice/PracticeArena';
 import RoleplayArena from './components/Practice/RoleplayArena';
 import ProsodyLab from './components/Practice/ProsodyLab';
+import LessonModuleView from './components/Lessons/LessonModuleView';
 import AppLayout from './components/Layout/AppLayout';
 
 import Library from './components/Library/Library';
@@ -36,6 +37,7 @@ function App() {
           <Route path="/practice" element={<PracticeArena />} />
           <Route path="/reading" element={<ReadingPage />} />
           <Route path="/grammar" element={<GrammarLessonView />} />
+          <Route path="/lessons" element={<LessonModuleView />} />
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/roleplay" element={<RoleplayArena />} />
           <Route path="/prosody" element={<ProsodyLab />} />

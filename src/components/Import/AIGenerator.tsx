@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Pilcrow, Zap } from 'lucide-react';
+import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Pilcrow, Zap, GraduationCap } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
@@ -165,140 +165,61 @@ Schema:
       }
     }
   ],
-  "vocabulary": [
-    { 
-      "word": "...", 
-      "translation": "...", 
-      "exampleSentence": "...", 
-      "grammarTip": "...",
-      "morphology": [ { "segment": "...", "gloss": "...", "type": "root" } ]
-    }
-  ],
-  "flashcards": [
-    { "front": "...", "back": "..." }
-  ],
-  "exercises": {
-    "fillInBlanks": [ { "id": "...", "question": "...", "answer": "..." } ],
-    "multipleChoice": [ { "id": "...", "question": "...", "answer": "...", "options": ["..."] } ]
-  }
+  "vocabulary": [ { "word": "...", "translation": "..." } ],
+  "flashcards": [],
+  "exercises": { "fillInBlanks": [], "multipleChoice": [] }
 }
 Generate a complete lesson with detailed academic explanations, extensive contrastive analysis, and interactive exercises.
-IMPORTANT: You MUST generate the 'vocabulary', 'flashcards', and 'exercises' sections in addition to the 'grammarLessons' section. Do not omit them.
+`;
 
-CRITICAL INSTRUCTIONS FOR QUANTITY AND STRUCTURE:
-1. **QUANTITY**: You MUST generate between 8 and 15 items for 'vocabulary', 'flashcards', and 'exercises'. Do NOT generate just 1 example.
-2. **HOOK**: The 'hook' section in 'pedagogy' is MANDATORY. You must include a relevant story or dialogue that introduces the grammar concept.
-3. **DEPTH**: Do not be brief. Provide detailed explanations and multiple examples.
-
-EXAMPLE OF EXPECTED DEPTH AND QUALITY (Follow this structure and detail level, but generate MORE items):
+const SYSTEM_PROMPT_LESSONS = `
+You are a world-class Linguist and Curriculum Developer. Output ONLY valid JSON.
+Schema:
 {
-  "title": "Verbs in Warehouse Jobs: Action and Process",
-  "targetLanguage": "German",
-  "difficulty": "B1",
-  "grammarLessons": [
-    {
-      "lesson_meta": {
-        "topic_id": "verbs_warehouse_jobs_b1",
-        "target_language": "German",
-        "topic_name": "Verbs in Warehouse Jobs: Action and Process",
-        "cefr_level": "B1",
-        "learning_objective": "By the end of this lesson, learners will be able to identify and correctly use common German verbs related to warehouse operations, understanding their prefixes, typical contexts, and grammatical cases."
-      },
-      "pedagogy": {
-        "hook": {
-          "description": "Imagine a busy day at a large logistics center. What actions are happening all around you? People are moving things, checking lists, packing boxes, and operating machines. Every one of these actions is described by a verb. Today, we'll explore the German verbs essential for understanding and working in a warehouse environment.",
-          "content": "Ein Blick in ein modernes Lager:\nTeamleiterin Anna: 'Guten Morgen, Leute! Lasst uns heute die neuen Lieferungen schnell **einlagern** und die Bestellungen für den Versand **kommissionieren**. Herr Müller, bitte **prüfen** Sie die Lieferscheine. Frau Schmidt, könnten Sie bitte die fertig gepackten Paletten **verladen**?'\nLagermitarbeiter Marc: 'Verstanden! Ich **entlade** gerade den LKW und **sortiere** die Waren nach Kategorie.'\nTeamleiterin Anna: 'Sehr gut. Und vergessen Sie nicht, alles im System zu **scannen** und zu **verpacken**, bevor es **versendet** wird. Effizienz ist der Schlüssel!'",
-          "audio_script": "Ein Blick in ein modernes Lager:\nTeamleiterin Anna: 'Guten Morgen, Leute! Lasst uns heute die neuen Lieferungen schnell einlagern und die Bestellungen für den Versand kommissionieren. Herr Müller, bitte prüfen Sie die Lieferscheine. Frau Schmidt, könnten Sie bitte die fertig gepackten Paletten verladen?'\nLagermitarbeiter Marc: 'Verstanden! Ich entlade gerade den LKW und sortiere die Waren nach Kategorie.'\nTeamleiterin Anna: 'Sehr gut. Und vergessen Sie nicht, alles im System zu scannen und zu verpacken, bevor es versendet wird. Effizienz ist der Schlüssel!'"
-        },
-        "inductive_discovery": {
-          "description": "Observe the following sentences, focusing on the highlighted verbs. Pay attention to how the verbs change and what meaning they convey in the context of a warehouse.",
-          "examples": [
-            {
-              "sentence": "Die Mitarbeiter **lagern** die Pakete sorgfältig **ein**.",
-              "translation": "The employees carefully **store** the packages.",
-              "highlight_indices": [15, 23, 39, 41],
-              "morphology": [
-                { "segment": "ein", "gloss": "in", "type": "prefix" },
-                { "segment": "lagern", "gloss": "to store", "type": "root" }
-              ]
-            }
-          ]
-        },
-        "deductive_explanation": {
-          "morphology": {
-            "description": "Many verbs related to warehouse jobs involve prefixes that modify their meaning, often indicating direction (in, out, off) or completion of an action. These can be separable or inseparable. Separable prefixes (like 'ein-', 'aus-', 'auf-') detach from the verb in present tense and simple past, moving to the end of the clause. Inseparable prefixes (like 'ver-', 'ent-', 'be-', 'zer-') always remain attached to the verb. Verbs without prefixes are often direct borrowings (e.g., 'scannen', 'kommissionieren'). Understanding these prefixes is crucial for grasping the precise action in a logistical context.",
-            "formula": "Separable Prefix Verb: Subjekt + Verb (stem) + Objekt + Separable Prefix\nExample: 'Wir laden die Waren **aus**.'\n\nInseparable Prefix Verb: Subjekt + Inseparable Prefix + Verb (stem) + Objekt\nExample: 'Wir **verladen** die Waren.'",
-            "exceptions": [
-              "Some verbs can have both separable and inseparable prefixes, leading to different meanings (e.g., 'übersetzen' - to translate (inseparable) vs. 'übersetzen' - to ferry across (separable)). For warehouse verbs, this is less common but good to be aware of.",
-              "Verbs ending in '-ieren' (e.g., 'kommissionieren', 'transportieren') are typically of foreign origin and do not take a 'ge-' prefix in the Partizip II (e.g., 'kommissioniert', not 'gekommissioniert')."
+    "courseTitle": "Course Name",
+    "targetLanguage": "Language",
+    "proficiencyLevel": "Difficulty",
+    "overview": "Summary",
+    "lessons": [
+        {
+            "title": "Lesson Title",
+            "duration": "20 mins",
+            "objectives": ["Objective 1", "Objective 2"],
+            "vocabulary": [
+                {
+                    "term": "Word",
+                    "pronunciation": "IPA",
+                    "translation": "Meaning",
+                    "contextNotes": "Nuance/Usage",
+                    "exampleSentence": "Sentence in target lang",
+                    "exampleTranslation": "Sentence meaning"
+                }
+            ],
+            "grammarPoints": [
+                {
+                    "concept": "Grammar Concept",
+                    "explanation": "Simple explanation",
+                    "structure": "Formula",
+                    "commonMistakes": "Warning",
+                    "examples": ["Example 1", "Example 2"]
+                }
+            ],
+            "culturalInsight": "Fact",
+            "quiz": [
+                {
+                    "question": "Question?",
+                    "options": ["A", "B", "C"],
+                    "correctIndex": 0,
+                    "explanation": "Why?"
+                }
             ]
-          },
-          "pragmatics": {
-            "description": "These verbs are commonly used in a professional, often formal, context within logistics, supply chain management, and general labor. They are typically found in work instructions, reports, and professional communication. The choice between a separable and inseparable verb, even if both exist (e.g., 'laden' vs. 'verladen' vs. 'einladen'), often dictates the precise nuance of the action and its completion or direction.",
-            "usage_notes": "When communicating instructions, the imperative mood is frequently used (e.g., 'Lagern Sie ein!', 'Verpacken Sie!'). In reports, passive voice (e.g., 'Die Waren werden eingelagert.') is also very common to emphasize the action rather than the actor. Many of these verbs require an accusative object, specifying what is being acted upon (e.g., 'Wir verladen die Paletten' - 'Paletten' is accusative)."
-          }
-        },
-        "contrastive_analysis": {
-          "description": "German prefixes can be tricky for English speakers, as English often uses prepositions or different verbs to convey similar meanings. Misunderstanding these prefixes can lead to incorrect verb usage and confusion about the direction or completion of an action. Also, distinguishing between similar-sounding verbs is crucial.",
-          "common_pitfalls": [
-            {
-              "incorrect": "Wir laden die Pakete.",
-              "correct": "Wir **verladen** die Pakete. / Wir **laden** die Pakete **auf**.",
-              "explanation": "Simply 'laden' (to load) without a prefix is often incomplete in meaning in a warehouse context. 'Verladen' implies loading for transport (often onto a vehicle), while 'aufladen' means to load something onto something specific. The simple 'laden' could mean 'to invite' in other contexts."
-            }
-          ]
-        },
-        "morphology_focus": {
-          "description": "Let's examine the structure of some key verbs, paying close attention to their prefixes and how they contribute to the overall meaning. This will help you understand how new verbs can be formed and what their implications are.",
-          "examples": [
-            {
-              "word": "einlagern",
-              "translation": "to store (in)",
-              "morphology": [
-                { "segment": "ein", "gloss": "in, into", "type": "prefix" },
-                { "segment": "lagern", "gloss": "to store, to lie", "type": "root" }
-              ]
-            }
-          ]
         }
-      },
-      "practice": {
-        "scaffolded_exercises": [
-          {
-            "type": "multiple_choice",
-            "question": "Welches Verb passt am besten, wenn man Waren aus dem Lager holt?",
-            "options": ["einlagern", "verladen", "auslagern", "entladen"],
-            "correct_answer": "auslagern",
-            "hint": "Think about the direction: 'out' of the warehouse."
-          }
-        ]
-      }
-    }
-  ],
-  "vocabulary": [
-    {
-      "word": "einlagern",
-      "translation": "to store (in)",
-      "exampleSentence": "Wir müssen die neuen Produkte schnell einlagern.",
-      "grammarTip": "Separable verb. The prefix 'ein-' moves to the end in present tense: 'Ich lagere die Produkte ein.'",
-      "morphology": [
-        { "segment": "ein", "gloss": "in", "type": "prefix" },
-        { "segment": "lagern", "gloss": "to store", "type": "root" }
-      ]
-    }
-  ],
-  "flashcards": [
-    { "front": "einlagern", "back": "to store (in)" }
-  ],
-  "exercises": {
-    "fillInBlanks": [
-      { "id": "fib-1", "question": "Die neuen Waren müssen schnell ____ werden.", "answer": "eingelagert" }
-    ],
-    "multipleChoice": [
-      { "id": "mc-1", "question": "Was bedeutet 'auslagern'?", "answer": "To retrieve from storage", "options": ["To store in", "To unload", "To retrieve from storage", "To pack"] }
     ]
-  }
 }
+Generate a detailed study set acting as a standalone teacher.
+1. "Deep Dive": Do not just give word-for-word translations. Explain *nuance*.
+2. "Anticipate Confusion": In grammar sections, specifically highlight 'commonMistakes'.
+3. "Practicality": Examples should be things people actually say in real life.
 `;
 
 interface AIGeneratorProps {
@@ -318,7 +239,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [topic, setTopic] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('German');
     const [difficulty, setDifficulty] = useState('Beginner');
-    const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar'>('vocab');
+    const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar' | 'lessons'>('lessons');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedJson, setGeneratedJson] = useState<string | null>(null);
@@ -407,7 +328,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         try {
             let systemPrompt = mode === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-                mode === 'reading' ? SYSTEM_PROMPT_READING : SYSTEM_PROMPT_GRAMMAR;
+                mode === 'reading' ? SYSTEM_PROMPT_READING :
+                    mode === 'lessons' ? SYSTEM_PROMPT_LESSONS : SYSTEM_PROMPT_GRAMMAR;
 
             // Inject advanced constraints into system prompt
             if (mode === 'vocab') {
@@ -422,7 +344,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             Topic: ${topic}
             Target Language: ${targetLanguage}
             Difficulty: ${difficulty}
-            Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : 'Grammar Lesson'}
+            Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'lessons' ? 'Full Lesson Course' : 'Grammar Lesson'}
             Tone: ${tone}
             Scenario Context: ${scenarioType}
             `;
@@ -507,17 +429,43 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         try {
             const parsed = JSON.parse(generatedJson);
-            const newSet: StudySet = {
-                ...parsed,
-                id: uuidv4(),
-                createdAt: new Date().toISOString(),
-                vocabulary: parsed.vocabulary || [],
-                flashcards: parsed.flashcards || [],
-                exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
-                readingSections: parsed.readingSections || [],
-                grammarLessons: parsed.grammarLessons || [],
-                difficulty: parsed.difficulty || difficulty
-            };
+
+            // Handle Lesson Mode Mapping
+            let newSet: StudySet;
+
+            if (mode === 'lessons') {
+                newSet = {
+                    id: uuidv4(),
+                    title: parsed.courseTitle || topic,
+                    targetLanguage: parsed.targetLanguage || targetLanguage,
+                    difficulty: parsed.proficiencyLevel || difficulty,
+                    createdAt: new Date().toISOString(),
+                    // Lessons specific
+                    lessons: parsed.lessons || [],
+                    courseInfo: {
+                        overview: parsed.overview || '',
+                        proficiencyLevel: parsed.proficiencyLevel || difficulty
+                    },
+                    // Empty others
+                    vocabulary: [],
+                    flashcards: [],
+                    exercises: { fillInBlanks: [], multipleChoice: [] },
+                    readingSections: [],
+                    grammarLessons: []
+                };
+            } else {
+                newSet = {
+                    ...parsed,
+                    id: uuidv4(),
+                    createdAt: new Date().toISOString(),
+                    vocabulary: parsed.vocabulary || [],
+                    flashcards: parsed.flashcards || [],
+                    exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
+                    readingSections: parsed.readingSections || [],
+                    grammarLessons: parsed.grammarLessons || [],
+                    difficulty: parsed.difficulty || difficulty
+                };
+            }
 
             addStudySet(newSet);
             onSuccess();
@@ -755,6 +703,15 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             )}
                         >
                             <Pilcrow size={16} /> Grammar
+                        </button>
+                        <button
+                            onClick={() => setMode('lessons')}
+                            className={clsx(
+                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
+                                mode === 'lessons' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                            )}
+                        >
+                            <GraduationCap size={16} /> Lessons
                         </button>
                     </div>
 
