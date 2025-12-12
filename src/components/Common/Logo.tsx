@@ -1,5 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import PrismImage from '../../assets/LogoPrism.png';
+import CoreImage from '../../assets/LogoCore.png';
 
 interface LogoProps {
     size?: 'small' | 'medium' | 'large';
@@ -13,7 +15,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'small', className = '', showText = 
     const sizeConfig = {
         small: {
             container: 'w-10 h-10',
-            scale: 0.25, // Scale down the 48/192px design
+            scale: 0.25,
             text: 'text-xl',
             gap: 'gap-2'
         },
@@ -33,28 +35,29 @@ const Logo: React.FC<LogoProps> = ({ size = 'small', className = '', showText = 
 
     const { container, scale, text: textSize, gap } = sizeConfig[size];
 
-    // Animation Variants from User Request
+    // Parallax Animation Variants
     const containerVariants = {
         rest: { scale: 1 },
         hover: { scale: 1.05 }
     };
 
-    const backGlassVariants = {
-        rest: { y: 0, scale: 0.9, opacity: 0.5 },
-        hover: { y: -15, scale: 0.85, opacity: 0.3, transition: { duration: 0.4 } }
+    const backLayerVariants = {
+        rest: { y: 0, scale: 0.9, opacity: 0.6 },
+        hover: { y: -10, scale: 0.85, opacity: 0.4, transition: { duration: 0.4 } }
     };
 
-    const frontGlassVariants = {
-        rest: { y: 0, scale: 1 },
-        hover: { y: 15, scale: 1.1, transition: { duration: 0.4 } }
+    const frontLayerVariants = {
+        rest: { y: 0, scale: 1, opacity: 1 },
+        hover: { y: 10, scale: 1.1, opacity: 1, transition: { duration: 0.4 } }
     };
 
     const coreVariants = {
-        rest: { rotate: 0, scale: 0.8 },
+        rest: { rotate: 0, scale: 0.85, opacity: 0.9 },
         hover: {
             rotate: 360,
-            scale: 1.1,
-            transition: { rotate: { duration: 8, repeat: Infinity, ease: "linear" as const } }
+            scale: 1.0,
+            opacity: 1,
+            transition: { rotate: { duration: 20, repeat: Infinity, ease: "linear" as const } }
         }
     };
 
@@ -67,41 +70,35 @@ const Logo: React.FC<LogoProps> = ({ size = 'small', className = '', showText = 
         >
             {/* Mascot Container */}
             <div className={`${container} relative flex items-center justify-center`}>
-                {/* 
-                   Scale Wrapper: The original design is hardcoded to w-48 (192px). 
-                   We use a transform scale to fit it into our target container sizes 
-                   without rewriting all internal absolute positioning.
-                */}
                 <div style={{ transform: `scale(${scale})`, transformOrigin: 'center' }} className="absolute inset-0 flex items-center justify-center w-full h-full">
                     <motion.div
-                        className="relative w-40 h-40 perspective-1000" // Reduced from w-48 to w-40 for tighter bounds
+                        className="relative w-48 h-48 perspective-1000 flex items-center justify-center"
                         variants={containerVariants}
                     >
-                        {/* LAYER 1: Back Glass Panel */}
+                        {/* LAYER 1: Back Prism Panel */}
+                        {/* We reuse the prism image but darken/blur it for the back layer */}
                         <motion.div
-                            variants={backGlassVariants}
-                            className="absolute inset-0 z-0 rounded-[2rem] border border-white/10 bg-slate-800/50 backdrop-blur-md shadow-2xl rotate-12"
-                        />
-
-                        {/* LAYER 2: The Linguistic Core */}
-                        <motion.div
-                            variants={coreVariants}
-                            className="absolute inset-0 z-10 flex items-center justify-center"
+                            variants={backLayerVariants}
+                            className="absolute inset-0 z-0 opacity-50"
+                            style={{ filter: 'brightness(0.5) blur(2px)' }}
                         >
-                            <div className="relative w-24 h-24 rounded-full bg-gradient-to-tr from-purple-500/20 to-emerald-500/20 blur-xl animate-pulse" />
-
-                            <div className="absolute inset-0 flex items-center justify-center font-serif text-3xl text-emerald-400 font-bold translate-x-4 -translate-y-4 shadow-emerald-500/50 drop-shadow-lg">あ</div>
-                            <div className="absolute inset-0 flex items-center justify-center font-mono text-2xl text-purple-400 font-bold -translate-x-4 translate-y-2 shadow-purple-500/50 drop-shadow-lg">Ω</div>
-                            <div className="absolute inset-0 flex items-center justify-center font-sans text-2xl text-orange-400 font-bold translate-x-0 translate-y-6 shadow-orange-500/50 drop-shadow-lg">ñ</div>
-                            <div className="absolute inset-0 flex items-center justify-center font-serif text-2xl text-cyan-400 font-bold -translate-x-6 -translate-y-2 shadow-cyan-500/50 drop-shadow-lg">文</div>
+                            <img src={PrismImage} alt="" className="w-full h-full object-contain mix-blend-screen" />
                         </motion.div>
 
-                        {/* LAYER 3: Front Glass Panel */}
+                        {/* LAYER 2: The Core (Generated Asset) */}
                         <motion.div
-                            variants={frontGlassVariants}
-                            className="absolute inset-0 z-20 rounded-[2rem] border-t border-l border-white/30 bg-gradient-to-br from-white/10 to-transparent backdrop-blur-sm shadow-glass -rotate-6 flex items-center justify-center"
+                            variants={coreVariants}
+                            className="absolute inset-0 z-10 p-2"
                         >
-                            <div className="absolute top-4 left-4 w-8 h-8 rounded-full bg-white/20 blur-md" />
+                            <img src={CoreImage} alt="" className="w-full h-full object-contain mix-blend-screen" />
+                        </motion.div>
+
+                        {/* LAYER 3: Front Prism Panel */}
+                        <motion.div
+                            variants={frontLayerVariants}
+                            className="absolute inset-0 z-20"
+                        >
+                            <img src={PrismImage} alt="" className="w-full h-full object-contain mix-blend-screen" />
                         </motion.div>
                     </motion.div>
                 </div>
