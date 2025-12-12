@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles, Activity } from 'lucide-react';
+import { Upload, Sparkles, Activity, Bot } from 'lucide-react';
 import { getAllSets, getActiveSet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -229,13 +229,13 @@ const Dashboard: React.FC = () => {
                         onClick={() => navigate('/roleplay')}
                     >
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <Sparkles size={80} />
+                            <Bot size={80} />
                         </div>
                         <div className="relative z-10 flex items-center justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-2">
                                     <div className="p-2 rounded-lg bg-purple-500/20 text-purple-400">
-                                        <Sparkles size={20} />
+                                        <Bot size={20} />
                                     </div>
                                     <h3 className="text-lg font-bold text-white">AI Roleplay Arena</h3>
                                 </div>
@@ -244,7 +244,7 @@ const Dashboard: React.FC = () => {
                                 </p>
                             </div>
                             <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-                                <Sparkles size={20} className="text-purple-400" />
+                                <Bot size={20} className="text-purple-400" />
                             </div>
                         </div>
                     </motion.div>

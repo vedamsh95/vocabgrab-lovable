@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { getActiveSet } from '../../lib/storage';
-import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Hammer } from 'lucide-react';
+import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Hammer, Play, Layers, Star } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { LessonModule, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
 
 const LessonModuleView: React.FC = () => {
     const activeSet = getActiveSet();
+    const [activeLessonIndex, setActiveLessonIndex] = useState(0);
 
     if (!activeSet || !activeSet.lessons) {
         return (
@@ -17,318 +18,432 @@ const LessonModuleView: React.FC = () => {
     }
 
     const { targetLanguage, title, courseInfo, lessons } = activeSet;
+    const activeLesson = lessons[activeLessonIndex];
 
     return (
-        <div className="p-6 md:p-8 max-w-5xl mx-auto pb-32">
-            <header className="mb-10 text-center">
-                <div className="inline-flex justify-center mb-4">
-                    <Logo size="large" />
+        <div className="flex h-screen bg-[#0a0c14] overflow-hidden text-slate-200 font-sans">
+            {/* Sidebar: Lesson List */}
+            <aside className="w-80 border-r border-white/10 flex flex-col bg-black/20 backdrop-blur-xl">
+                <div className="p-6 border-b border-white/10">
+                    <Logo size="small" />
+                    <h2 className="text-xl font-bold text-white mt-4 leading-tight">{title}</h2>
+                    <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase tracking-wider mt-2">
+                        <span>{targetLanguage}</span>
+                        <span className="w-1 h-1 rounded-full bg-slate-600" />
+                        <span>{courseInfo?.proficiencyLevel}</span>
+                    </div>
                 </div>
-                <h1 className="text-4xl font-bold text-white mb-2">{title}</h1>
-                <div className="flex items-center justify-center gap-3 text-emerald-400 font-medium text-sm uppercase tracking-wider">
-                    <span>{targetLanguage}</span>
-                    <span className="w-1 h-1 rounded-full bg-slate-600" />
-                    <span>{courseInfo?.proficiencyLevel || 'General'}</span>
+
+                <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 pl-2">Curriculum</h3>
+                    {lessons.map((lesson, idx) => (
+                        <button
+                            key={idx}
+                            onClick={() => setActiveLessonIndex(idx)}
+                            className={clsx(
+                                "w-full text-left p-3 rounded-lg border transition-all group relative",
+                                activeLessonIndex === idx
+                                    ? "bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.1)]"
+                                    : "bg-white/5 border-transparent hover:bg-white/10 hover:border-white/10"
+                            )}
+                        >
+                            <div className="flex items-start gap-3">
+                                <span className={clsx(
+                                    "flex items-center justify-center w-6 h-6 rounded text-xs font-bold shrink-0 mt-0.5",
+                                    activeLessonIndex === idx ? "bg-emerald-500 text-black" : "bg-white/10 text-slate-400 group-hover:bg-white/20"
+                                )}>
+                                    {idx + 1}
+                                </span>
+                                <div>
+                                    <h4 className={clsx("text-sm font-bold mb-1 leading-snug", activeLessonIndex === idx ? "text-white" : "text-slate-300")}>
+                                        {lesson.title}
+                                    </h4>
+                                    <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                                        <span className="flex items-center gap-1"><Clock size={10} /> {lesson.duration}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {activeLessonIndex === idx && (
+                                <div className="absolute inset-y-0 right-0 w-1 bg-emerald-500 rounded-r-lg" />
+                            )}
+                        </button>
+                    ))}
                 </div>
-                {courseInfo?.overview && (
-                    <p className="mt-4 text-slate-400 max-w-2xl mx-auto leading-relaxed border-t border-white/5 pt-4">
-                        {courseInfo.overview}
-                    </p>
+            </aside>
+
+            {/* Main Content Area */}
+            <main className="flex-1 overflow-y-auto relative bg-gradient-to-br from-[#0a0c14] to-[#11131f]">
+                {activeLesson ? (
+                    <LessonDetail lesson={activeLesson} index={activeLessonIndex} />
+                ) : (
+                    <div className="flex items-center justify-center h-full text-slate-500">Select a lesson to begin</div>
                 )}
+            </main>
+        </div>
+    );
+};
+
+const LessonDetail: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson, index }) => {
+    const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'activation'>('immersion');
+
+    // Reset tab when lesson changes
+    React.useEffect(() => {
+        setActiveTab('immersion');
+    }, [lesson]);
+
+    return (
+        <div className="max-w-5xl mx-auto p-8 md:p-12 pb-32 animate-in fade-in duration-500">
+            {/* Lesson Header */}
+            <header className="mb-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-slate-400 mb-4">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    Chapter {index + 1}
+                </div>
+                <h1 className="text-4xl md:text-5xl font-black text-white mb-6 leading-tight tracking-tight">
+                    {lesson.title}
+                </h1>
+
+                {/* Objectives */}
+                <div className="bg-white/5 border border-white/10 rounded-xl p-5 backdrop-blur-sm">
+                    <h4 className="flex items-center gap-2 text-sm font-bold text-slate-300 uppercase tracking-widest mb-3">
+                        <CheckCircle size={14} className="text-emerald-500" /> Objectives
+                    </h4>
+                    <div className="grid md:grid-cols-2 gap-3">
+                        {lesson.objectives.map((obj, i) => (
+                            <div key={i} className="flex items-start gap-2 text-slate-400 text-sm">
+                                <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-500 shrink-0" />
+                                {obj}
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </header>
 
-            <div className="space-y-6">
-                {lessons.map((lesson, idx) => (
-                    <LessonCard key={idx} lesson={lesson} index={idx} />
-                ))}
+            {/* Tabs Navigation */}
+            <div className="sticky top-0 z-50 bg-[#0a0c14]/80 backdrop-blur-xl border-y border-white/10 mb-10 -mx-8 md:-mx-12 px-8 md:px-12 pt-4">
+                <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide">
+                    <TabButton
+                        active={activeTab === 'immersion'}
+                        onClick={() => setActiveTab('immersion')}
+                        icon={<MessageCircle size={18} />}
+                        label="Phase 1: Scenario"
+                        subtitle="Context & Dialogue"
+                        color="blue"
+                    />
+                    <TabButton
+                        active={activeTab === 'deconstruction'}
+                        onClick={() => setActiveTab('deconstruction')}
+                        icon={<Book size={18} />}
+                        label="Phase 2: Smart Vocab"
+                        subtitle="Vocab & Hacks"
+                        color="purple"
+                    />
+                    <TabButton
+                        active={activeTab === 'activation'}
+                        onClick={() => setActiveTab('activation')}
+                        icon={<Brain size={18} />}
+                        label="Phase 3: Grammar Lab"
+                        subtitle="Rules & Quiz"
+                        color="emerald"
+                    />
+                </div>
+            </div>
+
+            {/* Content Views */}
+            <div className="min-h-[400px]">
+                {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} />}
+                {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} />}
+                {activeTab === 'activation' && <Phase3Activation lesson={lesson} />}
             </div>
         </div>
     );
 };
 
-const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson, index }) => {
-    const [isOpen, setIsOpen] = useState(index === 0);
+const TabButton: React.FC<{
+    active: boolean;
+    onClick: () => void;
+    icon: React.ReactNode;
+    label: string;
+    subtitle: string;
+    color: 'blue' | 'purple' | 'emerald';
+}> = ({ active, onClick, icon, label, subtitle, color }) => {
+
+    // Color map for active states
+    const colors = {
+        blue: "text-blue-400 border-blue-500/50 bg-blue-500/10",
+        purple: "text-purple-400 border-purple-500/50 bg-purple-500/10",
+        emerald: "text-emerald-400 border-emerald-500/50 bg-emerald-500/10"
+    };
+
+    const activeClass = active ? colors[color] : "text-slate-400 border-transparent hover:text-white hover:bg-white/5";
 
     return (
-        <div className="glass-panel border border-white/10 rounded-2xl overflow-hidden transition-all duration-300">
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className={clsx(
-                    "w-full flex items-center justify-between p-6 hover:bg-white/5 transition-colors text-left",
-                    isOpen ? "bg-white/5" : ""
-                )}
-            >
-                <div className="flex items-center gap-5">
-                    <div className={clsx(
-                        "flex items-center justify-center w-10 h-10 rounded-full font-bold text-base shadow-lg",
-                        isOpen ? "bg-emerald-500 text-white" : "bg-white/10 text-slate-400"
-                    )}>
-                        {index + 1}
-                    </div>
-                    <div>
-                        <h3 className="text-xl font-bold text-white mb-1">{lesson.title}</h3>
-                        <div className="flex items-center gap-3 text-xs text-slate-400">
-                            <span className="flex items-center gap-1"><Clock size={12} /> {lesson.duration}</span>
-                            <span className="w-1 h-1 rounded-full bg-slate-600" />
-                            <span>{lesson.objectives.length} Objectives</span>
+        <button
+            onClick={onClick}
+            className={clsx(
+                "flex items-center gap-3 py-2 px-4 rounded-lg border transition-all shrink-0 text-left group",
+                activeClass
+            )}
+        >
+            <div className={clsx("p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
+                {icon}
+            </div>
+            <div>
+                <div className="font-bold text-sm">{label}</div>
+                <div className="text-[10px] opacity-60 uppercase tracking-wider font-bold">{subtitle}</div>
+            </div>
+        </button>
+    );
+}
+
+// ------------------- PHASE COMPONENTS -------------------
+
+const Phase1Immersion: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
+    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+        <div className="flex items-center gap-3 text-blue-400 mb-2">
+            <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 1</span>
+            <span className="text-xl font-bold text-white">The Scenario</span>
+        </div>
+        <p className="text-slate-400 text-lg leading-relaxed max-w-3xl">
+            Don't analyze yet. Just listen and read. Absorb the situation, the emotions, and the flow of the conversation.
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6">
+            {lesson.immersion?.settingDescription && (
+                <div className="bg-gradient-to-br from-blue-900/20 to-slate-900/20 p-6 rounded-2xl border border-white/10 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-3 opacity-10"><MapPin size={80} /></div>
+                    <h5 className="font-bold text-blue-300 uppercase text-xs mb-3 flex items-center gap-2">
+                        <MapPin size={14} /> Setting the Scene
+                    </h5>
+                    <p className="text-slate-200 italic leading-relaxed">{lesson.immersion.settingDescription}</p>
+                </div>
+            )}
+
+            {(lesson.immersion?.culturalContext || lesson.culturalInsight) && (
+                <div className="bg-gradient-to-br from-amber-900/20 to-slate-900/20 p-6 rounded-2xl border border-white/10 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-3 opacity-10"><Globe size={80} /></div>
+                    <h5 className="font-bold text-amber-400 uppercase text-xs mb-3 flex items-center gap-2">
+                        <Globe size={14} /> Cultural Context
+                    </h5>
+                    <p className="text-slate-200 leading-relaxed">
+                        {lesson.immersion?.culturalContext || lesson.culturalInsight}
+                    </p>
+                </div>
+            )}
+        </div>
+
+        <div className="space-y-4 pt-4">
+            <h4 className="text-2xl font-bold text-white flex items-center gap-3">
+                <MessageCircle className="text-blue-400" /> The Dialogue
+            </h4>
+            <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
+                {(lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line, idx) => (
+                    <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
+                        <div className="w-20 shrink-0 flex flex-col items-center pt-1">
+                            <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
+                                {line.speaker.substring(0, 2).toUpperCase()}
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
+                        </div>
+                        <div className="flex-1 space-y-2">
+                            <div className="flex justify-between items-start">
+                                <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed">{line.nativeText}</p>
+                                {line.toneNote && (
+                                    <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
+                                        {line.toneNote}
+                                    </span>
+                                )}
+                            </div>
+                            <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                         </div>
                     </div>
+                ))}
+            </div>
+        </div>
+    </div>
+);
+
+const Phase2Deconstruction: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
+    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+        <div className="flex items-center gap-3 text-purple-400 mb-2">
+            <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 2</span>
+            <span className="text-xl font-bold text-white">Smart Vocabulary</span>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+            {/* Column 1: Vocabulary */}
+            <div className="space-y-6">
+                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                    <Book className="text-purple-400" size={24} />
+                    <h3 className="text-lg font-bold text-white">Lexicon & Memory</h3>
                 </div>
-                {isOpen ? <ChevronUp className="text-emerald-400" /> : <ChevronDown className="text-slate-500" />}
-            </button>
 
-            {isOpen && (
-                <div className="p-6 md:p-8 border-t border-white/10 space-y-10 animate-fade-in">
-
-                    {/* Objectives */}
-                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-5">
-                        <h4 className="text-emerald-400 font-bold text-sm uppercase tracking-wide mb-3 flex items-center gap-2">
-                            <CheckCircle size={14} /> Lesson Objectives
-                        </h4>
-                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {lesson.objectives.map((obj, i) => (
-                                <li key={i} className="text-slate-300 text-sm flex items-start gap-2">
-                                    <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-500 shrink-0" />
-                                    {obj}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Phase 1: Immersion */}
-                    {(lesson.immersion || (lesson.dialogue && lesson.dialogue.length > 0)) && (
-                        <div className="mb-10 border border-blue-500/20 rounded-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-500 delay-100">
-                            <div className="bg-blue-500/10 p-5 border-b border-blue-500/20 flex items-center gap-4">
-                                <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
-                                    <MessageCircle size={24} />
-                                </div>
+                <div className="space-y-4">
+                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary).map((vocab, i) => (
+                        <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
+                            <div className="flex justify-between items-start mb-4 relative z-10">
                                 <div>
-                                    <h4 className="font-black text-blue-400 uppercase tracking-widest text-sm">Phase 1: Immersion</h4>
-                                    <p className="text-blue-300/60 text-xs">Absorb the context before the words.</p>
+                                    <div className="flex items-baseline gap-3">
+                                        <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
+                                        <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
+                                    </div>
+                                    <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
                                 </div>
                             </div>
 
-                            <div className="p-6 bg-black/20 space-y-6">
-                                {/* Setting & Context */}
-                                {lesson.immersion?.settingDescription && (
-                                    <div className="bg-white/5 p-4 rounded-xl border border-white/5 text-slate-300 italic text-sm">
-                                        <span className="font-bold text-slate-500 uppercase text-xs not-italic block mb-2">Setting the Scene</span>
-                                        {lesson.immersion.settingDescription}
-                                    </div>
-                                )}
+                            {/* Etymology & Roots */}
+                            {vocab.etymology && (
+                                <div className="mb-4 text-xs text-slate-400 bg-black/40 p-3 rounded-lg border border-white/5 relative z-10">
+                                    <strong className="text-purple-400 uppercase tracking-wider mr-2">Origin</strong>
+                                    {vocab.etymology}
+                                </div>
+                            )}
 
-                                {(lesson.immersion?.culturalContext || lesson.culturalInsight) && (
-                                    <div className="bg-amber-500/10 p-4 rounded-xl border border-amber-500/20 text-amber-200/80 text-sm">
-                                        <span className="font-bold text-amber-500 uppercase text-xs block mb-2">Cultural Subtext</span>
-                                        {lesson.immersion?.culturalContext || lesson.culturalInsight}
+                            {/* Mnemonic */}
+                            {vocab.mnemonic && (
+                                <div className="bg-yellow-500/5 border border-yellow-500/10 p-4 rounded-lg flex gap-3 relative z-10">
+                                    <Zap className="text-yellow-500 shrink-0" size={18} />
+                                    <div className="text-sm text-slate-300">
+                                        <strong className="block text-yellow-500 text-xs uppercase tracking-widest mb-1">Memory Hack</strong>
+                                        {vocab.mnemonic}
                                     </div>
-                                )}
+                                </div>
+                            )}
 
-                                {/* Dialogue */}
-                                <div className="space-y-4 pl-4 border-l-2 border-white/5">
-                                    {(lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line, dIdx) => (
-                                        <div key={dIdx} className="relative group hover:bg-white/5 p-3 rounded-lg transition-colors -ml-3">
-                                            <div className="flex items-baseline justify-between mb-1">
-                                                <span className="font-bold text-white">{line.speaker}</span>
-                                                {line.toneNote && (
-                                                    <span className="text-[10px] font-bold text-blue-400 uppercase bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
-                                                        {line.toneNote}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-lg font-medium text-slate-200 mb-1 leading-relaxed">{line.nativeText}</p>
-                                            <p className="text-slate-500 text-sm italic">{line.translation}</p>
+                            {vocab.contextNotes && (
+                                <div className="mt-4 pt-4 border-t border-white/5 text-xs text-slate-500 relative z-10">
+                                    {vocab.contextNotes}
+                                </div>
+                            )}
+
+                            <div className="absolute top-0 right-0 p-8 bg-purple-500/5 rounded-bl-[100px] -mr-4 -mt-4 opacity-50 pointer-events-none" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Column 2: Native Hacks */}
+            <div className="space-y-6">
+                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                    <Brain className="text-pink-400" size={24} />
+                    <h3 className="text-lg font-bold text-white">Native Hacks</h3>
+                </div>
+
+                {lesson.deconstruction?.grammarHacks && lesson.deconstruction.grammarHacks.length > 0 ? (
+                    <div className="space-y-4">
+                        {lesson.deconstruction.grammarHacks.map((hack, i) => (
+                            <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
+                                <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
+                                <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
+                                    {hack.explanation}
+                                </p>
+
+                                <div className="relative">
+                                    <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />
+                                    <div className="pl-4">
+                                        <span className="text-emerald-500 font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
+                                        <span className="text-xl font-bold text-white">{hack.nativeShortcut}</span>
+                                    </div>
+                                </div>
+                                <Zap className="absolute top-4 right-4 text-pink-500/20" size={48} />
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="p-8 border border-dashed border-white/10 rounded-xl text-center text-slate-500">
+                        <p>No specific grammar hacks for this lesson.</p>
+                    </div>
+                )}
+            </div>
+        </div>
+    </div>
+);
+
+const Phase3Activation: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
+    <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
+        <div className="flex items-center gap-3 text-emerald-400 mb-2">
+            <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
+            <span className="text-xl font-bold text-white">Grammar Lab</span>
+        </div>
+
+        {/* Grammar Lab - Moved here as requested */}
+        <section className="space-y-6">
+            <h3 className="text-2xl font-bold text-white flex items-center gap-3">
+                <Layers className="text-emerald-400" /> Grammar Lab
+            </h3>
+            <div className="grid md:grid-cols-1 gap-6">
+                {lesson.grammarPoints.map((gp, i) => (
+                    <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
+                        <div className="flex flex-col md:flex-row gap-8">
+                            <div className="flex-1">
+                                <h4 className="text-xl font-bold text-white mb-4">{gp.concept}</h4>
+                                <p className="text-slate-300 leading-relaxed mb-6">{gp.explanation}</p>
+                                <div className="bg-black/30 rounded-lg p-4 font-mono text-emerald-300 text-sm border border-white/5 inline-block mb-4">
+                                    {gp.structure}
+                                </div>
+                            </div>
+                            <div className="md:w-80 bg-white/5 rounded-xl p-5 border border-white/5">
+                                <div className="flex items-center gap-2 text-red-400 font-bold text-xs uppercase tracking-widest mb-3">
+                                    <AlertTriangle size={14} /> Common Mistake
+                                </div>
+                                <p className="text-slate-400 text-sm mb-6">{gp.commonMistakes}</p>
+
+                                <div className="space-y-2">
+                                    {gp.examples.map((ex, j) => (
+                                        <div key={j} className="flex gap-3 text-sm">
+                                            <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" />
+                                            <span className="text-slate-300">{ex}</span>
                                         </div>
                                     ))}
                                 </div>
                             </div>
                         </div>
-                    )}
-
-                    {/* Vocabulary */}
-                    {/* Phase 2: Deconstruction */}
-                    <div className="mb-10 border border-purple-500/20 rounded-2xl overflow-hidden">
-                        <div className="bg-purple-500/10 p-5 border-b border-purple-500/20 flex items-center gap-4">
-                            <div className="p-2 bg-purple-500/20 rounded-lg text-purple-400">
-                                <Hammer size={24} />
-                            </div>
-                            <div>
-                                <h4 className="font-black text-purple-400 uppercase tracking-widest text-sm">Phase 2: Deconstruction</h4>
-                                <p className="text-purple-300/60 text-xs">Break it down to understand the mechanics.</p>
-                            </div>
-                        </div>
-
-                        <div className="p-6 bg-black/20">
-                            <div className="grid lg:grid-cols-2 gap-8">
-                                {/* Vocab */}
-                                <div>
-                                    <h5 className="font-bold text-slate-500 uppercase text-xs mb-6 tracking-wider flex items-center gap-2">
-                                        <Book size={14} /> Lexicon & Memory
-                                    </h5>
-                                    <div className="space-y-6">
-                                        {(lesson.deconstruction?.vocabulary || lesson.vocabulary).map((vocab, i) => (
-                                            <div key={i} className="border-b border-white/5 pb-6 last:border-0 last:pb-0">
-                                                <div className="flex justify-between items-start mb-2">
-                                                    <div>
-                                                        <span className="text-xl font-bold text-white mr-3">{vocab.term}</span>
-                                                        <span className="text-xs font-mono text-slate-500">/{vocab.pronunciation}/</span>
-                                                    </div>
-                                                    <span className="text-sm font-medium text-emerald-400">{vocab.translation}</span>
-                                                </div>
-
-                                                {vocab.etymology && (
-                                                    <div className="text-xs text-slate-500 mb-3">
-                                                        <span className="font-bold text-slate-400">Origin:</span> {vocab.etymology}
-                                                    </div>
-                                                )}
-
-                                                {vocab.mnemonic && (
-                                                    <div className="bg-yellow-500/10 text-yellow-200/90 text-sm p-3 rounded-lg border border-yellow-500/20 flex items-start gap-3">
-                                                        <Zap size={16} className="mt-0.5 shrink-0 text-yellow-400" />
-                                                        <div>
-                                                            <strong className="block text-xs uppercase text-yellow-500 mb-0.5">Memory Hack</strong>
-                                                            {vocab.mnemonic}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {vocab.contextNotes && (
-                                                    <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-                                                        <strong className="text-slate-400">Context:</strong> {vocab.contextNotes}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Native Hacks (Grammar) */}
-                                {lesson.deconstruction?.grammarHacks && lesson.deconstruction.grammarHacks.length > 0 && (
-                                    <div>
-                                        <h5 className="font-bold text-slate-500 uppercase text-xs mb-6 tracking-wider flex items-center gap-2">
-                                            <Brain size={14} /> Native Hacks
-                                        </h5>
-                                        <div className="space-y-4">
-                                            {lesson.deconstruction.grammarHacks.map((hack, hIdx) => (
-                                                <div key={hIdx} className="bg-white/5 p-4 rounded-xl border border-white/5 group hover:bg-white/10 transition-colors">
-                                                    <h6 className="font-bold text-slate-200 mb-2">{hack.ruleName}</h6>
-                                                    <p className="text-sm text-slate-400 mb-4">{hack.explanation}</p>
-                                                    <div className="bg-emerald-500/10 p-3 rounded border border-emerald-500/20 shadow-sm relative overflow-hidden">
-                                                        <span className="text-[10px] font-bold text-emerald-500/80 uppercase block mb-1">Native Shortcut</span>
-                                                        <p className="text-sm text-emerald-300 font-medium relative z-10">{hack.nativeShortcut}</p>
-                                                        <div className="absolute -right-2 -bottom-2 text-emerald-500/10">
-                                                            <Zap size={40} />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
                     </div>
+                ))}
+            </div>
+        </section>
 
-                    {/* Grammar */}
-                    <section>
-                        <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                            <Brain className="text-purple-400" size={20} /> Grammar Lab
-                        </h4>
-                        <div className="space-y-6">
-                            {lesson.grammarPoints.map((gp, i) => (
-                                <div key={i} className="pl-4 border-l-2 border-purple-500/50">
-                                    <h5 className="font-bold text-white text-lg mb-3">{gp.concept}</h5>
+        {/* Practical Mission */}
+        {lesson.practicalTask && (
+            <div className="bg-gradient-to-r from-emerald-900/20 to-teal-900/20 border border-emerald-500/20 p-8 rounded-3xl relative overflow-hidden text-center">
+                <MapPin size={120} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 text-emerald-500" />
+                <h3 className="relative z-10 text-emerald-400 font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
+                    <Star size={16} /> Real World Mission
+                </h3>
+                <p className="relative z-10 text-2xl font-bold text-white max-w-2xl mx-auto">
+                    {lesson.practicalTask}
+                </p>
+            </div>
+        )}
 
-                                    <div className="bg-[#0a0c14] border border-white/10 p-3 rounded-lg font-mono text-sm text-purple-200 mb-4 inline-block">
-                                        {gp.structure}
-                                    </div>
-
-                                    <p className="text-slate-300 leading-relaxed mb-4">{gp.explanation}</p>
-
-                                    <div className="bg-red-500/10 text-red-300 p-3 rounded-lg text-sm mb-4 border border-red-500/20">
-                                        <strong className="flex items-center gap-2 mb-1 text-xs uppercase tracking-wide opacity-80">
-                                            <AlertTriangle size={12} /> Common Mistake
-                                        </strong>
-                                        {gp.commonMistakes}
-                                    </div>
-
-                                    <ul className="space-y-2">
-                                        {gp.examples.map((ex, exIdx) => (
-                                            <li key={exIdx} className="text-slate-400 text-sm flex items-start gap-2">
-                                                <span className="mt-1.5 w-1 h-1 rounded-full bg-purple-500 shrink-0" />
-                                                {ex}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            ))}
-                        </div>
-                    </section>
-
-                    {/* Practical Task & Culture */}
-                    <div className="grid md:grid-cols-2 gap-6 mb-10">
-                        {lesson.practicalTask && (
-                            <div className="rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 p-6 relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                                    <MapPin size={64} />
-                                </div>
-                                <h4 className="flex items-center gap-2 text-emerald-400 font-bold mb-3">
-                                    <MapPin size={20} /> Practical Mission
-                                </h4>
-                                <p className="text-slate-300 relative z-10 leading-relaxed">
-                                    {lesson.practicalTask}
-                                </p>
-                            </div>
-                        )}
-
-                        {lesson.culturalInsight && (
-                            <div className="rounded-xl bg-gradient-to-br from-indigo-500/10 to-violet-500/10 border border-indigo-500/20 p-6 relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 p-4 opacity-10">
-                                    <Globe size={80} />
-                                </div>
-                                <h4 className="font-bold text-indigo-300 mb-2 flex items-center gap-2 relative z-10">
-                                    <Globe size={18} /> Cultural Insight
-                                </h4>
-                                <p className="text-indigo-100/80 text-sm leading-relaxed relative z-10">
-                                    {lesson.culturalInsight}
-                                </p>
-                            </div>
-                        )}
-                    </div>
-
-
-                    {/* Quiz */}
-                    <section>
-                        <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                            <HelpCircle className="text-emerald-400" size={20} /> Quick Check
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {lesson.quiz.map((q, i) => (
-                                <QuizCard key={i} question={q} />
-                            ))}
-                        </div>
-                    </section>
-                </div>
-            )
-            }
-        </div >
-    );
-};
+        {/* Quiz */}
+        <section className="space-y-6">
+            <h3 className="text-2xl font-bold text-white flex items-center gap-3">
+                <HelpCircle className="text-emerald-400" /> Quick Check
+            </h3>
+            <div className="grid md:grid-cols-2 gap-4">
+                {lesson.quiz.map((q, i) => (
+                    <QuizCard key={i} question={q} />
+                ))}
+            </div>
+        </section>
+    </div>
+);
 
 const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
     const [selected, setSelected] = useState<number | null>(null);
     const isCorrect = selected === question.correctIndex;
 
     return (
-        <div className="bg-white/5 p-5 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
-            <p className="font-medium text-white mb-4">{question.question}</p>
-            <div className="space-y-2">
+        <div className="bg-white/5 p-6 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
+            <p className="font-medium text-white mb-6 text-lg">{question.question}</p>
+            <div className="space-y-3">
                 {question.options.map((opt, i) => {
-                    let stateClass = "bg-white/5 border-transparent text-slate-300 hover:bg-white/10";
+                    let stateClass = "bg-black/20 border-transparent text-slate-300 hover:bg-white/10";
                     if (selected !== null) {
                         if (i === question.correctIndex) stateClass = "bg-emerald-500/20 border-emerald-500/50 text-emerald-300";
                         else if (selected === i) stateClass = "bg-red-500/20 border-red-500/50 text-red-300";
-                        else stateClass = "bg-black/20 text-slate-600";
+                        else stateClass = "bg-black/20 text-slate-600 opacity-50";
                     }
 
                     return (
@@ -337,21 +452,24 @@ const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
                             onClick={() => setSelected(i)}
                             disabled={selected !== null}
                             className={clsx(
-                                "w-full text-left p-3 rounded-lg text-sm transition-all border",
+                                "w-full text-left p-4 rounded-xl text-sm transition-all border font-medium flex justify-between items-center group",
                                 stateClass
                             )}
                         >
                             {opt}
+                            {selected !== null && i === question.correctIndex && <CheckCircle size={16} />}
+                            {selected !== null && selected === i && i !== question.correctIndex && <AlertTriangle size={16} />}
                         </button>
                     );
                 })}
             </div>
             {selected !== null && (
                 <div className={clsx(
-                    "mt-4 text-xs p-3 rounded-lg border",
+                    "mt-6 text-sm p-4 rounded-xl border animate-in fade-in slide-in-from-top-2",
                     isCorrect ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300" : "bg-red-500/10 border-red-500/20 text-red-300"
                 )}>
-                    <strong>{isCorrect ? 'Correct!' : 'Incorrect.'}</strong> {question.explanation}
+                    <strong className="block mb-1 opacity-80 uppercase text-xs tracking-wider">{isCorrect ? 'Correct Analysis' : 'Correction Needed'}</strong>
+                    {question.explanation}
                 </div>
             )}
         </div>

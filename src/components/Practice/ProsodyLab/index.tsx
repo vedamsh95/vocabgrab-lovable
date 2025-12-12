@@ -236,7 +236,16 @@ const ProsodyLab: React.FC = () => {
             'English': 'en-US', 'Spanish': 'es-ES', 'French': 'fr-FR',
             'German': 'de-DE', 'Japanese': 'ja-JP', 'Hindi': 'hi-IN'
         };
-        utterance.lang = langMap[language] || 'en-US';
+        const targetLang = langMap[language] || 'en-US';
+        utterance.lang = targetLang;
+
+        // 1. Try to find a voice that matches the language
+        const voices = window.speechSynthesis.getVoices();
+        const matchingVoice = voices.find(v => v.lang.startsWith(targetLang) || v.lang.startsWith(targetLang.split('-')[0]));
+        if (matchingVoice) {
+            utterance.voice = matchingVoice;
+        }
+
         utterance.rate = 0.8;
         window.speechSynthesis.speak(utterance);
     };
@@ -338,7 +347,7 @@ const ProsodyLab: React.FC = () => {
     };
 
     return (
-        <div className="h-full w-full bg-slate-950 text-white flex flex-col overflow-hidden font-sans rounded-3xl border border-slate-800 shadow-2xl relative">
+        <div className="h-full w-full bg-[#0a0c14] text-slate-200 flex flex-col overflow-hidden font-sans rounded-3xl border border-white/10 shadow-2xl relative">
 
             {/* Settings Modal */}
             <SettingsModal
@@ -352,22 +361,20 @@ const ProsodyLab: React.FC = () => {
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
 
                 {/* LEFT PANEL: Settings & Config (25%) */}
-                <aside className="lg:col-span-3 bg-slate-950 border-r border-slate-800 flex flex-col overflow-y-auto">
+                <aside className="lg:col-span-3 bg-black/20 backdrop-blur-xl border-r border-white/10 flex flex-col overflow-y-auto">
                     <div className="p-6">
                         {/* Branding */}
                         <div className="flex items-center justify-between mb-8">
                             <div className="flex items-center gap-3">
-                                <div className="bg-gradient-to-br from-emerald-500 to-cyan-600 p-2 rounded-lg">
-                                    <Activity className="text-white w-6 h-6" />
+                                <div className="bg-emerald-500/20 p-2 rounded-lg text-emerald-400">
+                                    <Activity className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-500">
-                                        EchoTrace
-                                    </h1>
-                                    <p className="text-slate-500 text-xs font-medium">AI Coach</p>
+                                    <h1 className="text-xl font-bold text-slate-200">Prosody Lab</h1>
+                                    <p className="text-slate-500 text-xs font-medium">AI Pronunciation Coach</p>
                                 </div>
                             </div>
-                            <button onClick={() => setIsSettingsOpen(true)} className="p-2 bg-slate-900 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
+                            <button onClick={() => setIsSettingsOpen(true)} className="p-2 bg-white/5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors border border-white/5">
                                 <Settings2 className="w-5 h-5" />
                             </button>
                         </div>
@@ -464,7 +471,7 @@ const ProsodyLab: React.FC = () => {
                 </aside>
 
                 {/* MIDDLE PANEL: Studio/Audio Workspace (50%) */}
-                <main className="lg:col-span-6 bg-slate-900/40 relative overflow-y-auto flex flex-col">
+                <main className="lg:col-span-6 bg-gradient-to-b from-[#0a0c14] to-[#11131f] relative overflow-y-auto flex flex-col">
                     <div className="p-6 md:p-8 max-w-3xl mx-auto w-full flex-1 flex flex-col">
 
                         {/* Error Toast */}
@@ -608,7 +615,7 @@ const ProsodyLab: React.FC = () => {
                 </main>
 
                 {/* RIGHT PANEL: Analysis & Feedback (25%) */}
-                <aside className="lg:col-span-3 bg-slate-950 border-l border-slate-800 flex flex-col overflow-y-auto">
+                <aside className="lg:col-span-3 bg-black/20 backdrop-blur-xl border-l border-white/10 flex flex-col overflow-y-auto">
                     <div className="p-6">
                         <h2 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-6 border-b border-slate-800 pb-2">Analysis Report</h2>
 
