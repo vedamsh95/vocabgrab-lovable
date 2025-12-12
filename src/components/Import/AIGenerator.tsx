@@ -408,8 +408,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             const jsonString = jsonMatch ? jsonMatch[1] : text;
 
             const parsed = JSON.parse(jsonString);
-            if (!parsed.title) {
-                throw new Error("Generated JSON is missing required fields");
+            if (!parsed.title && !parsed.courseTitle) {
+                throw new Error("Generated JSON is missing required fields (title or courseTitle)");
             }
 
             // Inject difficulty if missing
