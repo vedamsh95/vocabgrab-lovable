@@ -15,6 +15,12 @@ const SCENARIOS = [
     { id: 'custom', name: 'Custom Scenario', icon: Edit, defaultRegister: 50, description: 'Create your own roleplay scenario.' },
 ];
 
+const GROQ_MODELS = [
+    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
+    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
+    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
+];
+
 const RoleplayArena: React.FC = () => {
     // State
     const [provider, setProvider] = useState<AIProvider>('gemini');
