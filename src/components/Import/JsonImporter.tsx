@@ -289,15 +289,21 @@ const JsonImporter: React.FC = () => {
     try {
       const parsed = JSON.parse(jsonInput);
 
-      // Basic validation
-      if (!parsed.title || !parsed.targetLanguage) {
-        throw new Error("Missing 'title' or 'targetLanguage'");
+      // Enhanced validation and mapping
+      const title = parsed.title || parsed.courseTitle;
+      const difficulty = parsed.difficulty || parsed.proficiencyLevel || 'Beginner';
+
+      if (!title || !parsed.targetLanguage) {
+        throw new Error("Missing 'title' (or 'courseTitle') or 'targetLanguage'");
       }
 
       // Ensure ID and Date
       const newSet: StudySet = {
         ...parsed,
         id: uuidv4(),
+        title: title,
+        targetLanguage: parsed.targetLanguage,
+        difficulty: difficulty,
         createdAt: new Date().toISOString(),
         vocabulary: parsed.vocabulary || [],
         flashcards: parsed.flashcards || [],
@@ -307,7 +313,12 @@ const JsonImporter: React.FC = () => {
           targetLanguage: parsed.targetLanguage // Inherit from set
         })),
         grammarLessons: parsed.grammarLessons || [],
-        difficulty: parsed.difficulty || 'Beginner'
+        lessons: parsed.lessons || [],
+        courseInfo: parsed.courseInfo || (parsed.overview ? {
+          overview: parsed.overview,
+          proficiencyLevel: difficulty,
+          learningStyle: 'General'
+        } : undefined)
       };
 
       addStudySet(newSet);
