@@ -3,7 +3,7 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap, Sparkles, Check, Edit, Ear } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -12,12 +12,7 @@ const SCENARIOS = [
     { id: 'interview', name: 'Job Interview', icon: Briefcase, defaultRegister: 90, description: 'You are interviewing for a job. Impress the hiring manager.' },
     { id: 'cafe', name: 'Ordering Coffee', icon: Coffee, defaultRegister: 50, description: 'Order a drink and a pastry at a local cafe.' },
     { id: 'date', name: 'First Date', icon: Heart, defaultRegister: 20, description: 'Get to know someone on a casual first date.' },
-];
-
-const GROQ_MODELS = [
-    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
-    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
-    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
+    { id: 'custom', name: 'Custom Scenario', icon: Edit, defaultRegister: 50, description: 'Create your own roleplay scenario.' },
 ];
 
 const RoleplayArena: React.FC = () => {
@@ -27,7 +22,11 @@ const RoleplayArena: React.FC = () => {
     const [groqKey, setGroqKey] = useState('');
     const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
 
+    const [arenaMode, setArenaMode] = useState<'roleplay' | 'review'>('roleplay');
     const [scenarioId, setScenarioId] = useState('interview');
+    const [customScenario, setCustomScenario] = useState({ name: '', description: '' });
+    const [contextInput, setContextInput] = useState('');
+
     const [register, setRegister] = useState(90);
     const [input, setInput] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
@@ -110,7 +109,9 @@ const RoleplayArena: React.FC = () => {
 
     useEffect(() => {
         setRegister(activeScenario.defaultRegister);
-        clearChat();
+        if (scenarioId !== 'custom') {
+            clearChat();
+        }
     }, [scenarioId, activeScenario.defaultRegister, clearChat]);
 
     useEffect(() => {
@@ -119,9 +120,10 @@ const RoleplayArena: React.FC = () => {
         // Auto-play TTS for AI messages if enabled
         const lastMsg = messages[messages.length - 1];
         if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
+            // Updated to pass targetLanguage for correct voice selection
             speak(lastMsg.text, targetLanguage);
         }
-    }, [messages, autoPlay, isLoading]);
+    }, [messages, autoPlay, isLoading, targetLanguage]);
 
     const handleToggleRecording = async () => {
         if (isRecording) {
@@ -140,8 +142,7 @@ const RoleplayArena: React.FC = () => {
                     setInput(result.text);
                     // Optional: Auto-send if in "Voice Mode" (Conversational feel)
                     if (autoPlay) {
-                        sendMessage(result.text, activeScenario.name, register, targetLanguage, isInterruptMode);
-                        setInput('');
+                        handleSend(result.text);
                     }
                 }
             }
@@ -150,9 +151,25 @@ const RoleplayArena: React.FC = () => {
         }
     };
 
-    const handleSend = () => {
-        if (!input.trim() || isLoading) return;
-        sendMessage(input, activeScenario.name, register, targetLanguage, isInterruptMode);
+    const handleSend = (textOverride?: string) => {
+        const textToSend = textOverride || input;
+        if (!textToSend.trim() || isLoading) return;
+
+        // Determine Scenario Name: Custom or Preset
+        const scenarioName = scenarioId === 'custom'
+            ? `Custom Roleplay: ${customScenario.name} - ${customScenario.description}`
+            : activeScenario.name;
+
+        // If in Review Mode, we skip roleplay logic details but pass context
+        sendMessage(
+            textToSend,
+            scenarioName,
+            register,
+            targetLanguage,
+            isInterruptMode,
+            arenaMode,
+            contextInput
+        );
         setInput('');
     };
 
@@ -176,84 +193,127 @@ const RoleplayArena: React.FC = () => {
     };
 
     // Get the latest AI message with feedback
-    const latestFeedback = messages.slice().reverse().find(m => m.role === 'model' && m.feedback)?.feedback;
+    const latestMsg = messages.slice().reverse().find(m => m.role === 'model');
+    const latestFeedback = latestMsg?.feedback;
+    const latestReview = latestMsg?.reviewData;
 
     return (
         <div className="h-full flex gap-6 p-6 max-w-[1600px] mx-auto overflow-hidden">
             {/* Left Sidebar: Settings */}
             <div className="w-72 flex flex-col gap-6 shrink-0 overflow-y-auto hidden xl:flex">
 
-                {/* Provider Selector */}
-                <div className="glass-panel p-1 rounded-xl border border-white/10 flex">
-                    <button
-                        onClick={() => setProvider('gemini')}
-                        className={clsx(
-                            "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                            provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                        )}
-                    >
-                        <Cpu size={14} /> Gemini
-                    </button>
-                    <button
-                        onClick={() => setProvider('groq')}
-                        className={clsx(
-                            "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                            provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                        )}
-                    >
-                        <Zap size={14} /> Groq
-                    </button>
-                </div>
-
-                {/* API Key Input */}
+                {/* API Key Input (Collapsible or just standard) */}
                 <div className="glass-panel p-4 rounded-2xl border border-white/10">
                     <label className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2 block">
-                        {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
+                        API Key ({provider})
                     </label>
                     <input
                         type="password"
                         value={activeKey}
                         onChange={(e) => handleKeyChange(e.target.value)}
-                        placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
+                        placeholder="..."
                         className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
                     />
-                    {provider === 'groq' && !activeKey && (
-                        <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" className="text-[10px] text-orange-400 hover:underline mt-2 block text-right">
-                            Get Free Groq Key &rarr;
-                        </a>
-                    )}
                 </div>
 
-                {/* Scenario Selector */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10">
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                        <Settings size={14} /> Scenario
-                    </h3>
-                    <div className="grid grid-cols-1 gap-2">
-                        {SCENARIOS.map(s => (
-                            <button
-                                key={s.id}
-                                onClick={() => setScenarioId(s.id)}
-                                className={clsx(
-                                    "p-3 rounded-xl flex items-center gap-3 transition-all text-left",
-                                    scenarioId === s.id
-                                        ? "bg-emerald-500/20 border border-emerald-500/50 text-white"
-                                        : "bg-white/5 border border-transparent hover:bg-white/10 text-slate-400"
-                                )}
-                            >
-                                <div className={clsx("p-2 rounded-lg", scenarioId === s.id ? "bg-emerald-500/20 text-emerald-400" : "bg-black/20 text-slate-500")}>
-                                    <s.icon size={18} />
+                {/* Mode Switcher */}
+                <div className="glass-panel p-1 rounded-xl border border-white/10 flex">
+                    <button
+                        onClick={() => { setArenaMode('roleplay'); clearChat(); }}
+                        className={clsx(
+                            "flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            arenaMode === 'roleplay' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <MessageSquare size={16} /> Roleplay
+                    </button>
+                    <button
+                        onClick={() => { setArenaMode('review'); clearChat(); }}
+                        className={clsx(
+                            "flex-1 py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            arenaMode === 'review' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                        )}
+                    >
+                        <Ear size={16} /> Speech Mode
+                    </button>
+                </div>
+
+
+                {/* Scenario Selector (Only for Roleplay) */}
+                {arenaMode === 'roleplay' && (
+                    <div className="glass-panel p-4 rounded-2xl border border-white/10">
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+                            <Settings size={14} /> Scenario
+                        </h3>
+                        <div className="grid grid-cols-1 gap-2">
+                            {SCENARIOS.map(s => (
+                                <button
+                                    key={s.id}
+                                    onClick={() => setScenarioId(s.id)}
+                                    className={clsx(
+                                        "p-3 rounded-xl flex items-center gap-3 transition-all text-left",
+                                        scenarioId === s.id
+                                            ? "bg-emerald-500/20 border border-emerald-500/50 text-white"
+                                            : "bg-white/5 border border-transparent hover:bg-white/10 text-slate-400"
+                                    )}
+                                >
+                                    <div className={clsx("p-2 rounded-lg", scenarioId === s.id ? "bg-emerald-500/20 text-emerald-400" : "bg-black/20 text-slate-500")}>
+                                        <s.icon size={18} />
+                                    </div>
+                                    <div>
+                                        <div className="font-medium text-sm">{s.name}</div>
+                                        <div className="text-[10px] opacity-60 line-clamp-1">{s.description}</div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Custom Scenario Inputs */}
+                        {scenarioId === 'custom' && (
+                            <div className="mt-4 space-y-3 pt-4 border-t border-white/10 animate-in slide-in-from-top-2 fade-in">
+                                <div>
+                                    <label className="text-[10px] text-slate-500 font-bold uppercase mb-1 block">Scenario Name</label>
+                                    <input
+                                        type="text"
+                                        value={customScenario.name}
+                                        onChange={e => setCustomScenario(prev => ({ ...prev, name: e.target.value }))}
+                                        placeholder="e.g. Flight Cancellation"
+                                        className="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                    />
                                 </div>
                                 <div>
-                                    <div className="font-medium text-sm">{s.name}</div>
-                                    <div className="text-[10px] opacity-60 line-clamp-1">{s.description}</div>
+                                    <label className="text-[10px] text-slate-500 font-bold uppercase mb-1 block">Description / Persona</label>
+                                    <textarea
+                                        value={customScenario.description}
+                                        onChange={e => setCustomScenario(prev => ({ ...prev, description: e.target.value }))}
+                                        placeholder="e.g. You are an angry airline agent..."
+                                        className="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50 h-20 resize-none"
+                                    />
                                 </div>
-                            </button>
-                        ))}
+                            </div>
+                        )}
                     </div>
-                </div>
+                )}
 
-                {/* Register Slider */}
+                {/* Review Mode Context Input */}
+                {arenaMode === 'review' && (
+                    <div className="glass-panel p-4 rounded-2xl border border-white/10 bg-blue-500/5 border-blue-500/20">
+                        <h3 className="text-blue-200 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Lightbulb size={14} /> Context / Topic
+                        </h3>
+                        <p className="text-xs text-blue-200/60 mb-3">
+                            Tell the AI what you are trying to say or do, so it can judge if your tone fits.
+                        </p>
+                        <textarea
+                            value={contextInput}
+                            onChange={(e) => setContextInput(e.target.value)}
+                            placeholder="e.g. I am explaining a delay to my boss..."
+                            className="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500/50 h-24 resize-none"
+                        />
+                    </div>
+                )}
+
+                {/* Register Slider (Hidden for Review Mode?) - Keeping it for now as tone matters */}
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
                         <Settings size={60} />
@@ -276,123 +336,21 @@ const RoleplayArena: React.FC = () => {
                         onChange={(e) => setRegister(parseInt(e.target.value))}
                         className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500 mb-4"
                     />
-
-                    <div className="flex justify-between text-[10px] text-slate-500 uppercase font-bold tracking-wider">
-                        <span>Casual</span>
-                        <span>Formal</span>
-                    </div>
                 </div>
-
-                {/* Language & Model Selector */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-4">
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
-                        <select
-                            value={targetLanguage}
-                            onChange={(e) => setTargetLanguage(e.target.value)}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                        >
-                            <option value="English" className="bg-slate-900">English</option>
-                            <option value="Spanish" className="bg-slate-900">Spanish</option>
-                            <option value="French" className="bg-slate-900">French</option>
-                            <option value="German" className="bg-slate-900">German</option>
-                            <option value="Japanese" className="bg-slate-900">Japanese</option>
-                            <option value="Chinese" className="bg-slate-900">Chinese</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                            {provider === 'gemini' ? <Cpu size={12} /> : <Zap size={12} />} AI Model
-                        </h3>
-                        {provider === 'gemini' && isLoadingModels ? (
-                            <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
-                        ) : (
-                            <select
-                                value={selectedModel}
-                                onChange={(e) => setSelectedModel(e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
-                            >
-                                {provider === 'gemini' ? (
-                                    geminiModels.length > 0 ? (
-                                        geminiModels.map(m => (
-                                            <option key={m.name} value={m.name} className="bg-slate-900">
-                                                {m.displayName || m.name.split('/').pop()}
-                                            </option>
-                                        ))
-                                    ) : (
-                                        <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
-                                    )
-                                ) : (
-                                    GROQ_MODELS.map(m => (
-                                        <option key={m.id} value={m.id} className="bg-slate-900">
-                                            {m.name}
-                                        </option>
-                                    ))
-                                )}
-                            </select>
-                        )}
-                    </div>
-                </div>
-
-                {/* Microphone Selector */}
-                <div>
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <Mic size={12} /> Microphone
-                    </h3>
-                    <select
-                        value={audioInputDeviceId}
-                        onChange={(e) => setAudioInputDeviceId(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
-                    >
-                        <option value="" className="bg-slate-900">Default Microphone</option>
-                        {audioInputDevices.map(device => (
-                            <option key={device.deviceId} value={device.deviceId} className="bg-slate-900">
-                                {device.label || `Microphone ${device.deviceId.slice(0, 5)}...`}
-                            </option>
-                        ))}
-                    </select>
-
-
-                    {/* Speech Provider Selector */}
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                            <Activity size={12} /> Speech Provider
-                        </h3>
-                        <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
-                            <button
-                                onClick={() => setSttProvider('groq')}
-                                className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'groq' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white")}
-                            >
-                                Groq Cloud
-                            </button>
-                            <button
-                                onClick={() => setSttProvider('local')}
-                                className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'local' ? "bg-blue-500 text-white shadow" : "text-slate-400 hover:text-white")}
-                            >
-                                Local Device
-                            </button>
-                        </div>
-                        {sttProvider === 'local' && (
-                            <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
-                                Runs in browser (Free). First use requires ~40MB download. Less accurate than Groq.
-                            </p>
-                        )}
-                    </div>
-                </div>
-
             </div>
 
-            {/* Center: Chat Area */}
+            {/* Center: Chat Area or Feedback Report */}
             <div className="flex-1 flex flex-col glass-panel rounded-3xl border border-white/10 overflow-hidden relative min-w-[350px]">
                 {/* Header */}
                 <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                            <activeScenario.icon size={20} />
+                        <div className={clsx("p-2 rounded-lg", arenaMode === 'review' ? "bg-blue-500/20 text-blue-400" : "bg-emerald-500/20 text-emerald-400")}>
+                            {arenaMode === 'review' ? <Ear size={20} /> : <activeScenario.icon size={20} />}
                         </div>
                         <div>
-                            <h2 className="font-bold text-white">{activeScenario.name}</h2>
+                            <h2 className="font-bold text-white">
+                                {arenaMode === 'review' ? 'Speech Comprehension Mode' : (scenarioId === 'custom' ? customScenario.name || 'Custom Scenario' : activeScenario.name)}
+                            </h2>
                             <p className="text-xs text-slate-400 flex items-center gap-1">
                                 {provider === 'gemini' ? <Cpu size={10} /> : <Zap size={10} />}
                                 {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
@@ -400,53 +358,58 @@ const RoleplayArena: React.FC = () => {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        <HelpButton feature="roleplay" />
                         <button
                             onClick={clearChat}
                             className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
-                            title="Reset Chat"
+                            title="Reset"
                         >
                             <RefreshCw size={18} />
                         </button>
                     </div>
 
-                    {/* Voice Mode Toggle */}
-                    <button
-                        onClick={() => {
-                            setAutoPlay(!autoPlay);
-                            if (isSpeaking) stopTTS();
-                        }}
-                        className={clsx(
-                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                            autoPlay ? "bg-emerald-500/20 text-emerald-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
-                        )}
-                        title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
-                    >
-                        {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
-                    </button>
-
-                    {/* Teacher Mode Toggle */}
-                    <button
-                        onClick={() => setIsInterruptMode(!isInterruptMode)}
-                        className={clsx(
-                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                            isInterruptMode ? "bg-amber-500/20 text-amber-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
-                        )}
-                        title={isInterruptMode ? "Teacher Mode ON (Interrupts enabled)" : "Teacher Mode OFF"}
-                    >
-                        <GraduationCap size={18} />
-                    </button>
+                    {/* Controls */}
+                    {arenaMode === 'roleplay' && (
+                        <div className="flex items-center">
+                            {/* Voice Mode Toggle */}
+                            <button
+                                onClick={() => {
+                                    setAutoPlay(!autoPlay);
+                                    if (isSpeaking) stopTTS();
+                                }}
+                                className={clsx(
+                                    "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                                    autoPlay ? "bg-emerald-500/20 text-emerald-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                                )}
+                                title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
+                            >
+                                {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
+                            </button>
+                            {/* Interrupt Mode */}
+                            <button
+                                onClick={() => setIsInterruptMode(!isInterruptMode)}
+                                className={clsx(
+                                    "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                                    isInterruptMode ? "bg-amber-500/20 text-amber-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                                )}
+                                title={isInterruptMode ? "Teacher Interrupt Mode ON" : "Teacher Interrupt Mode OFF"}
+                            >
+                                <GraduationCap size={18} />
+                            </button>
+                        </div>
+                    )}
                 </div>
 
-                {/* Messages */}
+                {/* Messages / Report Area */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                    {/* Welcome Message */}
                     {messages.length === 0 && (
                         <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-50">
-                            <MessageSquare size={48} className="mb-4" />
-                            <p>Start the conversation!</p>
+                            {arenaMode === 'roleplay' ? <MessageSquare size={48} className="mb-4" /> : <Ear size={48} className="mb-4" />}
+                            <p>{arenaMode === 'roleplay' ? "Start the conversation!" : "Speak or type a phrase to get analyzed."}</p>
                         </div>
                     )}
 
+                    {/* Message List */}
                     <AnimatePresence initial={false}>
                         {messages.map((msg) => (
                             <motion.div
@@ -455,28 +418,67 @@ const RoleplayArena: React.FC = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 className={clsx(
                                     "flex gap-4 max-w-[90%]",
-                                    msg.role === 'user' ? "ml-auto flex-row-reverse" : "mr-auto"
+                                    msg.role === 'user' ? "ml-auto flex-row-reverse" : "mr-auto",
+                                    // In Review Mode, AI messages take full width for the report
+                                    (arenaMode === 'review' && msg.role === 'model') ? "max-w-full w-full mr-0" : ""
                                 )}
                             >
-                                <div className={clsx(
-                                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                                    msg.role === 'user' ? "bg-purple-500/20 text-purple-400" : "bg-emerald-500/20 text-emerald-400"
-                                )}>
-                                    {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
-                                </div>
+                                {/* Avatars */}
+                                {(!msg.reviewData) && (
+                                    <div className={clsx(
+                                        "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                                        msg.role === 'user' ? "bg-purple-500/20 text-purple-400" : "bg-emerald-500/20 text-emerald-400"
+                                    )}>
+                                        {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
+                                    </div>
+                                )}
 
-                                <div className={clsx(
-                                    "p-4 rounded-2xl text-sm leading-relaxed",
-                                    msg.role === 'user'
-                                        ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
-                                        : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
-                                )}>
-                                    {msg.text}
-                                </div>
+                                {/* Message Content */}
+                                {msg.reviewData ? (
+                                    // SPECIAL RENDER FOR REVIEW MODE (Feedback Report)
+                                    <div className="w-full bg-black/40 border border-white/10 rounded-2xl overflow-hidden">
+
+                                        {/* Header Summary */}
+                                        <div className="p-6 border-b border-white/5 bg-gradient-to-r from-blue-500/10 to-transparent">
+                                            <div className="flex items-start justify-between mb-4">
+                                                <div className="flex gap-4">
+                                                    <div className="w-12 h-12 bg-blue-500 text-white rounded-xl flex items-center justify-center text-xl font-bold font-mono">
+                                                        {msg.reviewData.fluencyScore}
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="text-white font-bold text-lg">Speech Analysis</h4>
+                                                        <p className="text-sm text-slate-400">Context: {contextInput || "General"}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p className="text-blue-100/90 text-sm leading-relaxed italic">
+                                                "{msg.reviewData.overallFeedback}"
+                                            </p>
+                                        </div>
+
+                                        {/* Sentence Breakdown */}
+                                        <div className="p-2 space-y-1">
+                                            {msg.reviewData.sentenceAnalysis.map((item, idx) => (
+                                                <DetailsDisclosure key={idx} item={item} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    // STANDARD CHAT BUBBLE
+                                    <div className={clsx(
+                                        "p-4 rounded-2xl text-sm leading-relaxed",
+                                        msg.role === 'user'
+                                            ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
+                                            : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
+                                    )}>
+                                        {msg.text}
+                                    </div>
+                                )}
                             </motion.div>
                         ))}
                     </AnimatePresence>
 
+                    {/* Loading Indicator */}
                     {isLoading && (
                         <motion.div
                             initial={{ opacity: 0 }}
@@ -494,15 +496,6 @@ const RoleplayArena: React.FC = () => {
                         </motion.div>
                     )}
 
-                    {error && (
-                        <div className="flex justify-center">
-                            <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
-                                <AlertCircle size={14} />
-                                {error}
-                            </div>
-                        </div>
-                    )}
-
                     <div ref={messagesEndRef} />
                 </div>
 
@@ -514,7 +507,9 @@ const RoleplayArena: React.FC = () => {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
-                            placeholder={`Say something in ${targetLanguage}...`}
+                            placeholder={arenaMode === 'review'
+                                ? "Describe your thoughts in full sentences..."
+                                : `Say something in ${targetLanguage}...`}
                             className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
                             disabled={isLoading || isRecording || isTranscribing}
                         />
@@ -531,14 +526,12 @@ const RoleplayArena: React.FC = () => {
                             disabled={isLoading || isTranscribing}
                         >
                             {isTranscribing ? (
-                                <div className="flex items-center justify-center">
-                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                </div>
+                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                             ) : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
                         </button>
 
                         <button
-                            onClick={handleSend}
+                            onClick={() => handleSend()}
                             disabled={isLoading || !input.trim() || isTranscribing}
                             className={clsx(
                                 "p-3 rounded-xl transition-all flex items-center justify-center",
@@ -550,90 +543,129 @@ const RoleplayArena: React.FC = () => {
                             <Send size={20} />
                         </button>
                     </div>
-                    {isTranscribing && sttProgress && (
-                        <div className="mt-2 text-xs text-slate-400 text-center animate-pulse">
-                            {sttProgress.status === 'progress'
-                                ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
-                                : sttProgress.status}
-                        </div>
-                    )}
                 </div>
             </div>
 
-            {/* Right Sidebar: Lesson Panel */}
-            <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
-                <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
-                    <BookOpen size={18} className="text-emerald-400" />
-                    <h2 className="font-bold text-white text-sm uppercase tracking-wider">Lesson Panel</h2>
-                </div>
+            {/* Right Sidebar: Feedback Panel (Only for Roleplay Mode) */}
+            {arenaMode === 'roleplay' && (
+                <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
+                    <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
+                        <BookOpen size={18} className="text-emerald-400" />
+                        <h2 className="font-bold text-white text-sm uppercase tracking-wider">Live Feedback</h2>
+                    </div>
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                    {!latestFeedback ? (
-                        <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
-                            <Lightbulb size={48} className="mb-4" />
-                            <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
-                        </div>
-                    ) : (
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={messages.length} // Re-animate on new message
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="space-y-6"
-                            >
-                                {/* Grammar Correction */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <CheckCircle size={14} /> Grammar Check
-                                    </h3>
-                                    <div className={clsx(
-                                        "p-3 rounded-xl text-sm border",
-                                        latestFeedback.grammar_correction
-                                            ? "bg-red-500/10 border-red-500/20 text-red-200"
-                                            : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
-                                    )}>
-                                        {latestFeedback.grammar_correction ? (
-                                            <>
-                                                <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
-                                                <div className="font-medium">{latestFeedback.grammar_correction}</div>
-                                            </>
-                                        ) : (
-                                            "Perfect grammar! 🎉"
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        {latestFeedback.explanation}
-                                    </p>
-                                </div>
-
-                                {/* Better Ways to Say It */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <MessageCircle size={14} /> Better Phrasing
-                                    </h3>
+                    <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                        {!latestFeedback ? (
+                            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
+                                <Lightbulb size={48} className="mb-4" />
+                                <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
+                            </div>
+                        ) : (
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={messages.length} // Re-animate on new message
+                                    initial={{ opacity: 0, x: 20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    className="space-y-6"
+                                >
+                                    {/* Grammar Correction */}
                                     <div className="space-y-2">
-                                        {latestFeedback.better_ways_to_say.map((phrase, i) => (
-                                            <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
-                                                {phrase}
-                                            </div>
-                                        ))}
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                            <CheckCircle size={14} /> Grammar Check
+                                        </h3>
+                                        <div className={clsx(
+                                            "p-3 rounded-xl text-sm border",
+                                            latestFeedback.grammar_correction
+                                                ? "bg-red-500/10 border-red-500/20 text-red-200"
+                                                : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
+                                        )}>
+                                            {latestFeedback.grammar_correction ? (
+                                                <>
+                                                    <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
+                                                    <div className="font-medium">{latestFeedback.grammar_correction}</div>
+                                                </>
+                                            ) : (
+                                                "Perfect grammar! 🎉"
+                                            )}
+                                        </div>
+                                        <p className="text-xs text-slate-400 leading-relaxed">
+                                            {latestFeedback.explanation}
+                                        </p>
                                     </div>
-                                </div>
 
-                                {/* Pragmatic Analysis */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <Settings size={14} /> Tone Analysis
-                                    </h3>
-                                    <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
-                                        {latestFeedback.pragmatic_analysis}
+                                    {/* Better Ways to Say It */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                            <MessageCircle size={14} /> Better Phrasing
+                                        </h3>
+                                        <div className="space-y-2">
+                                            {latestFeedback.better_ways_to_say.map((phrase: string, i: number) => (
+                                                <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
+                                                    {phrase}
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
-                    )}
+
+                                    {/* Pragmatic Analysis */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                            <Settings size={14} /> Tone Analysis
+                                        </h3>
+                                        <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
+                                            {latestFeedback.pragmatic_analysis}
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            </AnimatePresence>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
+        </div>
+    );
+};
+
+// Sub-component for Speech Review Item
+const DetailsDisclosure = ({ item }: { item: any }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+        <div className="group">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full text-left p-4 hover:bg-white/5 rounded-xl transition-colors"
+            >
+                <div className="flex items-start gap-3">
+                    <div className={clsx(
+                        "mt-1 w-2 h-2 rounded-full shrink-0",
+                        item.status === 'correct' ? "bg-emerald-500" :
+                            item.status === 'minor_error' ? "bg-amber-500" : "bg-red-500"
+                    )} />
+                    <div>
+                        <div className="text-slate-200 text-base">{item.original}</div>
+                    </div>
+                </div>
+            </button>
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden"
+                    >
+                        <div className="ml-9 mr-4 mb-4 p-4 bg-white/5 rounded-xl border border-white/10 text-sm space-y-3">
+                            <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+                                <div className="text-slate-500 font-bold uppercase text-xs pt-1">Better:</div>
+                                <div className="text-emerald-300 font-medium">{item.improved}</div>
+
+                                <div className="text-slate-500 font-bold uppercase text-xs pt-1">Why:</div>
+                                <div className="text-slate-400">{item.explanation}</div>
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
