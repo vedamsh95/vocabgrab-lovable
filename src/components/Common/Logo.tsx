@@ -54,7 +54,7 @@ const Logo: React.FC<LogoProps> = ({ size = 'small', className = '', showText = 
         hover: {
             rotate: 360,
             scale: 1.1,
-            transition: { rotate: { duration: 8, repeat: Infinity, ease: "linear" } }
+            transition: { rotate: { duration: 8, repeat: Infinity, ease: "linear" as const } }
         }
     };
 
