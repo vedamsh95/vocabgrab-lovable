@@ -100,7 +100,7 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                         <div className="mb-10 animate-in slide-in-from-bottom-4 duration-500 delay-100">
                             <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
                                 <MessageCircle className="text-sky-400" size={20} />
-                                Context Dialogue
+                                Phase 1: Immersion
                             </h4>
                             <div className="space-y-4 bg-white/5 rounded-xl p-6 border border-white/10">
                                 {lesson.dialogue.map((line, dIdx) => (
@@ -131,7 +131,7 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                     {/* Vocabulary */}
                     <section>
                         <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                            <Book className="text-blue-400" size={20} /> Vocabulary Deep Dive
+                            <Book className="text-blue-400" size={20} /> Phase 2: Deconstruction
                         </h4>
                         <div className="grid grid-cols-1 gap-4">
                             {lesson.vocabulary.map((vocab, i) => (
