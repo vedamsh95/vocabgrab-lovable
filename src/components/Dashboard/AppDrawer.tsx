@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { LayoutGrid, X, BookOpen, Activity, Sparkles, MessageSquare, Brain, ListChecks, Type, Zap, GraduationCap, Settings, User, BarChart3, HelpCircle, FileText } from 'lucide-react';
+import { LayoutGrid, X, BookOpen, Activity, Sparkles, Brain, Zap, FileText, Database } from 'lucide-react';
 
 const AppDrawer: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -84,8 +84,5 @@ const AppDrawer: React.FC = () => {
         </>
     );
 };
-
-// Import Database icon separately as it might be missing in imports above
-import { Database } from 'lucide-react';
 
 export default AppDrawer;

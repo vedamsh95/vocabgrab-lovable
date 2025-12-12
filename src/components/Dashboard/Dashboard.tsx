@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles, Activity, Bot, BookOpen, Clock, Play, Plus, ArrowRight, LayoutGrid, Zap } from 'lucide-react';
+import { Upload, Sparkles, Activity, Bot, BookOpen, Clock, Play, Plus, ArrowRight, Zap } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';

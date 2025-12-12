@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Command, ArrowRight, LayoutGrid, Zap, BookOpen } from 'lucide-react';
+import { Search, ArrowRight, LayoutGrid, Zap, BookOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getAllSets } from '../../lib/storage';
 
