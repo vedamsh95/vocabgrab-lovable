@@ -176,7 +176,7 @@ const Dashboard: React.FC = () => {
 
                 {/* Center Logo */}
                 <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
-                    <Logo size="small" />
+                    <Logo size="medium" />
                 </div>
 
                 {/* Right Actions */}

@@ -22,7 +22,7 @@ const LessonModuleView: React.FC = () => {
             {/* Sidebar: Lesson List */}
             <aside className="w-80 border-r border-white/10 flex flex-col bg-black/20 backdrop-blur-xl">
                 <div className="p-6 border-b border-white/10">
-                    <Logo size="small" />
+                    <Logo size="small" showText={false} />
                     <h2 className="text-xl font-bold text-white mt-4 leading-tight">{title}</h2>
                     <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase tracking-wider mt-2">
                         <span>{targetLanguage}</span>
