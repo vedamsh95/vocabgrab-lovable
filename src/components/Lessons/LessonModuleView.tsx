@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { getActiveSet } from '../../lib/storage';
-import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Hammer } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { LessonModule, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -95,84 +95,110 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                         </ul>
                     </div>
 
-                    {/* Dialogue Section */}
-                    {lesson.dialogue && lesson.dialogue.length > 0 && (
-                        <div className="mb-10 animate-in slide-in-from-bottom-4 duration-500 delay-100">
-                            <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                                <MessageCircle className="text-sky-400" size={20} />
-                                Phase 1: Immersion
-                            </h4>
-                            <div className="space-y-4 bg-white/5 rounded-xl p-6 border border-white/10">
-                                {lesson.dialogue.map((line, dIdx) => (
-                                    <div key={dIdx} className="flex gap-4">
-                                        <div className="flex-shrink-0 flex flex-col items-center w-12">
-                                            <div className="w-8 h-8 rounded-full bg-sky-500/20 flex items-center justify-center text-sky-400 font-bold text-xs mb-1">
-                                                {line.speaker.substring(0, 2).toUpperCase()}
-                                            </div>
-                                        </div>
-                                        <div className="flex-1 space-y-1">
-                                            <div className="flex items-baseline justify-between">
-                                                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{line.speaker}</span>
+                    {/* Phase 1: Immersion */}
+                    {(lesson.immersion || (lesson.dialogue && lesson.dialogue.length > 0)) && (
+                        <div className="mb-10 border border-blue-500/20 rounded-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-500 delay-100">
+                            <div className="bg-blue-500/10 p-5 border-b border-blue-500/20 flex items-center gap-4">
+                                <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
+                                    <MessageCircle size={24} />
+                                </div>
+                                <div>
+                                    <h4 className="font-black text-blue-400 uppercase tracking-widest text-sm">Phase 1: Immersion</h4>
+                                    <p className="text-blue-300/60 text-xs">Absorb the context before the words.</p>
+                                </div>
+                            </div>
+
+                            <div className="p-6 bg-black/20 space-y-6">
+                                {/* Setting & Context */}
+                                {lesson.immersion?.settingDescription && (
+                                    <div className="bg-white/5 p-4 rounded-xl border border-white/5 text-slate-300 italic text-sm">
+                                        <span className="font-bold text-slate-500 uppercase text-xs not-italic block mb-2">Setting the Scene</span>
+                                        {lesson.immersion.settingDescription}
+                                    </div>
+                                )}
+
+                                {(lesson.immersion?.culturalContext || lesson.culturalInsight) && (
+                                    <div className="bg-amber-500/10 p-4 rounded-xl border border-amber-500/20 text-amber-200/80 text-sm">
+                                        <span className="font-bold text-amber-500 uppercase text-xs block mb-2">Cultural Subtext</span>
+                                        {lesson.immersion?.culturalContext || lesson.culturalInsight}
+                                    </div>
+                                )}
+
+                                {/* Dialogue */}
+                                <div className="space-y-4 pl-4 border-l-2 border-white/5">
+                                    {(lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line, dIdx) => (
+                                        <div key={dIdx} className="relative group hover:bg-white/5 p-3 rounded-lg transition-colors -ml-3">
+                                            <div className="flex items-baseline justify-between mb-1">
+                                                <span className="font-bold text-white">{line.speaker}</span>
                                                 {line.toneNote && (
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                                    <span className="text-[10px] font-bold text-blue-400 uppercase bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
                                                         {line.toneNote}
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-lg font-medium text-slate-200 leading-relaxed">{line.nativeText}</p>
-                                            <p className="text-sm text-slate-500 italic">{line.translation}</p>
+                                            <p className="text-lg font-medium text-slate-200 mb-1 leading-relaxed">{line.nativeText}</p>
+                                            <p className="text-slate-500 text-sm italic">{line.translation}</p>
                                         </div>
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     )}
 
                     {/* Vocabulary */}
-                    <section>
-                        <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                            <Book className="text-blue-400" size={20} /> Phase 2: Deconstruction
-                        </h4>
-                        <div className="grid grid-cols-1 gap-4">
-                            {lesson.vocabulary.map((vocab, i) => (
-                                <div key={i} className="bg-white/5 rounded-xl p-5 hover:bg-white/10 transition-colors border border-white/5 hover:border-white/10">
-                                    <div className="flex flex-col md:flex-row md:items-start gap-6">
-                                        <div className="flex-1">
-                                            <div className="flex items-baseline gap-3 mb-1">
-                                                <span className="text-xl font-bold text-blue-300">{vocab.term}</span>
-                                                <span className="text-xs font-mono text-slate-400 bg-black/30 px-2 py-0.5 rounded border border-white/5">
-                                                    {vocab.pronunciation}
-                                                </span>
-                                            </div>
-                                            <p className="text-lg text-white mb-3">{vocab.translation}</p>
-
-                                            {/* Mnemonic Hook */}
-                                            {vocab.mnemonic && (
-                                                <div className="mb-3 px-3 py-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm flex gap-3 items-start">
-                                                    <Sparkles size={16} className="mt-0.5 shrink-0 text-purple-400" />
-                                                    <div>
-                                                        <span className="font-bold text-purple-400 block text-xs uppercase mb-0.5">Memory Hack</span>
-                                                        {vocab.mnemonic}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            <p className="text-sm text-amber-400/90 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
-                                                <span className="font-bold flex items-center gap-1.5 mb-1 text-xs uppercase tracking-wide opacity-75">
-                                                    <Brain size={10} /> Context
-                                                </span>
-                                                {vocab.contextNotes}
-                                            </p>
-                                        </div>
-                                        <div className="flex-1 bg-black/20 p-4 rounded-xl border border-white/5 text-sm">
-                                            <p className="text-slate-300 italic mb-2">"{vocab.exampleSentence}"</p>
-                                            <p className="text-slate-500">{vocab.exampleTranslation}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
+                    {/* Phase 2: Deconstruction */}
+                    <div className="mb-10 border border-purple-500/20 rounded-2xl overflow-hidden">
+                        <div className="bg-purple-500/10 p-5 border-b border-purple-500/20 flex items-center gap-4">
+                            <div className="p-2 bg-purple-500/20 rounded-lg text-purple-400">
+                                <Hammer size={24} />
+                            </div>
+                            <div>
+                                <h4 className="font-black text-purple-400 uppercase tracking-widest text-sm">Phase 2: Deconstruction</h4>
+                                <p className="text-purple-300/60 text-xs">Break it down to understand the mechanics.</p>
+                            </div>
                         </div>
-                    </section>
+
+                        <div className="p-6 bg-black/20">
+                            <h5 className="font-bold text-slate-500 uppercase text-xs mb-6 tracking-wider flex items-center gap-2">
+                                <Book size={14} /> Lexicon & Memory
+                            </h5>
+                            <div className="space-y-6">
+                                {(lesson.deconstruction?.vocabulary || lesson.vocabulary).map((vocab, i) => (
+                                    <div key={i} className="border-b border-white/5 pb-6 last:border-0 last:pb-0">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <span className="text-xl font-bold text-white mr-3">{vocab.term}</span>
+                                                <span className="text-xs font-mono text-slate-500">/{vocab.pronunciation}/</span>
+                                            </div>
+                                            <span className="text-sm font-medium text-emerald-400">{vocab.translation}</span>
+                                        </div>
+
+                                        {vocab.etymology && (
+                                            <div className="text-xs text-slate-500 mb-3">
+                                                <span className="font-bold text-slate-400">Origin:</span> {vocab.etymology}
+                                            </div>
+                                        )}
+
+                                        {vocab.mnemonic && (
+                                            <div className="bg-yellow-500/10 text-yellow-200/90 text-sm p-3 rounded-lg border border-yellow-500/20 flex items-start gap-3">
+                                                <Zap size={16} className="mt-0.5 shrink-0 text-yellow-400" />
+                                                <div>
+                                                    <strong className="block text-xs uppercase text-yellow-500 mb-0.5">Memory Hack</strong>
+                                                    {vocab.mnemonic}
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {vocab.contextNotes && (
+                                            <p className="mt-3 text-xs text-slate-500 leading-relaxed">
+                                                <strong className="text-slate-400">Context:</strong> {vocab.contextNotes}
+                                            </p>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
 
                     {/* Grammar */}
                     <section>
@@ -254,8 +280,9 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                         </div>
                     </section>
                 </div>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 };
 

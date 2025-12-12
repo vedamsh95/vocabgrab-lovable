@@ -164,6 +164,7 @@ export interface LessonVocabulary {
     term: string;
     pronunciation: string;
     translation: string;
+    etymology?: string;
     mnemonic?: string;
     contextNotes: string;
     exampleSentence: string;
@@ -185,12 +186,31 @@ export interface LessonQuiz {
     explanation: string;
 }
 
+export interface Immersion {
+    settingDescription: string;
+    culturalContext?: string;
+    dialogueScript: DialogueLine[];
+}
+
+export interface Deconstruction {
+    vocabulary: LessonVocabulary[];
+}
+
 export interface LessonModule {
     title: string;
     duration: string;
     objectives: string[];
+
+    // Phase 1: Immersion
+    immersion?: Immersion;
+
+    // Phase 2: Deconstruction
+    deconstruction?: Deconstruction;
+
+    // Legacy / Flat Accessors (maintained for compatibility where possible)
     dialogue?: DialogueLine[];
     vocabulary: LessonVocabulary[];
+
     grammarPoints: LessonGrammarPoint[];
     culturalInsight?: string;
     practicalTask?: string;
