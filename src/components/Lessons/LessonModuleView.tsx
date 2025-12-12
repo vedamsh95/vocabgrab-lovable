@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { getActiveSet } from '../../lib/storage';
 import { ChevronDown, ChevronUp, Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { LessonModule, LessonQuiz, DialogueLine } from '../../types/schema';
+import type { LessonModule, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
 
 const LessonModuleView: React.FC = () => {
@@ -240,23 +240,22 @@ const LessonCard: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson,
                             </div>
                         )}
                     </div>
-                </div>
+
 
                     {/* Quiz */}
-            <section>
-                <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
-                    <HelpCircle className="text-emerald-400" size={20} /> Quick Check
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {lesson.quiz.map((q, i) => (
-                        <QuizCard key={i} question={q} />
-                    ))}
+                    <section>
+                        <h4 className="flex items-center gap-2 text-lg font-bold text-white mb-5 pb-2 border-b border-white/10">
+                            <HelpCircle className="text-emerald-400" size={20} /> Quick Check
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {lesson.quiz.map((q, i) => (
+                                <QuizCard key={i} question={q} />
+                            ))}
+                        </div>
+                    </section>
                 </div>
-            </section>
+            )}
         </div>
-    )
-}
-        </div >
     );
 };
 
