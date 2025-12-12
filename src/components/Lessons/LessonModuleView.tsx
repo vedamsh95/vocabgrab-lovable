@@ -4,17 +4,14 @@ import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, Mess
 import { clsx } from 'clsx';
 import type { LessonModule, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
+import EmptyState from '../Common/EmptyState';
 
 const LessonModuleView: React.FC = () => {
     const activeSet = getActiveSet();
     const [activeLessonIndex, setActiveLessonIndex] = useState(0);
 
     if (!activeSet || !activeSet.lessons) {
-        return (
-            <div className="flex flex-col items-center justify-center h-full text-slate-400">
-                <p>No active lesson set selected.</p>
-            </div>
-        );
+        return <EmptyState title="No Active Lesson" message="Select a course from the library to view lessons." icon={Book} />;
     }
 
     const { targetLanguage, title, courseInfo, lessons } = activeSet;

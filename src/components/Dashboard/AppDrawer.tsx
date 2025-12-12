@@ -15,7 +15,7 @@ const AppDrawer: React.FC = () => {
         { id: 'prosody', label: 'Prosody Lab', icon: Activity, path: '/prosody', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
         { id: 'grammar', label: 'Grammar Lab', icon: Brain, path: '/grammar', color: 'text-pink-400', bg: 'bg-pink-500/10', border: 'border-pink-500/20' },
         { id: 'reader', label: 'Reading Lounge', icon: FileText, path: '/reader', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
-        { id: 'import', label: 'Import Studio', icon: Database, path: '/import', color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
+        { id: 'import', label: 'Import Studio', icon: Database, path: '/import?mode=ai', color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
     ];
 
     const handleNavigate = (path: string) => {
@@ -27,12 +27,17 @@ const AppDrawer: React.FC = () => {
         <>
             <button
                 onClick={() => setIsOpen(true)}
-                className="w-full aspect-square rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/30 transition-all flex flex-col items-center justify-center gap-2 group"
+                className="w-full p-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/30 transition-all flex items-center justify-between group"
             >
-                <div className="p-3 rounded-xl bg-white/5 group-hover:bg-emerald-500/20 text-slate-400 group-hover:text-emerald-400 transition-colors">
-                    <LayoutGrid size={24} />
+                <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                        <LayoutGrid size={20} />
+                    </div>
+                    <span className="text-sm font-bold text-slate-300 group-hover:text-white uppercase tracking-wider">All Apps</span>
                 </div>
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider group-hover:text-white">All Apps</span>
+                <div className="text-slate-500 group-hover:text-emerald-400 transition-colors">
+                    <LayoutGrid size={16} />
+                </div>
             </button>
 
             <AnimatePresence>
@@ -48,7 +53,7 @@ const AppDrawer: React.FC = () => {
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
-                            className="bg-[#0a0c14] border border-white/10 rounded-3xl p-8 max-w-4xl w-full shadow-2xl relative overflow-hidden"
+                            className="bg-[#0a0c14] border border-white/10 rounded-3xl p-8 max-w-5xl w-full shadow-2xl relative overflow-hidden"
                             onClick={e => e.stopPropagation()}
                         >
                             <button
@@ -68,10 +73,10 @@ const AppDrawer: React.FC = () => {
                                     <button
                                         key={feat.id}
                                         onClick={() => handleNavigate(feat.path)}
-                                        className={`p-4 rounded-xl border ${feat.border} ${feat.bg} hover:bg-opacity-20 transition-all flex flex-col items-center gap-3 group text-center h-32 justify-center`}
+                                        className={`p-4 rounded-xl border ${feat.border} ${feat.bg} hover:bg-opacity-20 transition-all flex flex-col items-center gap-3 group text-center h-40 justify-center relative overflow-hidden`}
                                     >
-                                        <div className={`p-3 rounded-full bg-black/20 ${feat.color} group-hover:scale-110 transition-transform`}>
-                                            <feat.icon size={28} />
+                                        <div className={`p-4 rounded-2xl bg-black/20 ${feat.color} group-hover:scale-110 transition-transform mb-2`}>
+                                            <feat.icon size={32} />
                                         </div>
                                         <span className="text-sm font-bold text-slate-200 group-hover:text-white">{feat.label}</span>
                                     </button>

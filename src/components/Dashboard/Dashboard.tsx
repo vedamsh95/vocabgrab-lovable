@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Upload, Sparkles, Activity, Bot, BookOpen, Clock, Play, Plus, ArrowRight, Zap } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
@@ -22,10 +22,29 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
         navigate('/practice');
     };
 
-    const recentSets = [...sets]
+    const recentSets = [...sets].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 2);
+    const lastUsedSets = [...sets]
         .filter(s => s.lastUsed)
         .sort((a, b) => new Date(b.lastUsed!).getTime() - new Date(a.lastUsed!).getTime())
-        .slice(0, 3); // Top 3
+        .slice(0, 2);
+
+    const Item = ({ set, color, icon: Icon }: { set: StudySet, color: string, icon: any }) => (
+        <div
+            onClick={() => handleSetClick(set.id)}
+            className={`group bg-white/5 hover:bg-white/10 border border-white/5 hover:border-${color}-500/30 rounded-xl p-3 cursor-pointer transition-all mb-2`}
+        >
+            <div className="flex justify-between items-start mb-1">
+                <h4 className={`font-bold text-slate-200 text-sm line-clamp-1 group-hover:text-${color}-400 transition-colors`}>{set.title}</h4>
+                <div className={`text-${color}-500 opacity-0 group-hover:opacity-100 transition-opacity mt-1`}>
+                    <Icon size={10} fill="currentColor" />
+                </div>
+            </div>
+            <div className="flex items-center justify-between text-[10px] text-slate-500">
+                <span>{set.targetLanguage}</span>
+                <div>{set.vocabulary.length} words</div>
+            </div>
+        </div>
+    );
 
     return (
         <div className="bg-[#0a0c14]/50 border border-white/5 rounded-3xl p-6 flex flex-col h-full relative overflow-hidden">
@@ -44,43 +63,34 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
                 </button>
             </div>
 
-            {/* List */}
-            <div className="flex-1 space-y-3 overflow-y-auto pr-1 custom-scrollbar">
-                {recentSets.length > 0 ? (
-                    recentSets.map(set => (
-                        <div
-                            key={set.id}
-                            onClick={() => handleSetClick(set.id)}
-                            className="bg-white/5 hover:bg-white/10 border border-white/5 hover:border-cyan-500/30 rounded-xl p-3 cursor-pointer group transition-all"
-                        >
-                            <div className="flex justify-between items-start mb-1">
-                                <h4 className="font-bold text-slate-200 text-sm line-clamp-1 group-hover:text-cyan-400 transition-colors">{set.title}</h4>
-                                <Play size={10} className="text-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity mt-1" fill="currentColor" />
-                            </div>
-                            <div className="flex items-center justify-between text-[10px] text-slate-500">
-                                <span>{set.targetLanguage}</span>
-                                <div>{set.vocabulary.length} words</div>
-                            </div>
-                        </div>
-                    ))
-                ) : (
-                    <div className="text-center py-10 text-slate-500 text-xs italic opacity-50">
-                        <Clock className="w-8 h-8 mx-auto mb-2 opacity-20" />
-                        No recent activity.
-                    </div>
-                )}
+            <div className="flex-1 space-y-6">
+                {/* Jump Back In */}
+                <div>
+                    <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1 opacity-70">
+                        <Clock size={10} /> Jump Back In
+                    </h4>
+                    {lastUsedSets.length > 0 ? (
+                        lastUsedSets.map(set => <Item key={set.id} set={set} color="cyan" icon={Play} />)
+                    ) : (
+                        <div className="text-slate-600 text-[10px] italic py-2">No recent activity.</div>
+                    )}
+                </div>
 
-                {/* Create New Prompt */}
-                <button
-                    onClick={() => navigate('/import')}
-                    className="w-full py-3 border border-dashed border-white/10 rounded-xl text-slate-500 text-xs hover:text-slate-300 hover:border-white/20 transition-colors flex items-center justify-center gap-2 mt-2"
-                >
-                    <Plus size={12} /> New Set
-                </button>
+                {/* Recently Added */}
+                <div>
+                    <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1 opacity-70">
+                        <Plus size={10} /> Recently Added
+                    </h4>
+                    {recentSets.length > 0 ? (
+                        recentSets.map(set => <Item key={set.id} set={set} color="emerald" icon={ArrowRight} />)
+                    ) : (
+                        <div className="text-slate-600 text-[10px] italic py-2">No sets added.</div>
+                    )}
+                </div>
             </div>
 
             {/* App Drawer Trigger (Bottom of Left Panel) */}
-            <div className="mt-6 pt-6 border-t border-white/5">
+            <div className="mt-auto pt-4 border-t border-white/5">
                 <AppDrawer />
             </div>
         </div>
@@ -160,14 +170,17 @@ const Dashboard: React.FC = () => {
             <FloatingLetters />
 
             {/* Header / Top Bar (Minimal) */}
-            <div className="w-full px-6 py-4 flex items-center justify-between z-20 border-b border-white/5 bg-black/20 backdrop-blur-sm">
-                {/* Logo Left */}
-                <div className="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
+            <div className="w-full px-6 py-4 flex items-center justify-between z-20 border-b border-white/5 bg-black/20 backdrop-blur-sm relative">
+                {/* Left Placeholder width to balance right actions */}
+                <div className="w-[100px]"></div>
+
+                {/* Center Logo */}
+                <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
                     <Logo size="small" />
                 </div>
 
                 {/* Right Actions */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 w-[100px] justify-end">
                     <HelpButton feature="dashboard" />
                 </div>
             </div>
@@ -197,7 +210,7 @@ const Dashboard: React.FC = () => {
                             <button onClick={() => navigate('/import?mode=ai')} className="px-4 py-2 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
                                 <Sparkles size={16} /> Generate Course
                             </button>
-                            <button onClick={() => navigate('/import?mode=json')} className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center gap-2">
+                            <button onClick={() => navigate('/import?mode=ai')} className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center gap-2">
                                 <Upload size={16} /> Import
                             </button>
                         </div>

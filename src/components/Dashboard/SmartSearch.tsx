@@ -11,8 +11,13 @@ const SmartSearch: React.FC = () => {
 
     const features = [
         { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
-        { id: 'practice', label: 'Practice Arena', path: '/practice', icon: Zap },
         { id: 'library', label: 'Library', path: '/library', icon: BookOpen },
+        { id: 'practice', label: 'Practice Arena', path: '/practice', icon: Zap },
+        { id: 'prosody', label: 'Prosody Lab', path: '/prosody', icon: Zap },
+        { id: 'roleplay', label: 'Roleplay Arena', path: '/roleplay', icon: Zap },
+        { id: 'grammar', label: 'Grammar Lab', path: '/grammar', icon: Zap },
+        { id: 'reader', label: 'Reading Lounge', path: '/reader', icon: Zap },
+        { id: 'import', label: 'Import Studio', path: '/import', icon: Zap },
     ];
 
     const filteredSets = query ? sets.filter(s => s.title.toLowerCase().includes(query.toLowerCase())).slice(0, 3) : [];

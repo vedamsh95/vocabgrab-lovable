@@ -59,7 +59,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     <DockItem to="/lessons" icon={<GraduationCap className="w-6 h-6" />} label="Lessons" isActive={location.pathname === '/lessons'} />
                     <div className="w-px h-8 bg-white/10 mx-2" />
                     <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
-                    <DockItem to="/import" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
+                    <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
                 </div>
             </div>
         </div>

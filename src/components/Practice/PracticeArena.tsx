@@ -7,6 +7,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
+import EmptyState from '../Common/EmptyState';
 
 import SmartSentence from './SmartSentence';
 import ClozeInput from './ClozeInput';
@@ -48,12 +49,7 @@ const PracticeArena: React.FC = () => {
     }, [activeSet, resetKey]);
 
     if (!activeSet) {
-        return (
-            <div className="p-10 text-center">
-                <h2 className="text-xl font-bold text-white">No Study Set Selected</h2>
-                <Link to="/import" className="text-emerald-400 hover:underline">Import a set first</Link>
-            </div>
-        );
+        return <EmptyState title="No Study Set Selected" message="Select a set from the library or create a new one to start practicing." icon={Zap} />;
     }
 
     const exercises = activeSet.exercises || {};
