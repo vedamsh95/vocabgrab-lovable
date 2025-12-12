@@ -3,7 +3,7 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -31,6 +31,7 @@ const RoleplayArena: React.FC = () => {
     const [register, setRegister] = useState(90);
     const [input, setInput] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
+    const [isInterruptMode, setIsInterruptMode] = useState(false);
 
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
@@ -139,7 +140,7 @@ const RoleplayArena: React.FC = () => {
                     setInput(result.text);
                     // Optional: Auto-send if in "Voice Mode" (Conversational feel)
                     if (autoPlay) {
-                        sendMessage(result.text, activeScenario.name, register, targetLanguage);
+                        sendMessage(result.text, activeScenario.name, register, targetLanguage, isInterruptMode);
                         setInput('');
                     }
                 }
@@ -151,7 +152,7 @@ const RoleplayArena: React.FC = () => {
 
     const handleSend = () => {
         if (!input.trim() || isLoading) return;
-        sendMessage(input, activeScenario.name, register, targetLanguage);
+        sendMessage(input, activeScenario.name, register, targetLanguage, isInterruptMode);
         setInput('');
     };
 
@@ -422,6 +423,18 @@ const RoleplayArena: React.FC = () => {
                         title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
                     >
                         {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
+                    </button>
+
+                    {/* Teacher Mode Toggle */}
+                    <button
+                        onClick={() => setIsInterruptMode(!isInterruptMode)}
+                        className={clsx(
+                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                            isInterruptMode ? "bg-amber-500/20 text-amber-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                        )}
+                        title={isInterruptMode ? "Teacher Mode ON (Interrupts enabled)" : "Teacher Mode OFF"}
+                    >
+                        <GraduationCap size={18} />
                     </button>
                 </div>
 

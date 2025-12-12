@@ -28,7 +28,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const sendMessage = useCallback(async (text: string, scenario: string, registerLevel: number, targetLanguage: string) => {
+    const sendMessage = useCallback(async (text: string, scenario: string, registerLevel: number, targetLanguage: string, interruptMode: boolean = false) => {
         if (!apiKey) {
             setError("API Key is missing");
             return;
@@ -49,12 +49,21 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
             const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
                 registerLevel < 70 ? "Neutral/Polite" : "Very Formal/Honorific";
 
+            const interruptInstruction = interruptMode
+                ? `CRITICAL INSTRUCTION: If the user makes a grammar mistake or uses unnatural phrasing, you MUST interrupt the roleplay. 
+                   1. Break character briefly.
+                   2. START your response with "⚠️ [Correction in ${targetLanguage}]" to fix the error.
+                   3. Then resume the roleplay naturally.`
+                : `Do NOT interrupt the flow for minor errors during the roleplay response. Provide feedback strictly in the JSON 'feedback' field.`;
+
             const systemInstruction = `
             You are a roleplay partner in a language learning app.
             
             SCENARIO: ${scenario}
             TARGET LANGUAGE: ${targetLanguage}
             CURRENT REGISTER LEVEL: ${registerLevel}/100 (${registerDesc})
+            
+            ${interruptInstruction}
             
             INSTRUCTIONS:
             1. Roleplay the scenario naturally in ${targetLanguage}.
@@ -70,7 +79,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     "pragmatic_analysis": "Brief comment on tone/appropriateness in English"
                 }
             }
-            5. Do NOT act as an AI assistant in the 'roleplay_response'. Stay in character.
+            5. Do NOT act as an AI assistant in the 'roleplay_response' UNLESS correcting an error in Interrupt Mode.
             6. Ensure the output is valid JSON.
             `;
 
