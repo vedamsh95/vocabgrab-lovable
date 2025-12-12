@@ -1,14 +1,33 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Mic, RefreshCw, Activity, StopCircle, Award, Volume2, AlertCircle, BookOpen, Layers, Play, Settings2, Info, BarChart3, Speaker } from 'lucide-react';
-import { AudioStatus, type FeedbackResult, type PracticePhrase, type WordMetric, type Language, type Difficulty, type Topic, type SpeakingPace } from './types';
-import * as GeminiService from '../../../services/geminiService';
+import { Mic, RefreshCw, Activity, StopCircle, Award, Volume2, AlertCircle, BookOpen, Layers, Play, Settings2, BarChart3, Speaker } from 'lucide-react';
+import { AudioStatus, type FeedbackResult, type PracticePhrase, type WordMetric, type Language, type Difficulty, type Topic, type SpeakingPace, type AppSettings } from './types';
+import { GeminiService } from '../../../services/geminiService';
+import { GroqService } from '../../../services/groqService';
+import type { AIService } from '../../../services/aiService';
 import * as AudioUtils from '../../../utils/audioUtils';
 import * as AudioAnalysis from '../../../utils/audioAnalysis';
 import Visualizer from './Visualizer';
 import WaveformComparison from './WaveformComparison';
+import SettingsModal from './SettingsModal';
+
+const DEFAULT_SETTINGS: AppSettings = {
+    provider: 'Gemini',
+    geminiKey: import.meta.env.VITE_GOOGLE_API_KEY || '',
+    groqKey: import.meta.env.VITE_GROQ_API_KEY || ''
+};
 
 const ProsodyLab: React.FC = () => {
-    // Settings State
+    // Persistent Settings
+    const [settings, setSettings] = useState<AppSettings>(() => {
+        const saved = localStorage.getItem('prosody_settings');
+        return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+    });
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+    // AI Service Instance
+    const [aiService, setAiService] = useState<AIService | null>(null);
+
+    // Session State
     const [language, setLanguage] = useState<Language>('English');
     const [difficulty, setDifficulty] = useState<Difficulty>('Intermediate');
     const [speakingPace, setSpeakingPace] = useState<SpeakingPace>('Moderate');
@@ -34,7 +53,7 @@ const ProsodyLab: React.FC = () => {
     const audioChunksRef = useRef<Blob[]>([]);
     const activeSourcesRef = useRef<AudioBufferSourceNode[]>([]);
 
-    // Initialize Audio
+    // Initialize Audio & AI Service
     useEffect(() => {
         const initAudio = () => {
             const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -47,17 +66,43 @@ const ProsodyLab: React.FC = () => {
         };
         initAudio();
 
-        // Load initial content
-        if (topic !== 'Custom') {
-            handleGeneratePhrase();
+        initService(settings);
+
+        // Load initial content if keys exist
+        if ((settings.provider === 'Gemini' && settings.geminiKey) || (settings.provider === 'Groq' && settings.groqKey)) {
+            if (topic !== 'Custom') {
+                // Defer slightly to ensure service is set
+                setTimeout(() => handleGeneratePhrase(), 500);
+            }
         }
 
         return () => {
             stopAllAudio();
-            audioContextRef.current?.close();
+            if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+                audioContextRef.current.close();
+            }
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []); // Run once on mount
+    }, []);
+
+    // Re-init service when settings change
+    useEffect(() => {
+        initService(settings);
+        localStorage.setItem('prosody_settings', JSON.stringify(settings));
+    }, [settings]);
+
+    const initService = (cfg: AppSettings) => {
+        try {
+            if (cfg.provider === 'Gemini') {
+                setAiService(new GeminiService(cfg.geminiKey));
+            } else {
+                setAiService(new GroqService(cfg.groqKey));
+            }
+        } catch (e) {
+            console.error("Failed to init service", e);
+            setErrorMsg("Failed to initialize AI service. Please check your API keys.");
+        }
+    };
 
     const stopAllAudio = () => {
         activeSourcesRef.current.forEach(node => {
@@ -65,10 +110,12 @@ const ProsodyLab: React.FC = () => {
             try { node.disconnect(); } catch (e) { }
         });
         activeSourcesRef.current = [];
+        window.speechSynthesis.cancel();
         setStatus(AudioStatus.IDLE);
     };
 
     const handleGeneratePhrase = async () => {
+        if (!aiService) return;
         stopAllAudio();
         setErrorMsg(null);
         setStatus(AudioStatus.GENERATING_TTS);
@@ -93,43 +140,77 @@ const ProsodyLab: React.FC = () => {
                     language: language
                 };
             } else {
-                newPhrase = await GeminiService.generatePracticePhrase(language, difficulty, topic);
+                newPhrase = await aiService.generatePracticePhrase(language, difficulty, topic);
             }
 
             setPhrase(newPhrase);
 
-            // Pass the explicit Speaking Pace to TTS
-            const b64Audio = await GeminiService.generateReferenceAudio(newPhrase.text, language, speakingPace);
+            // Generate Audio
+            try {
+                const b64Audio = await aiService.generateReferenceAudio(newPhrase.text, language, speakingPace);
 
-            if (audioContextRef.current) {
-                const buffer = await AudioUtils.decodeAudioData(b64Audio, audioContextRef.current, 24000);
-                setReferenceAudioBuffer(buffer);
+                if (b64Audio && audioContextRef.current) {
+                    const buffer = await AudioUtils.decodeAudioData(b64Audio, audioContextRef.current, 24000);
+                    setReferenceAudioBuffer(buffer);
+                } else {
+                    // Fallback to Native Browser TTS handled in playReference
+                    setReferenceAudioBuffer(null);
+                }
+            } catch (ttsErr) {
+                console.warn("TTS Generation failed, falling back to browser.", ttsErr);
+                setReferenceAudioBuffer(null);
             }
+
             setStatus(AudioStatus.IDLE);
         } catch (e: any) {
             console.error(e);
-            setErrorMsg("Failed to generate content. Please check your API Key in settings or environment.");
+            setErrorMsg("Failed to generate content. Check your API Key/Internet.");
             setStatus(AudioStatus.IDLE);
         }
     };
 
     const playReference = async () => {
-        if (!referenceAudioBuffer || !audioContextRef.current || !analyserRef.current) return;
-        try {
-            stopAllAudio();
-            if (audioContextRef.current.state === 'suspended') await audioContextRef.current.resume();
+        stopAllAudio();
 
+        // 1. If we have AI Audio Buffer
+        if (referenceAudioBuffer && audioContextRef.current && analyserRef.current) {
+            try {
+                if (audioContextRef.current.state === 'suspended') await audioContextRef.current.resume();
+
+                setStatus(AudioStatus.PLAYING_TTS);
+                const source = audioContextRef.current.createBufferSource();
+                source.buffer = referenceAudioBuffer;
+                source.connect(analyserRef.current);
+                analyserRef.current.connect(audioContextRef.current.destination);
+                source.onended = () => setStatus(AudioStatus.IDLE);
+                source.start();
+                activeSourcesRef.current.push(source);
+            } catch (err) {
+                setErrorMsg("Playback Error");
+                setStatus(AudioStatus.IDLE);
+            }
+            return;
+        }
+
+        // 2. Fallback: Browser Native TTS (No Waveform)
+        if (phrase?.text) {
             setStatus(AudioStatus.PLAYING_TTS);
-            const source = audioContextRef.current.createBufferSource();
-            source.buffer = referenceAudioBuffer;
-            source.connect(analyserRef.current);
-            analyserRef.current.connect(audioContextRef.current.destination);
-            source.onended = () => setStatus(AudioStatus.IDLE);
-            source.start();
-            activeSourcesRef.current.push(source);
-        } catch (err) {
-            setErrorMsg("Playback Error");
-            setStatus(AudioStatus.IDLE);
+            const utterance = new SpeechSynthesisUtterance(phrase.text);
+            // Simple language mapping
+            const langMap: Record<string, string> = {
+                'English': 'en-US', 'Spanish': 'es-ES', 'French': 'fr-FR',
+                'German': 'de-DE', 'Japanese': 'ja-JP', 'Hindi': 'hi-IN'
+            };
+            utterance.lang = langMap[language] || 'en-US';
+            // Adjust rate based on pace
+            utterance.rate = speakingPace === 'Slow' ? 0.7 : speakingPace === 'Fast' ? 1.1 : 0.9;
+
+            utterance.onend = () => setStatus(AudioStatus.IDLE);
+            utterance.onerror = () => {
+                setErrorMsg("Browser TTS not supported or failed.");
+                setStatus(AudioStatus.IDLE);
+            };
+            window.speechSynthesis.speak(utterance);
         }
     };
 
@@ -151,19 +232,12 @@ const ProsodyLab: React.FC = () => {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-
-        // Map internal language type to BCP 47 tags
         const langMap: Record<string, string> = {
-            'English': 'en-US',
-            'Spanish': 'es-ES',
-            'French': 'fr-FR',
-            'German': 'de-DE',
-            'Japanese': 'ja-JP',
-            'Hindi': 'hi-IN'
+            'English': 'en-US', 'Spanish': 'es-ES', 'French': 'fr-FR',
+            'German': 'de-DE', 'Japanese': 'ja-JP', 'Hindi': 'hi-IN'
         };
-
         utterance.lang = langMap[language] || 'en-US';
-        utterance.rate = 0.8; // Slightly slow for clarity
+        utterance.rate = 0.8;
         window.speechSynthesis.speak(utterance);
     };
 
@@ -232,7 +306,7 @@ const ProsodyLab: React.FC = () => {
     };
 
     const processRecording = async (blob: Blob) => {
-        if (!phrase) return;
+        if (!phrase || !aiService) return;
         setStatus(AudioStatus.ANALYZING);
         try {
             let tempUserBuffer: AudioBuffer | null = null;
@@ -247,8 +321,8 @@ const ProsodyLab: React.FC = () => {
                 } catch (e) { console.warn(e); }
             }
             const b64 = await AudioUtils.blobToBase64(blob);
-            const geminiResult = await GeminiService.analyzePronunciation(phrase.text, b64, phrase.language);
-            setFeedback({ ...geminiResult, waveformAnalysis: analysisData || undefined });
+            const feedbackResult = await aiService.analyzePronunciation(phrase.text, b64, phrase.language || 'English');
+            setFeedback({ ...feedbackResult, waveformAnalysis: analysisData || undefined });
             setStatus(AudioStatus.IDLE);
         } catch (err) {
             setErrorMsg("Analysis failed. Ensure you have internet and a valid API Key.");
@@ -264,7 +338,15 @@ const ProsodyLab: React.FC = () => {
     };
 
     return (
-        <div className="h-full w-full bg-slate-950 text-white flex flex-col overflow-hidden font-sans rounded-3xl border border-slate-800 shadow-2xl">
+        <div className="h-full w-full bg-slate-950 text-white flex flex-col overflow-hidden font-sans rounded-3xl border border-slate-800 shadow-2xl relative">
+
+            {/* Settings Modal */}
+            <SettingsModal
+                isOpen={isSettingsOpen}
+                onClose={() => setIsSettingsOpen(false)}
+                currentSettings={settings}
+                onSave={setSettings}
+            />
 
             {/* 3-Column Layout */}
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
@@ -273,16 +355,21 @@ const ProsodyLab: React.FC = () => {
                 <aside className="lg:col-span-3 bg-slate-950 border-r border-slate-800 flex flex-col overflow-y-auto">
                     <div className="p-6">
                         {/* Branding */}
-                        <div className="flex items-center gap-3 mb-8">
-                            <div className="bg-gradient-to-br from-emerald-500 to-cyan-600 p-2 rounded-lg">
-                                <Activity className="text-white w-6 h-6" />
+                        <div className="flex items-center justify-between mb-8">
+                            <div className="flex items-center gap-3">
+                                <div className="bg-gradient-to-br from-emerald-500 to-cyan-600 p-2 rounded-lg">
+                                    <Activity className="text-white w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-500">
+                                        EchoTrace
+                                    </h1>
+                                    <p className="text-slate-500 text-xs font-medium">AI Coach</p>
+                                </div>
                             </div>
-                            <div>
-                                <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-500">
-                                    EchoTrace
-                                </h1>
-                                <p className="text-slate-500 text-xs font-medium">AI Coach</p>
-                            </div>
+                            <button onClick={() => setIsSettingsOpen(true)} className="p-2 bg-slate-900 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">
+                                <Settings2 className="w-5 h-5" />
+                            </button>
                         </div>
 
                         {/* Controls */}
@@ -354,28 +441,25 @@ const ProsodyLab: React.FC = () => {
 
                             <button
                                 onClick={handleGeneratePhrase}
-                                disabled={status !== AudioStatus.IDLE || (topic === 'Custom' && !customText.trim())}
+                                disabled={status !== AudioStatus.IDLE || (topic === 'Custom' && !customText.trim()) || !aiService}
                                 className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-semibold py-3.5 rounded-xl transition-all shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2 mt-4"
                             >
                                 {status === AudioStatus.GENERATING_TTS ? <RefreshCw className="w-5 h-5 animate-spin" /> : <RefreshCw className="w-5 h-5" />}
                                 {topic === 'Custom' ? 'Load Text' : 'Generate New'}
                             </button>
 
-                            <div className="bg-slate-900/50 rounded-lg p-3 border border-slate-800 mt-6">
-                                <div className="flex items-start gap-2">
-                                    <Info className="w-4 h-4 text-emerald-500/70 mt-0.5 flex-shrink-0" />
-                                    <p className="text-[11px] text-slate-500 leading-relaxed">
-                                        <strong className="text-slate-400 block mb-1">Training Strategy:</strong>
-                                        Set <span className="text-emerald-400">Difficulty: Native</span> + <span className="text-emerald-400">Speed: Slow</span> to learn complex phrases without rushing.
-                                    </p>
-                                </div>
-                            </div>
-
                         </div>
                     </div>
 
                     <div className="mt-auto p-6 border-t border-slate-800">
-                        <p className="text-xs text-center text-slate-600">Powered by Gemini 2.0 Flash</p>
+                        <div className="flex items-center justify-center gap-2 p-2 bg-slate-900 rounded-lg">
+                            <span className="text-xs text-slate-500 flex items-center gap-1.5">
+                                Powered by
+                                <span className={`font-bold ${settings.provider === 'Groq' ? 'text-orange-500' : 'text-emerald-500'}`}>
+                                    {settings.provider}
+                                </span>
+                            </span>
+                        </div>
                     </div>
                 </aside>
 
@@ -434,7 +518,7 @@ const ProsodyLab: React.FC = () => {
                                 {/* Listen Button */}
                                 <button
                                     onClick={playReference}
-                                    disabled={status !== AudioStatus.IDLE || !referenceAudioBuffer}
+                                    disabled={status !== AudioStatus.IDLE || !phrase}
                                     className={`group flex flex-col items-center gap-2 transition-all ${status !== AudioStatus.IDLE && status !== AudioStatus.PLAYING_TTS ? 'opacity-30 grayscale' : ''}`}
                                 >
                                     <div className="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center group-hover:bg-slate-700 group-hover:border-emerald-500/50 group-hover:text-emerald-400 transition-all shadow-lg">
@@ -491,20 +575,32 @@ const ProsodyLab: React.FC = () => {
                             {/* Waveforms & Comparison - Only show if we have data */}
                             {feedback && (
                                 <div className="w-full animate-in fade-in slide-in-from-bottom-8 duration-700">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                            <Activity className="w-4 h-4" /> Signal Comparison
-                                        </h3>
-                                        <button onClick={playOverlayComparison} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded-lg transition-colors border border-emerald-500/20">
-                                            <Layers className="w-3.5 h-3.5" /> Play Overlay
-                                        </button>
-                                    </div>
-                                    <WaveformComparison
-                                        referenceBuffer={referenceAudioBuffer}
-                                        userBuffer={userAudioBuffer}
-                                        analysis={feedback.waveformAnalysis}
-                                        targetPace={speakingPace}
-                                    />
+                                    {referenceAudioBuffer ? (
+                                        <>
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                                    <Activity className="w-4 h-4" /> Signal Comparison
+                                                </h3>
+                                                <button onClick={playOverlayComparison} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded-lg transition-colors border border-emerald-500/20">
+                                                    <Layers className="w-3.5 h-3.5" /> Play Overlay
+                                                </button>
+                                            </div>
+                                            <WaveformComparison
+                                                referenceBuffer={referenceAudioBuffer}
+                                                userBuffer={userAudioBuffer}
+                                                analysis={feedback.waveformAnalysis}
+                                                targetPace={speakingPace}
+                                            />
+                                        </>
+                                    ) : (
+                                        <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-6 text-center">
+                                            <p className="text-sm text-slate-400">
+                                                Ghost Trace visualization not available with this TTS provider.
+                                                <br />
+                                                <span className="text-xs text-slate-500">Switch providers in settings to enable full waveform comparison.</span>
+                                            </p>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -562,8 +658,8 @@ const ProsodyLab: React.FC = () => {
                                                 key={idx}
                                                 onClick={() => setSelectedWord(wb)}
                                                 className={`px-2.5 py-1.5 text-sm rounded-lg border transition-all ${selectedWord === wb
-                                                        ? 'bg-slate-800 border-slate-500 ring-1 ring-slate-500 text-white shadow-md'
-                                                        : 'bg-slate-900 border-slate-800 hover:border-slate-600'
+                                                    ? 'bg-slate-800 border-slate-500 ring-1 ring-slate-500 text-white shadow-md'
+                                                    : 'bg-slate-900 border-slate-800 hover:border-slate-600'
                                                     }`}
                                             >
                                                 <span className={`${getWordColor(wb.status, wb.score)}`}>{wb.word}</span>

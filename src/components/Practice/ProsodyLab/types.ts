@@ -3,6 +3,14 @@ export type Language = 'English' | 'Spanish' | 'French' | 'German' | 'Hindi' | '
 export type Difficulty = 'Rookie' | 'Intermediate' | 'Advanced' | 'Native';
 export type Topic = 'General' | 'Business' | 'Travel' | 'Tongue Twister' | 'Custom';
 export type SpeakingPace = 'Slow' | 'Moderate' | 'Fast';
+export type AIProvider = 'Gemini' | 'Groq';
+
+export interface AppSettings {
+    provider: AIProvider;
+    geminiKey: string;
+    groqKey: string;
+}
+
 
 export interface PauseEvent {
     start: number;
