@@ -261,7 +261,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     flashcards: parsed.flashcards || [],
                     exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
                     readingSections: parsed.readingSections || [],
-                    grammarLessons: parsed.grammarLessons || [],
+                    grammarLessons: parsed.grammarLessons ||
+                        (parsed.lesson_module ? [parsed.lesson_module] : []) ||
+                        (parsed.generation_schema?.lesson_module ? [parsed.generation_schema.lesson_module] : []) ||
+                        [],
                     difficulty: parsed.difficulty || difficulty
                 };
             }

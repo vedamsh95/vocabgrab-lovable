@@ -339,6 +339,8 @@ const Library: React.FC = () => {
                                         handleActivate(set.id);
                                         if (set.lessons && set.lessons.length > 0) {
                                             navigate('/lessons');
+                                        } else if (set.grammarLessons && set.grammarLessons.length > 0) {
+                                            navigate('/grammar');
                                         } else {
                                             navigate('/dashboard');
                                         }
