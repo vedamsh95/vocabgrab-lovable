@@ -4,8 +4,9 @@ import { SYSTEM_PROMPT_SPEECH_REVIEW } from '../lib/prompts';
 export interface RoleplayFeedback {
     grammar_correction: string | null;
     explanation: string;
-    better_ways_to_say: string[];
-    pragmatic_analysis: string;
+    better_way: string;
+    tone_analysis: string;
+    score: number;
 }
 
 export interface SpeechReviewFeedback {
@@ -104,9 +105,10 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     "roleplay_response": "Your character's reply in ${targetLanguage}",
                     "feedback": {
                         "grammar_correction": "Corrected sentence in ${targetLanguage} or null if perfect",
-                        "explanation": "Brief explanation of the error or suggestion in English",
-                        "better_ways_to_say": ["Alternative 1", "Alternative 2"],
-                        "pragmatic_analysis": "Brief comment on tone/appropriateness in English"
+                        "explanation": "Brief explanation of grammar error or why it is correct (in English)",
+                        "better_way": "A more native/idiomatic alternative phrasing for this context",
+                        "tone_analysis": "Analyze tone: Polite, Rude, Formal? Explain better tone if needed",
+                        "score": 85
                     }
                 }
                 5. Do NOT act as an AI assistant in the 'roleplay_response' UNLESS correcting an error in Interrupt Mode.

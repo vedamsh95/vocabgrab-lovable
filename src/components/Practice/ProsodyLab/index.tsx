@@ -6,6 +6,7 @@ import { GroqService } from '../../../services/groqService';
 import type { AIService } from '../../../services/aiService';
 import * as AudioUtils from '../../../utils/audioUtils';
 import * as AudioAnalysis from '../../../utils/audioAnalysis';
+import { getLanguageCode, getBestVoice } from '../../../lib/languages';
 import Visualizer from './Visualizer';
 import WaveformComparison from './WaveformComparison';
 import SettingsModal from './SettingsModal';
@@ -196,12 +197,14 @@ const ProsodyLab: React.FC = () => {
         if (phrase?.text) {
             setStatus(AudioStatus.PLAYING_TTS);
             const utterance = new SpeechSynthesisUtterance(phrase.text);
-            // Simple language mapping
-            const langMap: Record<string, string> = {
-                'English': 'en-US', 'Spanish': 'es-ES', 'French': 'fr-FR',
-                'German': 'de-DE', 'Japanese': 'ja-JP', 'Hindi': 'hi-IN'
-            };
-            utterance.lang = langMap[language] || 'en-US';
+
+            const targetLang = getLanguageCode(language);
+            utterance.lang = targetLang;
+
+            // Try to find a matching voice
+            const voice = getBestVoice(targetLang);
+            if (voice) utterance.voice = voice;
+
             // Adjust rate based on pace
             utterance.rate = speakingPace === 'Slow' ? 0.7 : speakingPace === 'Fast' ? 1.1 : 0.9;
 
@@ -231,19 +234,15 @@ const ProsodyLab: React.FC = () => {
     const playSingleWord = (text: string) => {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
+
         const utterance = new SpeechSynthesisUtterance(text);
-        const langMap: Record<string, string> = {
-            'English': 'en-US', 'Spanish': 'es-ES', 'French': 'fr-FR',
-            'German': 'de-DE', 'Japanese': 'ja-JP', 'Hindi': 'hi-IN'
-        };
-        const targetLang = langMap[language] || 'en-US';
+        const targetLang = getLanguageCode(language);
         utterance.lang = targetLang;
 
-        // 1. Try to find a voice that matches the language
-        const voices = window.speechSynthesis.getVoices();
-        const matchingVoice = voices.find(v => v.lang.startsWith(targetLang) || v.lang.startsWith(targetLang.split('-')[0]));
-        if (matchingVoice) {
-            utterance.voice = matchingVoice;
+        // Try to find a matching voice using shared utility
+        const voice = getBestVoice(targetLang);
+        if (voice) {
+            utterance.voice = voice;
         }
 
         utterance.rate = 0.8;

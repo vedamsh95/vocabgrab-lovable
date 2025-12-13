@@ -684,6 +684,23 @@ const RoleplayArena: React.FC = () => {
                                     animate={{ opacity: 1, x: 0 }}
                                     className="space-y-6"
                                 >
+                                    {/* Score */}
+                                    <div className="flex items-center justify-between bg-white/5 p-4 rounded-xl border border-white/10">
+                                        <div className="flex items-center gap-3">
+                                            <div className={clsx(
+                                                "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm border-2",
+                                                latestFeedback.score >= 80 ? "border-emerald-500 text-emerald-400" :
+                                                    latestFeedback.score >= 60 ? "border-yellow-500 text-yellow-400" : "border-red-500 text-red-400"
+                                            )}>
+                                                {latestFeedback.score}
+                                            </div>
+                                            <div>
+                                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Score</h3>
+                                                <p className="text-[10px] text-slate-500">Based on clarity & tone</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     {/* Grammar Correction */}
                                     <div className="space-y-2">
                                         <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
@@ -709,27 +726,23 @@ const RoleplayArena: React.FC = () => {
                                         </p>
                                     </div>
 
-                                    {/* Better Ways to Say It */}
+                                    {/* Better Way */}
                                     <div className="space-y-2">
                                         <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                            <MessageCircle size={14} /> Better Phrasing
+                                            <MessageCircle size={14} /> Better Way
                                         </h3>
-                                        <div className="space-y-2">
-                                            {latestFeedback.better_ways_to_say.map((phrase: string, i: number) => (
-                                                <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
-                                                    {phrase}
-                                                </div>
-                                            ))}
+                                        <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
+                                            {latestFeedback.better_way}
                                         </div>
                                     </div>
 
-                                    {/* Pragmatic Analysis */}
+                                    {/* Tone Analysis */}
                                     <div className="space-y-2">
                                         <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                                             <Settings size={14} /> Tone Analysis
                                         </h3>
                                         <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
-                                            {latestFeedback.pragmatic_analysis}
+                                            {latestFeedback.tone_analysis}
                                         </div>
                                     </div>
                                 </motion.div>
