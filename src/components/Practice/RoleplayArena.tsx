@@ -3,8 +3,8 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap, Sparkles, Check, Edit, Ear } from 'lucide-react';
-import HelpButton from '../Common/HelpButton';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, GraduationCap, Edit, Ear } from 'lucide-react';
+
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
@@ -105,7 +105,7 @@ const RoleplayArena: React.FC = () => {
 
     const activeKey = provider === 'gemini' ? geminiKey : groqKey;
 
-    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({
+    const { messages, sendMessage, isLoading, clearChat } = useRoleplay({
         apiKey: activeKey,
         model: selectedModel,
         provider
@@ -201,7 +201,6 @@ const RoleplayArena: React.FC = () => {
     // Get the latest AI message with feedback
     const latestMsg = messages.slice().reverse().find(m => m.role === 'model');
     const latestFeedback = latestMsg?.feedback;
-    const latestReview = latestMsg?.reviewData;
 
     return (
         <div className="h-full flex gap-6 p-6 max-w-[1600px] mx-auto overflow-hidden">
@@ -242,6 +241,117 @@ const RoleplayArena: React.FC = () => {
                     >
                         <Ear size={16} /> Speech Mode
                     </button>
+                </div>
+
+                {/* Global Settings (Language, AI, Voice) */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-4">
+                    {/* Target Language */}
+                    <div>
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
+                        <select
+                            value={targetLanguage}
+                            onChange={(e) => setTargetLanguage(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                        >
+                            <option value="English" className="bg-slate-900">English</option>
+                            <option value="Spanish" className="bg-slate-900">Spanish</option>
+                            <option value="French" className="bg-slate-900">French</option>
+                            <option value="German" className="bg-slate-900">German</option>
+                            <option value="Japanese" className="bg-slate-900">Japanese</option>
+                            <option value="Chinese" className="bg-slate-900">Chinese</option>
+                        </select>
+                    </div>
+
+                    {/* AI Model & Provider */}
+                    <div>
+                        <div className="flex items-center justify-between mb-2">
+                            <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                                {provider === 'gemini' ? <Cpu size={12} /> : <Zap size={12} />} AI Model
+                            </h3>
+                            <div className="flex bg-white/5 p-0.5 rounded-lg border border-white/10">
+                                <button
+                                    onClick={() => setProvider('gemini')}
+                                    className={clsx("px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-colors", provider === 'gemini' ? "bg-blue-500 text-white" : "text-slate-500 hover:text-white")}
+                                    title="Gemini"
+                                >
+                                    Gemini
+                                </button>
+                                <button
+                                    onClick={() => setProvider('groq')}
+                                    className={clsx("px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-colors", provider === 'groq' ? "bg-orange-500 text-white" : "text-slate-500 hover:text-white")}
+                                    title="Groq"
+                                >
+                                    Groq
+                                </button>
+                            </div>
+                        </div>
+
+                        {provider === 'gemini' && isLoadingModels ? (
+                            <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
+                        ) : (
+                            <select
+                                value={selectedModel}
+                                onChange={(e) => setSelectedModel(e.target.value)}
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                            >
+                                {provider === 'gemini' ? (
+                                    geminiModels.length > 0 ? (
+                                        geminiModels.map(m => (
+                                            <option key={m.name} value={m.name} className="bg-slate-900">
+                                                {m.displayName || m.name.split('/').pop()}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
+                                    )
+                                ) : (
+                                    GROQ_MODELS.map(m => (
+                                        <option key={m.id} value={m.id} className="bg-slate-900">
+                                            {m.name}
+                                        </option>
+                                    ))
+                                )}
+                            </select>
+                        )}
+                    </div>
+
+                    {/* Microphone & STT */}
+                    <div>
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Mic size={12} /> Microphone & Speech
+                        </h3>
+                        <select
+                            value={audioInputDeviceId}
+                            onChange={(e) => setAudioInputDeviceId(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50 mb-2"
+                        >
+                            <option value="" className="bg-slate-900">Default Microphone</option>
+                            {audioInputDevices.map(device => (
+                                <option key={device.deviceId} value={device.deviceId} className="bg-slate-900">
+                                    {device.label || `Mic ${device.deviceId.slice(0, 5)}...`}
+                                </option>
+                            ))}
+                        </select>
+                        <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
+                            <button
+                                onClick={() => setSttProvider('groq')}
+                                className={clsx("flex-1 py-1 rounded-md text-[10px] font-bold uppercase transition-colors", sttProvider === 'groq' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                            >
+                                Groq Whisper
+                            </button>
+                            <button
+                                onClick={() => setSttProvider('local')}
+                                className={clsx("flex-1 py-1 rounded-md text-[10px] font-bold uppercase transition-colors", sttProvider === 'local' ? "bg-blue-500 text-white shadow" : "text-slate-400 hover:text-white")}
+                            >
+                                Local
+                            </button>
+                        </div>
+                        {sttProvider === 'local' && sttProgress && (
+                            <p className="text-[10px] text-slate-500 mt-1">
+                                Status: {sttProgress.status}
+                            </p>
+                        )}
+                    </div>
                 </div>
 
 
