@@ -11,7 +11,8 @@ const GROQ_MODELS = [
     { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
 ];
 
-SYSTEM_PROMPT_VOCAB,
+import {
+    SYSTEM_PROMPT_VOCAB,
     SYSTEM_PROMPT_READING,
     SYSTEM_PROMPT_CHEAT_CODES,
     SYSTEM_PROMPT_BLUEPRINTS
