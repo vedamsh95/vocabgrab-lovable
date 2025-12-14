@@ -61,8 +61,8 @@ const HackerGrammarPage: React.FC = () => {
                                     {idx + 1}
                                 </span>
                                 <div>
-                                    <span className="font-bold text-sm block mb-0.5">{l.lesson_meta.topic_name}</span>
-                                    <span className="text-xs opacity-70 block truncate">{l.lesson_meta.learning_objective}</span>
+                                    <span className="font-bold text-sm block mb-0.5">{l.title || 'Untitled Protocol'}</span>
+                                    <span className="text-xs opacity-70 block truncate">Level: {l.difficulty}</span>
                                 </div>
                             </div>
                             {/* Progress bar background for completed items? Maybe next time. */}
