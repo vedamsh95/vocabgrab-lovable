@@ -27,13 +27,13 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                         <div className="flex items-center gap-2">
                             <Terminal size={16} className="text-emerald-500" />
                             <h1 className="font-mono text-emerald-400 text-sm tracking-wider uppercase">
-                                {lesson.lesson_meta?.topic_name || 'UNKNOWN_PROTOCOL'}
+                                {lesson?.lesson_meta?.topic_name || 'UNKNOWN_PROTOCOL'}
                             </h1>
                         </div>
                         <div className="flex gap-4 text-[10px] text-slate-500 font-mono mt-1">
-                            <span>ID: {lesson.lesson_meta?.topic_name || 'NULL'}</span>
-                            <span>LANG: {lesson.lesson_meta?.target_language?.toUpperCase()}</span>
-                            <span>SEC_LEVEL: {lesson.lesson_meta?.cefr_level?.toUpperCase()}</span>
+                            <span>ID: {lesson?.lesson_meta?.topic_name || 'NULL'}</span>
+                            <span>LANG: {lesson?.lesson_meta?.target_language?.toUpperCase() || 'UNK'}</span>
+                            <span>SEC_LEVEL: {lesson?.lesson_meta?.cefr_level?.toUpperCase() || 'N/A'}</span>
                         </div>
                     </div>
                 </div>
