@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
-import type { HackerGrammarLesson } from '../../types/schema';
+import type { CheatCodeLesson } from '../../types/schema';
 import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Unlock, Database } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface HackerGrammarViewProps {
-    lesson: HackerGrammarLesson;
-    onClose: () => void;
-}
-
-const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }) => {
-    const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'morph' | 'contrast' | 'practice'>('hook');
+// Enhanced View Component for "Cheat Code" Grammar Modules
+const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
+    const [activeTab, setActiveTab] = useState<'overview' | 'toolbox' | 'morphology' | 'contrastive' | 'practice'>('overview');
+    const [completedSteps, setCompletedSteps] = useState<string[]>([]);
 
     // Animation variants
     const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };
@@ -282,4 +279,4 @@ const SectionHeader = ({ title, subtitle, icon }: { title: string, subtitle: str
     </div>
 );
 
-export default HackerGrammarView;
+export default CheatCodeView;

@@ -1,16 +1,28 @@
-import React, { useState } from 'react';
+```
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Layers, Star } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { LessonModule, LessonQuiz } from '../../types/schema';
+import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
 
-const LessonModuleView: React.FC = () => {
+const BlueprintView: React.FC = () => {
+    const navigate = useNavigate();
     const activeSet = getActiveSet();
-    const [activeLessonIndex, setActiveLessonIndex] = useState(0);
+    const [lesson, setLesson] = useState<BlueprintLesson | null>(null);
+    const [activeLessonIndex, setActiveLessonIndex] = useState(0); // Keep this for sidebar selection logic
 
-    if (!activeSet || !activeSet.lessons) {
+    useEffect(() => {
+        if (activeSet && activeSet.lessons && activeSet.lessons.length > 0) {
+            setLesson(activeSet.lessons[activeLessonIndex]);
+        } else {
+            setLesson(null);
+        }
+    }, [activeSet, activeLessonIndex]);
+
+    if (!activeSet || !activeSet.lessons || activeSet.lessons.length === 0) {
         return <EmptyState title="No Active Lesson" message="Select a course from the library to view lessons." icon={Book} />;
     }
 
@@ -473,4 +485,4 @@ const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
     );
 };
 
-export default LessonModuleView;
+export default BlueprintView;

@@ -36,7 +36,7 @@ export interface SmartLesson {
     situation: string;
 }
 
-export interface GrammarSegment {
+export interface CheatCodeSegment {
     segment: string;
     color: 'blue' | 'red' | 'green' | 'yellow' | 'gray';
     label?: string;
@@ -50,7 +50,7 @@ export interface AnalyzedSentence {
     formationNote: string;
     smartLesson: SmartLesson;
     grammarTags: string[];
-    grammarAnalysis?: GrammarSegment[];
+    grammarAnalysis?: CheatCodeSegment[];
 }
 
 export interface ReadingContent {
@@ -141,11 +141,11 @@ export interface StudySet {
         multipleChoice: MultipleChoiceExercise[];
     };
     readingSections?: ReadingContent[];
-    grammarLessons?: GrammarLesson[];
+    grammarLessons?: CheatCodeLesson[]; // Rebranded from GrammarLesson
     createdAt: string;
     lastUsed?: string;
-    // New Module: Lessons
-    lessons?: LessonModule[];
+    // New Module: Blueprints (formerly Lessons)
+    lessons?: BlueprintLesson[];
     courseInfo?: {
         overview: string;
         proficiencyLevel: string;
@@ -171,7 +171,7 @@ export interface LessonVocabulary {
     exampleTranslation: string;
 }
 
-export interface LessonGrammarPoint {
+export interface BlueprintGrammarPoint {
     concept: string;
     explanation: string;
     structure: string;
@@ -204,7 +204,7 @@ export interface Deconstruction {
     grammarHacks?: GrammarHack[];
 }
 
-export interface LessonModule {
+export interface BlueprintLesson {
     title: string;
     duration: string;
     objectives: string[];
@@ -219,7 +219,7 @@ export interface LessonModule {
     dialogue?: DialogueLine[];
     vocabulary: LessonVocabulary[];
 
-    grammarPoints: LessonGrammarPoint[];
+    grammarPoints: BlueprintGrammarPoint[];
     culturalInsight?: string;
     practicalTask?: string;
     quiz: LessonQuiz[];
@@ -231,92 +231,92 @@ export interface AppState {
 }
 
 // ==========================================
-// NEW HACKER GRAMMAR MODULE SCHEMA
+// NEW CHEAT CODE MODULE SCHEMA
 // ==========================================
 
-export interface HackerGrammarScenario {
+export interface CheatCodeScenario {
     actor: string;
     line: string;
     reaction: string;
     analysis: string;
 }
 
-export interface HackerGrammarHook {
+export interface CheatCodeHook {
     description: string;
-    scenarios: HackerGrammarScenario[];
+    scenarios: CheatCodeScenario[];
 }
 
-export interface HackerGrammarInductiveExample {
+export interface CheatCodeInductiveExample {
     context: string;
     sentence: string;
     translation: string;
     logic_tag: string;
 }
 
-export interface HackerGrammarInductive {
+export interface CheatCodeInductive {
     description: string;
-    examples: HackerGrammarInductiveExample[];
+    examples: CheatCodeInductiveExample[];
 }
 
-export interface HackerGrammarTool {
+export interface CheatCodeTool {
     name: string;
     structure_formula: string;
     usage_scenario: string;
     example: string;
 }
 
-export interface HackerGrammarToolbox {
+export interface CheatCodeToolbox {
     description: string;
-    tool_1: HackerGrammarTool;
-    tool_2: HackerGrammarTool;
-    tool_3?: HackerGrammarTool;
-    tool_4?: HackerGrammarTool;
-    tool_5?: HackerGrammarTool;
+    tool_1: CheatCodeTool;
+    tool_2: CheatCodeTool;
+    tool_3?: CheatCodeTool;
+    tool_4?: CheatCodeTool;
+    tool_5?: CheatCodeTool;
 }
 
-export interface HackerGrammarMorphologyExample {
+export interface CheatCodeMorphologyExample {
     word: string;
     translation: string;
     morphology_breakdown: string; // Or breakdown array if implied, but prompt says "break them down"
     insight: string;
 }
 
-export interface HackerGrammarMorphology {
+export interface CheatCodeMorphology {
     description: string;
-    examples: HackerGrammarMorphologyExample[];
+    examples: CheatCodeMorphologyExample[];
 }
 
-export interface HackerGrammarContrastive {
+export interface CheatCodeContrastive {
     description: string;
     pitfall_explanation: string;
     correction_strategy: string;
 }
 
-export interface HackerGrammarPracticeItem {
+export interface CheatCodePracticeItem {
     prompt: string;
     correct_answer: string;
     reasoning: string;
 }
 
-export interface HackerGrammarPractice {
+export interface CheatCodePractice {
     type: string;
     instruction: string;
-    items: HackerGrammarPracticeItem[];
+    items: CheatCodePracticeItem[];
 }
 
-export interface HackerGrammarPedagogy {
-    hook: HackerGrammarHook;
-    inductive_discovery: HackerGrammarInductive;
-    the_toolbox: HackerGrammarToolbox;
-    morphology_focus: HackerGrammarMorphology;
-    contrastive_analysis: HackerGrammarContrastive;
-    interactive_practice: HackerGrammarPractice;
+export interface CheatCodePedagogy {
+    hook: CheatCodeHook;
+    inductive_discovery: CheatCodeInductive;
+    the_toolbox: CheatCodeToolbox;
+    morphology_focus: CheatCodeMorphology;
+    contrastive_analysis: CheatCodeContrastive;
+    interactive_practice: CheatCodePractice;
 }
 
-export interface HackerGrammarLesson {
+export interface CheatCodeLesson {
     topic_id: string;
     title: string;
     target_language: string;
     difficulty: string;
-    pedagogy: HackerGrammarPedagogy;
+    pedagogy: CheatCodePedagogy;
 }

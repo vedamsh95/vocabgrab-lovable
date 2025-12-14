@@ -11,11 +11,10 @@ const GROQ_MODELS = [
     { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
 ];
 
-import {
-    SYSTEM_PROMPT_VOCAB,
+SYSTEM_PROMPT_VOCAB,
     SYSTEM_PROMPT_READING,
-    SYSTEM_PROMPT_GRAMMAR,
-    SYSTEM_PROMPT_LESSONS
+    SYSTEM_PROMPT_CHEAT_CODES,
+    SYSTEM_PROMPT_BLUEPRINTS
 } from '../../lib/prompts';
 
 interface AIGeneratorProps {
@@ -36,7 +35,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [targetLanguage, setTargetLanguage] = useState('German');
     const [difficulty, setDifficulty] = useState('Beginner');
     const [learningStyle, setLearningStyle] = useState('General');
-    const [mode, setMode] = useState<'vocab' | 'reading' | 'grammar' | 'lessons'>('lessons');
+    const [mode, setMode] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('blueprints');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedJson, setGeneratedJson] = useState<string | null>(null);
@@ -161,7 +160,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 { text: userPrompt }
                             ]
                         }],
-                        generationConfig: { responseMimeType: "application/json" }
+                        generationConfig: generationConfig
                     })
                 });
 
@@ -204,10 +203,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
             const jsonString = jsonMatch ? jsonMatch[1] : text;
-
             const parsed = JSON.parse(jsonString);
-            if (!parsed.title && !parsed.courseTitle && !parsed.lesson_module?.title && !parsed.generation_schema?.lesson_module?.title) {
-                throw new Error("Generated JSON is missing required fields (title, courseTitle, or lesson_module.title)");
+
+            if (!parsed.title && !parsed.courseTitle && !parsed.cheat_code_module?.title && !parsed.generation_schema?.cheat_code_module?.title) {
+                throw new Error("Generated JSON is missing required fields (title, courseTitle, or cheat_code_module.title)");
             }
 
             // Inject difficulty if missing
@@ -231,14 +230,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             // Handle Lesson Mode Mapping
             let newSet: StudySet;
 
-            if (mode === 'lessons') {
+            if (mode === 'blueprints') {
                 newSet = {
                     id: uuidv4(),
                     title: parsed.courseTitle || topic,
                     targetLanguage: parsed.targetLanguage || targetLanguage,
                     difficulty: parsed.proficiencyLevel || difficulty,
                     createdAt: new Date().toISOString(),
-                    // Lessons specific
+                    // Blueprints specific (formerly lessons)
                     lessons: parsed.lessons || [],
                     courseInfo: {
                         overview: parsed.overview || '',
@@ -255,7 +254,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             } else {
                 newSet = {
                     ...parsed,
-                    title: parsed.title || parsed.courseTitle || parsed.lesson_module?.title || parsed.generation_schema?.lesson_module?.title || topic,
+                    title: parsed.title || parsed.courseTitle || parsed.cheat_code_module?.title || parsed.generation_schema?.cheat_code_module?.title || topic,
                     id: uuidv4(),
                     createdAt: new Date().toISOString(),
                     vocabulary: parsed.vocabulary || [],
@@ -263,11 +262,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
                     readingSections: parsed.readingSections || [],
                     grammarLessons: parsed.grammarLessons ||
-                        (parsed.lesson_module ? [parsed.lesson_module] : []) ||
-                        (parsed.generation_schema?.lesson_module ? [parsed.generation_schema.lesson_module] : []) ||
+                        (parsed.cheat_code_module ? [parsed.cheat_code_module] : []) ||
+                        (parsed.generation_schema?.cheat_code_module ? [parsed.generation_schema.cheat_code_module] : []) ||
                         [],
                     difficulty: parsed.difficulty || difficulty,
-                    targetLanguage: parsed.targetLanguage || parsed.target_language || parsed.lesson_module?.target_language || parsed.generation_schema?.lesson_module?.target_language || targetLanguage
+                    targetLanguage: parsed.targetLanguage || parsed.target_language || parsed.cheat_code_module?.target_language || parsed.generation_schema?.cheat_code_module?.target_language || targetLanguage
                 };
             }
 
@@ -480,42 +479,77 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 {/* Controls */}
                 <div className="glass-panel rounded-2xl p-6 flex flex-col gap-6">
                     {/* Mode Toggle */}
-                    <div className="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                    <div className="grid grid-cols-2 gap-3">
                         <button
                             onClick={() => setMode('vocab')}
-                            className={clsx(
-                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
-                                mode === 'vocab' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                            )}
+                            className={`relative p-4 rounded-xl border transition-all ${mode === 'vocab'
+                                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                                }`}
                         >
-                            <List size={16} /> Vocabulary
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className={`p-2 rounded-lg ${mode === 'vocab' ? 'bg-emerald-500 text-white' : 'bg-white/10'}`}>
+                                    <List className="w-5 h-5" />
+                                </div>
+                                <span className="font-bold">Vocabulary</span>
+                            </div>
+                            <p className="text-xs opacity-70">
+                                Words, definitions, and example sentences.
+                            </p>
                         </button>
+
                         <button
                             onClick={() => setMode('reading')}
-                            className={clsx(
-                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
-                                mode === 'reading' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                            )}
+                            className={`relative p-4 rounded-xl border transition-all ${mode === 'reading'
+                                ? 'bg-blue-500/10 border-blue-500 text-blue-400'
+                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                                }`}
                         >
-                            <BookOpen size={16} /> Reading
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className={`p-2 rounded-lg ${mode === 'reading' ? 'bg-blue-500 text-white' : 'bg-white/10'}`}>
+                                    <BookOpen className="w-5 h-5" />
+                                </div>
+                                <span className="font-bold">Reading</span>
+                            </div>
+                            <p className="text-xs opacity-70">
+                                Short stories with comprehension questions.
+                            </p>
                         </button>
+
                         <button
-                            onClick={() => setMode('grammar')}
-                            className={clsx(
-                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
-                                mode === 'grammar' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                            )}
+                            onClick={() => setMode('cheat_codes')}
+                            className={`relative p-4 rounded-xl border transition-all ${mode === 'cheat_codes'
+                                ? 'bg-purple-500/10 border-purple-500 text-purple-400'
+                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                                }`}
                         >
-                            <Pilcrow size={16} /> Cheat Codes
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className={`p-2 rounded-lg ${mode === 'cheat_codes' ? 'bg-purple-500 text-white' : 'bg-white/10'}`}>
+                                    <Zap className="w-5 h-5" />
+                                </div>
+                                <span className="font-bold">Cheat Codes</span>
+                            </div>
+                            <p className="text-xs opacity-70">
+                                Deconstruct grammar with hacker logic.
+                            </p>
                         </button>
+
                         <button
-                            onClick={() => setMode('lessons')}
-                            className={clsx(
-                                "flex-1 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2",
-                                mode === 'lessons' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                            )}
+                            onClick={() => setMode('blueprints')}
+                            className={`relative p-4 rounded-xl border transition-all ${mode === 'blueprints'
+                                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
+                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                                }`}
                         >
-                            <GraduationCap size={16} /> Blueprints
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className={`p-2 rounded-lg ${mode === 'blueprints' ? 'bg-emerald-500 text-white' : 'bg-white/10'}`}>
+                                    <GraduationCap className="w-5 h-5" />
+                                </div>
+                                <span className="font-bold">Blueprints</span>
+                            </div>
+                            <p className="text-xs opacity-70">
+                                Complete learning modules with immersion.
+                            </p>
                         </button>
                     </div>
 
@@ -525,7 +559,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             type="text"
                             value={topic}
                             onChange={(e) => setTopic(e.target.value)}
-                            placeholder={mode === 'vocab' ? "e.g., Ordering Coffee" : mode === 'reading' ? "e.g., A Mystery Story" : "e.g., The Subjunctive Mood"}
+                            placeholder={mode === 'vocab' ? "e.g., Ordering Coffee" : mode === 'reading' ? "e.g., A Mystery Story" : mode === 'cheat_codes' ? "e.g., The Subjunctive Mood" : "e.g., Daily Routines"}
                             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
                         />
                     </div>
@@ -600,7 +634,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 </div>
 
                                 {/* Mode Specific Options */}
-                                {mode === 'lessons' && (
+                                {mode === 'blueprints' && (
                                     <div className="space-y-2">
                                         <label className="text-xs text-slate-400 block mb-2">Learning Style</label>
                                         <select
@@ -654,7 +688,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     </div>
                                 )}
 
-                                {mode === 'grammar' && (
+                                {mode === 'cheat_codes' && (
                                     <div className="space-y-4">
                                         <div>
                                             <div className="flex justify-between text-xs text-slate-400 mb-2">

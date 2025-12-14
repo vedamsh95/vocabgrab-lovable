@@ -343,7 +343,9 @@ const Library: React.FC = () => {
                                         e.stopPropagation();
                                         handleActivate(set.id);
                                         if (set.lessons && set.lessons.length > 0) {
-                                            navigate('/lessons');
+                                            navigate('/blueprints');
+                                        } else if (set.grammarLessons && set.grammarLessons.length > 0) {
+                                            navigate('/cheat-codes');
                                         } else {
                                             navigate('/dashboard');
                                         }

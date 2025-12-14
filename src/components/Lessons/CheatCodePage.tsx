@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import HackerGrammarView from './HackerGrammarView';
+import CheatCodeView from './CheatCodeView';
 import { getActiveSet } from '../../lib/storage';
-import type { HackerGrammarLesson } from '../../types/schema';
+import type { CheatCodeLesson } from '../../types/schema';
 
-const HackerGrammarPage: React.FC = () => {
+const CheatCodePage: React.FC = () => {
     const navigate = useNavigate();
-    const [lessons, setLessons] = useState<HackerGrammarLesson[]>([]);
+    const [lessons, setLessons] = useState<CheatCodeLesson[]>([]);
     const [activeIndex, setActiveIndex] = useState(0);
     const [showSidebar, setShowSidebar] = useState(true);
 
     useEffect(() => {
         const set = getActiveSet();
-        console.log("HackerGrammarPage Debug:", { set, grammarLessons: set?.grammarLessons });
+        console.log("CheatCodePage Debug:", { set, grammarLessons: set?.grammarLessons });
         if (set && set.grammarLessons && set.grammarLessons.length > 0) {
             console.log("Lessons found:", set.grammarLessons.length);
-            setLessons(set.grammarLessons as unknown as HackerGrammarLesson[]);
+            setLessons(set.grammarLessons as unknown as CheatCodeLesson[]);
         } else {
-            console.warn("No grammar lessons found in active set. Redirecting to Library.");
+            console.warn("No cheat codes found in active set. Redirecting to Library.");
             navigate('/library');
         }
     }, [navigate]);
@@ -28,7 +28,7 @@ const HackerGrammarPage: React.FC = () => {
 
     // Single Lesson View (No Sidebar)
     if (lessons.length === 1) {
-        return <HackerGrammarView lesson={activeLesson} onClose={() => navigate('/library')} />;
+        return <CheatCodeView lesson={activeLesson} onClose={() => navigate('/library')} />;
     }
 
     // Syllabus View (With Sidebar)
@@ -81,7 +81,7 @@ const HackerGrammarPage: React.FC = () => {
                     <span className="text-xl">⚡</span>
                 </button>
                 <div className="flex-1 overflow-hidden">
-                    <HackerGrammarView
+                    <CheatCodeView
                         key={activeIndex}
                         lesson={activeLesson}
                         onClose={() => navigate('/library')}
@@ -92,4 +92,4 @@ const HackerGrammarPage: React.FC = () => {
     );
 };
 
-export default HackerGrammarPage;
+export default CheatCodePage;

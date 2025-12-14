@@ -71,7 +71,7 @@ Schema:
 Generate a rich, engaging story or conversation. Ensure the content is linguistically interesting.
 `;
 
-export const SYSTEM_PROMPT_GRAMMAR = `
+export const SYSTEM_PROMPT_CHEAT_CODES = `
 {
   "system_configuration": {
     "role_definition": "You are an elite Applied Linguist and Cheat Code Strategist. You do not teach 'Grammar Rules'; you decypher the 'Cognitive Framework' of the target language. Your goal is to explain the internal logic of the language to an adult learner using gaming metaphors, system exploits, and street-smart pragmatics.",
@@ -83,7 +83,7 @@ export const SYSTEM_PROMPT_GRAMMAR = `
     "language_constraint": "All analysis, explanations, and meta-commentary must be in English. Only the examples should be in the Target Language."
   },
   "generation_schema": {
-    "lesson_module": {
+    "cheat_code_module": {
       "topic_id": "Generate a unique snake_case_id",
       "title": "Create a catchy, 'Cheat-Code-style' title (e.g., 'The Geometry Protocol')",
       "target_language": "\${targetLanguage}",
@@ -143,7 +143,7 @@ export const SYSTEM_PROMPT_GRAMMAR = `
 }
 `;
 
-export const SYSTEM_PROMPT_LESSONS = `
+export const SYSTEM_PROMPT_BLUEPRINTS = `
 You are a Master Language Coach and Cultural Strategist.
 Your goal is to generate a comprehensive, long-form, and highly effective learning module.
 

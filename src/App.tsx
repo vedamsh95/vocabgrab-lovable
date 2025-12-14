@@ -6,12 +6,12 @@ import FlashcardDeck from './components/Flashcards/FlashcardDeck';
 import PracticeArena from './components/Practice/PracticeArena';
 import RoleplayArena from './components/Practice/RoleplayArena';
 import ProsodyLab from './components/Practice/ProsodyLab';
-import LessonModuleView from './components/Lessons/LessonModuleView';
+import BlueprintView from './components/Lessons/BlueprintView';
 import AppLayout from './components/Layout/AppLayout';
 
 import Library from './components/Library/Library';
 import ReadingPage from './components/Reading/ReadingPage';
-import HackerGrammarPage from './components/Lessons/HackerGrammarPage';
+import CheatCodePage from './components/Lessons/CheatCodePage';
 import GuidePage from './components/Guide/GuidePage';
 
 import { useEffect } from 'react';
@@ -36,8 +36,8 @@ function App() {
           <Route path="/flashcards" element={<FlashcardDeck />} />
           <Route path="/practice" element={<PracticeArena />} />
           <Route path="/reading" element={<ReadingPage />} />
-          <Route path="/grammar" element={<HackerGrammarPage />} />
-          <Route path="/lessons" element={<LessonModuleView />} />
+          <Route path="/cheat-codes" element={<CheatCodePage />} />
+          <Route path="/blueprints" element={<BlueprintView />} />
           <Route path="/guide" element={<GuidePage />} />
           <Route path="/roleplay" element={<RoleplayArena />} />
           <Route path="/prosody" element={<ProsodyLab />} />
