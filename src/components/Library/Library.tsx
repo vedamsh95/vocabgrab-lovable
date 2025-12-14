@@ -16,6 +16,10 @@ const Library: React.FC = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const navigate = useNavigate();
 
+    // Nested Set State
+    const [showNestedModal, setShowNestedModal] = useState(false);
+    const [nestedSetName, setNestedSetName] = useState('');
+
     const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
     const [filterLang, setFilterLang] = useState<string>('all');
 
@@ -105,6 +109,41 @@ const Library: React.FC = () => {
             if (fileInputRef.current) fileInputRef.current.value = '';
         };
         reader.readAsText(file);
+    };
+
+    const handleCreateNestedSet = () => {
+        if (!nestedSetName.trim()) return;
+        if (selectedSets.size < 2) return;
+
+        // Determine target language from the first selected set (assuming all must match or we pick one)
+        // For mixed languages, we might pick the majority or just the first. simpler: first.
+        const firstSetId = Array.from(selectedSets)[0];
+        const firstSet = sets.find(s => s.id === firstSetId);
+
+        // Validation: Ensure all selected sets have the same language if strict, 
+        // or just let it be mixed (Polyglot mode?). User didn't specify. 
+        // Let's assume safely they should be same language for Vocab Table to make sense, 
+        // but for "Polyglot Hacker" maybe mixed is cool? 
+        // Let's use the first set's language as the "primary".
+
+        const newSet: StudySet = {
+            id: crypto.randomUUID(),
+            title: nestedSetName,
+            targetLanguage: firstSet?.targetLanguage || 'Mixed',
+            difficulty: 'Mixed',
+            childSetIds: Array.from(selectedSets),
+            createdAt: new Date().toISOString(),
+            lastUsed: new Date().toISOString(),
+            vocabulary: [], // Content is merged dynamically at runtime
+            flashcards: [],
+            exercises: { fillInBlanks: [], multipleChoice: [] }
+        };
+
+        addStudySet(newSet);
+        setSelectedSets(new Set()); // Clear selection
+        setNestedSetName('');
+        setShowNestedModal(false);
+        loadData();
     };
 
     // --- Sorting & Filtering Logic ---
@@ -207,6 +246,14 @@ const Library: React.FC = () => {
                                 <Download className="w-3 h-3" /> Export Selected ({selectedSets.size})
                             </button>
                         )}
+                        {selectedSets.size > 1 && (
+                            <button
+                                onClick={() => setShowNestedModal(true)}
+                                className="text-xs text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-1 font-bold"
+                            >
+                                <List className="w-3 h-3" /> Group as Nested Set
+                            </button>
+                        )}
                         <span className="text-slate-700">|</span>
                         <button
                             onClick={() => fileInputRef.current?.click()}
@@ -257,6 +304,51 @@ const Library: React.FC = () => {
                             >
                                 Got it
                             </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Nested Set Creation Modal */}
+            <AnimatePresence>
+                {showNestedModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShowNestedModal(false)}>
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="glass-panel p-6 max-w-sm w-full rounded-2xl border border-white/10 shadow-2xl"
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <h3 className="text-xl font-bold text-white mb-4">Create Nested Set</h3>
+                            <p className="text-slate-400 text-sm mb-4">
+                                Combine {selectedSets.size} sets into one view. The content will be merged dynamically.
+                            </p>
+
+                            <input
+                                type="text"
+                                value={nestedSetName}
+                                onChange={(e) => setNestedSetName(e.target.value)}
+                                placeholder="Set Name (e.g., 'German Master Review')"
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white mb-4 focus:outline-none focus:border-emerald-500"
+                                autoFocus
+                            />
+
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    onClick={() => setShowNestedModal(false)}
+                                    className="px-4 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleCreateNestedSet}
+                                    disabled={!nestedSetName.trim()}
+                                    className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    Create Set
+                                </button>
+                            </div>
                         </motion.div>
                     </div>
                 )}

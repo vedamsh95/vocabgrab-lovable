@@ -20,12 +20,32 @@ export const getActiveSet = (): StudySet | null => {
         const sets = getAllSets();
         const activeId = localStorage.getItem(ACTIVE_SET_KEY);
 
-        if (!activeId && sets.length > 0) {
-            // Default to first set if none selected
-            return sets[0];
+        let activeSet = sets.find(s => s.id === activeId) || (sets.length > 0 ? sets[0] : null);
+
+        if (activeSet && activeSet.childSetIds && activeSet.childSetIds.length > 0) {
+            // It's a nested set! Merge content dynamically.
+            const childSets = sets.filter(s => activeSet!.childSetIds!.includes(s.id));
+
+            // Merge vocab (avoiding duplicates based on word+translation could be an enhancement, but simple merge for now as requested)
+            const mergedVocab = childSets.flatMap(s => s.vocabulary || []);
+            const mergedFlashcards = childSets.flatMap(s => s.flashcards || []);
+            const mergedFillInBlanks = childSets.flatMap(s => s.exercises?.fillInBlanks || []);
+            const mergedMultipleChoice = childSets.flatMap(s => s.exercises?.multipleChoice || []);
+
+            // Return a transient combined set
+            return {
+                ...activeSet,
+                vocabulary: mergedVocab,
+                flashcards: mergedFlashcards,
+                exercises: {
+                    fillInBlanks: mergedFillInBlanks,
+                    multipleChoice: mergedMultipleChoice
+                },
+                // We don't merge lessons/reading/grammar for now as per "Vocab related" request
+            };
         }
 
-        return sets.find(s => s.id === activeId) || sets[0] || null;
+        return activeSet;
     } catch (e) {
         return null;
     }

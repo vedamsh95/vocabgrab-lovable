@@ -15,6 +15,11 @@ const FlashcardDeck: React.FC = () => {
     const [completed, setCompleted] = useState(false);
     const [score, setScore] = useState({ correct: 0, incorrect: 0 });
     const [invertCards, setInvertCards] = useState(false);
+
+    // Batching for Nested Sets
+    const [batchIndex, setBatchIndex] = useState(0);
+    const BATCH_SIZE = 50;
+
     const { speak } = useTTS();
 
     if (!activeSet) {
@@ -26,7 +31,18 @@ const FlashcardDeck: React.FC = () => {
         );
     }
 
-    const cards = activeSet.flashcards;
+    const allCards = activeSet.flashcards || [];
+    const totalBatches = Math.ceil(allCards.length / BATCH_SIZE);
+
+    const cards = allCards.slice(batchIndex * BATCH_SIZE, (batchIndex + 1) * BATCH_SIZE);
+
+    const handleBatchChange = (newBatch: number) => {
+        setBatchIndex(newBatch);
+        setCurrentIndex(0);
+        setIsFlipped(false);
+        setCompleted(false);
+        setScore({ correct: 0, incorrect: 0 });
+    };
 
     const handleNext = (isCorrect: boolean) => {
         setScore(prev => ({
@@ -52,7 +68,7 @@ const FlashcardDeck: React.FC = () => {
         setScore({ correct: 0, incorrect: 0 });
     };
 
-    if (cards.length === 0) {
+    if (allCards.length === 0) {
         return (
             <div className="p-10 text-center">
                 <h2 className="text-xl font-bold text-white">No Flashcards Found</h2>
@@ -70,9 +86,36 @@ const FlashcardDeck: React.FC = () => {
                     <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
                         <ArrowLeft className="w-5 h-5 text-slate-400" />
                     </Link>
+
+                    {/* Title & Batch/Progress Info */}
                     <div className="text-center">
                         <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
-                        <p className="text-slate-400 text-sm">Card {currentIndex + 1} of {cards.length}</p>
+                        <div className="flex flex-col items-center">
+                            <p className="text-slate-400 text-sm">
+                                Card {currentIndex + 1} of {cards.length}
+                            </p>
+                            {totalBatches > 1 && (
+                                <div className="mt-1 flex items-center gap-2">
+                                    <button
+                                        onClick={() => handleBatchChange(Math.max(0, batchIndex - 1))}
+                                        disabled={batchIndex === 0}
+                                        className="text-xs text-slate-500 hover:text-white disabled:opacity-30"
+                                    >
+                                        &lt;
+                                    </button>
+                                    <span className="text-xs text-emerald-500 font-mono">
+                                        Batch {batchIndex + 1}/{totalBatches}
+                                    </span>
+                                    <button
+                                        onClick={() => handleBatchChange(Math.min(totalBatches - 1, batchIndex + 1))}
+                                        disabled={batchIndex === totalBatches - 1}
+                                        className="text-xs text-slate-500 hover:text-white disabled:opacity-30"
+                                    >
+                                        &gt;
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="flex items-center gap-2">
