@@ -1,13 +1,64 @@
-**/node_modules/**
-**/dist/**
-**/build/**
+# GIT
+.git
+.git/**
 **/.git/**
-**/.vscode/**
-**/.idea/**
+
+# DEPENDENCIES (Aggressive)
+node_modules
+node_modules/**
+**/node_modules
+**/node_modules/**
+
+# BUILD ARTIFACTS
+dist
+dist/**
+**/dist/**
+build
+build/**
+**/build/**
+
+# CACHES & TEMP
+.vite
+.vite/**
+**/.vite/**
+.vite-temp
+.vite-temp/**
+.tmp
+.tmp/**
+.cache
+.cache/**
+.eslintcache
+.tsbuildinfo
+
+# IDE
+.vscode
+.vscode/**
+.idea
+.idea/**
+
+# ASSETS / BINARIES
 *.exe
 *.dll
 *.bin
 *.zip
-*.log
-package-lock.json
+*.tar
+*.gz
+*.iso
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.svg
+*.mp3
+*.wav
+*.mp4
+*.webm
+*.pdf
 Antigravity.exe
+
+# LARGE LOCKFILES
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
