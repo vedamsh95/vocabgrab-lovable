@@ -132,7 +132,7 @@ const Library: React.FC = () => {
                 default:
                     // Smart Sort: Group by Language, then by Last Used
                     if (a.targetLanguage !== b.targetLanguage) {
-                        return a.targetLanguage.localeCompare(b.targetLanguage);
+                        return (a.targetLanguage || '').localeCompare(b.targetLanguage || '');
                     }
                     const smartTimeA = a.lastUsed ? new Date(a.lastUsed).getTime() : new Date(a.createdAt).getTime();
                     const smartTimeB = b.lastUsed ? new Date(b.lastUsed).getTime() : new Date(b.createdAt).getTime();

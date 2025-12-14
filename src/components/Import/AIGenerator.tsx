@@ -266,7 +266,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         (parsed.lesson_module ? [parsed.lesson_module] : []) ||
                         (parsed.generation_schema?.lesson_module ? [parsed.generation_schema.lesson_module] : []) ||
                         [],
-                    difficulty: parsed.difficulty || difficulty
+                    difficulty: parsed.difficulty || difficulty,
+                    targetLanguage: parsed.targetLanguage || parsed.target_language || parsed.lesson_module?.target_language || parsed.generation_schema?.lesson_module?.target_language || targetLanguage
                 };
             }
 
