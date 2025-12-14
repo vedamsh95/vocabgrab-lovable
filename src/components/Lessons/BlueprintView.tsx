@@ -23,11 +23,15 @@ const BlueprintView: React.FC = () => {
     }, [activeSet, activeLessonIndex]);
 
     if (!activeSet || !activeSet.lessons || activeSet.lessons.length === 0) {
-        return <EmptyState title="No Active Lesson" message="Select a course from the library to view lessons." icon={Book} />;
+        return <EmptyState title="No Active Lesson" message="Select a course from the library to view blueprints." icon={Book} />;
     }
 
     const { targetLanguage, title, courseInfo, lessons } = activeSet;
-    const activeLesson = lessons[activeLessonIndex];
+    // Ensure lessons is typed if inference fails, or just trust Schema.
+    // If activeSet is explicitly typed, this should work.
+
+    // Safety check for activeLesson
+    const activeLesson: BlueprintLesson | undefined = lessons[activeLessonIndex];
 
     return (
         <div className="flex h-screen bg-[#0a0c14] overflow-hidden text-slate-200 font-sans">
@@ -45,7 +49,7 @@ const BlueprintView: React.FC = () => {
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-2">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 pl-2">Curriculum</h3>
-                    {lessons.map((lesson, idx) => (
+                    {lessons && lessons.map((lesson: BlueprintLesson, idx: number) => (
                         <button
                             key={idx}
                             onClick={() => setActiveLessonIndex(idx)}
@@ -92,7 +96,7 @@ const BlueprintView: React.FC = () => {
     );
 };
 
-const LessonDetail: React.FC<{ lesson: LessonModule, index: number }> = ({ lesson, index }) => {
+const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number }> = ({ lesson, index }) => {
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'activation'>('immersion');
 
     // Reset tab when lesson changes
@@ -118,7 +122,7 @@ const LessonDetail: React.FC<{ lesson: LessonModule, index: number }> = ({ lesso
                         <CheckCircle size={14} className="text-emerald-500" /> Objectives
                     </h4>
                     <div className="grid md:grid-cols-2 gap-3">
-                        {lesson.objectives.map((obj, i) => (
+                        {lesson.objectives.map((obj: string, i: number) => (
                             <div key={i} className="flex items-start gap-2 text-slate-400 text-sm">
                                 <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-500 shrink-0" />
                                 {obj}
@@ -207,7 +211,7 @@ const TabButton: React.FC<{
 
 // ------------------- PHASE COMPONENTS -------------------
 
-const Phase1Immersion: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
+const Phase1Immersion: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center gap-3 text-blue-400 mb-2">
             <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 1</span>
@@ -246,7 +250,7 @@ const Phase1Immersion: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
                 <MessageCircle className="text-blue-400" /> The Dialogue
             </h4>
             <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
-                {(lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line, idx) => (
+                {(lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line: any, idx: number) => (
                     <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
                         <div className="w-20 shrink-0 flex flex-col items-center pt-1">
                             <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
@@ -272,7 +276,7 @@ const Phase1Immersion: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
     </div>
 );
 
-const Phase2Deconstruction: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
+const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center gap-3 text-purple-400 mb-2">
             <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 2</span>
@@ -288,7 +292,7 @@ const Phase2Deconstruction: React.FC<{ lesson: LessonModule }> = ({ lesson }) =>
                 </div>
 
                 <div className="space-y-4">
-                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary).map((vocab, i) => (
+                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary).map((vocab: any, i: number) => (
                         <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
                             <div className="flex justify-between items-start mb-4 relative z-10">
                                 <div>
@@ -340,7 +344,7 @@ const Phase2Deconstruction: React.FC<{ lesson: LessonModule }> = ({ lesson }) =>
 
                 {lesson.deconstruction?.grammarHacks && lesson.deconstruction.grammarHacks.length > 0 ? (
                     <div className="space-y-4">
-                        {lesson.deconstruction.grammarHacks.map((hack, i) => (
+                        {lesson.deconstruction.grammarHacks.map((hack: any, i: number) => (
                             <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
                                 <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
                                 <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
@@ -368,7 +372,7 @@ const Phase2Deconstruction: React.FC<{ lesson: LessonModule }> = ({ lesson }) =>
     </div>
 );
 
-const Phase3Activation: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
+const Phase3Activation: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
     <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center gap-3 text-emerald-400 mb-2">
             <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
@@ -381,7 +385,7 @@ const Phase3Activation: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
                 <Layers className="text-emerald-400" /> Grammar Lab
             </h3>
             <div className="grid md:grid-cols-1 gap-6">
-                {lesson.grammarPoints.map((gp, i) => (
+                {lesson.grammarPoints.map((gp: any, i: number) => (
                     <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
                         <div className="flex flex-col md:flex-row gap-8">
                             <div className="flex-1">
@@ -398,7 +402,7 @@ const Phase3Activation: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
                                 <p className="text-slate-400 text-sm mb-6">{gp.commonMistakes}</p>
 
                                 <div className="space-y-2">
-                                    {gp.examples.map((ex, j) => (
+                                    {gp.examples.map((ex: string, j: number) => (
                                         <div key={j} className="flex gap-3 text-sm">
                                             <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" />
                                             <span className="text-slate-300">{ex}</span>
@@ -431,7 +435,7 @@ const Phase3Activation: React.FC<{ lesson: LessonModule }> = ({ lesson }) => (
                 <HelpCircle className="text-emerald-400" /> Quick Check
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
-                {lesson.quiz.map((q, i) => (
+                {lesson.quiz.map((q: LessonQuiz, i: number) => (
                     <QuizCard key={i} question={q} />
                 ))}
             </div>
@@ -447,7 +451,7 @@ const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
         <div className="bg-white/5 p-6 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
             <p className="font-medium text-white mb-6 text-lg">{question.question}</p>
             <div className="space-y-3">
-                {question.options.map((opt, i) => {
+                {question.options.map((opt: string, i: number) => {
                     let stateClass = "bg-black/20 border-transparent text-slate-300 hover:bg-white/10";
                     if (selected !== null) {
                         if (i === question.correctIndex) stateClass = "bg-emerald-500/20 border-emerald-500/50 text-emerald-300";

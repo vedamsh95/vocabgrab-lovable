@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Pilcrow, Zap, GraduationCap } from 'lucide-react';
+import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
@@ -126,14 +126,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         try {
             let systemPrompt = mode === 'vocab' ? SYSTEM_PROMPT_VOCAB :
                 mode === 'reading' ? SYSTEM_PROMPT_READING :
-                    mode === 'lessons' ? SYSTEM_PROMPT_LESSONS : SYSTEM_PROMPT_GRAMMAR;
+                    mode === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES;
 
             // Inject advanced constraints into system prompt
             if (mode === 'vocab') {
                 systemPrompt = systemPrompt.replace(/Generate \d+-\d+ vocab items/, `Generate ${vocabCount} vocab items`);
             } else if (mode === 'reading') {
                 systemPrompt += `\nGenerate a story with approximately ${readingLength} sentences.`;
-            } else if (mode === 'grammar') {
+            } else if (mode === 'cheat_codes') {
                 systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
             }
 
@@ -141,8 +141,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             Topic: ${topic}
             Target Language: ${targetLanguage}
             Difficulty: ${difficulty}
-            Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'lessons' ? 'Full Lesson Course' : 'Grammar Lesson'}
-            Learning Style: ${mode === 'lessons' ? learningStyle : 'General'}
+            Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'blueprints' ? 'Learning Blueprint' : 'Cheat Code Sheet'}
+            Learning Style: ${mode === 'blueprints' ? learningStyle : 'General'}
             Tone: ${tone}
             Scenario Context: ${scenarioType}
             `;
@@ -161,7 +161,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 { text: userPrompt }
                             ]
                         }],
-                        generationConfig: generationConfig
+                        generationConfig: { responseMimeType: "application/json" }
                     })
                 });
 
@@ -753,7 +753,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 ) : (
                                     <>
                                         {generatedJson ? <RefreshCw size={20} /> : <Sparkles size={24} />}
-                                        {generatedJson ? 'Regenerate' : `Generate ${mode === 'vocab' ? 'Vocab' : mode === 'reading' ? 'Story' : mode === 'grammar' ? 'Cheat Code' : 'Blueprint'}`}
+                                        {generatedJson ? 'Regenerate' : `Generate ${mode === 'vocab' ? 'Vocab' : mode === 'reading' ? 'Story' : mode === 'cheat_codes' ? 'Cheat Code' : 'Blueprint'}`}
                                     </>
                                 )}
                             </button>
@@ -796,7 +796,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     </div>
                                     <h4 className="text-xl font-bold text-white mb-2">Ready to Import</h4>
                                     <p className="text-slate-400 text-sm mb-6 max-w-xs mx-auto">
-                                        Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'grammar' ? 'cheat code sheet' : 'blueprint'} is ready.
+                                        Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'cheat_codes' ? 'cheat code sheet' : 'blueprint'} is ready.
                                         Click "Import Set" to add it to your library.
                                     </p>
                                 </div>
