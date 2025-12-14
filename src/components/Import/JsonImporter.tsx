@@ -260,7 +260,7 @@ const JsonImporter: React.FC = () => {
                   <pre className="bg-white/5 p-4 rounded-xl text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap border border-white/10">
                     {activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
                       activeTab === 'reading' ? SYSTEM_PROMPT_READING :
-                        activeTab === 'lessons' ? SYSTEM_PROMPT_LESSONS : SYSTEM_PROMPT_GRAMMAR}
+                        activeTab === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES}
                   </pre>
                 </div>
               </div>

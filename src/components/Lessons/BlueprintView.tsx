@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import { getActiveSet } from '../../lib/storage';
 import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Layers, Star } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -12,13 +12,7 @@ const BlueprintView: React.FC = () => {
     const activeSet = getActiveSet();
     const [activeLessonIndex, setActiveLessonIndex] = useState(0); // Keep this for sidebar selection logic
 
-    useEffect(() => {
-        if (activeSet && activeSet.lessons && activeSet.lessons.length > 0) {
-            setLesson(activeSet.lessons[activeLessonIndex]);
-        } else {
-            setLesson(null);
-        }
-    }, [activeSet, activeLessonIndex]);
+
 
     if (!activeSet || !activeSet.lessons || activeSet.lessons.length === 0) {
         return <EmptyState title="No Active Lesson" message="Select a course from the library to view blueprints." icon={Book} />;
