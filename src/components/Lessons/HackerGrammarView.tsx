@@ -10,7 +10,7 @@ interface HackerGrammarViewProps {
 }
 
 const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }) => {
-    const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'morph' | 'contrast' | 'practice'>('hook');
+    const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'deductive' | 'morph' | 'contrast' | 'practice'>('hook');
 
     // Animation variants
     const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };
@@ -27,13 +27,13 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                         <div className="flex items-center gap-2">
                             <Terminal size={16} className="text-emerald-500" />
                             <h1 className="font-mono text-emerald-400 text-sm tracking-wider uppercase">
-                                {lesson.title || 'UNKNOWN_PROTOCOL'}
+                                {lesson.lesson_meta?.topic_name || 'UNKNOWN_PROTOCOL'}
                             </h1>
                         </div>
                         <div className="flex gap-4 text-[10px] text-slate-500 font-mono mt-1">
-                            <span>ID: {lesson.topic_id || 'NULL'}</span>
-                            <span>LANG: {lesson.target_language.toUpperCase()}</span>
-                            <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
+                            <span>ID: {lesson.lesson_meta?.topic_name || 'NULL'}</span>
+                            <span>LANG: {lesson.lesson_meta?.target_language?.toUpperCase()}</span>
+                            <span>SEC_LEVEL: {lesson.lesson_meta?.cefr_level?.toUpperCase()}</span>
                         </div>
                     </div>
                 </div>
@@ -44,7 +44,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                 <div className="w-64 border-r border-white/10 p-4 space-y-2 bg-black/20 overflow-y-auto hidden md:block">
                     <NavButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={16} />} label="01. The Pain Point" />
                     <NavButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={16} />} label="02. Pattern Rec." />
-                    <NavButton active={activeSection === 'tools'} onClick={() => setActiveSection('tools')} icon={<Cpu size={16} />} label="03. The Toolbox" />
+                    <NavButton active={activeSection === 'deductive'} onClick={() => setActiveSection('deductive')} icon={<Cpu size={16} />} label="03. The Theory" />
                     <NavButton active={activeSection === 'morph'} onClick={() => setActiveSection('morph')} icon={<Code size={16} />} label="04. Decompilation" />
                     <NavButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={16} />} label="05. Logic Traps" />
                     <NavButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={16} />} label="06. System Test" />
@@ -65,23 +65,9 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                         </p>
 
                                         <div className="space-y-6">
-                                            {lesson.pedagogy.hook.scenarios.map((scene, idx) => (
-                                                <div key={idx} className="relative pl-6 border-l-2 border-white/10">
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <span className={clsx(
-                                                            "font-mono text-xs px-2 py-0.5 rounded",
-                                                            scene.actor.toLowerCase().includes('pro') ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
-                                                        )}>
-                                                            {scene.actor.toUpperCase()}
-                                                        </span>
-                                                    </div>
-                                                    <div className="text-xl font-medium text-white mb-2 font-serif">"{scene.line}"</div>
-                                                    <div className="text-sm text-slate-400 italic mb-2">Reaction: {scene.reaction}</div>
-                                                    <div className="text-xs font-mono text-blue-400 bg-blue-500/10 p-2 rounded border border-blue-500/20">
-                                                        {'>'} ANALYTICS: {scene.analysis}
-                                                    </div>
-                                                </div>
-                                            ))}
+                                            <div className="text-xl font-medium text-white mb-2 font-serif whitespace-pre-wrap leading-relaxed">
+                                                {lesson.pedagogy.hook.content}
+                                            </div>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -96,10 +82,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                         {lesson.pedagogy.inductive_discovery.examples.map((ex, i) => (
                                             <div key={i} className="bg-black/40 border border-white/10 rounded-xl p-6 hover:border-emerald-500/50 transition-colors group">
                                                 <div className="flex justify-between items-start mb-4">
-                                                    <span className="text-xs text-slate-500 font-mono uppercase">{ex.context}</span>
-                                                    <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20 font-mono">
-                                                        {ex.logic_tag}
-                                                    </span>
+                                                    <span className="text-xs text-slate-500 font-mono uppercase">Example {i + 1}</span>
                                                 </div>
                                                 <div className="text-2xl text-white mb-2 font-light">{ex.sentence}</div>
                                                 <div className="text-slate-500 group-hover:text-slate-300 transition-colors">{ex.translation}</div>
@@ -109,46 +92,41 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                 </motion.div>
                             )}
 
-                            {activeSection === 'tools' && (
-                                <motion.div key="tools" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="THE TOOLBOX" subtitle="Mental Algorithms" icon={<Cpu />} />
+                            {activeSection === 'deductive' && (
+                                <motion.div key="deductive" {...fadeIn} className="space-y-8">
+                                    <SectionHeader title="THE THEORY" subtitle="Deductive Explanation" icon={<Cpu />} />
 
-                                    <p className="text-slate-400">{lesson.pedagogy.the_toolbox.description}</p>
+                                    {/* Morphology Rules */}
+                                    <div className="bg-black/20 rounded-xl p-6 border border-white/10">
+                                        <h3 className="text-emerald-400 font-mono text-sm uppercase mb-4">Morphology Formula</h3>
+                                        <div className="bg-black/50 p-4 rounded-lg font-mono text-white mb-4 border border-white/5">
+                                            {lesson.pedagogy.deductive_explanation.morphology.formula}
+                                        </div>
+                                        <p className="text-slate-400 text-sm mb-4">
+                                            {lesson.pedagogy.deductive_explanation.morphology.description}
+                                        </p>
+                                        {lesson.pedagogy.deductive_explanation.morphology.exceptions.length > 0 && (
+                                            <div className="bg-red-500/10 p-4 rounded-lg border border-red-500/20">
+                                                <span className="text-red-400 text-xs font-bold uppercase block mb-1">Exceptions</span>
+                                                <ul className="list-disc pl-4 text-xs text-slate-300">
+                                                    {lesson.pedagogy.deductive_explanation.morphology.exceptions.map((ex, i) => <li key={i}>{ex}</li>)}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
 
-                                    <div className="grid md:grid-cols-2 gap-6">
-                                        {[lesson.pedagogy.the_toolbox.tool_1, lesson.pedagogy.the_toolbox.tool_2].map((tool, i) => (
-                                            tool && (
-                                                <div key={i} className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-2xl p-6 flex flex-col relative overflow-hidden">
-                                                    <div className="absolute top-0 right-0 p-4 opacity-10">
-                                                        <Cpu size={100} />
-                                                    </div>
-                                                    <div className="mb-4">
-                                                        <span className="text-xs font-mono text-emerald-500 mb-1 block">TOOL_0{i + 1}</span>
-                                                        <h3 className="text-xl font-bold text-white">{tool.name}</h3>
-                                                    </div>
-
-                                                    <div className="bg-black/50 rounded-lg p-3 font-mono text-emerald-400 text-sm mb-4 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
-                                                        {tool.structure_formula}
-                                                    </div>
-
-                                                    <div className="space-y-4 flex-1">
-                                                        <div>
-                                                            <div className="text-xs text-slate-500 uppercase font-bold mb-1">Use Case</div>
-                                                            <p className="text-sm text-slate-300">{tool.usage_scenario}</p>
-                                                        </div>
-                                                        <div>
-                                                            <div className="text-xs text-slate-500 uppercase font-bold mb-1">Example</div>
-                                                            <p className="text-sm text-slate-300 italic">"{tool.example}"</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )
-                                        ))}
+                                    {/* Pragmatics */}
+                                    <div className="bg-blue-500/5 rounded-xl p-6 border border-blue-500/10">
+                                        <h3 className="text-blue-400 font-mono text-sm uppercase mb-4">Pragmatics & Usage</h3>
+                                        <p className="text-slate-300 mb-4">{lesson.pedagogy.deductive_explanation.pragmatics.description}</p>
+                                        <div className="text-sm text-slate-400 italic">
+                                            "{lesson.pedagogy.deductive_explanation.pragmatics.usage_notes}"
+                                        </div>
                                     </div>
                                 </motion.div>
                             )}
 
-                            {activeSection === 'morph' && (
+                            {activeSection === 'morph' && lesson.pedagogy.morphology_focus && (
                                 <motion.div key="morph" {...fadeIn} className="space-y-8">
                                     <SectionHeader title="DECOMPILATION" subtitle="Morphological Analysis" icon={<Code />} />
 
@@ -163,17 +141,13 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                                     <div className="text-xl text-slate-400">{item.translation}</div>
                                                 </div>
 
-                                                <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-                                                    {/* Hacky way to simulate morphology chips if it's a string, or map if array */}
-                                                    {/* Provided prompt implies the AI breaks it down. We'll just display the string or try to parse if it's delimited */}
-                                                    <div className="col-span-full bg-black/40 p-4 rounded-xl border border-white/10 font-mono text-emerald-300 text-sm">
-                                                        DNA: {JSON.stringify(item.morphology_breakdown).replace(/"/g, '')}
-                                                    </div>
-                                                </div>
-
-                                                <div className="mt-4 flex items-start gap-3 bg-blue-500/5 p-4 rounded-xl border border-blue-500/10">
-                                                    <div className="mt-1 text-blue-400"><Unlock size={16} /></div>
-                                                    <p className="text-slate-300 text-sm leading-relaxed">{item.insight}</p>
+                                                <div className="mt-6 flex flex-wrap gap-2">
+                                                    {item.morphology.map((morph, mIdx) => (
+                                                        <div key={mIdx} className="bg-black/40 px-3 py-2 rounded-lg border border-white/10 font-mono text-sm flex flex-col items-center min-w-[60px]">
+                                                            <span className="text-emerald-300">{morph.segment}</span>
+                                                            <span className="text-[10px] text-slate-500 uppercase">{morph.label}</span>
+                                                        </div>
+                                                    ))}
                                                 </div>
                                             </div>
                                         ))}
@@ -192,15 +166,24 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                             {lesson.pedagogy.contrastive_analysis.description}
                                         </p>
 
-                                        <div className="grid md:grid-cols-2 gap-8 text-left">
-                                            <div className="bg-black/40 p-6 rounded-xl border border-red-500/30">
-                                                <div className="text-red-400 font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
-                                                <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
-                                            </div>
-                                            <div className="bg-emerald-500/10 p-6 rounded-xl border border-emerald-500/30">
-                                                <div className="text-emerald-400 font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
-                                                <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
-                                            </div>
+                                        <div className="grid gap-6">
+                                            {lesson.pedagogy.contrastive_analysis.common_pitfalls.map((pitfall, idx) => (
+                                                <div key={idx} className="bg-black/20 rounded-xl overflow-hidden border border-white/5">
+                                                    <div className="grid md:grid-cols-2">
+                                                        <div className="p-6 bg-red-500/5 border-r border-white/5">
+                                                            <div className="text-red-400 font-bold mb-2 uppercase tracking-wider text-xs">Incorrect</div>
+                                                            <p className="text-slate-300 line-through decoration-red-500/50">{pitfall.incorrect}</p>
+                                                        </div>
+                                                        <div className="p-6 bg-emerald-500/5">
+                                                            <div className="text-emerald-400 font-bold mb-2 uppercase tracking-wider text-xs">Correct</div>
+                                                            <p className="text-white">{pitfall.correct}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="p-4 bg-white/5 text-sm text-slate-400 italic">
+                                                        Note: {pitfall.explanation}
+                                                    </div>
+                                                </div>
+                                            ))}
                                         </div>
                                     </div>
                                 </motion.div>
@@ -214,27 +197,27 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                         <div className="inline-block p-2 bg-emerald-500/20 rounded-lg text-emerald-400 mb-4">
                                             <PlayCircle size={32} />
                                         </div>
-                                        <h3 className="text-xl font-bold text-white">{lesson.pedagogy.interactive_practice.instruction}</h3>
-                                        <p className="text-slate-500 text-sm mt-2 font-mono">TYPE: {lesson.pedagogy.interactive_practice.type}</p>
                                     </div>
 
                                     <div className="space-y-4">
-                                        {lesson.pedagogy.interactive_practice.items.map((item, i) => (
+                                        {lesson.practice.scaffolded_exercises.map((item, i) => (
                                             <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-6 transition-all hover:bg-white/10">
-                                                <div className="text-lg text-white mb-4">{item.prompt}</div>
+                                                <div className="text-lg text-white mb-4">{item.question || item.word || "Translate/Solve"}</div>
 
                                                 <div className="relative group">
                                                     <div className="bg-black/50 p-4 rounded-lg border border-white/20 text-slate-500 text-center font-mono cursor-help select-none">
                                                         HOVER TO REVEAL KEY
                                                     </div>
                                                     <div className="absolute inset-0 bg-emerald-600 flex items-center justify-center rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-white font-bold shadow-lg">
-                                                        {item.correct_answer}
+                                                        {item.correct_answer || item.translation}
                                                     </div>
                                                 </div>
 
-                                                <div className="mt-4 text-xs text-slate-400 pl-4 border-l border-slate-700">
-                                                    LOGIC: {item.reasoning}
-                                                </div>
+                                                {item.hint && (
+                                                    <div className="mt-4 text-xs text-slate-400 pl-4 border-l border-slate-700">
+                                                        {item.hint}
+                                                    </div>
+                                                )}
                                             </div>
                                         ))}
                                     </div>

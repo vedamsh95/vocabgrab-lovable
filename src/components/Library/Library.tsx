@@ -19,8 +19,9 @@ const Library: React.FC = () => {
     // Nested Set State
     const [showNestedModal, setShowNestedModal] = useState(false);
     const [nestedSetName, setNestedSetName] = useState('');
+    const [errorModal, setErrorModal] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
 
-    const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
+    const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty' | 'type'>('smart');
     const [filterLang, setFilterLang] = useState<string>('all');
 
     const loadData = () => {
@@ -146,6 +147,31 @@ const Library: React.FC = () => {
         loadData();
     };
 
+    const getSetType = (s: StudySet) => {
+        if (s.lessons && s.lessons.length > 0) return 'lessons';
+        if (s.grammarLessons && s.grammarLessons.length > 0) return 'grammar';
+        if (s.readingSections && s.readingSections.length > 0) return 'reading';
+        return 'vocabulary'; // Default
+    };
+
+    const validateAndOpenNestedModal = () => {
+        const selectedList = sets.filter(s => selectedSets.has(s.id));
+        if (selectedList.length < 2) return;
+
+        const firstType = getSetType(selectedList[0]);
+        const allSameType = selectedList.every(s => getSetType(s) === firstType);
+
+        if (!allSameType) {
+            setErrorModal({
+                show: true,
+                message: `You can only group sets of the same content type.\n\nYou selected mixed types (e.g., Vocabulary and Reading). Please select only one type at a time.`
+            });
+            return;
+        }
+
+        setShowNestedModal(true);
+    };
+
     // --- Sorting & Filtering Logic ---
     const getFilteredAndSortedSets = () => {
         let processed = [...sets];
@@ -167,6 +193,15 @@ const Library: React.FC = () => {
                 case 'difficulty':
                     // Simple alphabetical sort for difficulty for now, can be enhanced
                     return (a.difficulty || '').localeCompare(b.difficulty || '');
+                case 'type':
+                    // Priority: Lessons (4) > Grammar (3) > Reading (2) > Vocab (1)
+                    const getTypeScore = (s: StudySet) => {
+                        if (s.lessons && s.lessons.length > 0) return 4;
+                        if (s.grammarLessons && s.grammarLessons.length > 0) return 3;
+                        if (s.readingSections && s.readingSections.length > 0) return 2;
+                        return 1; // Default to vocab
+                    };
+                    return getTypeScore(b) - getTypeScore(a);
                 case 'smart':
                 default:
                     // Smart Sort: Group by Language, then by Last Used
@@ -221,6 +256,7 @@ const Library: React.FC = () => {
                             <option value="date">📅 Date Added</option>
                             <option value="lastUsed">⏱️ Last Used</option>
                             <option value="difficulty">📊 Difficulty</option>
+                            <option value="type">📂 Content Type</option>
                         </select>
 
                         <Link to="/import" className="btn-primary px-4 py-2 flex items-center gap-2 text-sm ml-2">
@@ -248,7 +284,7 @@ const Library: React.FC = () => {
                         )}
                         {selectedSets.size > 1 && (
                             <button
-                                onClick={() => setShowNestedModal(true)}
+                                onClick={validateAndOpenNestedModal}
                                 className="text-xs text-purple-400 hover:text-purple-300 transition-colors flex items-center gap-1 font-bold"
                             >
                                 <List className="w-3 h-3" /> Group as Nested Set
@@ -349,6 +385,35 @@ const Library: React.FC = () => {
                                     Create Set
                                 </button>
                             </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Error / Validation Modal */}
+            <AnimatePresence>
+                {errorModal.show && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setErrorModal({ show: false, message: '' })}>
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="glass-panel p-6 max-w-sm w-full rounded-2xl border border-red-500/20 shadow-2xl"
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mb-4 mx-auto border border-red-500/20">
+                                <HelpCircle className="w-6 h-6 text-red-400" />
+                            </div>
+                            <h3 className="text-xl font-bold text-white mb-2 text-center">Cannot Group Sets</h3>
+                            <p className="text-slate-300 text-sm mb-6 text-center whitespace-pre-wrap">
+                                {errorModal.message}
+                            </p>
+                            <button
+                                onClick={() => setErrorModal({ show: false, message: '' })}
+                                className="w-full py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition-colors"
+                            >
+                                Close
+                            </button>
                         </motion.div>
                     </div>
                 )}

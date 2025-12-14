@@ -236,23 +236,17 @@ export interface AppState {
 // NEW HACKER GRAMMAR MODULE SCHEMA
 // ==========================================
 
-export interface HackerGrammarScenario {
-    actor: string;
-    line: string;
-    reaction: string;
-    analysis: string;
-}
+// --- REVISED HACKER GRAMMAR SCHEMA (Matching UI) ---
 
 export interface HackerGrammarHook {
     description: string;
-    scenarios: HackerGrammarScenario[];
+    content: string; // The scenario text/dialogue
 }
 
 export interface HackerGrammarInductiveExample {
-    context: string;
     sentence: string;
     translation: string;
-    logic_tag: string;
+    morphology: { segment: string; color: string; label: string }[];
 }
 
 export interface HackerGrammarInductive {
@@ -260,62 +254,72 @@ export interface HackerGrammarInductive {
     examples: HackerGrammarInductiveExample[];
 }
 
-export interface HackerGrammarTool {
-    name: string;
-    structure_formula: string;
-    usage_scenario: string;
-    example: string;
+export interface HackerGrammarDeductive {
+    morphology: {
+        description: string;
+        formula: string;
+        exceptions: string[];
+    };
+    pragmatics: {
+        description: string;
+        usage_notes: string;
+    };
 }
 
-export interface HackerGrammarToolbox {
-    description: string;
-    tool_1: HackerGrammarTool;
-    tool_2: HackerGrammarTool;
-}
-
-export interface HackerGrammarMorphologyExample {
-    word: string;
-    translation: string;
-    morphology_breakdown: string; // Or breakdown array if implied, but prompt says "break them down"
-    insight: string;
-}
-
-export interface HackerGrammarMorphology {
-    description: string;
-    examples: HackerGrammarMorphologyExample[];
+export interface HackerGrammarContrastivePitfall {
+    incorrect: string;
+    correct: string;
+    explanation: string;
 }
 
 export interface HackerGrammarContrastive {
     description: string;
-    pitfall_explanation: string;
-    correction_strategy: string;
+    common_pitfalls: HackerGrammarContrastivePitfall[];
 }
 
-export interface HackerGrammarPracticeItem {
-    prompt: string;
-    correct_answer: string;
-    reasoning: string;
+export interface HackerGrammarMorphologyFocusExample {
+    word: string;
+    translation: string;
+    morphology: { segment: string; color: string; label: string }[];
 }
 
-export interface HackerGrammarPractice {
-    type: string;
-    instruction: string;
-    items: HackerGrammarPracticeItem[];
+export interface HackerGrammarMorphologyFocus {
+    description: string;
+    examples: HackerGrammarMorphologyFocusExample[];
 }
 
 export interface HackerGrammarPedagogy {
     hook: HackerGrammarHook;
     inductive_discovery: HackerGrammarInductive;
-    the_toolbox: HackerGrammarToolbox;
-    morphology_focus: HackerGrammarMorphology;
+    deductive_explanation: HackerGrammarDeductive;
     contrastive_analysis: HackerGrammarContrastive;
-    interactive_practice: HackerGrammarPractice;
+    morphology_focus?: HackerGrammarMorphologyFocus;
+}
+
+export interface HackerGrammarPracticeExercise {
+    type: 'multiple_choice' | 'fill_in_blank' | 'morpheme_builder' | 'sentence_construction';
+    question?: string;
+    options?: string[];
+    correct_answer?: string;
+    word?: string; // For morpheme builder
+    translation?: string; // For morpheme builder
+    segments?: string[]; // For morpheme builder
+    hint?: string;
+}
+
+export interface HackerGrammarPractice {
+    scaffolded_exercises: HackerGrammarPracticeExercise[];
 }
 
 export interface HackerGrammarLesson {
-    topic_id: string;
-    title: string;
-    target_language: string;
-    difficulty: string;
+    lesson_meta: {
+        topic_name: string;
+        target_language: string;
+        cefr_level: string;
+        learning_objective: string;
+    };
     pedagogy: HackerGrammarPedagogy;
+    practice: HackerGrammarPractice;
 }
+
+

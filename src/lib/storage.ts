@@ -26,11 +26,13 @@ export const getActiveSet = (): StudySet | null => {
             // It's a nested set! Merge content dynamically.
             const childSets = sets.filter(s => activeSet!.childSetIds!.includes(s.id));
 
-            // Merge vocab (avoiding duplicates based on word+translation could be an enhancement, but simple merge for now as requested)
             const mergedVocab = childSets.flatMap(s => s.vocabulary || []);
             const mergedFlashcards = childSets.flatMap(s => s.flashcards || []);
             const mergedFillInBlanks = childSets.flatMap(s => s.exercises?.fillInBlanks || []);
             const mergedMultipleChoice = childSets.flatMap(s => s.exercises?.multipleChoice || []);
+            const mergedReading = childSets.flatMap(s => s.readingSections || []);
+            const mergedGrammar = childSets.flatMap(s => s.grammarLessons || []);
+            const mergedLessons = childSets.flatMap(s => s.lessons || []);
 
             // Return a transient combined set
             return {
@@ -41,7 +43,9 @@ export const getActiveSet = (): StudySet | null => {
                     fillInBlanks: mergedFillInBlanks,
                     multipleChoice: mergedMultipleChoice
                 },
-                // We don't merge lessons/reading/grammar for now as per "Vocab related" request
+                readingSections: mergedReading,
+                grammarLessons: mergedGrammar,
+                lessons: mergedLessons
             };
         }
 
