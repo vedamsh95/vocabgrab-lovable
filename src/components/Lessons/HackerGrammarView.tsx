@@ -54,7 +54,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                 <div className="flex-1 overflow-y-auto p-8 relative">
                     <div className="max-w-4xl mx-auto pb-20">
                         <AnimatePresence mode="wait">
-                            {activeSection === 'hook' && (
+                            {activeSection === 'hook' && lesson.pedagogy.hook && (
                                 <motion.div key="hook" {...fadeIn} className="space-y-8">
                                     <SectionHeader title="THE PAIN POINT" subtitle="Scenario Analysis" icon={<PlayCircle />} />
 
@@ -73,7 +73,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                 </motion.div>
                             )}
 
-                            {activeSection === 'inductive' && (
+                            {activeSection === 'inductive' && lesson.pedagogy.inductive_discovery && (
                                 <motion.div key="inductive" {...fadeIn} className="space-y-8">
                                     <SectionHeader title="PATTERN RECOGNITION" subtitle="Inductive Discovery" icon={<Database />} />
 
@@ -92,7 +92,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                 </motion.div>
                             )}
 
-                            {activeSection === 'deductive' && (
+                            {activeSection === 'deductive' && lesson.pedagogy.deductive_explanation && (
                                 <motion.div key="deductive" {...fadeIn} className="space-y-8">
                                     <SectionHeader title="THE THEORY" subtitle="Deductive Explanation" icon={<Cpu />} />
 
@@ -155,7 +155,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                 </motion.div>
                             )}
 
-                            {activeSection === 'contrast' && (
+                            {activeSection === 'contrast' && lesson.pedagogy.contrastive_analysis && (
                                 <motion.div key="contrast" {...fadeIn} className="space-y-8">
                                     <SectionHeader title="LOGIC TRAPS" subtitle="Contrastive Analysis" icon={<AlertTriangle />} />
 
@@ -189,7 +189,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                 </motion.div>
                             )}
 
-                            {activeSection === 'practice' && (
+                            {activeSection === 'practice' && lesson.practice && (
                                 <motion.div key="practice" {...fadeIn} className="space-y-8">
                                     <SectionHeader title="SYSTEM TEST" subtitle="Interactive Practice" icon={<Zap />} />
 

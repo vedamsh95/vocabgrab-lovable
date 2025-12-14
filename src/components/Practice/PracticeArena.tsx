@@ -24,11 +24,6 @@ const PracticeArena: React.FC = () => {
     const [progress, setProgress] = useState(0);
     const addXP = useProgressStore(state => state.addXP);
     const [resetKey, setResetKey] = useState(0);
-
-    // Pagination
-    const [page, setPage] = useState(1);
-    const ITEMS_PER_PAGE = 20;
-
     const [translationClient, setTranslationClient] = useState<TranslationClient | null>(null);
     const [modelProgress, setModelProgress] = useState<{ status: string; file: string; progress: number } | null>(null);
 
@@ -61,23 +56,6 @@ const PracticeArena: React.FC = () => {
     const fillInBlanks = exercises.fillInBlanks || [];
     const multipleChoice = exercises.multipleChoice || [];
 
-
-
-    // Paginate current data based on active tab
-    const getCurrentPagedData = () => {
-        let allItems: any[] = [];
-        if (activeTab === 'vocab') allItems = shuffledVocab;
-        if (activeTab === 'fill') allItems = fillInBlanks;
-        if (activeTab === 'choice') allItems = multipleChoice;
-
-        const totalPages = Math.ceil(allItems.length / ITEMS_PER_PAGE);
-        const paginatedItems = allItems.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
-
-        return { paginatedItems, totalPages, totalItems: allItems.length };
-    };
-
-    const { paginatedItems, totalPages } = getCurrentPagedData();
-
     // Calculate total for current tab
     const getTotalQuestions = () => {
         switch (activeTab) {
@@ -98,7 +76,6 @@ const PracticeArena: React.FC = () => {
     const handleResetAll = () => {
         setResetKey(prev => prev + 1);
         setProgress(0);
-        setPage(1);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -167,7 +144,7 @@ const PracticeArena: React.FC = () => {
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => { setActiveTab(tab.id as Tab); setProgress(0); setPage(1); }}
+                                onClick={() => { setActiveTab(tab.id as Tab); setProgress(0); }}
                                 className={clsx(
                                     "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
                                     isActive
@@ -203,7 +180,7 @@ const PracticeArena: React.FC = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {paginatedItems.map((word: any, i) => (
+                                        {shuffledVocab.map((word, i) => (
                                             <tr key={i} className="border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors">
                                                 <td className="p-4 text-slate-200 font-medium">
                                                     {word.translation}
@@ -226,13 +203,12 @@ const PracticeArena: React.FC = () => {
                                 {fillInBlanks.length === 0 ? (
                                     <div className="text-center text-slate-500 py-10">No Fill-in-Blank exercises available.</div>
                                 ) : (
-                                    paginatedItems.map((ex: any, i) => {
-                                        const globalIndex = (page - 1) * ITEMS_PER_PAGE + i;
+                                    fillInBlanks.map((ex, i) => {
                                         const parts = ex.question.split('___');
                                         return (
                                             <div key={ex.id} className="glass-card p-6 border-l-4 border-l-emerald-500/50">
                                                 <div className="flex items-baseline flex-wrap gap-1 text-lg leading-relaxed">
-                                                    <span className="text-slate-400 font-mono text-sm mr-2">{globalIndex + 1}.</span>
+                                                    <span className="text-slate-400 font-mono text-sm mr-2">{i + 1}.</span>
                                                     <SmartSentence sentence={parts[0]} translationClient={translationClient} />
                                                     <ClozeInput answer={ex.answer} onComplete={handleQuestionComplete} />
                                                     {parts[1] && <SmartSentence sentence={parts[1]} translationClient={translationClient} />}
@@ -249,24 +225,21 @@ const PracticeArena: React.FC = () => {
                                 {multipleChoice.length === 0 ? (
                                     <div className="text-center text-slate-500 py-10">No Multiple Choice exercises available.</div>
                                 ) : (
-                                    paginatedItems.map((ex: any, i) => {
-                                        const globalIndex = (page - 1) * ITEMS_PER_PAGE + i;
-                                        return (
-                                            <div key={ex.id} className="glass-card p-6 border-l-4 border-l-blue-500/50">
-                                                <div className="flex items-start gap-3">
-                                                    <span className="text-slate-400 font-mono text-sm mt-1">{globalIndex + 1}.</span>
-                                                    <div className="flex-1">
-                                                        <SmartSentence sentence={ex.question} className="mb-4" translationClient={translationClient} />
-                                                        <ChoiceGroup
-                                                            options={ex.options}
-                                                            correctAnswer={ex.answer}
-                                                            onComplete={handleQuestionComplete}
-                                                        />
-                                                    </div>
+                                    multipleChoice.map((ex, i) => (
+                                        <div key={ex.id} className="glass-card p-6 border-l-4 border-l-blue-500/50">
+                                            <div className="flex items-start gap-3">
+                                                <span className="text-slate-400 font-mono text-sm mt-1">{i + 1}.</span>
+                                                <div className="flex-1">
+                                                    <SmartSentence sentence={ex.question} className="mb-4" translationClient={translationClient} />
+                                                    <ChoiceGroup
+                                                        options={ex.options}
+                                                        correctAnswer={ex.answer}
+                                                        onComplete={handleQuestionComplete}
+                                                    />
                                                 </div>
                                             </div>
-                                        )
-                                    })
+                                        </div>
+                                    ))
                                 )}
                             </div>
                         )}
@@ -277,32 +250,6 @@ const PracticeArena: React.FC = () => {
 
                         {activeTab === 'builder' && (
                             <SentenceBuilderGame vocabulary={activeSet.vocabulary} />
-                        )}
-
-                        {/* Pagination Controls for standard tabs */}
-                        {['vocab', 'fill', 'choice'].includes(activeTab) && totalPages > 1 && (
-                            <div className="flex justify-center items-center gap-4 mt-8">
-                                <button
-                                    onClick={() => { setPage(p => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                    disabled={page === 1}
-                                    className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium border border-white/10"
-                                >
-                                    Previous
-                                </button>
-                                <div className="text-center">
-                                    <div className="text-white font-bold">Page {page} of {totalPages}</div>
-                                    <div className="text-xs text-slate-500 mt-1">
-                                        Showing {Math.min((page) * ITEMS_PER_PAGE, getCurrentPagedData().totalItems)} of {getCurrentPagedData().totalItems}
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => { setPage(p => Math.min(totalPages, p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                                    disabled={page === totalPages}
-                                    className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium border border-white/10"
-                                >
-                                    Next
-                                </button>
-                            </div>
                         )}
 
                     </motion.div>

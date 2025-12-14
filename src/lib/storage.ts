@@ -20,36 +20,12 @@ export const getActiveSet = (): StudySet | null => {
         const sets = getAllSets();
         const activeId = localStorage.getItem(ACTIVE_SET_KEY);
 
-        let activeSet = sets.find(s => s.id === activeId) || (sets.length > 0 ? sets[0] : null);
-
-        if (activeSet && activeSet.childSetIds && activeSet.childSetIds.length > 0) {
-            // It's a nested set! Merge content dynamically.
-            const childSets = sets.filter(s => activeSet!.childSetIds!.includes(s.id));
-
-            const mergedVocab = childSets.flatMap(s => s.vocabulary || []);
-            const mergedFlashcards = childSets.flatMap(s => s.flashcards || []);
-            const mergedFillInBlanks = childSets.flatMap(s => s.exercises?.fillInBlanks || []);
-            const mergedMultipleChoice = childSets.flatMap(s => s.exercises?.multipleChoice || []);
-            const mergedReading = childSets.flatMap(s => s.readingSections || []);
-            const mergedGrammar = childSets.flatMap(s => s.grammarLessons || []);
-            const mergedLessons = childSets.flatMap(s => s.lessons || []);
-
-            // Return a transient combined set
-            return {
-                ...activeSet,
-                vocabulary: mergedVocab,
-                flashcards: mergedFlashcards,
-                exercises: {
-                    fillInBlanks: mergedFillInBlanks,
-                    multipleChoice: mergedMultipleChoice
-                },
-                readingSections: mergedReading,
-                grammarLessons: mergedGrammar,
-                lessons: mergedLessons
-            };
+        if (!activeId && sets.length > 0) {
+            // Default to first set if none selected
+            return sets[0];
         }
 
-        return activeSet;
+        return sets.find(s => s.id === activeId) || sets[0] || null;
     } catch (e) {
         return null;
     }

@@ -144,8 +144,6 @@ export interface StudySet {
     grammarLessons?: GrammarLesson[];
     createdAt: string;
     lastUsed?: string;
-    // Nested Sets
-    childSetIds?: string[];
     // New Module: Lessons
     lessons?: LessonModule[];
     courseInfo?: {
@@ -231,95 +229,3 @@ export interface AppState {
     studySets: StudySet[];
     activeSetId: string | null;
 }
-
-// ==========================================
-// NEW HACKER GRAMMAR MODULE SCHEMA
-// ==========================================
-
-// --- REVISED HACKER GRAMMAR SCHEMA (Matching UI) ---
-
-export interface HackerGrammarHook {
-    description: string;
-    content: string; // The scenario text/dialogue
-}
-
-export interface HackerGrammarInductiveExample {
-    sentence: string;
-    translation: string;
-    morphology: { segment: string; color: string; label: string }[];
-}
-
-export interface HackerGrammarInductive {
-    description: string;
-    examples: HackerGrammarInductiveExample[];
-}
-
-export interface HackerGrammarDeductive {
-    morphology: {
-        description: string;
-        formula: string;
-        exceptions: string[];
-    };
-    pragmatics: {
-        description: string;
-        usage_notes: string;
-    };
-}
-
-export interface HackerGrammarContrastivePitfall {
-    incorrect: string;
-    correct: string;
-    explanation: string;
-}
-
-export interface HackerGrammarContrastive {
-    description: string;
-    common_pitfalls: HackerGrammarContrastivePitfall[];
-}
-
-export interface HackerGrammarMorphologyFocusExample {
-    word: string;
-    translation: string;
-    morphology: { segment: string; color: string; label: string }[];
-}
-
-export interface HackerGrammarMorphologyFocus {
-    description: string;
-    examples: HackerGrammarMorphologyFocusExample[];
-}
-
-export interface HackerGrammarPedagogy {
-    hook: HackerGrammarHook;
-    inductive_discovery: HackerGrammarInductive;
-    deductive_explanation: HackerGrammarDeductive;
-    contrastive_analysis: HackerGrammarContrastive;
-    morphology_focus?: HackerGrammarMorphologyFocus;
-}
-
-export interface HackerGrammarPracticeExercise {
-    type: 'multiple_choice' | 'fill_in_blank' | 'morpheme_builder' | 'sentence_construction';
-    question?: string;
-    options?: string[];
-    correct_answer?: string;
-    word?: string; // For morpheme builder
-    translation?: string; // For morpheme builder
-    segments?: string[]; // For morpheme builder
-    hint?: string;
-}
-
-export interface HackerGrammarPractice {
-    scaffolded_exercises: HackerGrammarPracticeExercise[];
-}
-
-export interface HackerGrammarLesson {
-    lesson_meta: {
-        topic_name: string;
-        target_language: string;
-        cefr_level: string;
-        learning_objective: string;
-    };
-    pedagogy: HackerGrammarPedagogy;
-    practice: HackerGrammarPractice;
-}
-
-
