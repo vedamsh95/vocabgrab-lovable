@@ -16,7 +16,7 @@ const QuickActionsCarousel: React.FC = () => {
         { id: 'vocab', icon: <BookOpen size={24} className="text-blue-400" />, label: 'Vocab', bg: 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/20', action: () => navigate('/vocab') },
         { id: 'practice', icon: <Zap size={24} className="text-yellow-400" />, label: 'Practice', bg: 'bg-yellow-500/10 hover:bg-yellow-500/20 border-yellow-500/20', action: () => navigate('/practice') },
         { id: 'reading', icon: <BookOpen size={24} className="text-orange-400" />, label: 'Reading', bg: 'bg-orange-500/10 hover:bg-orange-500/20 border-orange-500/20', action: () => navigate('/reading') },
-        { id: 'grammar', icon: <Pilcrow size={24} className="text-pink-400" />, label: 'Grammar', bg: 'bg-pink-500/10 hover:bg-pink-500/20 border-pink-500/20', action: () => navigate('/grammar') },
+        { id: 'grammar', icon: <Pilcrow size={24} className="text-pink-400" />, label: 'Cheat Codes', bg: 'bg-pink-500/10 hover:bg-pink-500/20 border-pink-500/20', action: () => navigate('/grammar') },
         { id: 'library', icon: <LayoutGrid size={24} className="text-cyan-400" />, label: 'Library', bg: 'bg-cyan-500/10 hover:bg-cyan-500/20 border-cyan-500/20', action: () => navigate('/library') }
     ];
 

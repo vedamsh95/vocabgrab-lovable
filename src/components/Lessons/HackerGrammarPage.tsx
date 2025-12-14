@@ -39,7 +39,7 @@ const HackerGrammarPage: React.FC = () => {
                 <div className="p-6 border-b border-white/5 bg-gradient-to-br from-emerald-900/10 to-transparent">
                     <h2 className="text-lg font-bold text-white flex items-center gap-2">
                         <span className="text-emerald-400">⚡</span>
-                        Hacker Syllabus
+                        Cheat Code Syllabus
                     </h2>
                     <p className="text-xs text-slate-500 mt-1">
                         {lessons.length} Modules &bull; {Math.round(((activeIndex + 1) / lessons.length) * 100)}% Progress

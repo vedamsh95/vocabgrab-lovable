@@ -312,7 +312,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         </div>
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Grammar Tips Included
+                            Cheat Codes Included
                         </div>
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -501,7 +501,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 mode === 'grammar' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
                             )}
                         >
-                            <Pilcrow size={16} /> Grammar
+                            <Pilcrow size={16} /> Cheat Codes
                         </button>
                         <button
                             onClick={() => setMode('lessons')}
@@ -510,7 +510,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 mode === 'lessons' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
                             )}
                         >
-                            <GraduationCap size={16} /> Lessons
+                            <GraduationCap size={16} /> Blueprints
                         </button>
                     </div>
 
@@ -713,7 +713,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 ) : (
                                     <>
                                         {generatedJson ? <RefreshCw size={20} /> : <Sparkles size={24} />}
-                                        {generatedJson ? 'Regenerate' : `Generate ${mode === 'vocab' ? 'Vocab' : mode === 'reading' ? 'Story' : 'Lesson'}`}
+                                        {generatedJson ? 'Regenerate' : `Generate ${mode === 'vocab' ? 'Vocab' : mode === 'reading' ? 'Story' : mode === 'grammar' ? 'Cheat Code' : 'Blueprint'}`}
                                     </>
                                 )}
                             </button>
@@ -756,7 +756,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     </div>
                                     <h4 className="text-xl font-bold text-white mb-2">Ready to Import</h4>
                                     <p className="text-slate-400 text-sm mb-6 max-w-xs mx-auto">
-                                        Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : 'grammar lesson'} is ready.
+                                        Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'grammar' ? 'cheat code sheet' : 'blueprint'} is ready.
                                         Click "Import Set" to add it to your library.
                                     </p>
                                 </div>

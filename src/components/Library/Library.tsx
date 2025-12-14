@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Book, Trash2, Play, Plus, Download, Upload, HelpCircle, CheckSquare, Square, BookOpen, List, GraduationCap } from 'lucide-react';
+import { Book, Trash2, Play, Plus, Download, Upload, HelpCircle, CheckSquare, Square, BookOpen, List, GraduationCap, Brain } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -325,9 +325,14 @@ const Library: React.FC = () => {
                                         <BookOpen size={8} /> Read
                                     </span>
                                 )}
+                                {set.grammarLessons && set.grammarLessons.length > 0 && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center gap-1">
+                                        <Brain size={8} /> Cheat Codes
+                                    </span>
+                                )}
                                 {set.lessons && set.lessons.length > 0 && (
                                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                                        <GraduationCap size={8} /> Lessons
+                                        <GraduationCap size={8} /> Blueprints
                                     </span>
                                 )}
                             </div>

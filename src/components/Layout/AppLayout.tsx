@@ -55,8 +55,8 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     <DockItem to="/flashcards" icon={<Layers className="w-6 h-6" />} label="Flashcards" isActive={location.pathname === '/flashcards'} />
                     <DockItem to="/practice" icon={<PenTool className="w-6 h-6" />} label="Practice" isActive={location.pathname === '/practice'} />
                     <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
-                    <DockItem to="/grammar" icon={<Pilcrow className="w-6 h-6" />} label="Grammar" isActive={location.pathname === '/grammar'} />
-                    <DockItem to="/lessons" icon={<GraduationCap className="w-6 h-6" />} label="Lessons" isActive={location.pathname === '/lessons'} />
+                    <DockItem to="/grammar" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname === '/grammar'} />
+                    <DockItem to="/lessons" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/lessons'} />
                     <div className="w-px h-8 bg-white/10 mx-2" />
                     <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
                     <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
