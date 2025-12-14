@@ -269,6 +269,9 @@ export interface HackerGrammarToolbox {
     description: string;
     tool_1: HackerGrammarTool;
     tool_2: HackerGrammarTool;
+    tool_3?: HackerGrammarTool;
+    tool_4?: HackerGrammarTool;
+    tool_5?: HackerGrammarTool;
 }
 
 export interface HackerGrammarMorphologyExample {

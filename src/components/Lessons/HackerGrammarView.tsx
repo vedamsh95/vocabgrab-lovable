@@ -116,7 +116,13 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                     <p className="text-slate-400">{lesson.pedagogy.the_toolbox.description}</p>
 
                                     <div className="grid md:grid-cols-2 gap-6">
-                                        {[lesson.pedagogy.the_toolbox.tool_1, lesson.pedagogy.the_toolbox.tool_2].map((tool: any, i: number) => (
+                                        {[
+                                            lesson.pedagogy.the_toolbox.tool_1,
+                                            lesson.pedagogy.the_toolbox.tool_2,
+                                            lesson.pedagogy.the_toolbox.tool_3,
+                                            lesson.pedagogy.the_toolbox.tool_4,
+                                            lesson.pedagogy.the_toolbox.tool_5
+                                        ].map((tool: any, i: number) => (
                                             tool && (
                                                 <div key={i} className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-2xl p-6 flex flex-col relative overflow-hidden">
                                                     <div className="absolute top-0 right-0 p-4 opacity-10">
