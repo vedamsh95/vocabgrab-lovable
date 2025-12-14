@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 import { getActiveSet } from '../../lib/storage';
 import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Layers, Star } from 'lucide-react';
