@@ -206,8 +206,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             const jsonString = jsonMatch ? jsonMatch[1] : text;
 
             const parsed = JSON.parse(jsonString);
-            if (!parsed.title && !parsed.courseTitle) {
-                throw new Error("Generated JSON is missing required fields (title or courseTitle)");
+            if (!parsed.title && !parsed.courseTitle && !parsed.lesson_module?.title && !parsed.generation_schema?.lesson_module?.title) {
+                throw new Error("Generated JSON is missing required fields (title, courseTitle, or lesson_module.title)");
             }
 
             // Inject difficulty if missing
@@ -255,6 +255,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             } else {
                 newSet = {
                     ...parsed,
+                    title: parsed.title || parsed.courseTitle || parsed.lesson_module?.title || parsed.generation_schema?.lesson_module?.title || topic,
                     id: uuidv4(),
                     createdAt: new Date().toISOString(),
                     vocabulary: parsed.vocabulary || [],
