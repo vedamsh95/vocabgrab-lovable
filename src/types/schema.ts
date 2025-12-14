@@ -129,8 +129,6 @@ export interface GrammarLesson {
     };
 }
 
-export type HackerGrammarLesson = GrammarLesson;
-
 export interface StudySet {
     id: string;
     title: string;
@@ -230,4 +228,92 @@ export interface LessonModule {
 export interface AppState {
     studySets: StudySet[];
     activeSetId: string | null;
+}
+
+// ==========================================
+// NEW HACKER GRAMMAR MODULE SCHEMA
+// ==========================================
+
+export interface HackerGrammarScenario {
+    actor: string;
+    line: string;
+    reaction: string;
+    analysis: string;
+}
+
+export interface HackerGrammarHook {
+    description: string;
+    scenarios: HackerGrammarScenario[];
+}
+
+export interface HackerGrammarInductiveExample {
+    context: string;
+    sentence: string;
+    translation: string;
+    logic_tag: string;
+}
+
+export interface HackerGrammarInductive {
+    description: string;
+    examples: HackerGrammarInductiveExample[];
+}
+
+export interface HackerGrammarTool {
+    name: string;
+    structure_formula: string;
+    usage_scenario: string;
+    example: string;
+}
+
+export interface HackerGrammarToolbox {
+    description: string;
+    tool_1: HackerGrammarTool;
+    tool_2: HackerGrammarTool;
+}
+
+export interface HackerGrammarMorphologyExample {
+    word: string;
+    translation: string;
+    morphology_breakdown: string; // Or breakdown array if implied, but prompt says "break them down"
+    insight: string;
+}
+
+export interface HackerGrammarMorphology {
+    description: string;
+    examples: HackerGrammarMorphologyExample[];
+}
+
+export interface HackerGrammarContrastive {
+    description: string;
+    pitfall_explanation: string;
+    correction_strategy: string;
+}
+
+export interface HackerGrammarPracticeItem {
+    prompt: string;
+    correct_answer: string;
+    reasoning: string;
+}
+
+export interface HackerGrammarPractice {
+    type: string;
+    instruction: string;
+    items: HackerGrammarPracticeItem[];
+}
+
+export interface HackerGrammarPedagogy {
+    hook: HackerGrammarHook;
+    inductive_discovery: HackerGrammarInductive;
+    the_toolbox: HackerGrammarToolbox;
+    morphology_focus: HackerGrammarMorphology;
+    contrastive_analysis: HackerGrammarContrastive;
+    interactive_practice: HackerGrammarPractice;
+}
+
+export interface HackerGrammarLesson {
+    topic_id: string;
+    title: string;
+    target_language: string;
+    difficulty: string;
+    pedagogy: HackerGrammarPedagogy;
 }

@@ -92,8 +92,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             setModels(availableModels);
 
-            const preferred = availableModels.find((m: any) => m.name.includes('flash')) ||
-                availableModels.find((m: any) => m.name.includes('pro')) ||
+            const preferred = availableModels.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
+                availableModels.find((m: any) => m.name.includes('flash')) ||
                 availableModels[0];
 
             if (preferred) setSelectedModel(preferred.name);
@@ -261,7 +261,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     flashcards: parsed.flashcards || [],
                     exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
                     readingSections: parsed.readingSections || [],
-                    grammarLessons: parsed.grammarLessons || [],
+                    grammarLessons: parsed.grammarLessons ||
+                        (parsed.lesson_module ? [parsed.lesson_module] : []) ||
+                        (parsed.generation_schema?.lesson_module ? [parsed.generation_schema.lesson_module] : []) ||
+                        [],
                     difficulty: parsed.difficulty || difficulty
                 };
             }
@@ -312,7 +315,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         </div>
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Cheat Codes Included
+                            Grammar Tips Included
                         </div>
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
