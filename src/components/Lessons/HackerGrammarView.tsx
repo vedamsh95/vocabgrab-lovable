@@ -79,7 +79,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
 
                                     <div className="grid gap-6">
                                         <p className="text-slate-400">{lesson.pedagogy.inductive_discovery.description}</p>
-                                        {lesson.pedagogy.inductive_discovery.examples.map((ex, i) => (
+                                        {lesson.pedagogy.inductive_discovery.examples.map((ex: any, i: number) => (
                                             <div key={i} className="bg-black/40 border border-white/10 rounded-xl p-6 hover:border-emerald-500/50 transition-colors group">
                                                 <div className="flex justify-between items-start mb-4">
                                                     <span className="text-xs text-slate-500 font-mono uppercase">Example {i + 1}</span>
@@ -109,7 +109,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                             <div className="bg-red-500/10 p-4 rounded-lg border border-red-500/20">
                                                 <span className="text-red-400 text-xs font-bold uppercase block mb-1">Exceptions</span>
                                                 <ul className="list-disc pl-4 text-xs text-slate-300">
-                                                    {lesson.pedagogy.deductive_explanation.morphology.exceptions.map((ex, i) => <li key={i}>{ex}</li>)}
+                                                    {lesson.pedagogy.deductive_explanation.morphology.exceptions.map((ex: string, i: number) => <li key={i}>{ex}</li>)}
                                                 </ul>
                                             </div>
                                         )}
@@ -133,7 +133,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                     <p className="text-slate-400">{lesson.pedagogy.morphology_focus.description}</p>
 
                                     <div className="space-y-12">
-                                        {lesson.pedagogy.morphology_focus.examples.map((item, i) => (
+                                        {lesson.pedagogy.morphology_focus.examples.map((item: any, i: number) => (
                                             <div key={i} className="relative">
                                                 <div className="flex flex-col md:flex-row md:items-center gap-8">
                                                     <div className="text-4xl font-light text-white font-serif">{item.word}</div>
@@ -142,7 +142,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                                 </div>
 
                                                 <div className="mt-6 flex flex-wrap gap-2">
-                                                    {item.morphology.map((morph, mIdx) => (
+                                                    {item.morphology.map((morph: any, mIdx: number) => (
                                                         <div key={mIdx} className="bg-black/40 px-3 py-2 rounded-lg border border-white/10 font-mono text-sm flex flex-col items-center min-w-[60px]">
                                                             <span className="text-emerald-300">{morph.segment}</span>
                                                             <span className="text-[10px] text-slate-500 uppercase">{morph.label}</span>
@@ -167,7 +167,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                         </p>
 
                                         <div className="grid gap-6">
-                                            {lesson.pedagogy.contrastive_analysis.common_pitfalls.map((pitfall, idx) => (
+                                            {lesson.pedagogy.contrastive_analysis.common_pitfalls.map((pitfall: any, idx: number) => (
                                                 <div key={idx} className="bg-black/20 rounded-xl overflow-hidden border border-white/5">
                                                     <div className="grid md:grid-cols-2">
                                                         <div className="p-6 bg-red-500/5 border-r border-white/5">
@@ -200,7 +200,7 @@ const HackerGrammarView: React.FC<HackerGrammarViewProps> = ({ lesson, onClose }
                                     </div>
 
                                     <div className="space-y-4">
-                                        {lesson.practice.scaffolded_exercises.map((item, i) => (
+                                        {lesson.practice.scaffolded_exercises.map((item: any, i: number) => (
                                             <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-6 transition-all hover:bg-white/10">
                                                 <div className="text-lg text-white mb-4">{item.question || item.word || "Translate/Solve"}</div>
 

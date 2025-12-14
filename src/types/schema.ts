@@ -129,6 +129,8 @@ export interface GrammarLesson {
     };
 }
 
+export type HackerGrammarLesson = GrammarLesson;
+
 export interface StudySet {
     id: string;
     title: string;
