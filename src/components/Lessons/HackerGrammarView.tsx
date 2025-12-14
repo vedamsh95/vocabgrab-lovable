@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { HackerGrammarLesson } from '../../types/schema';
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Unlock, Database } from 'lucide-react';
+import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 
