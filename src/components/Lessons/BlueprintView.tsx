@@ -9,9 +9,7 @@ import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
 
 const BlueprintView: React.FC = () => {
-    const navigate = useNavigate();
     const activeSet = getActiveSet();
-    const [lesson, setLesson] = useState<BlueprintLesson | null>(null);
     const [activeLessonIndex, setActiveLessonIndex] = useState(0); // Keep this for sidebar selection logic
 
     useEffect(() => {

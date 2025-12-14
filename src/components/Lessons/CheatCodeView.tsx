@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
-    const [activeSection, setActiveSection] = useState<'overview' | 'toolbox' | 'morphology' | 'contrastive' | 'practice'>('overview');
+    const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'morph' | 'contrast' | 'practice'>('hook');
 
     // Animation variants
     const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };

@@ -12,8 +12,8 @@ import HelpButton from '../Common/HelpButton';
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING,
-  SYSTEM_PROMPT_GRAMMAR,
-  SYSTEM_PROMPT_LESSONS
+  SYSTEM_PROMPT_CHEAT_CODES,
+  SYSTEM_PROMPT_BLUEPRINTS
 } from '../../lib/prompts';
 
 const JsonImporter: React.FC = () => {
@@ -22,7 +22,7 @@ const JsonImporter: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showSyntax, setShowSyntax] = useState(false);
-  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'grammar' | 'lessons'>('vocab');
+  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('vocab');
   const [mode, setMode] = useState<'json' | 'ai'>('json');
 
   useEffect(() => {
@@ -84,7 +84,7 @@ const JsonImporter: React.FC = () => {
   const copyPrompt = () => {
     const prompt = activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
       activeTab === 'reading' ? SYSTEM_PROMPT_READING :
-        activeTab === 'lessons' ? SYSTEM_PROMPT_LESSONS : SYSTEM_PROMPT_GRAMMAR;
+        activeTab === 'cheat_codes' ? SYSTEM_PROMPT_CHEAT_CODES : SYSTEM_PROMPT_BLUEPRINTS;
     navigator.clipboard.writeText(prompt);
   };
 
@@ -228,22 +228,22 @@ const JsonImporter: React.FC = () => {
                     <BookOpen size={16} /> Reading & Stories
                   </button>
                   <button
-                    onClick={() => setActiveTab('grammar')}
+                    onClick={() => setActiveTab('cheat_codes')}
                     className={clsx(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'grammar' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                      activeTab === 'cheat_codes' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
                     )}
                   >
-                    <Pilcrow size={16} /> Grammar Lesson
+                    <Pilcrow size={16} /> Cheat Codes
                   </button>
                   <button
-                    onClick={() => setActiveTab('lessons')}
+                    onClick={() => setActiveTab('blueprints')}
                     className={clsx(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'lessons' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                      activeTab === 'blueprints' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
                     )}
                   >
-                    <GraduationCap size={16} /> Course/Lessons
+                    <GraduationCap size={16} /> Blueprints
                   </button>
                 </div>
 
