@@ -12,9 +12,12 @@ const HackerGrammarPage: React.FC = () => {
 
     useEffect(() => {
         const set = getActiveSet();
+        console.log("HackerGrammarPage Debug:", { set, grammarLessons: set?.grammarLessons });
         if (set && set.grammarLessons && set.grammarLessons.length > 0) {
+            console.log("Lessons found:", set.grammarLessons.length);
             setLessons(set.grammarLessons as unknown as HackerGrammarLesson[]);
         } else {
+            console.warn("No grammar lessons found in active set. Redirecting to Library.");
             navigate('/library');
         }
     }, [navigate]);
@@ -48,8 +51,8 @@ const HackerGrammarPage: React.FC = () => {
                             key={idx}
                             onClick={() => setActiveIndex(idx)}
                             className={`w-full text-left p-4 rounded-xl transition-all border group relative overflow-hidden ${idx === activeIndex
-                                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                    : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-200'
+                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                                : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-200'
                                 }`}
                         >
                             <div className="flex items-start gap-3 relative z-10">
