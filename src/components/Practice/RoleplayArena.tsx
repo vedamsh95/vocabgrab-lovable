@@ -4,7 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap, Star } from 'lucide-react';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap, Star, Edit2, X } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -57,6 +57,59 @@ const RoleplayArena: React.FC = () => {
             setScenarioId('custom');
         }
     }, [location.state]);
+
+
+    // Custom Scenario Editing
+    const [showCustomModal, setShowCustomModal] = useState(false);
+    const [customForm, setCustomForm] = useState({ name: '', context: '' });
+
+    const openCustomModal = (e?: React.MouseEvent) => {
+        e?.stopPropagation(); // Prevent selecting scenario if clicking edit
+
+        // Pre-fill if existing
+        const currentCustom = scenariosList.find(s => s.id === 'custom');
+        if (currentCustom && !currentCustom.isPlaceholder) {
+            setCustomForm({ name: currentCustom.name, context: currentCustom.description });
+        } else {
+            setCustomForm({ name: '', context: '' });
+        }
+        setShowCustomModal(true);
+    };
+
+    const handleSaveCustomScenario = () => {
+        if (!customForm.name || !customForm.context) return;
+
+        setScenariosList(prev => prev.map(s =>
+            s.id === 'custom'
+                ? {
+                    ...s,
+                    name: customForm.name,
+                    description: customForm.context,
+                    isPlaceholder: false
+                }
+                : s
+        ));
+
+        setScenarioId('custom');
+        setShowCustomModal(false);
+        clearChat();
+    };
+
+    const handleResetCustomScenario = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setScenariosList(prev => prev.map(s =>
+            s.id === 'custom'
+                ? {
+                    ...s,
+                    name: 'Custom Mission',
+                    description: 'Select a Blueprint or create your own.',
+                    isPlaceholder: true
+                }
+                : s
+        ));
+        setCustomForm({ name: '', context: '' });
+        setShowCustomModal(false);
+    };
 
 
     // Model Selection
@@ -271,12 +324,12 @@ const RoleplayArena: React.FC = () => {
                         <Settings size={14} /> Scenario
                     </h3>
                     <div className="grid grid-cols-1 gap-2">
-                        {SCENARIOS.map(s => (
+                        {scenariosList.map(s => (
                             <button
                                 key={s.id}
                                 onClick={() => setScenarioId(s.id)}
                                 className={clsx(
-                                    "p-3 rounded-xl flex items-center gap-3 transition-all text-left",
+                                    "group relative p-3 rounded-xl flex items-center gap-3 transition-all text-left",
                                     scenarioId === s.id
                                         ? "bg-emerald-500/20 border border-emerald-500/50 text-white"
                                         : "bg-white/5 border border-transparent hover:bg-white/10 text-slate-400"
@@ -285,8 +338,33 @@ const RoleplayArena: React.FC = () => {
                                 <div className={clsx("p-2 rounded-lg", scenarioId === s.id ? "bg-emerald-500/20 text-emerald-400" : "bg-black/20 text-slate-500")}>
                                     <s.icon size={18} />
                                 </div>
-                                <div>
-                                    <div className="font-medium text-sm">{s.name}</div>
+                                <div className="flex-1 min-w-0">
+                                    <div className="font-medium text-sm flex items-center justify-between">
+                                        {s.name}
+                                        {/* Edit Controls for Custom */}
+                                        {s.id === 'custom' && (
+                                            <div className="flex gap-1">
+                                                <div
+                                                    role="button"
+                                                    onClick={openCustomModal}
+                                                    className="p-1 rounded hover:bg-white/20 text-slate-400 hover:text-white transition-colors"
+                                                    title="Edit Scenario"
+                                                >
+                                                    <Edit2 size={12} />
+                                                </div>
+                                                {!(s as any).isPlaceholder && (
+                                                    <div
+                                                        role="button"
+                                                        onClick={handleResetCustomScenario}
+                                                        className="p-1 rounded hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
+                                                        title="Reset"
+                                                    >
+                                                        <X size={12} />
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
                                     <div className="text-[10px] opacity-60 line-clamp-1">{s.description}</div>
                                 </div>
                             </button>
@@ -675,6 +753,74 @@ const RoleplayArena: React.FC = () => {
                     )}
                 </div>
             </div>
+            {/* Custom Scenario Modal */}
+            <AnimatePresence>
+                {showCustomModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm">
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-full max-w-lg bg-[#0f111a] border border-white/10 rounded-3xl p-6 shadow-2xl relative"
+                        >
+                            <button
+                                onClick={() => setShowCustomModal(false)}
+                                className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+                            >
+                                <X size={20} />
+                            </button>
+
+                            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                                <Edit2 className="text-emerald-400" />
+                                {scenariosList.find(s => s.id === 'custom' && !s.isPlaceholder) ? 'Edit Scenario' : 'Create Custom Scenario'}
+                            </h2>
+
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                        Scenario Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={customForm.name}
+                                        onChange={(e) => setCustomForm(prev => ({ ...prev, name: e.target.value }))}
+                                        placeholder="e.g. Buying a Train Ticket"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                        Context / Prompt
+                                    </label>
+                                    <textarea
+                                        value={customForm.context}
+                                        onChange={(e) => setCustomForm(prev => ({ ...prev, context: e.target.value }))}
+                                        placeholder="Describe the situation, your goal, and who the AI should play..."
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white h-32 resize-none focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                    />
+                                </div>
+
+                                <div className="flex gap-3 pt-4">
+                                    <button
+                                        onClick={() => setShowCustomModal(false)}
+                                        className="flex-1 px-4 py-3 rounded-xl font-bold text-slate-400 hover:bg-white/5 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleSaveCustomScenario}
+                                        className="flex-1 px-4 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                                    >
+                                        Save & Start
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
