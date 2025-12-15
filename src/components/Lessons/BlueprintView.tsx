@@ -41,7 +41,7 @@ const BlueprintView: React.FC = () => {
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-2">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 pl-2">Curriculum</h3>
-                    {lessons && lessons.map((lesson: BlueprintLesson, idx: number) => (
+                    {(lessons || []).map((lesson: BlueprintLesson, idx: number) => (
                         <button
                             key={idx}
                             onClick={() => setActiveLessonIndex(idx)}
@@ -114,7 +114,7 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number }> = ({ le
                         <CheckCircle size={14} className="text-emerald-500" /> Objectives
                     </h4>
                     <div className="grid md:grid-cols-2 gap-3">
-                        {lesson.objectives.map((obj: string, i: number) => (
+                        {(lesson.objectives || []).map((obj: string, i: number) => (
                             <div key={i} className="flex items-start gap-2 text-slate-400 text-sm">
                                 <span className="mt-1.5 w-1 h-1 rounded-full bg-emerald-500 shrink-0" />
                                 {obj}
@@ -242,27 +242,31 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
                 <MessageCircle className="text-blue-400" /> The Dialogue
             </h4>
             <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
-                {(lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line: any, idx: number) => (
-                    <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
-                        <div className="w-20 shrink-0 flex flex-col items-center pt-1">
-                            <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
-                                {line.speaker.substring(0, 2).toUpperCase()}
+                {(lesson.immersion?.dialogueScript || lesson.dialogue || []).length > 0 ? (
+                    (lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line: any, idx: number) => (
+                        <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
+                            <div className="w-20 shrink-0 flex flex-col items-center pt-1">
+                                <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
+                                    {(line.speaker || '??').substring(0, 2).toUpperCase()}
+                                </div>
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
                             </div>
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
-                        </div>
-                        <div className="flex-1 space-y-2">
-                            <div className="flex justify-between items-start">
-                                <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed">{line.nativeText}</p>
-                                {line.toneNote && (
-                                    <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
-                                        {line.toneNote}
-                                    </span>
-                                )}
+                            <div className="flex-1 space-y-2">
+                                <div className="flex justify-between items-start">
+                                    <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed">{line.nativeText}</p>
+                                    {line.toneNote && (
+                                        <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
+                                            {line.toneNote}
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                             </div>
-                            <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                         </div>
-                    </div>
-                ))}
+                    ))
+                ) : (
+                    <div className="p-8 text-center text-slate-500">No dialogue available.</div>
+                )}
             </div>
         </div>
     </div>
@@ -284,7 +288,7 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson }> = ({ lesson })
                 </div>
 
                 <div className="space-y-4">
-                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary).map((vocab: any, i: number) => (
+                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary || []).map((vocab: any, i: number) => (
                         <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
                             <div className="flex justify-between items-start mb-4 relative z-10">
                                 <div>
@@ -377,7 +381,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => 
                 <Layers className="text-emerald-400" /> Grammar Lab
             </h3>
             <div className="grid md:grid-cols-1 gap-6">
-                {lesson.grammarPoints.map((gp: any, i: number) => (
+                {(lesson.grammarPoints || []).map((gp: any, i: number) => (
                     <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
                         <div className="flex flex-col md:flex-row gap-8">
                             <div className="flex-1">
@@ -427,7 +431,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => 
                 <HelpCircle className="text-emerald-400" /> Quick Check
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
-                {lesson.quiz.map((q: LessonQuiz, i: number) => (
+                {(lesson.quiz || []).map((q: LessonQuiz, i: number) => (
                     <QuizCard key={i} question={q} />
                 ))}
             </div>

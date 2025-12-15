@@ -612,7 +612,7 @@ const RoleplayArena: React.FC = () => {
                                         <MessageCircle size={14} /> Better Phrasing
                                     </h3>
                                     <div className="space-y-2">
-                                        {latestFeedback.better_ways_to_say.map((phrase, i) => (
+                                        {(latestFeedback.better_ways_to_say || []).map((phrase, i) => (
                                             <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
                                                 {phrase}
                                             </div>

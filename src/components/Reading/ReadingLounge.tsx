@@ -255,7 +255,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 </AnimatePresence>
 
                 <div className={clsx("max-w-3xl mx-auto", isChat ? "space-y-6 px-2" : "px-8 py-4 leading-loose text-lg")}>
-                    {content.content.map((item) => (
+                    {(content.content || []).map((item) => (
                         <div
                             key={item.id}
                             ref={activeSegmentId === item.id ? activeRef : null}
@@ -304,7 +304,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             ) : (
                                 xRayMode && item.grammarAnalysis ? (
                                     <div className={clsx("text-lg leading-relaxed", isChat ? "" : "inline")}>
-                                        {item.grammarAnalysis.map((seg, idx) => (
+                                        {(item.grammarAnalysis || []).map((seg, idx) => (
                                             <span
                                                 key={idx}
                                                 className={clsx(
