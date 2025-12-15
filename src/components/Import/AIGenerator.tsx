@@ -239,7 +239,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     difficulty: parsed.proficiencyLevel || difficulty,
                     createdAt: new Date().toISOString(),
                     // Blueprints specific (formerly lessons)
-                    lessons: parsed.lessons || [],
+                    blueprints: parsed.blueprints || parsed.lessons || [],
                     courseInfo: {
                         overview: parsed.overview || '',
                         proficiencyLevel: parsed.proficiencyLevel || difficulty,

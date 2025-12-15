@@ -12,7 +12,7 @@ import EmptyState from '../Common/EmptyState';
 
 interface LessonGroup {
     sourceTitle: string;
-    lessons: BlueprintLesson[];
+    blueprints: BlueprintLesson[];
 }
 
 const BlueprintView: React.FC = () => {
@@ -33,18 +33,22 @@ const BlueprintView: React.FC = () => {
         if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
             activeSet.childSetIds.forEach(childId => {
                 const child = allSets.find(s => s.id === childId);
-                if (child && child.lessons && child.lessons.length > 0) {
+                // @ts-ignore
+                if (child && child.blueprints && child.blueprints.length > 0) {
                     loadedGroups.push({
                         sourceTitle: child.title,
-                        lessons: child.lessons
+                        // @ts-ignore
+                        blueprints: child.blueprints
                     });
                 }
             });
         } else {
-            if (activeSet.lessons && activeSet.lessons.length > 0) {
+            // @ts-ignore
+            if (activeSet.blueprints && activeSet.blueprints.length > 0) {
                 loadedGroups.push({
                     sourceTitle: activeSet.title,
-                    lessons: activeSet.lessons
+                    // @ts-ignore
+                    blueprints: activeSet.blueprints
                 });
             }
         }
@@ -105,12 +109,12 @@ const BlueprintView: React.FC = () => {
                                 <p className="text-sm text-slate-500 font-mono">Campaign Season {groupIdx + 1}</p>
                             </div>
                             <div className="px-3 py-1 bg-white/5 rounded-full text-xs font-bold text-slate-400 border border-white/5">
-                                {group.lessons.length} Missions
+                                {group.blueprints.length} Missions
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {group.lessons.map((lesson, idx) => (
+                            {group.blueprints.map((lesson, idx) => (
                                 <button
                                     key={idx}
                                     onClick={() => {

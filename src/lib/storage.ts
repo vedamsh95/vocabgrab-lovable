@@ -7,7 +7,28 @@ const ACTIVE_SET_KEY = 'lang_app_active_set_id';
 export const getAllSets = (): StudySet[] => {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        return stored ? JSON.parse(stored) : [];
+        const sets: StudySet[] = stored ? JSON.parse(stored) : [];
+
+        // MIGRATION: Auto-move 'lessons' to 'blueprints'
+        let hasChanges = false;
+        const migratedSets = sets.map(s => {
+            // @ts-ignore - Handle legacy property
+            if (s.lessons && !s.blueprints && s.lessons.length > 0) {
+                // @ts-ignore
+                s.blueprints = s.lessons;
+                // @ts-ignore
+                delete s.lessons;
+                hasChanges = true;
+            }
+            return s;
+        });
+
+        if (hasChanges) {
+            console.log("Migrated legacy 'lessons' to 'blueprints'");
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migratedSets));
+        }
+
+        return migratedSets;
     } catch (e) {
         console.error("Failed to load study sets", e);
         return [];
@@ -32,7 +53,7 @@ export const getActiveSet = (): StudySet | null => {
             const mergedMultipleChoice = childSets.flatMap(s => s.exercises?.multipleChoice || []);
             const mergedReading = childSets.flatMap(s => s.readingSections || []);
             const mergedGrammar = childSets.flatMap(s => s.grammarLessons || []);
-            const mergedLessons = childSets.flatMap(s => s.lessons || []);
+            const mergedBlueprints = childSets.flatMap(s => s.blueprints || []); // Updated property
 
             // Return a transient combined set
             return {
@@ -45,7 +66,7 @@ export const getActiveSet = (): StudySet | null => {
                 },
                 readingSections: mergedReading,
                 grammarLessons: mergedGrammar,
-                lessons: mergedLessons
+                blueprints: mergedBlueprints
             };
         }
 

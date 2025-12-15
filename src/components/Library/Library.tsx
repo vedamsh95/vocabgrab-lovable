@@ -223,7 +223,7 @@ const Library: React.FC = () => {
                                         exercises: { fillInBlanks: [], multipleChoice: [] },
                                         childSetIds: Array.from(selectedSets),
                                         createdAt: new Date().toISOString(),
-                                        lessons: [],
+                                        blueprints: [],
                                         grammarLessons: []
                                     };
 
@@ -360,7 +360,7 @@ const Library: React.FC = () => {
                                             <Brain size={8} /> Cheat Codes
                                         </span>
                                     )}
-                                    {set.lessons && set.lessons.length > 0 && (
+                                    {set.blueprints && set.blueprints.length > 0 && (
                                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
                                             <GraduationCap size={8} /> Blueprints
                                         </span>
@@ -372,7 +372,7 @@ const Library: React.FC = () => {
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleActivate(set.id);
-                                            if (set.lessons && set.lessons.length > 0) {
+                                            if (set.blueprints && set.blueprints.length > 0) {
                                                 navigate('/blueprints');
                                             } else if (set.grammarLessons && set.grammarLessons.length > 0) {
                                                 navigate('/cheat-codes');

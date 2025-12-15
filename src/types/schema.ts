@@ -147,7 +147,7 @@ export interface StudySet {
     // Nested Sets
     childSetIds?: string[];
     // New Module: Blueprints (formerly Lessons)
-    lessons?: BlueprintLesson[];
+    blueprints?: BlueprintLesson[];
     courseInfo?: {
         overview: string;
         proficiencyLevel: string;

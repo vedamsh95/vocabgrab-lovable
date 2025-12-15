@@ -62,7 +62,7 @@ const JsonImporter: React.FC = () => {
           targetLanguage: parsed.targetLanguage // Inherit from set
         })),
         grammarLessons: parsed.grammarLessons || [],
-        lessons: parsed.lessons || [],
+        blueprints: parsed.blueprints || parsed.lessons || [],
         courseInfo: parsed.courseInfo || (parsed.overview ? {
           overview: parsed.overview,
           proficiencyLevel: difficulty,
