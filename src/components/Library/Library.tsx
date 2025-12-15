@@ -17,6 +17,17 @@ const Library: React.FC = () => {
     const [renamingSetId, setRenamingSetId] = useState<string | null>(null);
     const [renamingTitle, setRenamingTitle] = useState('');
 
+    const navigate = useNavigate();
+    const [sets, setSets] = useState<StudySet[]>([]);
+    const [activeSetId, setActiveSetIdState] = useState<string | null>(null);
+    const [selectedSets, setSelectedSets] = useState<Set<string>>(new Set());
+    const [filterLang, setFilterLang] = useState<string>('all');
+    const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
+    const [showWhyExport, setShowWhyExport] = useState(false);
+
+    // File Input Ref
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const loadData = () => {
         setSets(getAllSets());
         const active = getActiveSet();
