@@ -829,13 +829,31 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             </div>
 
                             <div className="space-y-3">
-                                {[
-                                    { emoji: '🧟', text: "Zombie apocalypse survival in a Spanish supermarket" },
-                                    { emoji: '🚕', text: "Heated argument between a taxi driver and a tourist" },
-                                    { emoji: '🐈', text: "Negotiating a salary raise for a cat CEO" },
-                                    { emoji: '📜', text: "Love letter written in archaic Victorian English" },
-                                    { emoji: '⚛️', text: "Explain Quantum Physics using kitchen metaphors" }
-                                ].map((example, i) => (
+                                {(mode === 'vocab' ? [
+                                    { emoji: '🏥', text: "Medical terms for a zombie outbreak" },
+                                    { emoji: '🍕', text: "A1 Verbs for ordering pizza" },
+                                    { emoji: '💼', text: "Office slang for 'I'm tired'" },
+                                    { emoji: '⚽', text: "Football commentary adjectives" },
+                                    { emoji: '🪵', text: "Carpentry tools and actions" }
+                                ] : mode === 'reading' ? [
+                                    { emoji: '🕵️', text: "Noir detective monologue in Berlin" },
+                                    { emoji: '☕', text: "Gossip between two baristas" },
+                                    { emoji: '🚀', text: "Sci-fi ship log: Engine failure" },
+                                    { emoji: '🧛', text: "Vampire explaining history to a teen" },
+                                    { emoji: '🦉', text: "A fable about a wise owl and a smartphone" }
+                                ] : mode === 'cheat_codes' ? [
+                                    { emoji: '🧠', text: "Hacking the Subjunctive Mood" },
+                                    { emoji: '🤏', text: "The 'I would like' pattern (Politeness)" },
+                                    { emoji: '🔄', text: "Passive Voice: Who did what?" },
+                                    { emoji: '📍', text: "Prepositions: Motion vs. Location" },
+                                    { emoji: '⏳', text: "Future Tense without 'Will'" }
+                                ] : [ // Blueprints
+                                    { emoji: '🗼', text: "Full immersion: Surviving Tokyo" },
+                                    { emoji: '🤝', text: "Business German Bootcamp: The Meeting" },
+                                    { emoji: '💘', text: "Flirting 101: The First Date" },
+                                    { emoji: '🚓', text: "Explaining a traffic violation to police" },
+                                    { emoji: '🥐', text: "Mastering the French Bakery Queue" }
+                                ]).map((example, i) => (
                                     <button
                                         key={i}
                                         onClick={() => setTopic(example.text)}
