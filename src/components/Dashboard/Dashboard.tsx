@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles, Activity, Bot, BookOpen, Clock, Play, Plus, ArrowRight, Zap } from 'lucide-react';
+import { Upload, Sparkles, Activity, BookOpen, Clock, Play, Plus, ArrowRight, Zap, MessagesSquare } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -220,11 +220,11 @@ const Dashboard: React.FC = () => {
                     <SmartFocusTile activeSet={activeSet} allSets={sets} />
 
                     {/* Features Tiles */}
-                    <div className="grid gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Roleplay */}
                         <div onClick={() => navigate('/roleplay')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-purple-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
                             <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
-                                <Bot size={28} />
+                                <MessagesSquare size={28} />
                             </div>
                             <div className="flex-1">
                                 <h3 className="text-lg font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">AI Roleplay Arena</h3>

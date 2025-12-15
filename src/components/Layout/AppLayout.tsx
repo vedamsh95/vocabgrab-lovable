@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, Table } from 'lucide-react';
+import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, Table, Activity, MessagesSquare } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -49,7 +49,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
             {/* Floating Dock */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
-                <div className="glass-panel px-6 py-3 rounded-3xl flex items-center gap-4 shadow-2xl shadow-black/50">
+                <div className="glass-panel px-6 py-3 rounded-3xl flex items-center gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw]">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
                     <DockItem to="/vocab" icon={<Table className="w-6 h-6" />} label="Vocab Table" isActive={location.pathname === '/vocab'} />
                     <DockItem to="/flashcards" icon={<Layers className="w-6 h-6" />} label="Flashcards" isActive={location.pathname === '/flashcards'} />
@@ -57,7 +57,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
                     <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname === '/cheat-codes'} />
                     <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/blueprints'} />
-                    <div className="w-px h-8 bg-white/10 mx-2" />
+                    <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname === '/roleplay'} />
+                    <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
+                    <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
                     <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
                     <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
                 </div>
