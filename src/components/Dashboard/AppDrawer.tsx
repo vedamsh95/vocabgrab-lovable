@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { LayoutGrid, X, BookOpen, Activity, Sparkles, Brain, Zap, FileText, Database } from 'lucide-react';
+import { LayoutGrid, X, BookOpen, Activity, Sparkles, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare } from 'lucide-react';
 
 const AppDrawer: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -9,11 +9,14 @@ const AppDrawer: React.FC = () => {
 
     const features = [
         { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid, path: '/dashboard', color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/20' },
+        { id: 'vocab', label: 'Vocab Table', icon: Table, path: '/vocab', color: 'text-indigo-400', bg: 'bg-indigo-500/10', border: 'border-indigo-500/20' },
+        { id: 'flashcards', label: 'Flash Cards', icon: Layers, path: '/flashcards', color: 'text-pink-400', bg: 'bg-pink-500/10', border: 'border-pink-500/20' },
         { id: 'library', label: 'Library', icon: BookOpen, path: '/library', color: 'text-cyan-400', bg: 'bg-cyan-500/10', border: 'border-cyan-500/20' },
+        { id: 'blueprints', label: 'Blueprints', icon: GraduationCap, path: '/blueprints', color: 'text-teal-400', bg: 'bg-teal-500/10', border: 'border-teal-500/20' },
         { id: 'practice', label: 'Practice Arena', icon: Zap, path: '/practice', color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20' },
-        { id: 'roleplay', label: 'Roleplay Arena', icon: Sparkles, path: '/roleplay', color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/20' },
+        { id: 'roleplay', label: 'Roleplay Arena', icon: MessagesSquare, path: '/roleplay', color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/20' },
         { id: 'prosody', label: 'Prosody Lab', icon: Activity, path: '/prosody', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-        { id: 'grammar', label: 'Cheat Codes', icon: Brain, path: '/cheat-codes', color: 'text-pink-400', bg: 'bg-pink-500/10', border: 'border-pink-500/20' },
+        { id: 'grammar', label: 'Cheat Codes', icon: Brain, path: '/cheat-codes', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20' },
         { id: 'reader', label: 'Reading Lounge', icon: FileText, path: '/reader', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
         { id: 'import', label: 'Import Studio', icon: Database, path: '/import?mode=ai', color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
     ];
