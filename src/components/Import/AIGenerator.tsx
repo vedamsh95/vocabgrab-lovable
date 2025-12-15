@@ -797,8 +797,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     <h4 className="text-xl font-bold text-white mb-2">Ready to Import</h4>
                                     <p className="text-slate-400 text-sm mb-6 max-w-xs mx-auto">
                                         Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'cheat_codes' ? 'cheat code sheet' : 'blueprint'} is ready.
-                                        Click "Import Set" to add it to your library.
                                     </p>
+                                    <button
+                                        onClick={handleImport}
+                                        className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2"
+                                    >
+                                        <Save size={20} />
+                                        Import to Library
+                                    </button>
                                 </div>
                             )}
 
@@ -811,14 +817,43 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             )}
                         </>
                     ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center text-slate-500 text-center p-8">
-                            <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
-                                <Sparkles size={40} className="opacity-20" />
+                        <div className="flex-1 flex flex-col p-2">
+                            <div className="mb-6">
+                                <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-2">
+                                    <Sparkles size={18} className="text-purple-400" />
+                                    Mastering the Prompt
+                                </h3>
+                                <p className="text-xs text-slate-400 leading-relaxed">
+                                    The quality of the output depends on your imagination. Be specific, weird, practical, or wild.
+                                </p>
                             </div>
-                            <h3 className="text-lg font-medium text-white mb-2">AI Generator</h3>
-                            <p className="max-w-xs mx-auto">
-                                Enter a topic and let Gemini create a custom study set for you in seconds.
-                            </p>
+
+                            <div className="space-y-3">
+                                {[
+                                    { emoji: '🧟', text: "Zombie apocalypse survival in a Spanish supermarket" },
+                                    { emoji: '🚕', text: "Heated argument between a taxi driver and a tourist" },
+                                    { emoji: '🐈', text: "Negotiating a salary raise for a cat CEO" },
+                                    { emoji: '📜', text: "Love letter written in archaic Victorian English" },
+                                    { emoji: '⚛️', text: "Explain Quantum Physics using kitchen metaphors" }
+                                ].map((example, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => setTopic(example.text)}
+                                        className="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-purple-500/30 transition-all group"
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <span className="text-lg grayscale group-hover:grayscale-0 transition-all">{example.emoji}</span>
+                                            <span className="text-sm text-slate-300 group-hover:text-white transition-colors">{example.text}</span>
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="mt-auto pt-6 text-center">
+                                <p className="text-[10px] text-slate-500">
+                                    Click an example above to auto-fill the topic.
+                                </p>
+                            </div>
                         </div>
                     )}
                 </div>
