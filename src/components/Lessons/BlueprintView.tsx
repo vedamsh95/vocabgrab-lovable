@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid } from 'lucide-react';
@@ -81,9 +82,9 @@ const BlueprintView: React.FC = () => {
             <header className="max-w-7xl mx-auto mb-16">
                 <div className="flex items-center gap-4 mb-6">
                     <Logo size="small" />
-                    <a href="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors text-slate-400 hover:text-white">
+                    <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors text-slate-400 hover:text-white">
                         <ArrowLeft size={20} />
-                    </a>
+                    </Link>
                 </div>
                 <div>
                     <h1 className="text-4xl md:text-5xl font-black text-white mb-2 tracking-tight">

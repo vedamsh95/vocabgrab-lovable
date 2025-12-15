@@ -48,7 +48,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
 
             {/* Floating Dock */}
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
                 <div className="glass-panel px-6 py-3 rounded-3xl flex items-center gap-4 shadow-2xl shadow-black/50">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
                     <DockItem to="/vocab" icon={<Book className="w-6 h-6" />} label="Vocab" isActive={location.pathname === '/vocab'} />
