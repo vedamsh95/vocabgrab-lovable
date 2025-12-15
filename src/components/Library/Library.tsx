@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Book, Trash2, Play, Plus, Download, Upload, HelpCircle, CheckSquare, Square, BookOpen, List, GraduationCap, Brain } from 'lucide-react';
+import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -39,9 +39,10 @@ const Library: React.FC = () => {
 
     const handleDelete = (e: React.MouseEvent, id: string) => {
         e.stopPropagation();
-        if (confirm('Are you sure you want to delete this study set?')) {
+        if (window.confirm('Are you sure you want to delete this study set? This cannot be undone.')) {
             deleteStudySet(id);
-            loadData();
+            // Refresh list
+            setSets(getAllSets());
             if (selectedSets.has(id)) {
                 const newSelected = new Set(selectedSets);
                 newSelected.delete(id);
@@ -275,98 +276,100 @@ const Library: React.FC = () => {
                 </div>
             ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {displayedSets.map((set) => (
-                        <motion.div
-                            key={set.id}
-                            layoutId={set.id}
-                            className={clsx(
-                                "glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full",
-                                activeSetId === set.id ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-transparent hover:border-white/10',
-                                selectedSets.has(set.id) ? 'ring-2 ring-emerald-500/30' : ''
-                            )}
-                            onClick={() => handleActivate(set.id)}
-                        >
-                            <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button
-                                    onClick={(e) => toggleSelection(e, set.id)}
-                                    className="text-slate-500 hover:text-emerald-400 transition-colors"
-                                >
-                                    {selectedSets.has(set.id) ? <CheckSquare size={16} className="text-emerald-400" /> : <Square size={16} />}
-                                </button>
-                            </div>
-
-                            <div className="flex justify-between items-start mb-3">
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
-                                    {set.targetLanguage.substring(0, 2).toUpperCase()}
+                    <AnimatePresence mode="popLayout">
+                        {displayedSets.map((set) => (
+                            <motion.div
+                                key={set.id}
+                                layoutId={set.id}
+                                className={clsx(
+                                    "glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full",
+                                    activeSetId === set.id ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-transparent hover:border-white/10',
+                                    selectedSets.has(set.id) ? 'ring-2 ring-emerald-500/30' : ''
+                                )}
+                                onClick={() => handleActivate(set.id)}
+                            >
+                                <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button
+                                        onClick={(e) => toggleSelection(e, set.id)}
+                                        className="text-slate-500 hover:text-emerald-400 transition-colors"
+                                    >
+                                        {selectedSets.has(set.id) ? <CheckSquare size={16} className="text-emerald-400" /> : <Square size={16} />}
+                                    </button>
                                 </div>
-                                {activeSetId === set.id && (
-                                    <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                                        Active
+
+                                <div className="flex justify-between items-start mb-3">
+                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
+                                        {set.targetLanguage.substring(0, 2).toUpperCase()}
                                     </div>
-                                )}
-                            </div>
+                                    {activeSetId === set.id && (
+                                        <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                                            Active
+                                        </div>
+                                    )}
+                                </div>
 
-                            <h3 className="text-sm font-bold text-white mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
+                                <h3 className="text-sm font-bold text-white mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
 
-                            {/* Metadata Tags */}
-                            <div className="flex flex-wrap gap-1 mb-3">
-                                {set.difficulty && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400 border border-white/5">
-                                        {set.difficulty}
-                                    </span>
-                                )}
-                                {set.vocabulary.length > 0 && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
-                                        <List size={8} /> Vocab
-                                    </span>
-                                )}
-                                {set.readingSections && set.readingSections.length > 0 && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center gap-1">
-                                        <BookOpen size={8} /> Read
-                                    </span>
-                                )}
-                                {set.grammarLessons && set.grammarLessons.length > 0 && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center gap-1">
-                                        <Brain size={8} /> Cheat Codes
-                                    </span>
-                                )}
-                                {set.lessons && set.lessons.length > 0 && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                                        <GraduationCap size={8} /> Blueprints
-                                    </span>
-                                )}
-                            </div>
+                                {/* Metadata Tags */}
+                                <div className="flex flex-wrap gap-1 mb-3">
+                                    {set.difficulty && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400 border border-white/5">
+                                            {set.difficulty}
+                                        </span>
+                                    )}
+                                    {set.vocabulary.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
+                                            <List size={8} /> Vocab
+                                        </span>
+                                    )}
+                                    {set.readingSections && set.readingSections.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center gap-1">
+                                            <BookOpen size={8} /> Read
+                                        </span>
+                                    )}
+                                    {set.grammarLessons && set.grammarLessons.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center gap-1">
+                                            <Brain size={8} /> Cheat Codes
+                                        </span>
+                                    )}
+                                    {set.lessons && set.lessons.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                            <GraduationCap size={8} /> Blueprints
+                                        </span>
+                                    )}
+                                </div>
 
-                            <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleActivate(set.id);
-                                        if (set.lessons && set.lessons.length > 0) {
-                                            navigate('/blueprints');
-                                        } else if (set.grammarLessons && set.grammarLessons.length > 0) {
-                                            navigate('/cheat-codes');
-                                        } else {
-                                            navigate('/dashboard');
-                                        }
-                                    }}
-                                    className="flex-1 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1"
-                                >
-                                    <Play size={10} /> Study
-                                </button>
-                                <button
-                                    onClick={(e) => handleDelete(e, set.id)}
-                                    className="p-1.5 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
-                                    title="Delete Set"
-                                >
-                                    <Trash2 size={12} />
-                                </button>
-                            </div>
-                        </motion.div>
-                    ))}
+                                <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleActivate(set.id);
+                                            if (set.lessons && set.lessons.length > 0) {
+                                                navigate('/blueprints');
+                                            } else if (set.grammarLessons && set.grammarLessons.length > 0) {
+                                                navigate('/cheat-codes');
+                                            } else {
+                                                navigate('/dashboard');
+                                            }
+                                        }}
+                                        className="flex-1 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1"
+                                    >
+                                        <Play size={10} /> Study
+                                    </button>
+                                    <button
+                                        onClick={(e) => handleDelete(e, set.id)}
+                                        className="p-1.5 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
+                                        title="Delete Set"
+                                    >
+                                        <Trash2 size={12} />
+                                    </button>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </AnimatePresence>
                 </div>
             )}
-        </div>
+        </div >
     );
 };
 

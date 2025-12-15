@@ -1,92 +1,129 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CheatCodeView from './CheatCodeView';
-import { getActiveSet } from '../../lib/storage';
+import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
+import { ArrowLeft, Play, Brain, Layers } from 'lucide-react';
+import Logo from '../Common/Logo';
+
+interface LessonGroup {
+    sourceTitle: string;
+    lessons: CheatCodeLesson[];
+}
 
 const CheatCodePage: React.FC = () => {
     const navigate = useNavigate();
-    const [lessons, setLessons] = useState<CheatCodeLesson[]>([]);
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [showSidebar, setShowSidebar] = useState(true);
+    const [groups, setGroups] = useState<LessonGroup[]>([]);
+    const [activeLesson, setActiveLesson] = useState<CheatCodeLesson | null>(null);
 
+    // Initial Data Load
     useEffect(() => {
-        const set = getActiveSet();
-        console.log("CheatCodePage Debug:", { set, grammarLessons: set?.grammarLessons });
-        if (set && set.grammarLessons && set.grammarLessons.length > 0) {
-            console.log("Lessons found:", set.grammarLessons.length);
-            setLessons(set.grammarLessons as unknown as CheatCodeLesson[]);
-        } else {
-            console.warn("No cheat codes found in active set. Redirecting to Library.");
+        const activeSet = getActiveSet();
+        if (!activeSet) {
             navigate('/library');
+            return;
         }
+
+        const allSets = getAllSets();
+        const loadedGroups: LessonGroup[] = [];
+
+        if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
+            // It's a nested set - group by children
+            activeSet.childSetIds.forEach(childId => {
+                const child = allSets.find(s => s.id === childId);
+                if (child && child.grammarLessons && child.grammarLessons.length > 0) {
+                    loadedGroups.push({
+                        sourceTitle: child.title,
+                        lessons: child.grammarLessons || [] // Schema update ensures this type usually
+                    });
+                }
+            });
+        } else {
+            // Single set
+            if (activeSet.grammarLessons && activeSet.grammarLessons.length > 0) {
+                loadedGroups.push({
+                    sourceTitle: activeSet.title,
+                    lessons: activeSet.grammarLessons
+                });
+            }
+        }
+
+        setGroups(loadedGroups);
     }, [navigate]);
 
-    if (lessons.length === 0) return null;
-
-    const activeLesson = lessons[activeIndex];
-
-    // Single Lesson View (No Sidebar)
-    if (lessons.length === 1) {
-        return <CheatCodeView lesson={activeLesson} onClose={() => navigate('/library')} />;
+    if (activeLesson) {
+        return <CheatCodeView lesson={activeLesson} onClose={() => setActiveLesson(null)} />;
     }
 
-    // Syllabus View (With Sidebar)
-    return (
-        <div className="flex h-screen overflow-hidden bg-[#0a0c14]">
-            {/* Syllabus Sidebar */}
-            <div className={`${showSidebar ? 'w-80' : 'w-0'} flex-shrink-0 border-r border-white/5 bg-black/20 transition-all duration-300 overflow-hidden flex flex-col`}>
-                <div className="p-6 border-b border-white/5 bg-gradient-to-br from-emerald-900/10 to-transparent">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                        <span className="text-emerald-400">⚡</span>
-                        Cheat Code Syllabus
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-1">
-                        {lessons.length} Modules &bull; {Math.round(((activeIndex + 1) / lessons.length) * 100)}% Progress
-                    </p>
-                </div>
-                <div className="flex-1 overflow-y-auto p-4 space-y-2">
-                    {lessons.map((l, idx) => (
-                        <button
-                            key={idx}
-                            onClick={() => setActiveIndex(idx)}
-                            className={`w-full text-left p-4 rounded-xl transition-all border group relative overflow-hidden ${idx === activeIndex
-                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                : 'bg-white/5 border-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-200'
-                                }`}
-                        >
-                            <div className="flex items-start gap-3 relative z-10">
-                                <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono shrink-0 ${idx === activeIndex ? 'bg-emerald-500 text-white' : 'bg-white/10'
-                                    }`}>
-                                    {idx + 1}
-                                </span>
-                                <div>
-                                    <span className="font-bold text-sm block mb-0.5">{l.title || 'Untitled Protocol'}</span>
-                                    <span className="text-xs opacity-70 block truncate">Level: {l.difficulty}</span>
-                                </div>
-                            </div>
-                            {/* Progress bar background for completed items? Maybe next time. */}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Main Content */}
-            <div className="flex-1 relative flex flex-col min-w-0">
-                <button
-                    onClick={() => setShowSidebar(!showSidebar)}
-                    className="absolute top-4 left-4 z-50 p-2 rounded-lg bg-black/50 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition-colors shadow-xl"
-                    title="Toggle Syllabus"
-                >
-                    <span className="text-xl">⚡</span>
+    if (groups.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center h-screen bg-[#0a0c14] text-slate-400">
+                <Brain size={48} className="mb-4 opacity-50" />
+                <p>No cheat codes found.</p>
+                <button onClick={() => navigate('/library')} className="mt-4 text-emerald-400 hover:underline">
+                    Back to Library
                 </button>
-                <div className="flex-1 overflow-hidden">
-                    <CheatCodeView
-                        key={activeIndex}
-                        lesson={activeLesson}
-                        onClose={() => navigate('/library')}
-                    />
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-[#0a0c14] text-slate-200 p-6 md:p-12 overflow-y-auto">
+            <header className="max-w-7xl mx-auto mb-12 flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                    <Logo size="small" />
+                    <div>
+                        <h1 className="text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+                            <span className="text-emerald-400">⚡</span> Cheat Code Anthology
+                        </h1>
+                        <p className="text-slate-400">Master the hidden rules of the language.</p>
+                    </div>
                 </div>
+                <button onClick={() => navigate('/library')} className="p-3 rounded-full bg-white/5 hover:bg-white/10 transition-colors">
+                    <ArrowLeft size={20} />
+                </button>
+            </header>
+
+            <div className="max-w-7xl mx-auto space-y-16 pb-20">
+                {groups.map((group, groupIdx) => (
+                    <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${groupIdx * 100}ms` }}>
+                        <div className="flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
+                            <Layers className="text-emerald-500" size={20} />
+                            <h2 className="text-xl font-bold text-white uppercase tracking-wider">{group.sourceTitle}</h2>
+                            <span className="text-xs font-bold px-2 py-0.5 rounded bg-white/5 text-slate-500">{group.lessons.length} Modules</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {group.lessons.map((lesson, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => setActiveLesson(lesson)}
+                                    className="text-left group relative bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/5 hover:border-emerald-500/30 rounded-2xl p-6 transition-all hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-900/10 overflow-hidden flex flex-col h-full"
+                                >
+                                    <div className="mb-4 flex justify-between items-start">
+                                        <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                                            <Brain size={20} />
+                                        </div>
+                                        <span className="text-[10px] font-bold text-slate-500 bg-black/20 px-2 py-1 rounded border border-white/5">
+                                            {lesson.difficulty}
+                                        </span>
+                                    </div>
+
+                                    <h3 className="text-lg font-bold text-white mb-2 line-clamp-2 group-hover:text-emerald-400 transition-colors">
+                                        {lesson.title}
+                                    </h3>
+
+                                    <div className="mt-auto pt-4 flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-emerald-500/70 transition-colors">
+                                        <Play size={12} fill="currentColor" /> Start Protocol
+                                    </div>
+
+                                    {/* Hover Glow */}
+                                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 via-emerald-500/5 to-emerald-500/0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                ))}
             </div>
         </div>
     );

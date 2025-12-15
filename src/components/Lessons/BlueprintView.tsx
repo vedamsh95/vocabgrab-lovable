@@ -1,89 +1,152 @@
 
 import React, { useState } from 'react';
 
-import { getActiveSet } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, Clock, MessageCircle, MapPin, Zap, Layers, Star } from 'lucide-react';
+import { getActiveSet, getAllSets } from '../../lib/storage';
+import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
 
+
+interface LessonGroup {
+    sourceTitle: string;
+    lessons: BlueprintLesson[];
+}
+
 const BlueprintView: React.FC = () => {
+    // Note: This component acts as both the Index and the Player. 
+    // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
+
+    const [groups, setGroups] = useState<LessonGroup[]>([]);
+    const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
+    const [activeLessonIndex, setActiveLessonIndex] = useState(0); // Kept for backwards compatibility if needed, but mostly unused in Grid mode
+
     const activeSet = getActiveSet();
-    const [activeLessonIndex, setActiveLessonIndex] = useState(0); // Keep this for sidebar selection logic
 
+    React.useEffect(() => {
+        if (!activeSet) return;
+        const allSets = getAllSets();
+        const loadedGroups: LessonGroup[] = [];
 
+        if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
+            activeSet.childSetIds.forEach(childId => {
+                const child = allSets.find(s => s.id === childId);
+                if (child && child.lessons && child.lessons.length > 0) {
+                    loadedGroups.push({
+                        sourceTitle: child.title,
+                        lessons: child.lessons
+                    });
+                }
+            });
+        } else {
+            if (activeSet.lessons && activeSet.lessons.length > 0) {
+                loadedGroups.push({
+                    sourceTitle: activeSet.title,
+                    lessons: activeSet.lessons
+                });
+            }
+        }
+        setGroups(loadedGroups);
+    }, [activeSet]);
 
-    if (!activeSet || !activeSet.lessons || activeSet.lessons.length === 0) {
+    if (!activeSet) {
         return <EmptyState title="No Active Lesson" message="Select a course from the library to view blueprints." icon={Book} />;
     }
 
-    const { targetLanguage, title, courseInfo, lessons } = activeSet;
-    // Ensure lessons is typed if inference fails, or just trust Schema.
-    // If activeSet is explicitly typed, this should work.
+    if (activeLesson) {
+        return (
+            <div className="h-screen flex flex-col bg-[#0a0c14]">
+                <div className="absolute top-6 left-6 z-50">
+                    <button
+                        onClick={() => setActiveLesson(null)}
+                        className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/50 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition-all hover:pl-3"
+                    >
+                        <ArrowLeft size={16} /> <span className="text-sm font-bold">Campaign Map</span>
+                    </button>
+                </div>
+                <div className="flex-1 overflow-y-auto">
+                    <LessonDetail lesson={activeLesson} index={activeLessonIndex} />
+                </div>
+            </div>
+        );
+    }
 
-    // Safety check for activeLesson
-    const activeLesson: BlueprintLesson | undefined = lessons[activeLessonIndex];
+    if (groups.length === 0) {
+        return <EmptyState title="No Blueprints Found" message="This course has no blueprint lessons yet." icon={LayoutGrid} />;
+    }
 
     return (
-        <div className="flex h-screen bg-[#0a0c14] overflow-hidden text-slate-200 font-sans">
-            {/* Sidebar: Lesson List */}
-            <aside className="w-80 border-r border-white/10 flex flex-col bg-black/20 backdrop-blur-xl">
-                <div className="p-6 border-b border-white/10">
-                    <Logo size="small" showText={false} />
-                    <h2 className="text-xl font-bold text-white mt-4 leading-tight">{title}</h2>
-                    <div className="flex items-center gap-2 text-xs text-emerald-400 font-bold uppercase tracking-wider mt-2">
-                        <span>{targetLanguage}</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-600" />
-                        <span>{courseInfo?.proficiencyLevel}</span>
-                    </div>
+        <div className="min-h-screen bg-[#0a0c14] text-slate-200 p-6 md:p-12 overflow-y-auto pb-32">
+            <header className="max-w-7xl mx-auto mb-16">
+                <Logo size="small" />
+                <div className="mt-6">
+                    <h1 className="text-4xl md:text-5xl font-black text-white mb-2 tracking-tight">
+                        Immersion Blueprints
+                    </h1>
+                    <p className="text-lg text-slate-400 max-w-2xl">
+                        Deep dive into real-world scenarios. Deconstruct the language, learn the rules, and activate your skills.
+                    </p>
                 </div>
+            </header>
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-2">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 pl-2">Curriculum</h3>
-                    {(lessons || []).map((lesson: BlueprintLesson, idx: number) => (
-                        <button
-                            key={idx}
-                            onClick={() => setActiveLessonIndex(idx)}
-                            className={clsx(
-                                "w-full text-left p-3 rounded-lg border transition-all group relative",
-                                activeLessonIndex === idx
-                                    ? "bg-emerald-500/10 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.1)]"
-                                    : "bg-white/5 border-transparent hover:bg-white/10 hover:border-white/10"
-                            )}
-                        >
-                            <div className="flex items-start gap-3">
-                                <span className={clsx(
-                                    "flex items-center justify-center w-6 h-6 rounded text-xs font-bold shrink-0 mt-0.5",
-                                    activeLessonIndex === idx ? "bg-emerald-500 text-black" : "bg-white/10 text-slate-400 group-hover:bg-white/20"
-                                )}>
-                                    {idx + 1}
-                                </span>
-                                <div>
-                                    <h4 className={clsx("text-sm font-bold mb-1 leading-snug", activeLessonIndex === idx ? "text-white" : "text-slate-300")}>
-                                        {lesson.title}
-                                    </h4>
-                                    <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                                        <span className="flex items-center gap-1"><Clock size={10} /> {lesson.duration}</span>
-                                    </div>
-                                </div>
+            <div className="max-w-7xl mx-auto space-y-20">
+                {groups.map((group, groupIdx) => (
+                    <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-8 duration-1000" style={{ animationDelay: `${groupIdx * 100}ms` }}>
+                        <div className="flex items-end justify-between border-b border-white/10 pb-4 mb-8">
+                            <div>
+                                <h2 className="text-2xl font-bold text-white mb-1">{group.sourceTitle}</h2>
+                                <p className="text-sm text-slate-500 font-mono">Campaign Season {groupIdx + 1}</p>
                             </div>
-                            {activeLessonIndex === idx && (
-                                <div className="absolute inset-y-0 right-0 w-1 bg-emerald-500 rounded-r-lg" />
-                            )}
-                        </button>
-                    ))}
-                </div>
-            </aside>
+                            <div className="px-3 py-1 bg-white/5 rounded-full text-xs font-bold text-slate-400 border border-white/5">
+                                {group.lessons.length} Missions
+                            </div>
+                        </div>
 
-            {/* Main Content Area */}
-            <main className="flex-1 overflow-y-auto relative bg-gradient-to-br from-[#0a0c14] to-[#11131f]">
-                {activeLesson ? (
-                    <LessonDetail lesson={activeLesson} index={activeLessonIndex} />
-                ) : (
-                    <div className="flex items-center justify-center h-full text-slate-500">Select a lesson to begin</div>
-                )}
-            </main>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {group.lessons.map((lesson, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => {
+                                        setActiveLesson(lesson);
+                                        setActiveLessonIndex(idx);
+                                    }}
+                                    className="group relative h-64 rounded-3xl overflow-hidden border border-white/5 hover:border-emerald-500/50 transition-all hover:shadow-2xl hover:shadow-emerald-900/20 text-left flex flex-col"
+                                >
+                                    {/* Card Background & Gradient */}
+                                    <div className="absolute inset-0 bg-[#151722] group-hover:bg-[#1a1d2b] transition-colors" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-80" />
+
+                                    {/* Content */}
+                                    <div className="relative z-10 p-6 h-full flex flex-col">
+                                        <div className="flex justify-between items-start mb-auto">
+                                            <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm font-bold text-white group-hover:bg-emerald-500 group-hover:text-black transition-colors">
+                                                {idx + 1}
+                                            </span>
+                                            <span className="px-2 py-1 rounded bg-black/40 text-[10px] font-bold uppercase tracking-wider text-slate-400 border border-white/10 backdrop-blur-sm">
+                                                {lesson.duration}
+                                            </span>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-xl font-bold text-white mb-2 leading-tight group-hover:text-emerald-400 transition-colors">
+                                                {lesson.title}
+                                            </h3>
+                                            <div className="flex flex-wrap gap-2">
+                                                {(lesson.objectives || []).slice(0, 2).map((obj, i) => (
+                                                    <span key={i} className="text-[10px] text-slate-400 truncate max-w-[150px] block">
+                                                        • {obj}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                ))}
+            </div>
         </div>
     );
 };
