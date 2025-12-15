@@ -92,11 +92,11 @@ const HELP_DATA: Record<HelpFeature, HelpContent> = {
         title: 'Library Management',
         icon: Layers,
         steps: [
-            { title: 'Active Set', description: 'Click on a study set to make it "Active". All practice modes will use this set.' },
-            { title: 'Organize', description: 'Use the "Smart Sort" dropdown to find your most relevant content.' },
-            { title: 'Backup Data', description: 'IMPORTANT: Your data is stored in the browser. Use "Export All" frequently to save a backup file to your computer.' }
+            { title: 'Tabs', description: 'Switch between "Study Sets" (Individual) and "Grouped Study Sets" (Collections) using the tabs at the top.' },
+            { title: 'Create Collection', description: 'In "Study Sets" mode, select multiple sets using the checkboxes. A blue "Grouped Study Sets" button will appear. Click it to create a new merged set.' },
+            { title: 'Active Set', description: 'Click on any set to make it "Active". All practice modes (Cards, Roleplay, etc.) will focus on this content.' }
         ],
-        tips: ['You can restore your data on any device by using the "Restore" button and selecting your backup file.']
+        tips: ['Groups are perfect for combining "Week 1" and "Week 2" content into a "Midterm Review".', 'You can export your collections just like regular sets!']
     },
     import: {
         title: 'Import Studio',

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers } from 'lucide-react';
-import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet } from '../../lib/storage';
+import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers, Edit2 } from 'lucide-react';
+import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet, updateStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -9,15 +9,13 @@ import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 
 const Library: React.FC = () => {
-    const [sets, setSets] = useState<StudySet[]>([]);
-    const [activeSetId, setActiveSetIdState] = useState<string | null>(null);
-    const [selectedSets, setSelectedSets] = useState<Set<string>>(new Set());
-    const [showWhyExport, setShowWhyExport] = useState(false);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState<'sets' | 'collections'>('sets');
+    const [showNameModal, setShowNameModal] = useState(false);
+    const [newGroupName, setNewGroupName] = useState('');
 
-    const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
-    const [filterLang, setFilterLang] = useState<string>('all');
+    // Rename State
+    const [renamingSetId, setRenamingSetId] = useState<string | null>(null);
+    const [renamingTitle, setRenamingTitle] = useState('');
 
     const loadData = () => {
         setSets(getAllSets());
@@ -41,8 +39,7 @@ const Library: React.FC = () => {
         e.stopPropagation();
         if (window.confirm('Are you sure you want to delete this study set? This cannot be undone.')) {
             deleteStudySet(id);
-            // Refresh list
-            setSets(getAllSets());
+            setSets(getAllSets()); // Refresh
             if (selectedSets.has(id)) {
                 const newSelected = new Set(selectedSets);
                 newSelected.delete(id);
@@ -60,6 +57,45 @@ const Library: React.FC = () => {
             newSelected.add(id);
         }
         setSelectedSets(newSelected);
+    };
+
+    const handleCreateGroup = () => {
+        if (!newGroupName.trim()) return;
+
+        const newParentSet: StudySet = {
+            id: crypto.randomUUID(),
+            title: newGroupName,
+            targetLanguage: sets.find(s => selectedSets.has(s.id))?.targetLanguage || 'English',
+            vocabulary: [],
+            flashcards: [],
+            exercises: { fillInBlanks: [], multipleChoice: [] },
+            childSetIds: Array.from(selectedSets),
+            createdAt: new Date().toISOString(),
+            blueprints: [],
+            grammarLessons: []
+        };
+
+        addStudySet(newParentSet);
+        setSelectedSets(new Set());
+        setNewGroupName('');
+        setShowNameModal(false);
+        loadData();
+        setActiveTab('collections'); // Switch to collections tab to show the new group
+    };
+
+    const handleRenameSubmit = () => {
+        if (!renamingSetId || !renamingTitle.trim()) return;
+
+        const setToUpdate = sets.find(s => s.id === renamingSetId);
+        if (setToUpdate) {
+            updateStudySet({
+                ...setToUpdate,
+                title: renamingTitle.trim()
+            });
+            loadData();
+            setRenamingSetId(null);
+            setRenamingTitle('');
+        }
     };
 
     const handleExport = (exportAll: boolean) => {
@@ -112,12 +148,20 @@ const Library: React.FC = () => {
     const getFilteredAndSortedSets = () => {
         let processed = [...sets];
 
-        // Filter
+        // 1. Tab Filter: Nested vs Regular
+        if (activeTab === 'collections') {
+            processed = processed.filter(s => s.childSetIds && s.childSetIds.length > 0);
+        } else {
+            // Study Sets tab shows ONLY atomic sets (not collections)
+            processed = processed.filter(s => !s.childSetIds || s.childSetIds.length === 0);
+        }
+
+        // 2. Language Filter
         if (filterLang !== 'all') {
             processed = processed.filter(s => s.targetLanguage === filterLang);
         }
 
-        // Sort
+        // 3. Sort
         processed.sort((a, b) => {
             switch (sortBy) {
                 case 'date':
@@ -127,11 +171,9 @@ const Library: React.FC = () => {
                     const timeB = b.lastUsed ? new Date(b.lastUsed).getTime() : 0;
                     return timeB - timeA;
                 case 'difficulty':
-                    // Simple alphabetical sort for difficulty for now, can be enhanced
                     return (a.difficulty || '').localeCompare(b.difficulty || '');
                 case 'smart':
                 default:
-                    // Smart Sort: Group by Language, then by Last Used
                     if (a.targetLanguage !== b.targetLanguage) {
                         return (a.targetLanguage || '').localeCompare(b.targetLanguage || '');
                     }
@@ -149,110 +191,177 @@ const Library: React.FC = () => {
 
     return (
         <div className="p-6 md:p-8 max-w-[1600px] mx-auto pb-32 relative">
-            <header className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-                <div className="flex items-center gap-4">
-                    <Logo size="small" />
-                    <div>
-                        <h1 className="text-3xl font-bold text-white mb-2">My Library</h1>
-                        <p className="text-slate-400">Manage your study sets and progress.</p>
+            <header className="mb-0 flex flex-col gap-6">
+
+                {/* Top Row: Brand & Help */}
+                <div className="flex justify-between items-start">
+                    <div className="flex items-center gap-4">
+                        <Logo size="small" />
+                        <div>
+                            <h1 className="text-3xl font-bold text-white mb-1">My Library</h1>
+                            <p className="text-slate-400 text-sm">Manage your study sets and progress.</p>
+                        </div>
+                        <HelpButton feature="library" />
                     </div>
-                    <HelpButton feature="library" />
                 </div>
-                <div className="flex flex-col items-end gap-3">
-                    {/* Controls Row */}
-                    <div className="flex items-center gap-2">
-                        {/* Language Filter */}
-                        <select
-                            value={filterLang}
-                            onChange={(e) => setFilterLang(e.target.value)}
-                            className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:border-emerald-500"
-                        >
-                            <option value="all">All Languages</option>
-                            {uniqueLanguages.map(lang => (
-                                <option key={lang} value={lang}>{lang}</option>
-                            ))}
-                        </select>
 
-                        {/* Sort Dropdown */}
-                        <select
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value as any)}
-                            className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:border-emerald-500"
-                        >
-                            <option value="smart">✨ Smart Sort</option>
-                            <option value="date">📅 Date Added</option>
-                            <option value="lastUsed">⏱️ Last Used</option>
-                            <option value="difficulty">📊 Difficulty</option>
-                        </select>
+                {/* Controls Bar: Tabs Left, Actions Right */}
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 border-b border-white/10 pb-6">
 
-                        <Link to="/import" className="btn-primary px-4 py-2 flex items-center gap-2 text-sm ml-2">
-                            <Plus className="w-4 h-4" />
-                            New Set
-                        </Link>
+                    {/* Tabs */}
+                    <div className="flex bg-white/5 p-1 rounded-xl w-full xl:w-auto">
+                        <button
+                            onClick={() => setActiveTab('sets')}
+                            className={clsx(
+                                "flex-1 xl:flex-none px-6 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2",
+                                activeTab === 'sets' ? "bg-white/10 text-white shadow-lg" : "text-slate-500 hover:text-slate-300"
+                            )}
+                        >
+                            <Book size={16} /> Study Sets
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('collections')}
+                            className={clsx(
+                                "flex-1 xl:flex-none px-6 py-2 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2",
+                                activeTab === 'collections' ? "bg-emerald-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10 border border-emerald-500/20" : "text-slate-500 hover:text-slate-300"
+                            )}
+                        >
+                            <Layers size={16} /> Grouped Study Sets
+                        </button>
                     </div>
 
-                    {/* Secondary Actions */}
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => handleExport(true)}
-                            className="text-xs text-slate-500 hover:text-white transition-colors flex items-center gap-1"
-                            title="Export all sets"
-                        >
-                            <Download className="w-3 h-3" /> Export All
-                        </button>
-                        {selectedSets.size > 0 && (
-                            <button
-                                onClick={() => handleExport(false)}
-                                className="text-xs text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
-                            >
-                                <Download className="w-3 h-3" /> Export Selected ({selectedSets.size})
-                            </button>
-                        )}
-                        {selectedSets.size > 1 && (
-                            <button
-                                onClick={() => {
-                                    const title = prompt('Enter a name for this new Nested Set (Collection):');
-                                    if (!title) return;
+                    {/* Filters & Actions */}
+                    <div className="flex flex-col md:flex-row items-center gap-4 w-full xl:w-auto">
 
-                                    const newParentSet: StudySet = {
-                                        id: crypto.randomUUID(),
-                                        title: title,
-                                        targetLanguage: sets.find(s => selectedSets.has(s.id))?.targetLanguage || 'English',
-                                        vocabulary: [],
-                                        flashcards: [],
-                                        exercises: { fillInBlanks: [], multipleChoice: [] },
-                                        childSetIds: Array.from(selectedSets),
-                                        createdAt: new Date().toISOString(),
-                                        blueprints: [],
-                                        grammarLessons: []
-                                    };
-
-                                    addStudySet(newParentSet);
-                                    setSelectedSets(new Set());
-                                    loadData();
-                                }}
-                                className="text-xs text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1"
+                        {/* Filters Group */}
+                        <div className="flex items-center gap-2 w-full md:w-auto bg-white/5 p-1 rounded-lg">
+                            <select
+                                value={filterLang}
+                                onChange={(e) => setFilterLang(e.target.value)}
+                                className="bg-transparent text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md focus:outline-none cursor-pointer hover:bg-white/5"
                             >
-                                <Layers className="w-3 h-3" /> Group as Nested Set
-                            </button>
-                        )}
-                        <span className="text-slate-700">|</span>
-                        <button
-                            onClick={() => fileInputRef.current?.click()}
-                            className="text-xs text-slate-500 hover:text-white transition-colors flex items-center gap-1"
-                        >
-                            <Upload className="w-3 h-3" /> Restore
-                        </button>
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleRestore}
-                            accept=".json"
-                            className="hidden"
-                        />
+                                <option value="all">All Languages</option>
+                                {uniqueLanguages.map(lang => (
+                                    <option key={lang} value={lang}>{lang}</option>
+                                ))}
+                            </select>
+                            <div className="w-px h-4 bg-white/10" />
+                            <select
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value as any)}
+                                className="bg-transparent text-slate-300 text-xs font-medium px-3 py-1.5 rounded-md focus:outline-none cursor-pointer hover:bg-white/5"
+                            >
+                                <option value="smart">Best Match</option>
+                                <option value="date">Newest</option>
+                                <option value="lastUsed">Recent</option>
+                                <option value="difficulty">Difficulty</option>
+                            </select>
+                        </div>
+
+                        {/* Actions Group */}
+                        <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+                            {/* Group Action (Visible when selecting) */}
+                            <AnimatePresence>
+                                {selectedSets.size > 1 && (
+                                    <motion.button
+                                        initial={{ opacity: 0, scale: 0.9, x: 20 }}
+                                        animate={{ opacity: 1, scale: 1, x: 0 }}
+                                        exit={{ opacity: 0, scale: 0.9, x: 20 }}
+                                        onClick={() => setShowNameModal(true)}
+                                        className="btn-primary bg-gradient-to-r from-blue-500 to-indigo-600 border border-blue-400/30 hover:shadow-blue-500/30 text-white font-bold px-4 py-2 rounded-lg flex items-center gap-2 text-sm shadow-xl"
+                                    >
+                                        <Layers size={16} /> Grouped Study Sets
+                                        <span className="bg-black/20 px-1.5 rounded text-[10px]">{selectedSets.size}</span>
+                                    </motion.button>
+                                )}
+                            </AnimatePresence>
+
+                            <Link to="/import" className="btn-secondary bg-white/5 hover:bg-white/10 border border-white/10 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm whitespace-nowrap">
+                                <Plus className="w-4 h-4" />
+                                New Set
+                            </Link>
+
+                            {/* Overflow Actions */}
+                            <div className="flex items-center border-l border-white/10 pl-3 gap-2">
+                                <button
+                                    onClick={() => handleExport(true)}
+                                    className="p-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors"
+                                    title="Export Backup"
+                                >
+                                    <Download size={16} />
+                                </button>
+                                <button
+                                    onClick={() => fileInputRef.current?.click()}
+                                    className="p-2 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors"
+                                    title="Restore Backup"
+                                >
+                                    <Upload size={16} />
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </header>
+
+            {/* Inputs */}
+            <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleRestore}
+                accept=".json"
+                className="hidden"
+            />
+
+            {/* Naming Modal */}
+            <AnimatePresence>
+                {showNameModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md" onClick={() => setShowNameModal(false)}>
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                            onClick={e => e.stopPropagation()}
+                            className="w-full max-w-md bg-[#0f172a] border border-white/10 rounded-2xl p-8 shadow-2xl"
+                        >
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="p-3 bg-blue-500/10 rounded-xl text-blue-400">
+                                    <Layers size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold text-white">Name Your Collection</h3>
+                                    <p className="text-slate-400 text-sm">Group {selectedSets.size} sets together.</p>
+                                </div>
+                            </div>
+
+                            <input
+                                autoFocus
+                                type="text"
+                                placeholder="e.g., 'Semester 1', 'Travel Basics'..."
+                                value={newGroupName}
+                                onChange={e => setNewGroupName(e.target.value)}
+                                onKeyDown={e => e.key === 'Enter' && handleCreateGroup()}
+                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-colors mb-6"
+                            />
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    onClick={() => setShowNameModal(false)}
+                                    className="px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleCreateGroup}
+                                    disabled={!newGroupName.trim()}
+                                    className="px-6 py-2 rounded-lg font-bold bg-blue-500 hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                >
+                                    Create Collection
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
 
             {/* Why Export Modal */}
             <AnimatePresence>
@@ -291,18 +400,54 @@ const Library: React.FC = () => {
                 )}
             </AnimatePresence>
 
+            {/* Empty States */}
             {sets.length === 0 ? (
-                <div className="glass-panel p-12 text-center rounded-2xl border-dashed border-2 border-white/10">
+                // GLOBAL EMPTY STATE
+                <div className="glass-panel p-12 text-center rounded-2xl border-dashed border-2 border-white/10 mt-12 max-w-2xl mx-auto">
                     <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
                         <Book className="w-8 h-8 text-slate-500" />
                     </div>
                     <h3 className="text-xl font-bold text-white mb-2">Your library is empty</h3>
                     <p className="text-slate-400 mb-6">Import your first study set to get started.</p>
-                    <Link to="/import" className="text-emerald-400 hover:text-emerald-300 font-medium">
+                    <Link to="/import" className="text-emerald-400 hover:text-emerald-300 font-medium border-b border-emerald-500/20 hover:border-emerald-500/50 pb-0.5">
                         Go to Import Studio &rarr;
                     </Link>
                 </div>
+            ) : displayedSets.length === 0 && activeTab === 'collections' ? (
+                // COLLECTIONS EMPTY STATE
+                <div className="glass-panel p-12 text-center rounded-2xl border-dashed border-2 border-white/10 mt-8 max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-4">
+                    <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+                        <Layers className="w-8 h-8" />
+                    </div>
+                    <h3 className="text-xl font-bold text-white mb-2">Master the Chaos</h3>
+                    <p className="text-slate-400 mb-8 max-w-md mx-auto leading-relaxed">
+                        Collections help you organize multiple Study Sets into a single curriculum. Ideally for grouping related topics (e.g., "Food", "Travel", "Numbers") into a "Semester".
+                    </p>
+                    <div className="bg-white/5 p-6 rounded-xl border border-white/5 text-left max-w-sm mx-auto">
+                        <h4 className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-3">How to create one:</h4>
+                        <ol className="space-y-3 text-sm text-slate-400">
+                            <li className="flex gap-2">
+                                <span className="bg-white/10 w-5 h-5 rounded flex items-center justify-center text-xs font-bold text-white shrink-0">1</span>
+                                Go to the <strong className="text-slate-300">Study Sets</strong> tab.
+                            </li>
+                            <li className="flex gap-2">
+                                <span className="bg-white/10 w-5 h-5 rounded flex items-center justify-center text-xs font-bold text-white shrink-0">2</span>
+                                Use the checkboxes <Square size={12} className="inline mx-1" /> to select 2 or more sets.
+                            </li>
+                            <li className="flex gap-2">
+                                <span className="bg-white/10 w-5 h-5 rounded flex items-center justify-center text-xs font-bold text-white shrink-0">3</span>
+                                Click the <strong className="text-blue-400">Grouped Study Sets</strong> button that appears!
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            ) : displayedSets.length === 0 && activeTab === 'sets' ? (
+                // SETS EMPTY STATE (Filtered)
+                <div className="text-center py-20 opacity-50">
+                    <p>No study sets found matching your filters.</p>
+                </div>
             ) : (
+                // GRID CONTENT
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     <AnimatePresence mode="popLayout">
                         {displayedSets.map((set) => (
@@ -312,16 +457,17 @@ const Library: React.FC = () => {
                                 className={clsx(
                                     "glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full",
                                     activeSetId === set.id ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-transparent hover:border-white/10',
-                                    selectedSets.has(set.id) ? 'ring-2 ring-emerald-500/30' : ''
+                                    selectedSets.has(set.id) ? 'ring-2 ring-blue-500/50 bg-blue-500/5' : ''
                                 )}
                                 onClick={() => handleActivate(set.id)}
                             >
+                                {/* Selection Checkbox */}
                                 <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={(e) => toggleSelection(e, set.id)}
-                                        className="text-slate-500 hover:text-emerald-400 transition-colors"
+                                        className="text-slate-500 hover:text-blue-400 transition-colors"
                                     >
-                                        {selectedSets.has(set.id) ? <CheckSquare size={16} className="text-emerald-400" /> : <Square size={16} />}
+                                        {selectedSets.has(set.id) ? <CheckSquare size={18} className="text-blue-400" /> : <Square size={18} />}
                                     </button>
                                 </div>
 
@@ -345,19 +491,9 @@ const Library: React.FC = () => {
                                             {set.difficulty}
                                         </span>
                                     )}
-                                    {set.vocabulary.length > 0 && (
+                                    {set.childSetIds && set.childSetIds.length > 0 && (
                                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
-                                            <List size={8} /> Vocab
-                                        </span>
-                                    )}
-                                    {set.readingSections && set.readingSections.length > 0 && (
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center gap-1">
-                                            <BookOpen size={8} /> Read
-                                        </span>
-                                    )}
-                                    {set.grammarLessons && set.grammarLessons.length > 0 && (
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center gap-1">
-                                            <Brain size={8} /> Cheat Codes
+                                            <Layers size={8} /> Collection
                                         </span>
                                     )}
                                     {set.blueprints && set.blueprints.length > 0 && (
