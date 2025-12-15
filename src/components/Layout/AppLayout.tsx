@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap } from 'lucide-react';
+import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, Table } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -23,7 +23,7 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
                 {icon}
             </motion.div>
             <span className={cn(
-                "absolute -top-8 px-2 py-1 rounded-lg bg-black/80 text-xs text-white opacity-0 transition-opacity pointer-events-none border border-white/10 backdrop-blur-md",
+                "absolute -top-8 px-2 py-1 rounded-lg bg-black/80 text-xs text-white opacity-0 transition-opacity pointer-events-none border border-white/10 backdrop-blur-md whitespace-nowrap",
                 "group-hover:opacity-100"
             )}>
                 {label}
@@ -51,7 +51,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
                 <div className="glass-panel px-6 py-3 rounded-3xl flex items-center gap-4 shadow-2xl shadow-black/50">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
-                    <DockItem to="/vocab" icon={<Book className="w-6 h-6" />} label="Vocab" isActive={location.pathname === '/vocab'} />
+                    <DockItem to="/vocab" icon={<Table className="w-6 h-6" />} label="Vocab Table" isActive={location.pathname === '/vocab'} />
                     <DockItem to="/flashcards" icon={<Layers className="w-6 h-6" />} label="Flashcards" isActive={location.pathname === '/flashcards'} />
                     <DockItem to="/practice" icon={<PenTool className="w-6 h-6" />} label="Practice" isActive={location.pathname === '/practice'} />
                     <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
