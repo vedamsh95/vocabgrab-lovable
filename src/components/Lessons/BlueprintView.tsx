@@ -57,8 +57,8 @@ const BlueprintView: React.FC = () => {
 
     if (activeLesson) {
         return (
-            <div className="h-screen flex flex-col bg-[#0a0c14]">
-                <div className="absolute top-6 left-6 z-50">
+            <div className="h-screen flex flex-col bg-[#0a0c14] relative">
+                <div className="absolute top-6 left-6 z-[60]">
                     <button
                         onClick={() => setActiveLesson(null)}
                         className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/50 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition-all hover:pl-3"
