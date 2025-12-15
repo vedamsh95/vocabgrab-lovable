@@ -374,6 +374,57 @@ const Library: React.FC = () => {
                 )}
             </AnimatePresence>
 
+            {/* Rename Modal */}
+            <AnimatePresence>
+                {renamingSetId && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md" onClick={() => setRenamingSetId(null)}>
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                            onClick={e => e.stopPropagation()}
+                            className="w-full max-w-md bg-[#0f172a] border border-white/10 rounded-2xl p-8 shadow-2xl"
+                        >
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400">
+                                    <Edit2 size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold text-white">Rename Set</h3>
+                                    <p className="text-slate-400 text-sm">Update the title of your study set.</p>
+                                </div>
+                            </div>
+
+                            <input
+                                autoFocus
+                                type="text"
+                                placeholder="Enter new title..."
+                                value={renamingTitle}
+                                onChange={e => setRenamingTitle(e.target.value)}
+                                onKeyDown={e => e.key === 'Enter' && handleRenameSubmit()}
+                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-colors mb-6"
+                            />
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    onClick={() => setRenamingSetId(null)}
+                                    className="px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleRenameSubmit}
+                                    disabled={!renamingTitle.trim()}
+                                    className="px-6 py-2 rounded-lg font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                >
+                                    Save Changes
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
             {/* Why Export Modal */}
             <AnimatePresence>
                 {showWhyExport && (
@@ -502,14 +553,29 @@ const Library: React.FC = () => {
                                             {set.difficulty}
                                         </span>
                                     )}
-                                    {set.childSetIds && set.childSetIds.length > 0 && (
+                                    {set.vocabulary.length > 0 && (
                                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
-                                            <Layers size={8} /> Collection
+                                            <List size={8} /> Vocab
+                                        </span>
+                                    )}
+                                    {set.readingSections && set.readingSections.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center gap-1">
+                                            <BookOpen size={8} /> Read
+                                        </span>
+                                    )}
+                                    {set.grammarLessons && set.grammarLessons.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center gap-1">
+                                            <Brain size={8} /> Cheat Codes
                                         </span>
                                     )}
                                     {set.blueprints && set.blueprints.length > 0 && (
                                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
                                             <GraduationCap size={8} /> Blueprints
+                                        </span>
+                                    )}
+                                    {set.childSetIds && set.childSetIds.length > 0 && (
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
+                                            <Layers size={8} /> Collection
                                         </span>
                                     )}
                                 </div>
@@ -530,6 +596,17 @@ const Library: React.FC = () => {
                                         className="flex-1 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1"
                                     >
                                         <Play size={10} /> Study
+                                    </button>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setRenamingSetId(set.id);
+                                            setRenamingTitle(set.title);
+                                        }}
+                                        className="p-1.5 rounded-md hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                                        title="Rename Set"
+                                    >
+                                        <Edit2 size={12} />
                                     </button>
                                     <button
                                         onClick={(e) => handleDelete(e, set.id)}
