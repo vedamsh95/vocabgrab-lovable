@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { LayoutGrid, X, BookOpen, Activity, Sparkles, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare } from 'lucide-react';
+import { LayoutGrid, X, BookOpen, Activity, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare } from 'lucide-react';
 
 const AppDrawer: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
