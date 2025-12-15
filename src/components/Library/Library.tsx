@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square } from 'lucide-react';
+import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -206,6 +206,34 @@ const Library: React.FC = () => {
                                 className="text-xs text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
                             >
                                 <Download className="w-3 h-3" /> Export Selected ({selectedSets.size})
+                            </button>
+                        )}
+                        {selectedSets.size > 1 && (
+                            <button
+                                onClick={() => {
+                                    const title = prompt('Enter a name for this new Nested Set (Collection):');
+                                    if (!title) return;
+
+                                    const newParentSet: StudySet = {
+                                        id: crypto.randomUUID(),
+                                        title: title,
+                                        targetLanguage: sets.find(s => selectedSets.has(s.id))?.targetLanguage || 'English',
+                                        vocabulary: [],
+                                        flashcards: [],
+                                        exercises: { fillInBlanks: [], multipleChoice: [] },
+                                        childSetIds: Array.from(selectedSets),
+                                        createdAt: new Date().toISOString(),
+                                        lessons: [],
+                                        grammarLessons: []
+                                    };
+
+                                    addStudySet(newParentSet);
+                                    setSelectedSets(new Set());
+                                    loadData();
+                                }}
+                                className="text-xs text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1"
+                            >
+                                <Layers className="w-3 h-3" /> Group as Nested Set
                             </button>
                         )}
                         <span className="text-slate-700">|</span>

@@ -79,8 +79,13 @@ const BlueprintView: React.FC = () => {
     return (
         <div className="min-h-screen bg-[#0a0c14] text-slate-200 p-6 md:p-12 overflow-y-auto pb-32">
             <header className="max-w-7xl mx-auto mb-16">
-                <Logo size="small" />
-                <div className="mt-6">
+                <div className="flex items-center gap-4 mb-6">
+                    <Logo size="small" />
+                    <a href="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors text-slate-400 hover:text-white">
+                        <ArrowLeft size={20} />
+                    </a>
+                </div>
+                <div>
                     <h1 className="text-4xl md:text-5xl font-black text-white mb-2 tracking-tight">
                         Immersion Blueprints
                     </h1>
