@@ -13,6 +13,7 @@ const SCENARIOS = [
     { id: 'interview', name: 'Job Interview', icon: Briefcase, defaultRegister: 90, description: 'You are interviewing for a job. Impress the hiring manager.' },
     { id: 'cafe', name: 'Ordering Coffee', icon: Coffee, defaultRegister: 50, description: 'Order a drink and a pastry at a local cafe.' },
     { id: 'date', name: 'First Date', icon: Heart, defaultRegister: 20, description: 'Get to know someone on a casual first date.' },
+    { id: 'custom', name: 'Custom Mission', icon: Star, defaultRegister: 50, description: 'Select a Blueprint to activate this mission.', isPlaceholder: true },
 ];
 
 const GROQ_MODELS = [
@@ -40,24 +41,23 @@ const RoleplayArena: React.FC = () => {
     // Initial check for custom scenario
     useEffect(() => {
         if (location.state?.customScenario) {
-            const custom = location.state.customScenario;
-            const newScenario = {
-                id: custom.id,
-                name: custom.name,
-                icon: Star, // Use Star for special missions
-                defaultRegister: 50, // Default or infer?
-                description: custom.context,
-                isCustom: true
-            };
+            const blueprintData = location.state.customScenario;
 
-            // Avoid duplicates
-            setScenariosList(prev => {
-                if (prev.find(s => s.id === custom.id)) return prev;
-                return [newScenario, ...prev];
-            });
-            setScenarioId(custom.id);
+            setScenariosList(prev => prev.map(s =>
+                s.id === 'custom'
+                    ? {
+                        ...s,
+                        name: blueprintData.name,
+                        description: blueprintData.context,
+                        isPlaceholder: false
+                    }
+                    : s
+            ));
+
+            setScenarioId('custom');
         }
     }, [location.state]);
+
 
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
