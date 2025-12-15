@@ -3,7 +3,8 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap, Star } from 'lucide-react';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -21,7 +22,10 @@ const GROQ_MODELS = [
 ];
 
 const RoleplayArena: React.FC = () => {
+    const location = useLocation();
+
     // State
+    const [scenariosList, setScenariosList] = useState(SCENARIOS);
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
     const [groqKey, setGroqKey] = useState('');
@@ -32,6 +36,28 @@ const RoleplayArena: React.FC = () => {
     const [input, setInput] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
     const [isInterruptMode, setIsInterruptMode] = useState(false);
+
+    // Initial check for custom scenario
+    useEffect(() => {
+        if (location.state?.customScenario) {
+            const custom = location.state.customScenario;
+            const newScenario = {
+                id: custom.id,
+                name: custom.name,
+                icon: Star, // Use Star for special missions
+                defaultRegister: 50, // Default or infer?
+                description: custom.context,
+                isCustom: true
+            };
+
+            // Avoid duplicates
+            setScenariosList(prev => {
+                if (prev.find(s => s.id === custom.id)) return prev;
+                return [newScenario, ...prev];
+            });
+            setScenarioId(custom.id);
+        }
+    }, [location.state]);
 
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
@@ -106,11 +132,26 @@ const RoleplayArena: React.FC = () => {
         provider
     });
 
-    const activeScenario = SCENARIOS.find(s => s.id === scenarioId) || SCENARIOS[0];
+    const activeScenario = scenariosList.find(s => s.id === scenarioId) || scenariosList[0];
 
     useEffect(() => {
         setRegister(activeScenario.defaultRegister);
         clearChat();
+
+        // Auto-start if it's a custom scenario with context
+        // We can cheat by sending a "system start" message or just relying on context
+        // But for now, let's just let the user start or maybe add a "Start" button if empty?
+        // Actually, if it's custom, we might want to inject the context into the system prompt.
+        // The `activeScenario.description` is passed as `scenario` to `sendMessage`.
+        // Wait, `sendMessage` sends USER message.
+        // We need a way to Start the conversation automatically if it's custom.
+
+        if ((activeScenario as any).isCustom && messages.length === 0) {
+            // Trigger an initial greeting?
+            // sendMessage("Hello", activeScenario.description, ...); // This would be user saying hello.
+            // Maybe we just rely on visual cue.
+        }
+
     }, [scenarioId, activeScenario.defaultRegister, clearChat]);
 
     useEffect(() => {

@@ -223,7 +223,13 @@ export interface BlueprintLesson {
 
     grammarPoints: BlueprintGrammarPoint[];
     culturalInsight?: string;
-    practicalTask?: string;
+    practicalTask?: string; // Legacy support
+    roleplayScenario?: {
+        id: string; // url-safe id
+        name: string; // e.g. "Convincing the Police Officer"
+        context: string; // e.g. "You are driving 50km/h in a 30 zone..."
+        initialMessage: string; // e.g. "Guten Tag. Wissen Sie, warum ich Sie angehalten habe?" (Optional)
+    };
     quiz: LessonQuiz[];
 }
 

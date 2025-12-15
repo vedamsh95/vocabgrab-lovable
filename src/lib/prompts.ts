@@ -156,7 +156,9 @@ Your goal is to generate a comprehensive, long-form, and highly effective learni
     *   **Vocabulary**: define 10-15 key terms. provide **Etymology** (e.g., "Coming from Latin x...") and **Mnemonics** (memory hooks).
     *   **Grammar Hacks**: Don't quote the textbook. Give the "Street Rule". How do locals lazy-load this sentences?
 3.  **Activation Phase (The Mission)**:
-    *   Real-world task that requires leaving the app.
+    *   **Roleplay Scenario**: Create a specific, challenging roleplay setup.
+    *   **Context**: Detailed instructions for the user (who they are, what is the conflict).
+    *   **Opening Line**: The first thing the "AI Character" will say to start the conversation.
 
 **FORMATTING RULES:**
 *   Output valid, parseable JSON.
@@ -215,7 +217,13 @@ Schema:
                     "examples": ["Ex 1", "Ex 2"]
                 }
             ],
-            "practicalTask": "A concrete challenge (e.g., 'Go to Google Maps in Berlin and find...')",
+            ],
+            "roleplayScenario": {
+                "id": "scenario_id",
+                "name": "Scenario Title",
+                "context": "Context for the user...",
+                "initialMessage": "Opening line from the character..."
+            },
             "quiz": [
                 {
                     "question": "Scenario based question...",

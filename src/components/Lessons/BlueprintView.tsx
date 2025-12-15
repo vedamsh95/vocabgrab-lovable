@@ -1,9 +1,9 @@
 
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid, Play, MessageSquare } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -175,6 +175,7 @@ const BlueprintView: React.FC = () => {
 };
 
 const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number }> = ({ lesson, index }) => {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'activation'>('immersion');
 
     // Reset tab when lesson changes
@@ -244,7 +245,7 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number }> = ({ le
             <div className="min-h-[400px]">
                 {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} />}
                 {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} />}
-                {activeTab === 'activation' && <Phase3Activation lesson={lesson} />}
+                {activeTab === 'activation' && <Phase3Activation lesson={lesson} navigate={navigate} />}
             </div>
         </div>
     );
@@ -454,7 +455,7 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson }> = ({ lesson })
     </div>
 );
 
-const Phase3Activation: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
+const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = ({ lesson, navigate }) => (
     <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center gap-3 text-emerald-400 mb-2">
             <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
@@ -498,16 +499,43 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => 
             </div>
         </section>
 
-        {/* Practical Mission */}
-        {lesson.practicalTask && (
-            <div className="bg-gradient-to-r from-emerald-900/20 to-teal-900/20 border border-emerald-500/20 p-8 rounded-3xl relative overflow-hidden text-center">
+        {/* AI Roleplay Mission */}
+        {(lesson.roleplayScenario || lesson.practicalTask) && (
+            <div className="bg-gradient-to-r from-emerald-900/20 to-teal-900/20 border border-emerald-500/20 p-8 rounded-3xl relative overflow-hidden text-center group">
                 <MapPin size={120} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 text-emerald-500" />
-                <h3 className="relative z-10 text-emerald-400 font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
-                    <Star size={16} /> Real World Mission
-                </h3>
-                <p className="relative z-10 text-2xl font-bold text-white max-w-2xl mx-auto">
-                    {lesson.practicalTask}
-                </p>
+
+                {lesson.roleplayScenario ? (
+                    <div className="relative z-10 flex flex-col items-center">
+                        <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-6 text-emerald-400 group-hover:scale-110 transition-transform">
+                            <MessageSquare size={32} />
+                        </div>
+                        <h3 className="text-emerald-400 font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
+                            <Star size={16} /> AI Roleplay Challenge
+                        </h3>
+                        <h4 className="text-2xl font-bold text-white mb-4">
+                            {lesson.roleplayScenario.name}
+                        </h4>
+                        <p className="text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
+                            {lesson.roleplayScenario.context}
+                        </p>
+                        <button
+                            onClick={() => navigate('/practice', { state: { customScenario: lesson.roleplayScenario } })}
+                            className="bg-emerald-500 hover:bg-emerald-400 text-white px-8 py-3 rounded-xl font-bold font-mono uppercase tracking-wider flex items-center gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-500/20"
+                        >
+                            <Play size={18} fill="currentColor" /> Enter the Arena
+                        </button>
+                    </div>
+                ) : (
+                    // Legacy Fallback
+                    <>
+                        <h3 className="relative z-10 text-emerald-400 font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
+                            <Star size={16} /> Real World Mission
+                        </h3>
+                        <p className="relative z-10 text-2xl font-bold text-white max-w-2xl mx-auto">
+                            {lesson.practicalTask}
+                        </p>
+                    </>
+                )}
             </div>
         )}
 
