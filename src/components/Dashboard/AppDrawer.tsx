@@ -13,7 +13,7 @@ const AppDrawer: React.FC = () => {
         { id: 'practice', label: 'Practice Arena', icon: Zap, path: '/practice', color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20' },
         { id: 'roleplay', label: 'Roleplay Arena', icon: Sparkles, path: '/roleplay', color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/20' },
         { id: 'prosody', label: 'Prosody Lab', icon: Activity, path: '/prosody', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-        { id: 'grammar', label: 'Cheat Codes', icon: Brain, path: '/grammar', color: 'text-pink-400', bg: 'bg-pink-500/10', border: 'border-pink-500/20' },
+        { id: 'grammar', label: 'Cheat Codes', icon: Brain, path: '/cheat-codes', color: 'text-pink-400', bg: 'bg-pink-500/10', border: 'border-pink-500/20' },
         { id: 'reader', label: 'Reading Lounge', icon: FileText, path: '/reader', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20' },
         { id: 'import', label: 'Import Studio', icon: Database, path: '/import?mode=ai', color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/20' },
     ];
