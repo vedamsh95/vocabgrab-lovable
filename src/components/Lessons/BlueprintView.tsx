@@ -21,17 +21,23 @@ const BlueprintView: React.FC = () => {
 
     const [groups, setGroups] = useState<LessonGroup[]>([]);
     const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
-    const [activeLessonIndex, setActiveLessonIndex] = useState(0); // Kept for backwards compatibility if needed, but mostly unused in Grid mode
+    const [activeLessonIndex, setActiveLessonIndex] = useState(0);
+    const [activeSet, setActiveSet] = useState<any | null>(null);
 
-    const activeSet = getActiveSet();
+    const loadData = () => {
+        const currentSet = getActiveSet();
+        setActiveSet(currentSet);
 
-    React.useEffect(() => {
-        if (!activeSet) return;
+        if (!currentSet) {
+            setGroups([]);
+            return;
+        }
+
         const allSets = getAllSets();
         const loadedGroups: LessonGroup[] = [];
 
-        if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
-            activeSet.childSetIds.forEach(childId => {
+        if (currentSet.childSetIds && currentSet.childSetIds.length > 0) {
+            currentSet.childSetIds.forEach((childId: string) => {
                 const child = allSets.find(s => s.id === childId);
                 // @ts-ignore
                 if (child && child.blueprints && child.blueprints.length > 0) {
@@ -44,16 +50,23 @@ const BlueprintView: React.FC = () => {
             });
         } else {
             // @ts-ignore
-            if (activeSet.blueprints && activeSet.blueprints.length > 0) {
+            if (currentSet.blueprints && currentSet.blueprints.length > 0) {
                 loadedGroups.push({
-                    sourceTitle: activeSet.title,
+                    sourceTitle: currentSet.title,
                     // @ts-ignore
-                    blueprints: activeSet.blueprints
+                    blueprints: currentSet.blueprints
                 });
             }
         }
         setGroups(loadedGroups);
-    }, [activeSet]);
+    };
+
+    React.useEffect(() => {
+        loadData();
+        const handleStorageUpdate = () => loadData();
+        window.addEventListener('storage-update', handleStorageUpdate);
+        return () => window.removeEventListener('storage-update', handleStorageUpdate);
+    }, []);
 
     if (!activeSet) {
         return <EmptyState title="No Active Lesson" message="Select a course from the library to view blueprints." icon={Book} />;
