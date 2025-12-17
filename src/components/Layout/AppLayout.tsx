@@ -4,6 +4,7 @@ import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, 
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { loadDictionary } from '../lib/dictionary';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -40,6 +41,10 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const location = useLocation();
+
+    React.useEffect(() => {
+        loadDictionary();
+    }, []);
 
     return (
         <div className="min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30">

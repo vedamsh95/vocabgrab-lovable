@@ -85,7 +85,7 @@ const BlueprintView: React.FC = () => {
                     </button>
                 </div>
                 <div className="flex-1 overflow-y-auto">
-                    <LessonDetail lesson={activeLesson} index={activeLessonIndex} />
+                    <LessonDetail lesson={activeLesson} index={activeLessonIndex} targetLanguage={activeSet?.targetLanguage} />
                 </div>
             </div>
         );
@@ -175,7 +175,7 @@ const BlueprintView: React.FC = () => {
     );
 };
 
-const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number }> = ({ lesson, index }) => {
+const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string }> = ({ lesson, index, targetLanguage }) => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'activation'>('immersion');
 
@@ -244,8 +244,8 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number }> = ({ le
 
             {/* Content Views */}
             <div className="min-h-[400px]">
-                {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} />}
-                {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} />}
+                {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />}
+                {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />}
                 {activeTab === 'activation' && <Phase3Activation lesson={lesson} navigate={navigate} />}
             </div>
         </div>
@@ -291,7 +291,7 @@ const TabButton: React.FC<{
 
 // ------------------- PHASE COMPONENTS -------------------
 
-const Phase1Immersion: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
+const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center gap-3 text-blue-400 mb-2">
             <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 1</span>
@@ -345,6 +345,7 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
                                         {line.nativeText}
                                         <TTSButton
                                             text={line.nativeText}
+                                            language={targetLanguage}
                                             variant={((line.speaker || '').length % 2 === 0) ? 'male' : 'female'} // Simple deterministic variant
                                             size="sm"
                                         />
@@ -367,7 +368,7 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
     </div>
 );
 
-const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
+const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center gap-3 text-purple-400 mb-2">
             <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 2</span>
@@ -389,7 +390,7 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson }> = ({ lesson })
                                 <div>
                                     <div className="flex items-baseline gap-3">
                                         <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
-                                        <TTSButton text={vocab.term} size="sm" />
+                                        <TTSButton text={vocab.term} language={targetLanguage} size="sm" />
                                         <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
                                     </div>
                                     <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
