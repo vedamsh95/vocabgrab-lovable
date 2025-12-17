@@ -71,25 +71,60 @@ class KokoroService {
 
         try {
             // Generate audio
-            const audioData = await this.tts.generate(text, {
+            const result = await this.tts.generate(text, {
                 voice: voiceClicked
             });
 
-            // Convert Float32Array to WAV Blob (kokoro-js usually returns audio buffer or raw data)
-            // Wait, check return type. Typically library returns { audio: Float32Array, sampling_rate: number }
-            // or a Blob if using specific method. 
-            // kokoro-js `generate` returns audio buffer usually.
-
-            // Let's assume standard handling or use built-in save if available.
-            // Actually, simple way: use the raw data to create an AudioBuffer/BlobUrl
-            // But verify: kokoro-js 1.0.0 usually returns an object we can play.
-
-            // For now, let's wrap the synthesis.
-            return audioData.toBlob(); // Hypothetical helper if strictly typed, else we do WAV conversion.
-
+            // result is { audio: Float32Array, sampling_rate: number }
+            if (result && result.audio) {
+                return this.encodeWAV(result.audio, result.sampling_rate);
+            }
+            return null;
         } catch (e) {
             console.error("KokoroTTS: Generation failed", e);
             return null;
+        }
+    }
+
+    private encodeWAV(samples: Float32Array, sampleRate: number): Blob {
+        const buffer = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(buffer);
+
+        // RIFF chunk descriptor
+        this.writeString(view, 0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        this.writeString(view, 8, 'WAVE');
+
+        // fmt sub-chunk
+        this.writeString(view, 12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, 1, true); // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true); // Block align
+        view.setUint16(34, 16, true); // Bits per sample
+
+        // data sub-chunk
+        this.writeString(view, 36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+
+        // Write samples
+        this.floatTo16BitPCM(view, 44, samples);
+
+        return new Blob([view], { type: 'audio/wav' });
+    }
+
+    private writeString(view: DataView, offset: number, string: string) {
+        for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+        }
+    }
+
+    private floatTo16BitPCM(output: DataView, offset: number, input: Float32Array) {
+        for (let i = 0; i < input.length; i++, offset += 2) {
+            const s = Math.max(-1, Math.min(1, input[i]));
+            output.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
         }
     }
 }

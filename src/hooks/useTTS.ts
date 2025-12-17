@@ -4,6 +4,7 @@ import { kokoroService } from '../lib/kokoro';
 
 export const useTTS = () => {
     const [isSpeaking, setIsSpeaking] = useState(false);
+    const [ttsProvider, setTtsProvider] = useState<'kokoro' | 'browser' | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     // Load browser voices on mount (fallback)
     useEffect(() => {
@@ -31,6 +32,7 @@ export const useTTS = () => {
         }
 
         setIsSpeaking(false);
+        setTtsProvider(null);
     }, []);
 
     const speak = useCallback(async (text: string, languageName?: string) => {
@@ -60,6 +62,7 @@ export const useTTS = () => {
 
                     audio.onended = () => {
                         setIsSpeaking(false);
+                        setTtsProvider(null);
                         URL.revokeObjectURL(url);
                     };
 
@@ -69,6 +72,7 @@ export const useTTS = () => {
                         speakBrowser(text, langCode);
                     };
 
+                    setTtsProvider('kokoro');
                     await audio.play();
                     return; // Success, exit
                 }
@@ -99,12 +103,21 @@ export const useTTS = () => {
         }
 
         utterance.rate = 0.9;
-        utterance.onstart = () => setIsSpeaking(true);
-        utterance.onend = () => setIsSpeaking(false);
-        utterance.onerror = () => setIsSpeaking(false);
+        utterance.onstart = () => {
+            setIsSpeaking(true);
+            setTtsProvider('browser');
+        };
+        utterance.onend = () => {
+            setIsSpeaking(false);
+            setTtsProvider(null);
+        };
+        utterance.onerror = () => {
+            setIsSpeaking(false);
+            setTtsProvider(null);
+        };
 
         window.speechSynthesis.speak(utterance);
     };
 
-    return { speak, stop, isSpeaking };
+    return { speak, stop, isSpeaking, ttsProvider };
 };

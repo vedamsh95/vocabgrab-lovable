@@ -122,7 +122,7 @@ const RoleplayArena: React.FC = () => {
     const [audioInputDeviceId, setAudioInputDeviceId] = useState('');
     const { isRecording, startRecording, stopRecording, devices: audioInputDevices } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
-    const { speak, stop: stopTTS, isSpeaking } = useTTS();
+    const { speak, stop: stopTTS, isSpeaking, ttsProvider } = useTTS();
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -674,6 +674,21 @@ const RoleplayArena: React.FC = () => {
                             {sttProgress.status === 'progress'
                                 ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
                                 : sttProgress.status}
+                        </div>
+                    )}
+
+                    {/* TTS Status Indicator */}
+                    {isSpeaking && ttsProvider && (
+                        <div className="mt-2 flex justify-center">
+                            <div className={clsx(
+                                "text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded-full flex items-center gap-2",
+                                ttsProvider === 'kokoro'
+                                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-emerald-500/10 shadow-lg"
+                                    : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
+                            )}>
+                                <Volume2 size={10} />
+                                {ttsProvider === 'kokoro' ? 'Kokoro AI Voice' : 'Browser Voice'}
+                            </div>
                         </div>
                     )}
                 </div>
