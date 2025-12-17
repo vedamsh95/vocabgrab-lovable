@@ -350,35 +350,38 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
             </h4>
             <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
                 {(lesson.immersion?.dialogueScript || lesson.dialogue || []).length > 0 ? (
-                    (lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line: any, idx: number) => (
-                        <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
-                            <div className="w-20 shrink-0 flex flex-col items-center pt-1">
-                                <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
-                                    {(line.speaker || '??').substring(0, 2).toUpperCase()}
+                    (lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line: any, idx: number) => {
+                        if (!line) return null;
+                        return (
+                            <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
+                                <div className="w-20 shrink-0 flex flex-col items-center pt-1">
+                                    <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
+                                        {(line.speaker || '??').substring(0, 2).toUpperCase()}
+                                    </div>
+                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
                                 </div>
-                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
-                            </div>
-                            <div className="flex-1 space-y-2">
-                                <div className="flex justify-between items-start">
-                                    <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed flex items-center gap-2">
-                                        {line.nativeText}
-                                        <TTSButton
-                                            text={line.nativeText}
-                                            language={targetLanguage}
-                                            variant={((line.speaker || '').length % 2 === 0) ? 'male' : 'female'} // Simple deterministic variant
-                                            size="sm"
-                                        />
-                                    </p>
-                                    {line.toneNote && (
-                                        <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
-                                            {line.toneNote}
-                                        </span>
-                                    )}
+                                <div className="flex-1 space-y-2">
+                                    <div className="flex justify-between items-start">
+                                        <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed flex items-center gap-2">
+                                            {line.nativeText}
+                                            <TTSButton
+                                                text={line.nativeText}
+                                                language={targetLanguage}
+                                                variant={((line.speaker || '').length % 2 === 0) ? 'male' : 'female'} // Simple deterministic variant
+                                                size="sm"
+                                            />
+                                        </p>
+                                        {line.toneNote && (
+                                            <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
+                                                {line.toneNote}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                                 </div>
-                                <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                             </div>
-                        </div>
-                    ))
+                        );
+                    })
                 ) : (
                     <div className="p-8 text-center text-slate-500">No dialogue available.</div>
                 )}
@@ -403,47 +406,50 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                 </div>
 
                 <div className="space-y-4">
-                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary || []).map((vocab: any, i: number) => (
-                        <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
-                            <div className="flex justify-between items-start mb-4 relative z-10">
-                                <div>
-                                    <div className="flex items-baseline gap-3">
-                                        <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
-                                        <TTSButton text={vocab.term} language={targetLanguage} size="sm" />
-                                        <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
+                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary || []).map((vocab: any, i: number) => {
+                        if (!vocab) return null;
+                        return (
+                            <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
+                                <div className="flex justify-between items-start mb-4 relative z-10">
+                                    <div>
+                                        <div className="flex items-baseline gap-3">
+                                            <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
+                                            <TTSButton text={vocab.term} language={targetLanguage} size="sm" />
+                                            <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
+                                        </div>
+                                        <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
                                     </div>
-                                    <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
                                 </div>
+
+                                {/* Etymology & Roots */}
+                                {vocab.etymology && (
+                                    <div className="mb-4 text-xs text-slate-400 bg-black/40 p-3 rounded-lg border border-white/5 relative z-10">
+                                        <strong className="text-purple-400 uppercase tracking-wider mr-2">Origin</strong>
+                                        {vocab.etymology}
+                                    </div>
+                                )}
+
+                                {/* Mnemonic */}
+                                {vocab.mnemonic && (
+                                    <div className="bg-yellow-500/5 border border-yellow-500/10 p-4 rounded-lg flex gap-3 relative z-10">
+                                        <Zap className="text-yellow-500 shrink-0" size={18} />
+                                        <div className="text-sm text-slate-300">
+                                            <strong className="block text-yellow-500 text-xs uppercase tracking-widest mb-1">Memory Hack</strong>
+                                            {vocab.mnemonic}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {vocab.contextNotes && (
+                                    <div className="mt-4 pt-4 border-t border-white/5 text-xs text-slate-500 relative z-10">
+                                        {vocab.contextNotes}
+                                    </div>
+                                )}
+
+                                <div className="absolute top-0 right-0 p-8 bg-purple-500/5 rounded-bl-[100px] -mr-4 -mt-4 opacity-50 pointer-events-none" />
                             </div>
-
-                            {/* Etymology & Roots */}
-                            {vocab.etymology && (
-                                <div className="mb-4 text-xs text-slate-400 bg-black/40 p-3 rounded-lg border border-white/5 relative z-10">
-                                    <strong className="text-purple-400 uppercase tracking-wider mr-2">Origin</strong>
-                                    {vocab.etymology}
-                                </div>
-                            )}
-
-                            {/* Mnemonic */}
-                            {vocab.mnemonic && (
-                                <div className="bg-yellow-500/5 border border-yellow-500/10 p-4 rounded-lg flex gap-3 relative z-10">
-                                    <Zap className="text-yellow-500 shrink-0" size={18} />
-                                    <div className="text-sm text-slate-300">
-                                        <strong className="block text-yellow-500 text-xs uppercase tracking-widest mb-1">Memory Hack</strong>
-                                        {vocab.mnemonic}
-                                    </div>
-                                </div>
-                            )}
-
-                            {vocab.contextNotes && (
-                                <div className="mt-4 pt-4 border-t border-white/5 text-xs text-slate-500 relative z-10">
-                                    {vocab.contextNotes}
-                                </div>
-                            )}
-
-                            <div className="absolute top-0 right-0 p-8 bg-purple-500/5 rounded-bl-[100px] -mr-4 -mt-4 opacity-50 pointer-events-none" />
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
 
@@ -456,23 +462,26 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
 
                 {lesson.deconstruction?.grammarHacks && lesson.deconstruction.grammarHacks.length > 0 ? (
                     <div className="space-y-4">
-                        {lesson.deconstruction.grammarHacks.map((hack: any, i: number) => (
-                            <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
-                                <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
-                                <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
-                                    {hack.explanation}
-                                </p>
+                        {lesson.deconstruction.grammarHacks.map((hack: any, i: number) => {
+                            if (!hack) return null;
+                            return (
+                                <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
+                                    <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
+                                    <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
+                                        {hack.explanation}
+                                    </p>
 
-                                <div className="relative">
-                                    <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />
-                                    <div className="pl-4">
-                                        <span className="text-emerald-500 font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
-                                        <span className="text-xl font-bold text-white">{hack.nativeShortcut}</span>
+                                    <div className="relative">
+                                        <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />
+                                        <div className="pl-4">
+                                            <span className="text-emerald-500 font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
+                                            <span className="text-xl font-bold text-white">{hack.nativeShortcut}</span>
+                                        </div>
                                     </div>
+                                    <Zap className="absolute top-4 right-4 text-pink-500/20" size={48} />
                                 </div>
-                                <Zap className="absolute top-4 right-4 text-pink-500/20" size={48} />
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 ) : (
                     <div className="p-8 border border-dashed border-white/10 rounded-xl text-center text-slate-500">
@@ -584,7 +593,11 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
 
 const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
     const [selected, setSelected] = useState<number | null>(null);
-    const isCorrect = selected === question.correctIndex;
+    const isCorrect = selected === question?.correctIndex;
+
+    if (!question || !question.options || !Array.isArray(question.options)) {
+        return null;
+    }
 
     return (
         <div className="bg-white/5 p-6 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
