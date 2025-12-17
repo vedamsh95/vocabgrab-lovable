@@ -1,11 +1,10 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { getLanguageCode } from '../lib/languages';
 import { kokoroService } from '../lib/kokoro';
-import { edgeService } from '../lib/edge-tts';
 
 export const useTTS = () => {
     const [isSpeaking, setIsSpeaking] = useState(false);
-    const [ttsProvider, setTtsProvider] = useState<'kokoro' | 'edge' | 'browser' | null>(null);
+    const [ttsProvider, setTtsProvider] = useState<'kokoro' | 'browser' | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     // Load browser voices on mount (fallback)
     useEffect(() => {
@@ -26,7 +25,7 @@ export const useTTS = () => {
         // Stop Browser TTS
         window.speechSynthesis.cancel();
 
-        // Stop Kokoro/Edge Audio
+        // Stop Kokoro Audio
         if (audioRef.current) {
             audioRef.current.pause();
             audioRef.current.currentTime = 0;
@@ -61,25 +60,14 @@ export const useTTS = () => {
             } catch (e) {
                 console.warn("Kokoro failed, trying fallback", e);
             }
-        } else if (navigator.onLine) {
-            // 2. Try Edge TTS (Multi-Language - High Quality Online)
-            try {
-                const blob = await edgeService.speak(text, languageName || 'English');
-                if (blob) {
-                    playBlob(blob, 'edge', text, langCode);
-                    return;
-                }
-            } catch (e) {
-                console.warn("Edge-TTS failed, falling back to browser", e);
-            }
         }
 
-        // 3. Fallback to Browser TTS
+        // 2. Fallback to Browser TTS (System Voices)
         speakBrowser(text, langCode);
 
     }, [stop]);
 
-    const playBlob = (blob: Blob, provider: 'kokoro' | 'edge', fallbackText: string, fallbackLang: string) => {
+    const playBlob = (blob: Blob, provider: 'kokoro', fallbackText: string, fallbackLang: string) => {
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         audioRef.current = audio;
@@ -108,14 +96,24 @@ export const useTTS = () => {
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.lang = langCode;
 
-        // Voice Selection Logic
+        // Smart Voice Selection: Prioritize high-quality system voices
         const availableVoices = window.speechSynthesis.getVoices();
+
+        // 1. Google Voices (Chrome/Brave standard)
         let voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Google'));
+        // 2. Microsoft Voices (Edge standard)
+        if (!voice) voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Microsoft'));
+        // 3. Natural/Enhanced Voices (OSX/Android)
+        if (!voice) voice = availableVoices.find(v => v.lang === langCode && (v.name.includes('Natural') || v.name.includes('Enhanced')));
+
+        // 4. Exact Lang Match
         if (!voice) voice = availableVoices.find(v => v.lang === langCode);
+        // 5. Loose Lang Match
         if (!voice) voice = availableVoices.find(v => v.lang.startsWith(langCode.split('-')[0]));
 
         if (voice) {
             utterance.voice = voice;
+            console.log(`Using System Voice: ${voice.name}`);
         }
 
         utterance.rate = 0.9;
