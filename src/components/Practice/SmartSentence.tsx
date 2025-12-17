@@ -64,8 +64,16 @@ const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext,
     const handleOpen = async () => {
         setIsPopoverOpen(!isPopoverOpen);
         if (!isPopoverOpen && !vocabItem) {
-            // Perform lookup when opening if not already in vocab
+            // Priority 1: Check Local Dictionary (Instant, Reliable)
+            const entry = lookupWord(word);
 
+            if (entry) {
+                setDictionaryEntry(entry);
+                setIsAdded(false);
+                return;
+            }
+
+            // Priority 2: Fallback to AI (Slow, Flexible)
             if (translationClient) {
                 setIsLoading(true);
                 try {
@@ -78,15 +86,13 @@ const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext,
                         gender: ''
                     });
                 } catch (err) {
-                    console.error("AI Lookup failed, falling back to dictionary", err);
-                    const entry = lookupWord(word);
-                    setDictionaryEntry(entry);
+                    console.error("AI Lookup failed", err);
+                    setDictionaryEntry(null);
                 } finally {
                     setIsLoading(false);
                 }
             } else {
-                const entry = lookupWord(word);
-                setDictionaryEntry(entry);
+                setDictionaryEntry(null);
             }
 
             setIsAdded(false); // Reset added state
