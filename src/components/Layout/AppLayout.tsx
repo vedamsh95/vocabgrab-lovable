@@ -12,27 +12,27 @@ function cn(...inputs: ClassValue[]) {
 
 const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isActive: boolean }> = ({ to, icon, label, isActive }) => {
     return (
-        <Link to={to} className="relative group flex flex-col items-center gap-1">
+        <Link to={to} className="relative group flex flex-col items-center justify-center gap-1 min-w-[64px]">
             <motion.div
                 className={cn(
-                    "p-3 rounded-2xl transition-all duration-300",
+                    "p-2 rounded-2xl transition-all duration-300",
                     isActive ? "bg-white/10 text-emerald-400 shadow-lg shadow-emerald-500/10" : "text-slate-400 hover:text-white hover:bg-white/5"
                 )}
-                whileHover={{ scale: 1.1, y: -5 }}
+                whileHover={{ scale: 1.1, y: -2 }}
                 whileTap={{ scale: 0.95 }}
             >
                 {icon}
             </motion.div>
             <span className={cn(
-                "absolute -top-8 px-2 py-1 rounded-lg bg-black/80 text-xs text-white opacity-0 transition-opacity pointer-events-none border border-white/10 backdrop-blur-md whitespace-nowrap",
-                "group-hover:opacity-100"
+                "text-[10px] font-bold transition-colors whitespace-nowrap",
+                isActive ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"
             )}>
                 {label}
             </span>
             {isActive && (
                 <motion.div
                     layoutId="dock-dot"
-                    className="absolute -bottom-2 w-1 h-1 rounded-full bg-emerald-500"
+                    className="absolute -bottom-1 w-1 h-1 rounded-full bg-emerald-500"
                 />
             )}
         </Link>
