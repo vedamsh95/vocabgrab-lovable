@@ -682,12 +682,12 @@ const RoleplayArena: React.FC = () => {
                         <div className="mt-2 flex justify-center">
                             <div className={clsx(
                                 "text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded-full flex items-center gap-2",
-                                ttsProvider === 'kokoro'
-                                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-emerald-500/10 shadow-lg"
-                                    : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
+                                ttsProvider === 'kokoro' && "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-emerald-500/10 shadow-lg",
+                                ttsProvider === 'edge' && "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shadow-indigo-500/10 shadow-lg",
+                                ttsProvider === 'browser' && "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                             )}>
                                 <Volume2 size={10} />
-                                {ttsProvider === 'kokoro' ? 'Kokoro AI Voice' : 'Browser Voice'}
+                                {ttsProvider === 'kokoro' ? 'Kokoro AI Voice' : ttsProvider === 'edge' ? 'Edge AI Voice' : 'Browser Voice'}
                             </div>
                         </div>
                     )}

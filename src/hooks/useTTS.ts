@@ -1,10 +1,11 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { getLanguageCode } from '../lib/languages';
 import { kokoroService } from '../lib/kokoro';
+import { edgeService } from '../lib/edge-tts';
 
 export const useTTS = () => {
     const [isSpeaking, setIsSpeaking] = useState(false);
-    const [ttsProvider, setTtsProvider] = useState<'kokoro' | 'browser' | null>(null);
+    const [ttsProvider, setTtsProvider] = useState<'kokoro' | 'edge' | 'browser' | null>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     // Load browser voices on mount (fallback)
     useEffect(() => {
@@ -25,7 +26,7 @@ export const useTTS = () => {
         // Stop Browser TTS
         window.speechSynthesis.cancel();
 
-        // Stop Kokoro Audio
+        // Stop Kokoro/Edge Audio
         if (audioRef.current) {
             audioRef.current.pause();
             audioRef.current.currentTime = 0;
@@ -43,8 +44,7 @@ export const useTTS = () => {
 
         const langCode = getLanguageCode(languageName);
 
-        // 1. Try Kokoro TTS for supported languages
-        // Current ONNX model only supports English (American/British)
+        // 1. Try Kokoro TTS (English Only - High Quality Offline)
         const supportedLangs = ['English'];
         const isKokoroSupported = supportedLangs.some(l =>
             (languageName && languageName.includes(l)) ||
@@ -55,35 +55,52 @@ export const useTTS = () => {
             try {
                 const blob = await kokoroService.speak(text, languageName || 'English');
                 if (blob) {
-                    const url = URL.createObjectURL(blob);
-                    const audio = new Audio(url);
-                    audioRef.current = audio;
-
-                    audio.onended = () => {
-                        setIsSpeaking(false);
-                        setTtsProvider(null);
-                        URL.revokeObjectURL(url);
-                    };
-
-                    audio.onerror = (e) => {
-                        console.error("Kokoro Playback Error", e);
-                        // Fallback to browser if playback fails (rare)
-                        speakBrowser(text, langCode);
-                    };
-
-                    setTtsProvider('kokoro');
-                    await audio.play();
-                    return; // Success, exit
+                    playBlob(blob, 'kokoro', text, langCode);
+                    return;
                 }
             } catch (e) {
-                console.warn("Kokoro failed, falling back to browser", e);
+                console.warn("Kokoro failed, trying fallback", e);
+            }
+        } else if (navigator.onLine) {
+            // 2. Try Edge TTS (Multi-Language - High Quality Online)
+            try {
+                const blob = await edgeService.speak(text, languageName || 'English');
+                if (blob) {
+                    playBlob(blob, 'edge', text, langCode);
+                    return;
+                }
+            } catch (e) {
+                console.warn("Edge-TTS failed, falling back to browser", e);
             }
         }
 
-        // 2. Fallback to Browser TTS
+        // 3. Fallback to Browser TTS
         speakBrowser(text, langCode);
 
     }, [stop]);
+
+    const playBlob = (blob: Blob, provider: 'kokoro' | 'edge', fallbackText: string, fallbackLang: string) => {
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audioRef.current = audio;
+
+        audio.onended = () => {
+            setIsSpeaking(false);
+            setTtsProvider(null);
+            URL.revokeObjectURL(url);
+        };
+
+        audio.onerror = (e) => {
+            console.error(`${provider} Playback Error`, e);
+            speakBrowser(fallbackText, fallbackLang);
+        };
+
+        setTtsProvider(provider);
+        audio.play().catch(e => {
+            console.error("Audio Play Error", e);
+            speakBrowser(fallbackText, fallbackLang);
+        });
+    };
 
     const speakBrowser = (text: string, langCode: string) => {
         // Strip markdown symbols
