@@ -13,6 +13,7 @@ import { useProgressStore } from '../../store/useProgressStore';
 import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages';
 import { useTTS } from '../../hooks/useTTS';
 import { tokenizeText } from '../../lib/tokenizer';
+import { lookupWord } from '../../lib/dictionary';
 
 interface ReadingLoungeProps {
     content: ReadingContent;
@@ -135,6 +136,19 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
 
     const handleWordClick = async (word: string, e: React.MouseEvent) => {
         e.stopPropagation();
+
+        // Priority 1: Check Local Dictionary (Instant, Reliable)
+        const dictEntry = lookupWord(word);
+        if (dictEntry) {
+            setSelectedWord({
+                word: dictEntry.word,
+                translation: dictEntry.definition,
+                grammarTip: dictEntry.pos || "Dictionary"
+            });
+            return;
+        }
+
+        // Priority 2: Fallback to AI (Slow, Flexible)
         setSelectedWord({
             word: word,
             translation: "Translating...",
@@ -154,9 +168,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                     translation: translation,
                     grammarTip: "Direct Translation"
                 });
-
-                // Optional: We could still use GrammarClient for a secondary "Context Tip" if desired, 
-                // but for now let's stick to the reliable translation.
             } else {
                 // Fallback
                 setSelectedWord({
