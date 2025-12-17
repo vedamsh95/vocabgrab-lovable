@@ -2,18 +2,51 @@ import { useCallback, useState, useEffect, useRef } from 'react';
 import { getLanguageCode } from '../lib/languages';
 import { kokoroService } from '../lib/kokoro';
 
+// --- Global Singleton State ---
+let globalAudio: HTMLAudioElement | null = null;
+let globalText: string | null = null;
+const listeners = new Set<(text: string | null) => void>();
+
+const notifyListeners = () => {
+    listeners.forEach(listener => listener(globalText));
+};
+
+const stopGlobalAudio = () => {
+    if (globalAudio) {
+        globalAudio.pause();
+        globalAudio.currentTime = 0;
+        globalAudio = null;
+    }
+    // Also cancel browser synthesis
+    window.speechSynthesis.cancel();
+
+    globalText = null;
+    notifyListeners();
+};
+
 export const useTTS = () => {
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [ttsProvider, setTtsProvider] = useState<'kokoro' | 'browser' | null>(null);
-    const audioRef = useRef<HTMLAudioElement | null>(null);
-    // Load browser voices on mount (fallback)
+    const lastTextRef = useRef<string | null>(null); // Track what *this* instance successfully asked to speak
+
+    // Subscribe to global state changes
     useEffect(() => {
-        const loadVoices = () => {
-            window.speechSynthesis.getVoices();
+        const handler = (currentGlobalText: string | null) => {
+            // If global text matches what I last spoke, I am "speaking"
+            if (currentGlobalText && currentGlobalText === lastTextRef.current) {
+                setIsSpeaking(true);
+            } else {
+                setIsSpeaking(false);
+            }
         };
 
-        loadVoices();
-        window.speechSynthesis.onvoiceschanged = loadVoices;
+        // Initial check
+        handler(globalText);
+
+        listeners.add(handler);
+        return () => {
+            listeners.delete(handler);
+        };
     }, []);
 
     // Ensure model is pre-loaded quietly
@@ -21,25 +54,126 @@ export const useTTS = () => {
         kokoroService.loadModel().catch(console.error);
     }, []);
 
+    // Load browser voices on mount
+    useEffect(() => {
+        const loadVoices = () => {
+            window.speechSynthesis.getVoices();
+        };
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }, []);
+
     const stop = useCallback(() => {
-        // Stop Browser TTS
-        window.speechSynthesis.cancel();
-
-        // Stop Kokoro Audio
-        if (audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current.currentTime = 0;
-        }
-
-        setIsSpeaking(false);
+        stopGlobalAudio();
         setTtsProvider(null);
     }, []);
+
+    const playBlob = useCallback((blob: Blob, provider: 'kokoro', text: string, fallbackLang: string, variant: 'male' | 'female' | 'neutral') => {
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+
+        globalAudio = audio;
+        globalText = text;
+        setTtsProvider(provider);
+        notifyListeners(); // Updates UI to "Playing"
+
+        audio.onended = () => {
+            if (globalAudio === audio) {
+                globalText = null;
+                globalAudio = null;
+                notifyListeners();
+            }
+            URL.revokeObjectURL(url);
+        };
+
+        audio.onerror = (e) => {
+            console.error(`${provider} Playback Error`, e);
+            URL.revokeObjectURL(url);
+            if (globalAudio === audio) {
+                speakBrowser(text, fallbackLang, variant);
+            }
+        };
+
+        audio.play().catch(e => {
+            console.error("Audio Play Error", e);
+            if (globalAudio === audio) {
+                speakBrowser(text, fallbackLang, variant);
+            }
+        });
+    }, []); // Removed speakBrowser dependency loop by defining it outside or using ref/updates. 
+    // Actually, playBlob calls speakBrowser, so speakBrowser must be defined.
+    // To handle circular dependency in useCallback, we can use a ref or hoist the function logic.
+    // For simplicity in this replacement, I'll drop the useCallback wrapper for internal helpers inside the hook 
+    // OR put them inside the hook body without useCallback if they don't change.
+
+    // Redefine speakBrowser inside hook to close over dependencies if needed, 
+    // OR just use module scope if possible. But it needs 'language' check.
+
+    // Let's implement speakBrowser inside the component to keep it simple.
+
+    const speakBrowser = (text: string, langCode: string, variant: 'male' | 'female' | 'neutral' = 'neutral') => {
+        // Strip markdown symbols
+        const cleanText = text.replace(/[*_#`]/g, '');
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = langCode;
+
+        // Smart Voice Selection
+        const availableVoices = window.speechSynthesis.getVoices();
+        let voice: SpeechSynthesisVoice | undefined;
+
+        if (variant !== 'neutral') {
+            const genderKey = variant === 'male' ? 'Male' : 'Female';
+            voice = availableVoices.find(v => v.lang === langCode && v.name.includes(genderKey));
+        }
+        if (!voice) {
+            voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Google')) ||
+                availableVoices.find(v => v.lang === langCode && v.name.includes('Microsoft')) ||
+                availableVoices.find(v => v.lang === langCode);
+        }
+        if (voice) utterance.voice = voice;
+
+        utterance.rate = 0.9;
+
+        utterance.onstart = () => {
+            globalText = text;
+            notifyListeners();
+            setTtsProvider('browser');
+        };
+
+        utterance.onend = () => {
+            // Only clear if we are still the one playing
+            if (globalText === text) {
+                globalText = null;
+                notifyListeners();
+            }
+        };
+
+        utterance.onerror = () => {
+            if (globalText === text) {
+                globalText = null;
+                notifyListeners();
+            }
+        };
+
+        window.speechSynthesis.speak(utterance);
+    };
 
     const speak = useCallback(async (text: string, languageName?: string, variant: 'male' | 'female' | 'neutral' = 'neutral') => {
         if (!text) return;
 
-        stop(); // Stop any pending audio
-        setIsSpeaking(true);
+        // CHECK 1: Toggle Logic
+        // If the requested text is ALREADY playing, strictly STOP it.
+        if (globalText === text) {
+            stopGlobalAudio();
+            return;
+        }
+
+        // CHECK 2: Interruption Logic
+        // Stop whatever else is playing
+        stopGlobalAudio();
+
+        // Start New
+        lastTextRef.current = text;
 
         const langCode = getLanguageCode(languageName);
 
@@ -54,7 +188,7 @@ export const useTTS = () => {
             try {
                 const blob = await kokoroService.speak(text, languageName || 'English', variant);
                 if (blob) {
-                    playBlob(blob, 'kokoro', text, langCode, variant);
+                    playBlob(blob, 'kokoro', text, langCode || 'en-US', variant);
                     return;
                 }
             } catch (e) {
@@ -62,86 +196,10 @@ export const useTTS = () => {
             }
         }
 
-        // 2. Fallback to Browser TTS (System Voices)
-        speakBrowser(text, langCode, variant);
+        // 2. Fallback to Browser TTS
+        speakBrowser(text, langCode || 'en-US', variant);
 
-    }, [stop]);
-
-    const playBlob = (blob: Blob, provider: 'kokoro', fallbackText: string, fallbackLang: string, variant: 'male' | 'female' | 'neutral') => {
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audioRef.current = audio;
-
-        audio.onended = () => {
-            setIsSpeaking(false);
-            setTtsProvider(null);
-            URL.revokeObjectURL(url);
-        };
-
-        audio.onerror = (e) => {
-            console.error(`${provider} Playback Error`, e);
-            speakBrowser(fallbackText, fallbackLang, variant);
-        };
-
-        setTtsProvider(provider);
-        audio.play().catch(e => {
-            console.error("Audio Play Error", e);
-            speakBrowser(fallbackText, fallbackLang, variant);
-        });
-    };
-
-    const speakBrowser = (text: string, langCode: string, variant: 'male' | 'female' | 'neutral' = 'neutral') => {
-        // Strip markdown symbols
-        const cleanText = text.replace(/[*_#`]/g, '');
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = langCode;
-
-        // Smart Voice Selection: Prioritize high-quality system voices
-        const availableVoices = window.speechSynthesis.getVoices();
-
-        let voice: SpeechSynthesisVoice | undefined;
-
-        // 0. Try to match gender if requested (mostly for Microsoft voices which denote gender)
-        if (variant !== 'neutral') {
-            const genderKey = variant === 'male' ? 'Male' : 'Female';
-            voice = availableVoices.find(v => v.lang === langCode && v.name.includes(genderKey));
-        }
-
-        if (!voice) {
-            // 1. Google Voices (Chrome/Brave standard)
-            voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Google'));
-            // 2. Microsoft Voices (Edge standard)
-            if (!voice) voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Microsoft'));
-            // 3. Natural/Enhanced Voices (OSX/Android)
-            if (!voice) voice = availableVoices.find(v => v.lang === langCode && (v.name.includes('Natural') || v.name.includes('Enhanced')));
-
-            // 4. Exact Lang Match
-            if (!voice) voice = availableVoices.find(v => v.lang === langCode);
-            // 5. Loose Lang Match
-            if (!voice) voice = availableVoices.find(v => v.lang.startsWith(langCode.split('-')[0]));
-        }
-
-        if (voice) {
-            utterance.voice = voice;
-            // console.log(`Using System Voice: ${voice.name}`);
-        }
-
-        utterance.rate = 0.9;
-        utterance.onstart = () => {
-            setIsSpeaking(true);
-            setTtsProvider('browser');
-        };
-        utterance.onend = () => {
-            setIsSpeaking(false);
-            setTtsProvider(null);
-        };
-        utterance.onerror = () => {
-            setIsSpeaking(false);
-            setTtsProvider(null);
-        };
-
-        window.speechSynthesis.speak(utterance);
-    };
+    }, [playBlob]); // Dependencies
 
     return { speak, stop, isSpeaking, ttsProvider };
 };
