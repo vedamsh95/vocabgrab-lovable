@@ -20,6 +20,7 @@ const BlueprintView: React.FC = () => {
     // Note: This component acts as both the Index and the Player. 
     // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
 
+    const navigate = useNavigate();
     const [groups, setGroups] = useState<LessonGroup[]>([]);
     const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
     const [activeLessonIndex, setActiveLessonIndex] = useState(0);
@@ -93,7 +94,6 @@ const BlueprintView: React.FC = () => {
 
     if (groups.length === 0) {
         // Educational Empty State
-        const navigate = useNavigate(); // eslint-disable-next-line
         return (
             <div className="min-h-screen bg-[#0a0c14] text-slate-200 p-6 md:p-12 flex flex-col items-center justify-center text-center">
                 <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
