@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye, Shuffle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye } from 'lucide-react';
 import { getActiveSet } from '../../lib/storage';
 import { useProgressStore } from '../../store/useProgressStore';
 import { clsx } from 'clsx';
@@ -16,10 +16,9 @@ import SpeedMatchGame from './SpeedMatchGame';
 import SentenceBuilderGame from './SentenceBuilderGame';
 import AudioMatchGame from './AudioMatchGame';
 import RunwayReader from './RunwayReader';
-import SynthesizerGame from './SynthesizerGame';
 import { TranslationClient } from '../../lib/translationClient';
 
-type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp' | 'synth';
+type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp';
 
 const PracticeArena: React.FC = () => {
     const activeSet = getActiveSet();
@@ -89,7 +88,6 @@ const PracticeArena: React.FC = () => {
         { id: 'speed', label: 'Speed Match', icon: Zap },
         { id: 'builder', label: 'Builder', icon: Puzzle },
         { id: 'audio', label: 'Audio Match', icon: Ear },
-        { id: 'synth', label: 'Synthesizer', icon: Shuffle },
         { id: 'rsvp', label: 'RSVP Reader', icon: Eye },
     ];
 
@@ -124,7 +122,7 @@ const PracticeArena: React.FC = () => {
                                 <div className="text-right hidden sm:block">
                                     <div className="text-sm text-white font-bold">{progress} / {getTotalQuestions()}</div>
                                     <div className="text-xs text-slate-500">Completed</div>
-                                </div>
+                                    *</div>
                                 <div className="w-10 h-10 rounded-full bg-white/5 p-1">
                                     <div
                                         className="w-full h-full rounded-full border-4 border-emerald-500/20 flex items-center justify-center relative"
@@ -260,10 +258,6 @@ const PracticeArena: React.FC = () => {
 
                         {activeTab === 'audio' && (
                             <AudioMatchGame vocabulary={activeSet.vocabulary} />
-                        )}
-
-                        {activeTab === 'synth' && (
-                            <SynthesizerGame vocabulary={activeSet.vocabulary} />
                         )}
 
                         {activeTab === 'rsvp' && (
