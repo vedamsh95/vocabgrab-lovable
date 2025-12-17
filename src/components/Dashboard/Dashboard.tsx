@@ -197,7 +197,7 @@ const Dashboard: React.FC = () => {
                 <div className="col-span-12 lg:col-span-6 h-full flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
 
                     {/* Hero (Compact) */}
-                    <div className="relative rounded-3xl overflow-hidden glass-card p-8 border border-white/10 shadow-xl group shrink-0">
+                    <div className="relative rounded-3xl overflow-hidden glass-card p-8 border border-emerald-500/20 shadow-2xl shadow-emerald-900/20 group shrink-0 bg-gradient-to-br from-emerald-900/10 to-transparent">
                         <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-700">
                             <Sparkles size={120} className="text-emerald-500" />
                         </div>
@@ -210,7 +210,7 @@ const Dashboard: React.FC = () => {
                             <button onClick={() => navigate('/import?mode=ai')} className="px-4 py-2 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white rounded-lg font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
                                 <Sparkles size={16} /> Generate Course
                             </button>
-                            <button onClick={() => navigate('/import?mode=ai')} className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center gap-2">
+                            <button onClick={() => navigate('/import?mode=ai')} className="px-4 py-2 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:text-emerald-300 rounded-lg font-bold text-sm transition-all flex items-center gap-2">
                                 <Upload size={16} /> Import
                             </button>
                         </div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import CheatCodeView from './CheatCodeView';
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
-import { ArrowLeft, Play, Brain, Layers } from 'lucide-react';
+import { ArrowLeft, Play, Brain, Layers, Sparkles } from 'lucide-react';
 import Logo from '../Common/Logo';
 
 interface LessonGroup {
@@ -57,12 +57,30 @@ const CheatCodePage: React.FC = () => {
 
     if (groups.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center h-screen bg-[#0a0c14] text-slate-400">
-                <Brain size={48} className="mb-4 opacity-50" />
-                <p>No cheat codes found.</p>
-                <button onClick={() => navigate('/library')} className="mt-4 text-emerald-400 hover:underline">
-                    Back to Library
-                </button>
+            <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-[#0a0c14]">
+                <div className="max-w-xl animate-in fade-in zoom-in duration-700">
+                    <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-emerald-500/20 shadow-2xl shadow-emerald-500/20">
+                        <Brain size={48} className="text-emerald-400" />
+                    </div>
+                    <h1 className="text-4xl font-black text-white mb-6 tracking-tight">
+                        SYSTEM OFFLINE
+                    </h1>
+                    <p className="text-xl text-slate-400 mb-10 leading-relaxed font-mono">
+                        No cheat codes detected in the active protocol.
+                        Import a study set with grammar hacks to unlock this terminal.
+                    </p>
+
+                    <button
+                        onClick={() => navigate('/import?mode=ai')}
+                        className="px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 flex items-center gap-2 mx-auto"
+                    >
+                        <Sparkles size={20} /> Generate Cheat Code
+                    </button>
+
+                    <button onClick={() => navigate('/library')} className="mt-6 text-slate-500 hover:text-slate-300 text-sm block mx-auto">
+                        Return to Library
+                    </button>
+                </div>
             </div>
         );
     }

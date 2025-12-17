@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Dashboard from './components/Dashboard/Dashboard';
 import JsonImporter from './components/Import/JsonImporter';
 import VocabTable from './components/Vocab/VocabTable';
@@ -16,8 +16,10 @@ import GuidePage from './components/Guide/GuidePage';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
+import { AnimatePresence } from 'framer-motion';
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
   const checkStreak = useProgressStore(state => state.checkStreak);
 
   useEffect(() => {
@@ -25,23 +27,31 @@ function App() {
   }, [checkStreak]);
 
   return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/library" element={<Library />} />
+        <Route path="/import" element={<JsonImporter />} />
+        <Route path="/vocab" element={<VocabTable />} />
+        <Route path="/flashcards" element={<FlashcardDeck />} />
+        <Route path="/practice" element={<PracticeArena />} />
+        <Route path="/reading" element={<ReadingPage />} />
+        <Route path="/cheat-codes" element={<CheatCodePage />} />
+        <Route path="/blueprints" element={<BlueprintView />} />
+        <Route path="/guide" element={<GuidePage />} />
+        <Route path="/roleplay" element={<RoleplayArena />} />
+        <Route path="/prosody" element={<ProsodyLab />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
+function App() {
+  return (
     <Router>
       <AppLayout>
-        <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/library" element={<Library />} />
-          <Route path="/import" element={<JsonImporter />} />
-          <Route path="/vocab" element={<VocabTable />} />
-          <Route path="/flashcards" element={<FlashcardDeck />} />
-          <Route path="/practice" element={<PracticeArena />} />
-          <Route path="/reading" element={<ReadingPage />} />
-          <Route path="/cheat-codes" element={<CheatCodePage />} />
-          <Route path="/blueprints" element={<BlueprintView />} />
-          <Route path="/guide" element={<GuidePage />} />
-          <Route path="/roleplay" element={<RoleplayArena />} />
-          <Route path="/prosody" element={<ProsodyLab />} />
-        </Routes>
+        <AppRoutes />
       </AppLayout>
     </Router>
   );

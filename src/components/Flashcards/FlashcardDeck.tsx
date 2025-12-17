@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, RotateCcw, Check, X, Layers, Volume2, ArrowRightLeft } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Check, X, Layers, Volume2, ArrowRightLeft, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import Logo from '../Common/Logo';
@@ -54,10 +54,24 @@ const FlashcardDeck: React.FC = () => {
 
     if (cards.length === 0) {
         return (
-            <div className="p-10 text-center">
-                <h2 className="text-xl font-bold text-white">No Flashcards Found</h2>
-                <p className="text-slate-400">This set doesn't have any flashcards.</p>
-                <Link to="/dashboard" className="text-emerald-400 hover:underline mt-4 inline-block">Back to Dashboard</Link>
+            <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-transparent">
+                <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                    <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-emerald-500/20 shadow-2xl shadow-emerald-500/20">
+                        <Layers size={48} className="text-emerald-400" />
+                    </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-white mb-6">
+                        Active Recall
+                    </h1>
+                    <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                        Master vocabulary through <span className="text-emerald-400 font-bold">Spaced Repetition</span>.
+                        Flip cards, test your memory, and let the algorithm handle the scheduling for maximum retention.
+                    </p>
+                    <div className="flex justify-center gap-4">
+                        <Link to="/import" className="px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                            <Sparkles size={20} /> Add Flashcards
+                        </Link>
+                    </div>
+                </div>
             </div>
         );
     }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, ChevronDown, ChevronUp, ArrowLeft, Search } from 'lucide-react';
+import { Volume2, ChevronDown, ChevronUp, ArrowLeft, Search, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { clsx } from 'clsx';
@@ -166,8 +166,32 @@ const VocabTable: React.FC = () => {
                 </div>
 
                 {filteredVocab.length === 0 && (
-                    <div className="p-12 text-center text-slate-500">
-                        No vocabulary words found.
+                    <div className="flex flex-col items-center justify-center text-center p-12 bg-transparent">
+                        <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                            <div className="w-24 h-24 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-blue-500/20 shadow-2xl shadow-blue-500/20">
+                                <Search size={48} className="text-blue-400" />
+                            </div>
+                            <h1 className="text-3xl font-black text-white mb-6">
+                                {searchTerm ? "No Matches Found" : "Your Lexicon"}
+                            </h1>
+                            <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                                {searchTerm
+                                    ? `We couldn't find any words matching "${searchTerm}". Try a different query.`
+                                    : (
+                                        <>
+                                            Building a strong <span className="text-blue-400 font-bold">Vocabulary</span> is the foundation of fluency.
+                                            Track words, view morphological breakdowns, and hear native pronunciation.
+                                        </>
+                                    )}
+                            </p>
+                            {!searchTerm && (
+                                <div className="flex justify-center gap-4">
+                                    <Link to="/import" className="px-8 py-4 bg-blue-500 hover:bg-blue-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-blue-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                                        <Sparkles size={20} /> Import Vocabulary
+                                    </Link>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
             </div>

@@ -1,9 +1,9 @@
 
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid, Play, MessageSquare } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid, Play, MessageSquare, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -92,7 +92,29 @@ const BlueprintView: React.FC = () => {
     }
 
     if (groups.length === 0) {
-        return <EmptyState title="No Blueprints Found" message="This course has no blueprint lessons yet." icon={LayoutGrid} />;
+        // Educational Empty State
+        const navigate = useNavigate(); // eslint-disable-next-line
+        return (
+            <div className="min-h-screen bg-[#0a0c14] text-slate-200 p-6 md:p-12 flex flex-col items-center justify-center text-center">
+                <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                    <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-emerald-500/20 shadow-2xl shadow-emerald-500/20">
+                        <LayoutGrid size={48} className="text-emerald-400" />
+                    </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-white mb-6">
+                        No Blueprints Yet?
+                    </h1>
+                    <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                        A <span className="text-emerald-400 font-bold">Blueprint</span> is an immersive scenario (like ordering at a cafe or a business meeting).
+                        It deconstructs the language, teaches you the "hacks", and lets you roleplay with AI.
+                    </p>
+                    <div className="flex justify-center gap-4">
+                        <button onClick={() => navigate('/import?mode=ai')} className="px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                            <Sparkles size={20} /> Generate First Blueprint
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -100,9 +122,6 @@ const BlueprintView: React.FC = () => {
             <header className="max-w-7xl mx-auto mb-16">
                 <div className="flex items-center gap-4 mb-6">
                     <Logo size="small" />
-                    <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors text-slate-400 hover:text-white">
-                        <ArrowLeft size={20} />
-                    </Link>
                 </div>
                 <div>
                     <h1 className="text-4xl md:text-5xl font-black text-white mb-2 tracking-tight">

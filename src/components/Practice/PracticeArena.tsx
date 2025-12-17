@@ -1,13 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye, Sparkles } from 'lucide-react';
 import { getActiveSet } from '../../lib/storage';
 import { useProgressStore } from '../../store/useProgressStore';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
-import EmptyState from '../Common/EmptyState';
+
 
 import SmartSentence from './SmartSentence';
 import ClozeInput from './ClozeInput';
@@ -51,7 +51,27 @@ const PracticeArena: React.FC = () => {
     }, [activeSet, resetKey]);
 
     if (!activeSet) {
-        return <EmptyState title="No Study Set Selected" message="Select a set from the library or create a new one to start practicing." icon={Zap} />;
+        return (
+            <div className="min-h-screen flex flex-col items-center justify-center text-center p-12 bg-transparent">
+                <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                    <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-amber-500/20 shadow-2xl shadow-amber-500/20">
+                        <Zap size={48} className="text-amber-400" />
+                    </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-white mb-6">
+                        Skill Arena
+                    </h1>
+                    <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                        Sharpen your skills with targeted exercises.
+                        Engage in <span className="text-amber-400 font-bold">Fill-in-Blanks, Listening Drills, and Speed Contests</span> to lock in your knowledge.
+                    </p>
+                    <div className="flex justify-center gap-4">
+                        <Link to="/library" className="px-8 py-4 bg-amber-500 hover:bg-amber-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-amber-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                            <Sparkles size={20} /> Select Study Set
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     const exercises = activeSet.exercises || {};

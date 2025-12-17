@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers, Edit2 } from 'lucide-react';
+import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers, Edit2, Sparkles } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet, updateStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -465,15 +465,23 @@ const Library: React.FC = () => {
             {/* Empty States */}
             {sets.length === 0 ? (
                 // GLOBAL EMPTY STATE
-                <div className="glass-panel p-12 text-center rounded-2xl border-dashed border-2 border-white/10 mt-12 max-w-2xl mx-auto">
-                    <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
-                        <Book className="w-8 h-8 text-slate-500" />
+                <div className="flex flex-col items-center justify-center text-center p-12 bg-transparent">
+                    <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                        <div className="w-24 h-24 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-blue-500/20 shadow-2xl shadow-blue-500/20">
+                            <Book size={48} className="text-blue-400" />
+                        </div>
+                        <h1 className="text-4xl md:text-5xl font-black text-white mb-6">
+                            Your Knowledge Base
+                        </h1>
+                        <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                            This is where your journey begins. Create study sets, organize them into collections, and track your mastery.
+                        </p>
+                        <div className="flex justify-center gap-4">
+                            <Link to="/import" className="px-8 py-4 bg-blue-500 hover:bg-blue-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-blue-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                                <Sparkles size={20} /> Create First Set
+                            </Link>
+                        </div>
                     </div>
-                    <h3 className="text-xl font-bold text-white mb-2">Your library is empty</h3>
-                    <p className="text-slate-400 mb-6">Import your first study set to get started.</p>
-                    <Link to="/import" className="text-emerald-400 hover:text-emerald-300 font-medium border-b border-emerald-500/20 hover:border-emerald-500/50 pb-0.5">
-                        Go to Import Studio &rarr;
-                    </Link>
                 </div>
             ) : displayedSets.length === 0 && activeTab === 'collections' ? (
                 // COLLECTIONS EMPTY STATE

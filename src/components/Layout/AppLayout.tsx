@@ -41,6 +41,7 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const location = useLocation();
+    const isDashboard = location.pathname === '/dashboard';
 
     React.useEffect(() => {
         loadDictionary();
@@ -48,6 +49,20 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
     return (
         <div className="min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30">
+
+            {/* Consistent Top-Left Navigation */}
+            {!isDashboard && (
+                <div className="fixed top-6 left-6 z-[60]">
+                    <Link
+                        to="/dashboard"
+                        className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/50 hover:bg-black/80 text-white backdrop-blur-md border border-white/10 transition-all hover:pl-3 group"
+                    >
+                        <Home size={16} className="text-slate-400 group-hover:text-emerald-400 transition-colors" />
+                        <span className="text-sm font-bold">HQ</span>
+                    </Link>
+                </div>
+            )}
+
             <div className="pb-24"> {/* Padding for dock */}
                 {children}
             </div>

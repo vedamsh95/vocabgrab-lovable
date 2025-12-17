@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
-import { BookOpen, MessageCircle, Newspaper, ArrowLeft, LayoutGrid } from 'lucide-react';
+import { BookOpen, MessageCircle, Newspaper, ArrowLeft, LayoutGrid, Sparkles } from 'lucide-react';
 import Logo from '../Common/Logo';
 import { clsx } from 'clsx';
 
@@ -23,14 +24,24 @@ const ReadingPage: React.FC = () => {
 
     if (readingSections.length === 0) {
         return (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 bg-transparent">
-                <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center mb-6">
-                    <BookOpen size={40} className="text-slate-500" />
+            <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-transparent">
+                <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                    <div className="w-24 h-24 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-purple-500/20 shadow-2xl shadow-purple-500/20">
+                        <BookOpen size={48} className="text-purple-400" />
+                    </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-white mb-6">
+                        Reading Anthology
+                    </h1>
+                    <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                        Immerse yourself in <span className="text-purple-400 font-bold">native content</span>.
+                        Click words for instant definitions, hear AI narration, and master prosody through storytelling.
+                    </p>
+                    <div className="flex justify-center gap-4">
+                        <Link to="/import?mode=ai" className="px-8 py-4 bg-purple-500 hover:bg-purple-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-purple-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                            <Sparkles size={20} /> Generate Story
+                        </Link>
+                    </div>
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">No Reading Content</h2>
-                <p className="text-slate-400 max-w-md">
-                    This study set doesn't have any stories or conversations yet.
-                </p>
             </div>
         );
     }
