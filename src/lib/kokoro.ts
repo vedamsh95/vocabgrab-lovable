@@ -60,13 +60,27 @@ class KokoroService {
         };
     }
 
-    public async speak(text: string, language: string = 'English'): Promise<Blob | null> {
+    public async speak(text: string, language: string = 'English', variant: 'male' | 'female' | 'neutral' = 'neutral'): Promise<Blob | null> {
         if (!this.isReady) {
             await this.loadModel();
             if (!this.isReady) throw new Error("Model failed to load");
         }
 
-        const voiceClicked = VOICE_MAP[language] || VOICE_MAP['default'];
+        // Determine voice based on language and variant
+        // Current ONNX model 'onnx-community/Kokoro-82M-v1.0-ONNX' usually supports:
+        // af_bella, af_sarah, am_adam, am_michael, etc.
+        let voiceClicked = 'af_bella'; // Default (English Female)
+
+        if (language === 'English') {
+            if (variant === 'male') {
+                voiceClicked = 'am_michael';
+            } else {
+                voiceClicked = 'af_bella';
+            }
+        } else {
+            // Future support for other languages if model updates
+            voiceClicked = VOICE_MAP[language] || 'af_bella';
+        }
 
         try {
             // Generate audio

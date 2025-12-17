@@ -8,6 +8,7 @@ import { clsx } from 'clsx';
 import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
+import TTSButton from '../Common/TTSButton';
 
 
 interface LessonGroup {
@@ -340,7 +341,14 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => (
                             </div>
                             <div className="flex-1 space-y-2">
                                 <div className="flex justify-between items-start">
-                                    <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed">{line.nativeText}</p>
+                                    <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed flex items-center gap-2">
+                                        {line.nativeText}
+                                        <TTSButton
+                                            text={line.nativeText}
+                                            variant={((line.speaker || '').length % 2 === 0) ? 'male' : 'female'} // Simple deterministic variant
+                                            size="sm"
+                                        />
+                                    </p>
                                     {line.toneNote && (
                                         <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
                                             {line.toneNote}
@@ -381,6 +389,7 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson }> = ({ lesson })
                                 <div>
                                     <div className="flex items-baseline gap-3">
                                         <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
+                                        <TTSButton text={vocab.term} size="sm" />
                                         <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
                                     </div>
                                     <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>

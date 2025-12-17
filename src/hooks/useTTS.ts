@@ -35,7 +35,7 @@ export const useTTS = () => {
         setTtsProvider(null);
     }, []);
 
-    const speak = useCallback(async (text: string, languageName?: string) => {
+    const speak = useCallback(async (text: string, languageName?: string, variant: 'male' | 'female' | 'neutral' = 'neutral') => {
         if (!text) return;
 
         stop(); // Stop any pending audio
@@ -52,9 +52,9 @@ export const useTTS = () => {
 
         if (isKokoroSupported) {
             try {
-                const blob = await kokoroService.speak(text, languageName || 'English');
+                const blob = await kokoroService.speak(text, languageName || 'English', variant);
                 if (blob) {
-                    playBlob(blob, 'kokoro', text, langCode);
+                    playBlob(blob, 'kokoro', text, langCode, variant);
                     return;
                 }
             } catch (e) {
@@ -63,11 +63,11 @@ export const useTTS = () => {
         }
 
         // 2. Fallback to Browser TTS (System Voices)
-        speakBrowser(text, langCode);
+        speakBrowser(text, langCode, variant);
 
     }, [stop]);
 
-    const playBlob = (blob: Blob, provider: 'kokoro', fallbackText: string, fallbackLang: string) => {
+    const playBlob = (blob: Blob, provider: 'kokoro', fallbackText: string, fallbackLang: string, variant: 'male' | 'female' | 'neutral') => {
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         audioRef.current = audio;
@@ -80,17 +80,17 @@ export const useTTS = () => {
 
         audio.onerror = (e) => {
             console.error(`${provider} Playback Error`, e);
-            speakBrowser(fallbackText, fallbackLang);
+            speakBrowser(fallbackText, fallbackLang, variant);
         };
 
         setTtsProvider(provider);
         audio.play().catch(e => {
             console.error("Audio Play Error", e);
-            speakBrowser(fallbackText, fallbackLang);
+            speakBrowser(fallbackText, fallbackLang, variant);
         });
     };
 
-    const speakBrowser = (text: string, langCode: string) => {
+    const speakBrowser = (text: string, langCode: string, variant: 'male' | 'female' | 'neutral' = 'neutral') => {
         // Strip markdown symbols
         const cleanText = text.replace(/[*_#`]/g, '');
         const utterance = new SpeechSynthesisUtterance(cleanText);
@@ -99,21 +99,31 @@ export const useTTS = () => {
         // Smart Voice Selection: Prioritize high-quality system voices
         const availableVoices = window.speechSynthesis.getVoices();
 
-        // 1. Google Voices (Chrome/Brave standard)
-        let voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Google'));
-        // 2. Microsoft Voices (Edge standard)
-        if (!voice) voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Microsoft'));
-        // 3. Natural/Enhanced Voices (OSX/Android)
-        if (!voice) voice = availableVoices.find(v => v.lang === langCode && (v.name.includes('Natural') || v.name.includes('Enhanced')));
+        let voice: SpeechSynthesisVoice | undefined;
 
-        // 4. Exact Lang Match
-        if (!voice) voice = availableVoices.find(v => v.lang === langCode);
-        // 5. Loose Lang Match
-        if (!voice) voice = availableVoices.find(v => v.lang.startsWith(langCode.split('-')[0]));
+        // 0. Try to match gender if requested (mostly for Microsoft voices which denote gender)
+        if (variant !== 'neutral') {
+            const genderKey = variant === 'male' ? 'Male' : 'Female';
+            voice = availableVoices.find(v => v.lang === langCode && v.name.includes(genderKey));
+        }
+
+        if (!voice) {
+            // 1. Google Voices (Chrome/Brave standard)
+            voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Google'));
+            // 2. Microsoft Voices (Edge standard)
+            if (!voice) voice = availableVoices.find(v => v.lang === langCode && v.name.includes('Microsoft'));
+            // 3. Natural/Enhanced Voices (OSX/Android)
+            if (!voice) voice = availableVoices.find(v => v.lang === langCode && (v.name.includes('Natural') || v.name.includes('Enhanced')));
+
+            // 4. Exact Lang Match
+            if (!voice) voice = availableVoices.find(v => v.lang === langCode);
+            // 5. Loose Lang Match
+            if (!voice) voice = availableVoices.find(v => v.lang.startsWith(langCode.split('-')[0]));
+        }
 
         if (voice) {
             utterance.voice = voice;
-            console.log(`Using System Voice: ${voice.name}`);
+            // console.log(`Using System Voice: ${voice.name}`);
         }
 
         utterance.rate = 0.9;

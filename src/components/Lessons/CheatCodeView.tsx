@@ -4,6 +4,7 @@ import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Unlock, Da
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
+import TTSButton from '../Common/TTSButton';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
@@ -73,7 +74,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                 {(scene.actor || 'Actor').toUpperCase()}
                                                             </span>
                                                         </div>
-                                                        <div className="text-xl font-medium text-white mb-2 font-serif">"{scene.line}"</div>
+                                                        <div className="text-xl font-medium text-white mb-2 font-serif flex items-center gap-2">
+                                                            "{scene.line}"
+                                                            <TTSButton text={scene.line} language={lesson.target_language} size="sm" />
+                                                        </div>
                                                         <div className="text-sm text-slate-400 italic mb-2">Reaction: {scene.reaction}</div>
                                                         <div className="text-xs font-mono text-blue-400 bg-blue-500/10 p-2 rounded border border-blue-500/20">
                                                             {'>'} ANALYTICS: {scene.analysis}
@@ -103,7 +107,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             {ex.logic_tag}
                                                         </span>
                                                     </div>
-                                                    <div className="text-2xl text-white mb-2 font-light">{ex.sentence}</div>
+                                                    <div className="text-2xl text-white mb-2 font-light flex items-center gap-2">
+                                                        {ex.sentence}
+                                                        <TTSButton text={ex.sentence} language={lesson.target_language} size="sm" />
+                                                    </div>
                                                     <div className="text-slate-500 group-hover:text-slate-300 transition-colors">{ex.translation}</div>
                                                 </div>
                                             ))}
@@ -175,7 +182,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                 {(lesson.pedagogy.morphology_focus.examples || []).map((item: any, i: number) => (
                                                     <div key={i} className="relative">
                                                         <div className="flex flex-col md:flex-row md:items-center gap-8">
-                                                            <div className="text-4xl font-light text-white font-serif">{item.word}</div>
+                                                            <div className="text-4xl font-light text-white font-serif flex items-center gap-3">
+                                                                {item.word}
+                                                                <TTSButton text={item.word} language={lesson.target_language} size="md" />
+                                                            </div>
                                                             <div className="h-px bg-white/10 flex-1 hidden md:block" />
                                                             <div className="text-xl text-slate-400">{item.translation}</div>
                                                         </div>
