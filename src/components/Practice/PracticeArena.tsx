@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye, Shuffle } from 'lucide-react';
 import { getActiveSet } from '../../lib/storage';
 import { useProgressStore } from '../../store/useProgressStore';
 import { clsx } from 'clsx';
@@ -14,9 +14,12 @@ import ClozeInput from './ClozeInput';
 import ChoiceGroup from './ChoiceGroup';
 import SpeedMatchGame from './SpeedMatchGame';
 import SentenceBuilderGame from './SentenceBuilderGame';
+import AudioMatchGame from './AudioMatchGame';
+import RunwayReader from './RunwayReader';
+import SynthesizerGame from './SynthesizerGame';
 import { TranslationClient } from '../../lib/translationClient';
 
-type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder';
+type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp' | 'synth';
 
 const PracticeArena: React.FC = () => {
     const activeSet = getActiveSet();
@@ -85,6 +88,9 @@ const PracticeArena: React.FC = () => {
         { id: 'choice', label: 'Multiple Choice', icon: ListChecks },
         { id: 'speed', label: 'Speed Match', icon: Zap },
         { id: 'builder', label: 'Builder', icon: Puzzle },
+        { id: 'audio', label: 'Audio Match', icon: Ear },
+        { id: 'synth', label: 'Synthesizer', icon: Shuffle },
+        { id: 'rsvp', label: 'RSVP Reader', icon: Eye },
     ];
 
     return (
@@ -250,6 +256,33 @@ const PracticeArena: React.FC = () => {
 
                         {activeTab === 'builder' && (
                             <SentenceBuilderGame vocabulary={activeSet.vocabulary} />
+                        )}
+
+                        {activeTab === 'audio' && (
+                            <AudioMatchGame vocabulary={activeSet.vocabulary} />
+                        )}
+
+                        {activeTab === 'synth' && (
+                            <SynthesizerGame vocabulary={activeSet.vocabulary} />
+                        )}
+
+                        {activeTab === 'rsvp' && (
+                            <div className="glass-card p-6 border-none bg-transparent shadow-none">
+                                {activeSet.readingSections && activeSet.readingSections.length > 0 ? (
+                                    <RunwayReader
+                                        text={activeSet.readingSections
+                                            .flatMap(s => s.content.map(c => c.sentence))
+                                            .join(' ')
+                                        }
+                                    />
+                                ) : (
+                                    <div className="text-center text-slate-500 py-20 flex flex-col items-center">
+                                        <Eye size={48} className="mb-4 opacity-50" />
+                                        <p className="text-lg">No reading content available in this set.</p>
+                                        <p className="text-sm">Add a reading section (or generate one with AI) to unlock Speed Reading.</p>
+                                    </div>
+                                )}
+                            </div>
                         )}
 
                     </motion.div>
