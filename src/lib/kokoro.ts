@@ -2,13 +2,12 @@ import { KokoroTTS } from 'kokoro-js';
 
 // Define available voices mapping based on what Kokoro usually supports
 // We map our app's target languages to specific internal voice IDs
+// Current ONNX model 'onnx-community/Kokoro-82M-v1.0-ONNX' seems to strictly support English (American/British)
+// Available: af_heart, af_bella, af_sky, am_michael, am_adam, bf_emma, bm_lewis, etc.
 const VOICE_MAP: Record<string, string> = {
-    'English': 'af_bella', // specific voice ID commonly used in Kokoro
-    'Spanish': 'es_santa_valentina', // fallback or specific if available
-    'French': 'fr_siwis',
-    'Japanese': 'ja_kondo',
-    'Chinese': 'zh_kor',
-    // Fallbacks
+    'English': 'af_bella',
+    // Other languages are not supported by the current 82M v1.0 ONNX model distribution
+    // They will fallback gracefully to browser TTS via the check in useTTS
     'default': 'af_bella'
 };
 

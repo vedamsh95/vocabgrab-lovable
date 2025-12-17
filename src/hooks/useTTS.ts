@@ -44,9 +44,8 @@ export const useTTS = () => {
         const langCode = getLanguageCode(languageName);
 
         // 1. Try Kokoro TTS for supported languages
-        // We check if the language is 'English', 'Spanish', etc. based on input or code.
-        // Simple heuristic: Mapping common names or checking the start of the code.
-        const supportedLangs = ['English', 'Spanish', 'French', 'Japanese', 'Chinese'];
+        // Current ONNX model only supports English (American/British)
+        const supportedLangs = ['English'];
         const isKokoroSupported = supportedLangs.some(l =>
             (languageName && languageName.includes(l)) ||
             (langCode && langCode.startsWith(l.substring(0, 2).toLowerCase()))
