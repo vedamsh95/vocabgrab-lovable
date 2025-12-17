@@ -4,7 +4,7 @@ import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, 
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { loadDictionary } from '../lib/dictionary';
+import { loadDictionary } from '../../lib/dictionary';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
