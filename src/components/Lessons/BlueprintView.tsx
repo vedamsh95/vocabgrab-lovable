@@ -390,7 +390,7 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
                     ) : (
                         <div className="p-8 text-center text-slate-500">No dialogue available.</div>
                     )
-                }
+                })()}
             </div>
         </div>
     </div>
