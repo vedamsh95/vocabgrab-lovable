@@ -322,23 +322,63 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                     <SectionHeader title="LOGIC TRAPS" subtitle="Contrastive Analysis" icon={<AlertTriangle />} />
 
                                     {lesson.pedagogy?.contrastive_analysis ? (
-                                        <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-8 text-center">
-                                            <Shield size={48} className="mx-auto text-red-500 mb-6" />
-                                            <h3 className="text-2xl font-bold text-white mb-4">Warning: English Logic Detected</h3>
-                                            <p className="text-lg text-slate-300 max-w-2xl mx-auto mb-8">
-                                                {lesson.pedagogy.contrastive_analysis.description}
-                                            </p>
-
-                                            <div className="grid md:grid-cols-2 gap-8 text-left">
-                                                <div className="bg-black/40 p-6 rounded-xl border border-red-500/30">
-                                                    <div className="text-red-400 font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
-                                                    <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
-                                                </div>
-                                                <div className="bg-emerald-500/10 p-6 rounded-xl border border-emerald-500/30">
-                                                    <div className="text-emerald-400 font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
-                                                    <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
-                                                </div>
+                                        <div className="space-y-8">
+                                            {/* Header Card */}
+                                            <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-8 text-center">
+                                                <Shield size={48} className="mx-auto text-red-500 mb-6" />
+                                                <h3 className="text-2xl font-bold text-white mb-4">Warning: English Logic Detected</h3>
+                                                <p className="text-lg text-slate-300 max-w-2xl mx-auto">
+                                                    {lesson.pedagogy.contrastive_analysis.description}
+                                                </p>
                                             </div>
+
+                                            {/* v2: 5 Detailed Traps */}
+                                            {lesson.pedagogy.contrastive_analysis.traps && lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
+                                                <div className="grid md:grid-cols-2 gap-6">
+                                                    {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
+                                                        <div key={i} className="bg-black/40 border border-white/10 rounded-2xl p-6 relative group hover:border-red-500/30 transition-colors">
+                                                            <div className="absolute top-4 right-4 text-[10px] font-mono text-slate-500">TRAP_0{i + 1}</div>
+
+                                                            <div className="mb-6">
+                                                                <div className="flex items-center gap-2 mb-2">
+                                                                    <AlertTriangle size={14} className="text-red-400" />
+                                                                    <span className="text-xs font-bold text-red-400 uppercase tracking-wider">The Trap</span>
+                                                                </div>
+                                                                <div className="text-lg text-white font-medium pl-4 border-l-2 border-red-500/30">
+                                                                    "{trap.trap}"
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="mb-6">
+                                                                <div className="flex items-center gap-2 mb-2">
+                                                                    <CheckCircle size={14} className="text-emerald-400" />
+                                                                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">The Fix</span>
+                                                                </div>
+                                                                <div className="text-lg text-white font-medium pl-4 border-l-2 border-emerald-500/30">
+                                                                    "{trap.solution}"
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="bg-white/5 rounded-lg p-4 text-sm text-slate-300 leading-relaxed border border-white/5">
+                                                                <span className="text-blue-400 font-bold block mb-1 text-xs uppercase">Logic Swap</span>
+                                                                {trap.explanation}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                /* v1: Legacy Single Trap Fallback */
+                                                <div className="grid md:grid-cols-2 gap-8 text-left">
+                                                    <div className="bg-black/40 p-6 rounded-xl border border-red-500/30">
+                                                        <div className="text-red-400 font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
+                                                        <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
+                                                    </div>
+                                                    <div className="bg-emerald-500/10 p-6 rounded-xl border border-emerald-500/30">
+                                                        <div className="text-emerald-400 font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
+                                                        <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     ) : (
                                         <EmptyState title="No Traps Detected" message="Contrastive analysis data is undefined." icon={CheckCircle} />

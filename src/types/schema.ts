@@ -320,10 +320,19 @@ export interface CheatCodeMorphology {
     examples: CheatCodeMorphologyExample[];
 }
 
+export interface CheatCodeTrap {
+    trap: string;
+    solution: string;
+    explanation: string;
+}
+
 export interface CheatCodeContrastive {
     description: string;
-    pitfall_explanation: string;
-    correction_strategy: string;
+    traps?: CheatCodeTrap[];
+
+    // Legacy v1 - Optional
+    pitfall_explanation?: string;
+    correction_strategy?: string;
 }
 
 export interface CheatCodePracticeItem {

@@ -122,11 +122,10 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "Refer back to the 'Master Sentence' above. Where would an English speaker naturally fail? Explicitly compare the Target Language logic vs. English logic. Identify the specific 'Trap'.",
+          "prompt_instruction": "LOGIC TRAPS (5 SPECIFIC EXAMPLES). Identify 5 specific 'Logic Traps' or 'False Friends' where English logic fails. For each, provide the Trap (The Mistake), the Solution (The Fix), and a clear Explanation of the 'Logic Swap'. Explain *why* the error happens (e.g. 'In Spanish, you POSSESS sensation, you are not it').",
           "required_fields": [
             "description",
-            "pitfall_explanation",
-            "correction_strategy"
+            "traps (array of 5 objects with: trap, solution, explanation)"
           ]
         },
         "interactive_practice": {
