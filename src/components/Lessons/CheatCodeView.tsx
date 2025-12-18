@@ -245,16 +245,16 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                     <div className="bg-black/40 border border-white/10 rounded-2xl p-8 text-center relative overflow-hidden">
                                                         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
                                                         <h3 className="text-3xl font-light text-white mb-2 font-serif">
-                                                            "{lesson.pedagogy.syntax_demystification.target_sentence}"
-                                                            <TTSButton text={lesson.pedagogy.syntax_demystification.target_sentence} language={lesson.target_language} size="md" />
+                                                            "{lesson.pedagogy.syntax_demystification?.target_sentence || ''}"
+                                                            <TTSButton text={lesson.pedagogy.syntax_demystification?.target_sentence || ''} language={lesson.target_language} size="md" />
                                                         </h3>
-                                                        <p className="text-slate-500 italic">{lesson.pedagogy.syntax_demystification.translation}</p>
+                                                        <p className="text-slate-500 italic">{lesson.pedagogy.syntax_demystification?.translation || ''}</p>
                                                     </div>
 
                                                     <div className="grid md:grid-cols-3 gap-4 mt-8">
-                                                        {(lesson.pedagogy.syntax_demystification.blocks || []).map((block: any, i: number) => (
+                                                        {(lesson.pedagogy.syntax_demystification?.blocks || []).map((block: any, i: number) => (
                                                             <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-5 relative group hover:bg-white/10 transition-colors">
-                                                                {i < (lesson.pedagogy.syntax_demystification.blocks.length - 1) && (
+                                                                {i < ((lesson.pedagogy.syntax_demystification?.blocks?.length || 0) - 1) && (
                                                                     <div className="hidden md:block absolute top-1/2 -right-6 w-8 h-px bg-white/10 z-0" />
                                                                 )}
                                                                 <div className="relative z-10">
