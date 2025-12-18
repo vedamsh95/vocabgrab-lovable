@@ -114,15 +114,17 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
             "tool_5 (object with: name, structure_formula, usage_scenario, example)"
           ]
         },
-        "morphology_focus": {
-          "prompt_instruction": "Select 3-5 key compound words or complex terms related to this topic. Perform a 'Decompilation': Break them down into morphemes (roots, prefixes, suffixes). Explain the literal meaning to reveal the 'DNA' of how the language builds concepts.",
+        "syntax_demystification": {
+          "prompt_instruction": "THE SENTENCE ARCHITECT. Do not focus on single words. Take the 'Mental Tools' you just defined above and assemble them into a complex, Real-World Master Sentence. Deconstruct this sentence into 'LEGO Blocks' (Syntax Slots). Explain the *function* of each block (e.g., 'The Time Slot', 'The Anchor'), not just the grammatical term.",
           "required_fields": [
-            "description",
-            "examples (array of objects with: word, translation, morphology_breakdown, insight)"
+            "description (Explain how the tools combine here)",
+            "target_sentence (A significantly complex sentence using the tools)",
+            "translation",
+            "blocks (array of objects with: token, label, color, insight)"
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "Select 3-5 key common Pitfalls related to this topic. Explicitly compare the Target Language logic vs. English logic. Identify the specific 'Trap' where English speakers usually fail because they are translating literally.",
+          "prompt_instruction": "Refer back to the 'Master Sentence' above. Where would an English speaker naturally fail? Explicitly compare the Target Language logic vs. English logic. Identify the specific 'Trap'.",
           "required_fields": [
             "description",
             "pitfall_explanation",

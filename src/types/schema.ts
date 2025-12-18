@@ -282,10 +282,24 @@ export interface CheatCodeToolbox {
     tool_5?: CheatCodeTool;
 }
 
+export interface CheatCodeSyntaxBlock {
+    token: string;
+    label: string;
+    color: string;
+    insight: string;
+}
+
+export interface CheatCodeSyntax {
+    description: string;
+    target_sentence: string;
+    translation: string;
+    blocks: CheatCodeSyntaxBlock[];
+}
+
 export interface CheatCodeMorphologyExample {
     word: string;
     translation: string;
-    morphology_breakdown: string; // Or breakdown array if implied, but prompt says "break them down"
+    morphology_breakdown: string;
     insight: string;
 }
 
@@ -316,7 +330,8 @@ export interface CheatCodePedagogy {
     hook: CheatCodeHook;
     inductive_discovery: CheatCodeInductive;
     the_toolbox: CheatCodeToolbox;
-    morphology_focus: CheatCodeMorphology;
+    syntax_demystification?: CheatCodeSyntax;
+    morphology_focus?: CheatCodeMorphology;
     contrastive_analysis: CheatCodeContrastive;
     interactive_practice: CheatCodePractice;
 }

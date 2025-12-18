@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Unlock, Database, FileX, CheckCircle } from 'lucide-react';
+import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
@@ -8,7 +8,7 @@ import TTSButton from '../Common/TTSButton';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
-    const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'morph' | 'contrast' | 'practice'>('hook');
+    const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'syntax' | 'contrast' | 'practice'>('hook');
 
     // Animation variants
     const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };
@@ -43,7 +43,12 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                     <NavButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={16} />} label="01. The Pain Point" />
                     <NavButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={16} />} label="02. Pattern Rec." />
                     <NavButton active={activeSection === 'tools'} onClick={() => setActiveSection('tools')} icon={<Cpu size={16} />} label="03. The Toolbox" />
-                    <NavButton active={activeSection === 'morph'} onClick={() => setActiveSection('morph')} icon={<Code size={16} />} label="04. Decompilation" />
+                    <NavButton
+                        active={activeSection === 'syntax'}
+                        onClick={() => setActiveSection('syntax')}
+                        icon={<Code size={16} />}
+                        label={lesson.pedagogy?.morphology_focus ? "04. Decompilation" : "04. Architecture"}
+                    />
                     <NavButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={16} />} label="05. Logic Traps" />
                     <NavButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={16} />} label="06. System Test" />
                 </div>
@@ -171,12 +176,57 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                 </motion.div>
                             )}
 
-                            {activeSection === 'morph' && (
-                                <motion.div key="morph" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="DECOMPILATION" subtitle="Morphological Analysis" icon={<Code />} />
-
-                                    {lesson.pedagogy?.morphology_focus ? (
+                            {activeSection === 'syntax' && (
+                                <motion.div key="syntax" {...fadeIn} className="space-y-8">
+                                    {lesson.pedagogy?.syntax_demystification ? (
                                         <>
+                                            <SectionHeader title="SENTENCE ARCHITECT" subtitle="Syntax Demystification" icon={<Code />} />
+                                            <p className="text-slate-400">{lesson.pedagogy.syntax_demystification.description}</p>
+
+                                            {/* Master Sentence Display */}
+                                            <div className="bg-black/40 border border-white/10 rounded-2xl p-8 text-center relative overflow-hidden">
+                                                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
+                                                <h3 className="text-3xl font-light text-white mb-2 font-serif">
+                                                    "{lesson.pedagogy.syntax_demystification.target_sentence}"
+                                                    <TTSButton text={lesson.pedagogy.syntax_demystification.target_sentence} language={lesson.target_language} size="md" />
+                                                </h3>
+                                                <p className="text-slate-500 italic">{lesson.pedagogy.syntax_demystification.translation}</p>
+                                            </div>
+
+                                            {/* LEGO Block Visualization */}
+                                            <div className="grid md:grid-cols-3 gap-4">
+                                                {(lesson.pedagogy.syntax_demystification.blocks || []).map((block: any, i: number) => (
+                                                    <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-5 relative group hover:bg-white/10 transition-colors">
+                                                        {/* Connection Line (Visual Only) */}
+                                                        {i < ((lesson.pedagogy?.syntax_demystification?.blocks.length || 0) - 1) && (
+                                                            <div className="hidden md:block absolute top-1/2 -right-6 w-8 h-px bg-white/10 z-0" />
+                                                        )}
+
+                                                        <div className="relative z-10">
+                                                            <div className={clsx(
+                                                                "text-xs font-mono uppercase tracking-wider mb-2",
+                                                                // Dynamic color coding based on API string, defaulting to emerald if unknown
+                                                                block.color === 'red' ? "text-red-400" :
+                                                                    block.color === 'blue' ? "text-blue-400" :
+                                                                        block.color === 'yellow' ? "text-yellow-400" :
+                                                                            "text-emerald-400"
+                                                            )}>
+                                                                {block.label}
+                                                            </div>
+                                                            <div className="text-xl font-bold text-white mb-3 bg-black/30 inline-block px-3 py-1 rounded-lg border border-white/5">
+                                                                {block.token}
+                                                            </div>
+                                                            <p className="text-sm text-slate-400 leading-relaxed border-t border-white/5 pt-3">
+                                                                {block.insight}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </>
+                                    ) : lesson.pedagogy?.morphology_focus ? (
+                                        <>
+                                            <SectionHeader title="DECOMPILATION" subtitle="Morphological Analysis" icon={<Code />} />
                                             <p className="text-slate-400">{lesson.pedagogy.morphology_focus.description}</p>
                                             <div className="space-y-12">
                                                 {(lesson.pedagogy.morphology_focus.examples || []).map((item: any, i: number) => (
@@ -205,7 +255,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                             </div>
                                         </>
                                     ) : (
-                                        <EmptyState title="No Analysis" message="Morphological analysis unavailable." icon={FileX} />
+                                        <EmptyState title="Blueprint Missing" message="Syntax architecture unavailable." icon={FileX} />
                                     )}
                                 </motion.div>
                             )}
