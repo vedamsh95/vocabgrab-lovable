@@ -349,154 +349,181 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
                 <MessageCircle className="text-blue-400" /> The Dialogue
             </h4>
             <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
-                {(Array.isArray(lesson.immersion?.dialogueScript) ? lesson.immersion.dialogueScript : Array.isArray(lesson.dialogue) ? lesson.dialogue : []).length > 0 ? (
-                    (Array.isArray(lesson.immersion?.dialogueScript) ? lesson.immersion.dialogueScript : Array.isArray(lesson.dialogue) ? lesson.dialogue : []).map((line: any, idx: number) => {
-                        if (!line) return null;
-                        return (
-                            <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
-                                <div className="w-20 shrink-0 flex flex-col items-center pt-1">
-                                    <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
-                                        {(line.speaker || '??').substring(0, 2).toUpperCase()}
+                {(() => {
+                    const raw = lesson.immersion?.dialogueScript || lesson.dialogue;
+                    // @ts-ignore
+                    const list = Array.isArray(raw) ? raw : (raw?.dialogueScript || raw?.dialogue || []);
+
+                    return list.length > 0 ? (
+                        list.map((line: any, idx: number) => {
+                            if (!line) return null;
+                            return (
+                                <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
+                                    <div className="w-20 shrink-0 flex flex-col items-center pt-1">
+                                        <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
+                                            {(line.speaker || '??').substring(0, 2).toUpperCase()}
+                                        </div>
+                                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
                                     </div>
-                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
-                                </div>
-                                <div className="flex-1 space-y-2">
-                                    <div className="flex justify-between items-start">
-                                        <p className="text-lg font-medium text-slate-200 leading-relaxed flex items-center gap-2">
-                                            {line.nativeText}
-                                            <TTSButton
-                                                text={line.nativeText}
-                                                language={targetLanguage}
-                                                variant={((line.speaker || '').length % 2 === 0) ? 'male' : 'female'} // Simple deterministic variant
-                                                size="sm"
-                                            />
-                                        </p>
-                                        {line.toneNote && (
-                                            <span className="ml-4 shrink-0 px-2 py-1 bg-white/10 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5">
-                                                {line.toneNote}
-                                            </span>
-                                        )}
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex flex-col gap-2 items-start">
+                                            <p className="text-lg font-medium text-slate-200 leading-relaxed flex items-center gap-2">
+                                                {line.nativeText}
+                                                <TTSButton
+                                                    text={line.nativeText}
+                                                    language={targetLanguage}
+                                                    variant={((line.speaker || '').length % 2 === 0) ? 'male' : 'female'} // Simple deterministic variant
+                                                    size="sm"
+                                                />
+                                            </p>
+                                            {line.toneNote && (
+                                                <span className="px-2 py-0.5 bg-white/5 rounded text-[10px] font-bold text-slate-400 uppercase border border-white/5 inline-block">
+                                                    {line.toneNote}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                                     </div>
-                                    <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                                 </div>
-                            </div>
-                        );
-                    })
-                ) : (
-                    <div className="p-8 text-center text-slate-500">No dialogue available.</div>
-                )}
+                            );
+                        })
+                    ) : (
+                        <div className="p-8 text-center text-slate-500">No dialogue available.</div>
+                    )
+                }
             </div>
         </div>
     </div>
 );
 
-const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => (
-    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-        <div className="flex items-center gap-3 text-purple-400 mb-2">
-            <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 2</span>
-            <span className="text-xl font-bold text-white">Smart Vocabulary</span>
-        </div>
+const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
+    // Unwrapping Helpers
+    const getVocabList = () => {
+        const raw = lesson.deconstruction?.vocabulary || lesson.vocabulary;
+        // @ts-ignore
+        return Array.isArray(raw) ? raw : (raw?.items || []);
+    };
 
-        <div className="grid lg:grid-cols-2 gap-8 items-start">
-            {/* Column 1: Vocabulary */}
-            <div className="space-y-6">
-                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                    <Book className="text-purple-400" size={24} />
-                    <h3 className="text-lg font-bold text-white">Lexicon & Memory</h3>
-                </div>
+    const getHacksList = () => {
+        const raw = lesson.deconstruction?.grammarHacks;
+        // @ts-ignore
+        return Array.isArray(raw) ? raw : (raw?.hacks || []);
+    };
 
-                <div className="space-y-4">
-                    {(Array.isArray(lesson.deconstruction?.vocabulary)
-                        ? lesson.deconstruction.vocabulary
-                        : Array.isArray(lesson.vocabulary)
-                            ? lesson.vocabulary
-                            : []
-                    ).map((vocab: any, i: number) => {
-                        if (!vocab) return null;
-                        return (
-                            <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
-                                <div className="flex justify-between items-start mb-4 relative z-10">
-                                    <div>
-                                        <div className="flex items-baseline gap-3">
-                                            <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
-                                            <TTSButton text={vocab.term} language={targetLanguage} size="sm" />
-                                            <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
-                                        </div>
-                                        <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
-                                    </div>
-                                </div>
+    const vocabList = getVocabList();
+    const hacksList = getHacksList();
 
-                                {/* Etymology & Roots */}
-                                {vocab.etymology && (
-                                    <div className="mb-4 text-xs text-slate-400 bg-black/40 p-3 rounded-lg border border-white/5 relative z-10">
-                                        <strong className="text-purple-400 uppercase tracking-wider mr-2">Origin</strong>
-                                        {vocab.etymology}
-                                    </div>
-                                )}
-
-                                {/* Mnemonic */}
-                                {vocab.mnemonic && (
-                                    <div className="bg-yellow-500/5 border border-yellow-500/10 p-4 rounded-lg flex gap-3 relative z-10">
-                                        <Zap className="text-yellow-500 shrink-0" size={18} />
-                                        <div className="text-sm text-slate-300">
-                                            <strong className="block text-yellow-500 text-xs uppercase tracking-widest mb-1">Memory Hack</strong>
-                                            {vocab.mnemonic}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {vocab.contextNotes && (
-                                    <div className="mt-4 pt-4 border-t border-white/5 text-xs text-slate-500 relative z-10">
-                                        {vocab.contextNotes}
-                                    </div>
-                                )}
-
-                                <div className="absolute top-0 right-0 p-8 bg-purple-500/5 rounded-bl-[100px] -mr-4 -mt-4 opacity-50 pointer-events-none" />
-                            </div>
-                        );
-                    })}
-                </div>
+    return (
+        <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+            <div className="flex items-center gap-3 text-purple-400 mb-2">
+                <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 2</span>
+                <span className="text-xl font-bold text-white">Smart Vocabulary</span>
             </div>
 
-            {/* Column 2: Native Hacks */}
-            <div className="space-y-6">
-                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                    <Brain className="text-pink-400" size={24} />
-                    <h3 className="text-lg font-bold text-white">Native Hacks</h3>
-                </div>
+            <div className="grid lg:grid-cols-2 gap-8 items-start">
+                {/* Column 1: Vocabulary */}
+                <div className="space-y-6">
+                    <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                        <Book className="text-purple-400" size={24} />
+                        <h3 className="text-lg font-bold text-white">Lexicon & Memory</h3>
+                    </div>
 
-                {Array.isArray(lesson.deconstruction?.grammarHacks) && lesson.deconstruction.grammarHacks.length > 0 ? (
                     <div className="space-y-4">
-                        {lesson.deconstruction.grammarHacks.map((hack: any, i: number) => {
-                            if (!hack) return null;
+                        {vocabList.map((vocab: any, i: number) => {
+                            if (!vocab) return null;
                             return (
-                                <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
-                                    <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
-                                    <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
-                                        {hack.explanation}
-                                    </p>
-
-                                    <div className="relative">
-                                        <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />
-                                        <div className="pl-4">
-                                            <span className="text-emerald-500 font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
-                                            <span className="text-xl font-bold text-white">{hack.nativeShortcut}</span>
+                                <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
+                                    <div className="flex justify-between items-start mb-4 relative z-10">
+                                        <div>
+                                            <div className="flex items-baseline gap-3">
+                                                <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
+                                                <TTSButton text={vocab.term} language={targetLanguage} size="sm" />
+                                                <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
+                                            </div>
+                                            <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
                                         </div>
                                     </div>
-                                    <Zap className="absolute top-4 right-4 text-pink-500/20" size={48} />
+
+                                    {/* Etymology & Roots */}
+                                    {vocab.etymology && (
+                                        <div className="mb-4 text-xs text-slate-400 bg-black/40 p-3 rounded-lg border border-white/5 relative z-10">
+                                            <strong className="text-purple-400 uppercase tracking-wider mr-2">Origin</strong>
+                                            {vocab.etymology}
+                                        </div>
+                                    )}
+
+                                    {/* Mnemonic */}
+                                    {vocab.mnemonic && (
+                                        <div className="bg-yellow-500/5 border border-yellow-500/10 p-4 rounded-lg flex gap-3 relative z-10">
+                                            <Zap className="text-yellow-500 shrink-0" size={18} />
+                                            <div className="text-sm text-slate-300">
+                                                <strong className="block text-yellow-500 text-xs uppercase tracking-widest mb-1">Memory Hack</strong>
+                                                {vocab.mnemonic}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {vocab.contextNotes && (
+                                        <div className="mt-4 pt-4 border-t border-white/5 text-xs text-slate-500 relative z-10">
+                                            {vocab.contextNotes}
+                                        </div>
+                                    )}
+
+                                    <div className="absolute top-0 right-0 p-8 bg-purple-500/5 rounded-bl-[100px] -mr-4 -mt-4 opacity-50 pointer-events-none" />
                                 </div>
                             );
                         })}
                     </div>
-                ) : (
-                    <div className="p-8 border border-dashed border-white/10 rounded-xl text-center text-slate-500">
-                        <p>No specific grammar hacks for this lesson.</p>
+                </div>
+
+                {/* Column 2: Native Hacks */}
+                <div className="space-y-6">
+                    <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                        <Brain className="text-pink-400" size={24} />
+                        <h3 className="text-lg font-bold text-white">Native Hacks</h3>
                     </div>
-                )}
+
+                    {hacksList.length > 0 ? (
+                        <div className="space-y-4">
+                            {hacksList.map((hack: any, i: number) => {
+                                if (!hack) return null;
+                                return (
+                                    <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
+                                        <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
+                                        <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
+                                            {hack.explanation}
+                                        </p>
+
+                                        <div className="relative">
+                                            <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />
+                                            <div className="pl-4">
+                                                <span className="text-emerald-500 font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
+                                                <span className="text-xl font-bold text-white">{hack.nativeShortcut}</span>
+                                            </div>
+                                        </div>
+                                        <Zap className="absolute top-4 right-4 text-pink-500/20" size={48} />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="p-8 border border-dashed border-white/10 rounded-xl text-center text-slate-500">
+                            <p>No specific grammar hacks for this lesson.</p>
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
+};
+
+
+
+
+
+
+
+
 
 const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = ({ lesson, navigate }) => (
     <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
@@ -511,34 +538,40 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
                 <Layers className="text-emerald-400" /> Grammar Lab
             </h3>
             <div className="grid md:grid-cols-1 gap-6">
-                {(Array.isArray(lesson.grammarPoints) ? lesson.grammarPoints : []).map((gp: any, i: number) => (
-                    <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
-                        <div className="flex flex-col md:flex-row gap-8">
-                            <div className="flex-1">
-                                <h4 className="text-xl font-bold text-white mb-4">{gp.concept}</h4>
-                                <p className="text-slate-300 leading-relaxed mb-6">{gp.explanation}</p>
-                                <div className="bg-black/30 rounded-lg p-4 font-mono text-emerald-300 text-sm border border-white/5 inline-block mb-4">
-                                    {gp.structure}
-                                </div>
-                            </div>
-                            <div className="md:w-80 bg-white/5 rounded-xl p-5 border border-white/5">
-                                <div className="flex items-center gap-2 text-red-400 font-bold text-xs uppercase tracking-widest mb-3">
-                                    <AlertTriangle size={14} /> Common Mistake
-                                </div>
-                                <p className="text-slate-400 text-sm mb-6">{gp.commonMistakes}</p>
+                {(() => {
+                    const raw = lesson.grammarPoints;
+                    // @ts-ignore
+                    const list = Array.isArray(raw) ? raw : (raw?.points || []);
 
-                                <div className="space-y-2">
-                                    {(Array.isArray(gp.examples) ? gp.examples : []).map((ex: string, j: number) => (
-                                        <div key={j} className="flex gap-3 text-sm">
-                                            <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                                            <span className="text-slate-300">{ex}</span>
-                                        </div>
-                                    ))}
+                    return list.map((gp: any, i: number) => (
+                        <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
+                            <div className="flex flex-col md:flex-row gap-8">
+                                <div className="flex-1">
+                                    <h4 className="text-xl font-bold text-white mb-4">{gp.concept}</h4>
+                                    <p className="text-slate-300 leading-relaxed mb-6">{gp.explanation}</p>
+                                    <div className="bg-black/30 rounded-lg p-4 font-mono text-emerald-300 text-sm border border-white/5 inline-block mb-4">
+                                        {gp.structure}
+                                    </div>
+                                </div>
+                                <div className="md:w-80 bg-white/5 rounded-xl p-5 border border-white/5">
+                                    <div className="flex items-center gap-2 text-red-400 font-bold text-xs uppercase tracking-widest mb-3">
+                                        <AlertTriangle size={14} /> Common Mistake
+                                    </div>
+                                    <p className="text-slate-400 text-sm mb-6">{gp.commonMistakes}</p>
+
+                                    <div className="space-y-2">
+                                        {(Array.isArray(gp.examples) ? gp.examples : []).map((ex: string, j: number) => (
+                                            <div key={j} className="flex gap-3 text-sm">
+                                                <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" />
+                                                <span className="text-slate-300">{ex}</span>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    ));
+                })()}
             </div>
         </section>
 
@@ -588,9 +621,15 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
                 <HelpCircle className="text-emerald-400" /> Quick Check
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
-                {(Array.isArray(lesson.quiz) ? lesson.quiz : []).map((q: LessonQuiz, i: number) => (
-                    <QuizCard key={i} question={q} />
-                ))}
+                {(() => {
+                    const rawQuiz = lesson.quiz;
+                    // @ts-ignore - Handle potential wrapper objects (e.g. quiz.questions)
+                    const quizList = Array.isArray(rawQuiz) ? rawQuiz : (rawQuiz?.questions || []);
+
+                    return quizList.map((q: LessonQuiz, i: number) => (
+                        <QuizCard key={i} question={q} />
+                    ));
+                })()}
             </div>
         </section>
     </div>
