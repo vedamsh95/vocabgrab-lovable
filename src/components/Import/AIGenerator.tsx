@@ -204,7 +204,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
             const jsonString = jsonMatch ? jsonMatch[1] : text;
-            const parsed = JSON.parse(jsonString);
+            let parsed = JSON.parse(jsonString);
+
+            // Unwrap Blueprints wrapper
+            if (parsed.generation_schema?.blueprint_module) {
+                parsed = parsed.generation_schema.blueprint_module;
+            } else if (parsed.blueprint_module) {
+                parsed = parsed.blueprint_module;
+            }
 
             if (!parsed.title && !parsed.courseTitle && !parsed.cheat_code_module?.title && !parsed.generation_schema?.cheat_code_module?.title) {
                 throw new Error("Generated JSON is missing required fields (title, courseTitle, or cheat_code_module.title)");
@@ -293,7 +300,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 <div className="relative z-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4">
                         <Sparkles size={12} />
-                        Powered by Gemini
+                        Powered by LLM's
                     </div>
                     <h2 className="text-3xl font-bold text-white mb-4">
                         Generate Unlimited Study Sets <span className="text-purple-400">For Free</span>
