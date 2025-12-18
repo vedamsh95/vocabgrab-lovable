@@ -185,12 +185,12 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                                             {/* v2b: Multi-Example View (5 Sentences) */}
                                             {lesson.pedagogy.syntax_demystification.examples && lesson.pedagogy.syntax_demystification.examples.length > 0 ? (
-                                                <div className="space-y-12">
+                                                <div className="space-y-6">
                                                     {lesson.pedagogy.syntax_demystification.examples.map((example: any, idx: number) => (
-                                                        <div key={idx} className="bg-black/20 border border-white/5 rounded-3xl p-6 md:p-8 relative overflow-hidden">
+                                                        <div key={idx} className="bg-black/20 border border-white/5 rounded-3xl p-5 md:p-6 relative overflow-hidden">
 
                                                             {/* Tool Header */}
-                                                            <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-4">
+                                                            <div className="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
                                                                 <div>
                                                                     <span className="text-xs font-mono text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded mb-2 inline-block">
                                                                         {example.linked_tool || `TOOL_0${idx + 1}`}
@@ -201,8 +201,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             </div>
 
                                                             {/* Sentence Display */}
-                                                            <div className="bg-black/40 border border-white/10 rounded-2xl p-6 text-center relative overflow-hidden mb-8">
-                                                                <h3 className="text-2xl font-light text-white mb-2 font-serif">
+                                                            <div className="bg-black/40 border border-white/10 rounded-2xl p-4 text-center relative overflow-hidden mb-4">
+                                                                <h3 className="text-xl md:text-2xl font-light text-white mb-2 font-serif">
                                                                     "{example.target_sentence}"
                                                                     <TTSButton text={example.target_sentence} language={lesson.target_language} size="md" />
                                                                 </h3>
@@ -210,9 +210,9 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             </div>
 
                                                             {/* Blocks */}
-                                                            <div className="grid md:grid-cols-3 gap-4 mb-6">
+                                                            <div className="grid md:grid-cols-3 gap-3 mb-4">
                                                                 {(example.blocks || []).map((block: any, i: number) => (
-                                                                    <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-4 relative group hover:bg-white/10 transition-colors">
+                                                                    <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-3 relative group hover:bg-white/10 transition-colors">
                                                                         <div className="flex justify-between mb-2">
                                                                             <span className={clsx(
                                                                                 "text-[10px] font-mono uppercase tracking-wider",
@@ -229,7 +229,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             </div>
 
                                                             {/* Architect's Note */}
-                                                            <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-4 flex gap-3">
+                                                            <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-3 flex gap-3">
                                                                 <div className="mt-1 text-blue-400"><Code size={16} /></div>
                                                                 <div>
                                                                     <div className="text-xs text-blue-400 font-bold uppercase mb-1">Architect's Note</div>

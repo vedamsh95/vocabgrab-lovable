@@ -349,8 +349,8 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
                 <MessageCircle className="text-blue-400" /> The Dialogue
             </h4>
             <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
-                {(lesson.immersion?.dialogueScript || lesson.dialogue || []).length > 0 ? (
-                    (lesson.immersion?.dialogueScript || lesson.dialogue || []).map((line: any, idx: number) => {
+                {(Array.isArray(lesson.immersion?.dialogueScript) ? lesson.immersion.dialogueScript : Array.isArray(lesson.dialogue) ? lesson.dialogue : []).length > 0 ? (
+                    (Array.isArray(lesson.immersion?.dialogueScript) ? lesson.immersion.dialogueScript : Array.isArray(lesson.dialogue) ? lesson.dialogue : []).map((line: any, idx: number) => {
                         if (!line) return null;
                         return (
                             <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
@@ -362,7 +362,7 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
                                 </div>
                                 <div className="flex-1 space-y-2">
                                     <div className="flex justify-between items-start">
-                                        <p className="text-xl md:text-2xl font-medium text-slate-200 leading-relaxed flex items-center gap-2">
+                                        <p className="text-lg font-medium text-slate-200 leading-relaxed flex items-center gap-2">
                                             {line.nativeText}
                                             <TTSButton
                                                 text={line.nativeText}
@@ -406,7 +406,12 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                 </div>
 
                 <div className="space-y-4">
-                    {(lesson.deconstruction?.vocabulary || lesson.vocabulary || []).map((vocab: any, i: number) => {
+                    {(Array.isArray(lesson.deconstruction?.vocabulary)
+                        ? lesson.deconstruction.vocabulary
+                        : Array.isArray(lesson.vocabulary)
+                            ? lesson.vocabulary
+                            : []
+                    ).map((vocab: any, i: number) => {
                         if (!vocab) return null;
                         return (
                             <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
@@ -460,7 +465,7 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                     <h3 className="text-lg font-bold text-white">Native Hacks</h3>
                 </div>
 
-                {lesson.deconstruction?.grammarHacks && lesson.deconstruction.grammarHacks.length > 0 ? (
+                {Array.isArray(lesson.deconstruction?.grammarHacks) && lesson.deconstruction.grammarHacks.length > 0 ? (
                     <div className="space-y-4">
                         {lesson.deconstruction.grammarHacks.map((hack: any, i: number) => {
                             if (!hack) return null;
@@ -506,7 +511,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
                 <Layers className="text-emerald-400" /> Grammar Lab
             </h3>
             <div className="grid md:grid-cols-1 gap-6">
-                {(lesson.grammarPoints || []).map((gp: any, i: number) => (
+                {(Array.isArray(lesson.grammarPoints) ? lesson.grammarPoints : []).map((gp: any, i: number) => (
                     <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
                         <div className="flex flex-col md:flex-row gap-8">
                             <div className="flex-1">
@@ -523,7 +528,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
                                 <p className="text-slate-400 text-sm mb-6">{gp.commonMistakes}</p>
 
                                 <div className="space-y-2">
-                                    {gp.examples.map((ex: string, j: number) => (
+                                    {(Array.isArray(gp.examples) ? gp.examples : []).map((ex: string, j: number) => (
                                         <div key={j} className="flex gap-3 text-sm">
                                             <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" />
                                             <span className="text-slate-300">{ex}</span>
@@ -583,7 +588,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
                 <HelpCircle className="text-emerald-400" /> Quick Check
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
-                {(lesson.quiz || []).map((q: LessonQuiz, i: number) => (
+                {(Array.isArray(lesson.quiz) ? lesson.quiz : []).map((q: LessonQuiz, i: number) => (
                     <QuizCard key={i} question={q} />
                 ))}
             </div>
