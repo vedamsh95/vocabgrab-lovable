@@ -115,12 +115,10 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "syntax_demystification": {
-          "prompt_instruction": "THE SENTENCE ARCHITECT. Do not focus on single words. Take the 'Mental Tools' you just defined above and assemble them into a complex, Real-World Master Sentence. Deconstruct this sentence into 'LEGO Blocks' (Syntax Slots). Explain the *function* of each block (e.g., 'The Time Slot', 'The Anchor'), not just the grammatical term.",
+          "prompt_instruction": "THE SENTENCE ARCHITECT (5 DISTINCT EXAMPLES). Instead of one master sentence, create 5 separate sentences. Each sentence must strictly demonstrate ONE of the 5 Tools you defined in the Toolbox. Explain *how* the formula is useful in real life. Deconstruct each sentence into 'LEGO Blocks' (Syntax Slots).",
           "required_fields": [
-            "description (Explain how the tools combine here)",
-            "target_sentence (A significantly complex sentence using the tools)",
-            "translation",
-            "blocks (array of objects with: token, label, color, insight)"
+            "description (Intro)",
+            "examples (array of 5 objects with: linked_tool, pattern_name, target_sentence, translation, explanation, blocks[token, label, color, insight])"
           ]
         },
         "contrastive_analysis": {

@@ -289,11 +289,23 @@ export interface CheatCodeSyntaxBlock {
     insight: string;
 }
 
-export interface CheatCodeSyntax {
-    description: string;
+export interface CheatCodeSyntaxExample {
+    linked_tool: string;
+    pattern_name: string;
     target_sentence: string;
     translation: string;
+    explanation: string;
     blocks: CheatCodeSyntaxBlock[];
+}
+
+export interface CheatCodeSyntax {
+    description: string;
+    examples?: CheatCodeSyntaxExample[];
+
+    // Legacy v2 (Master Sentence) - Marked optional for backward compatibility
+    target_sentence?: string;
+    translation?: string;
+    blocks?: CheatCodeSyntaxBlock[];
 }
 
 export interface CheatCodeMorphologyExample {
