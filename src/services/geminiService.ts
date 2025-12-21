@@ -1,6 +1,8 @@
 import { GoogleGenAI, Modality, Type } from "@google/genai";
 import type { FeedbackResult, PracticePhrase, Language, Difficulty, Topic, SpeakingPace } from "../components/Practice/ProsodyLab/types";
 import type { AIService } from "./aiService";
+import { logAIGeneration } from "../lib/analyticsStorage";
+import { calculateCost } from "../lib/pricingUtils";
 
 export class GeminiService implements AIService {
     private ai: GoogleGenAI;
@@ -47,6 +49,25 @@ export class GeminiService implements AIService {
 
             const text = response.text;
             if (!text) throw new Error("No text generated");
+
+            // Log token usage for analytics
+            const usageMetadata = response.usageMetadata;
+            if (usageMetadata) {
+                const promptTokens = usageMetadata.promptTokenCount || 0;
+                const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
+                const totalTokens = usageMetadata.totalTokenCount || 0;
+                const cost = calculateCost('gemini-2.5-flash', promptTokens, candidatesTokens);
+                logAIGeneration({
+                    module: 'prosody_lab',
+                    action: 'generate_phrase',
+                    model: 'gemini-2.5-flash',
+                    promptTokens,
+                    candidatesTokens,
+                    totalTokens,
+                    estimatedCostUSD: cost
+                });
+            }
+
             const result = JSON.parse(text);
             return {
                 ...result,
@@ -209,6 +230,25 @@ export class GeminiService implements AIService {
 
             const resultText = response.text;
             if (!resultText) throw new Error("No analysis received");
+
+            // Log token usage for analytics
+            const usageMetadata = response.usageMetadata;
+            if (usageMetadata) {
+                const promptTokens = usageMetadata.promptTokenCount || 0;
+                const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
+                const totalTokens = usageMetadata.totalTokenCount || 0;
+                const cost = calculateCost('gemini-2.5-flash', promptTokens, candidatesTokens);
+                logAIGeneration({
+                    module: 'prosody_lab',
+                    action: 'analyze_pronunciation',
+                    model: 'gemini-2.5-flash',
+                    promptTokens,
+                    candidatesTokens,
+                    totalTokens,
+                    estimatedCostUSD: cost
+                });
+            }
+
             return JSON.parse(resultText) as FeedbackResult;
         } catch (error) {
             console.error("Analysis Error:", error);
