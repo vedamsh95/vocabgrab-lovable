@@ -1,4 +1,6 @@
 import { useState, useCallback } from 'react';
+import { logAIGeneration } from '../lib/analyticsStorage';
+import { calculateCost } from '../lib/pricingUtils';
 
 export interface Feedback {
     grammar_correction: string | null;
@@ -126,6 +128,25 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 } catch (e) {
                     console.error("Failed to parse JSON", e);
                     aiText = rawText; // Fallback
+                }
+
+                // Log token usage for analytics
+                const usageMetadata = data.usageMetadata;
+                if (usageMetadata) {
+                    const promptTokens = usageMetadata.promptTokenCount || 0;
+                    const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
+                    const totalTokens = usageMetadata.totalTokenCount || 0;
+                    const cost = calculateCost(finalModel, promptTokens, candidatesTokens);
+
+                    logAIGeneration({
+                        module: 'roleplay_arena',
+                        action: 'roleplay_chat',
+                        model: finalModel,
+                        promptTokens,
+                        candidatesTokens,
+                        totalTokens,
+                        estimatedCostUSD: cost
+                    });
                 }
 
             } else if (provider === 'groq') {

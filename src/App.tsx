@@ -13,6 +13,7 @@ import Library from './components/Library/Library';
 import ReadingPage from './components/Reading/ReadingPage';
 import CheatCodePage from './components/Lessons/CheatCodePage';
 import GuidePage from './components/Guide/GuidePage';
+import CostAnalyticsPage from './components/Analytics/CostAnalyticsPage';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
@@ -42,6 +43,7 @@ function AppRoutes() {
         <Route path="/guide" element={<GuidePage />} />
         <Route path="/roleplay" element={<RoleplayArena />} />
         <Route path="/prosody" element={<ProsodyLab />} />
+        <Route path="/analytics" element={<CostAnalyticsPage />} />
       </Routes>
     </AnimatePresence>
   );

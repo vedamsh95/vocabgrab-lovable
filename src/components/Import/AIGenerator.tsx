@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
 import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
+import { logAIGeneration } from '../../lib/analyticsStorage';
+import { calculateCost } from '../../lib/pricingUtils';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
 
@@ -172,6 +174,25 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                 const data = await response.json();
                 text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                // Log token usage for analytics
+                const usageMetadata = data.usageMetadata;
+                if (usageMetadata) {
+                    const promptTokens = usageMetadata.promptTokenCount || 0;
+                    const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
+                    const totalTokens = usageMetadata.totalTokenCount || 0;
+                    const cost = calculateCost(modelToUse, promptTokens, candidatesTokens);
+
+                    logAIGeneration({
+                        module: 'ai_generator',
+                        action: `generate_${mode}`,
+                        model: modelToUse,
+                        promptTokens,
+                        candidatesTokens,
+                        totalTokens,
+                        estimatedCostUSD: cost
+                    });
+                }
 
             } else {
                 // Groq API

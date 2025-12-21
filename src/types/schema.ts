@@ -364,3 +364,18 @@ export interface CheatCodeLesson {
     difficulty: string;
     pedagogy: CheatCodePedagogy;
 }
+
+// AI Cost Analytics
+export type AIModule = 'ai_generator' | 'prosody_lab' | 'roleplay_arena';
+
+export interface AIGenerationLog {
+    id: string;
+    timestamp: string;
+    module: AIModule;
+    action: string; // e.g., 'generate_blueprint', 'roleplay_chat', 'analyze_pronunciation'
+    model: string; // e.g., 'gemini-1.5-pro'
+    promptTokens: number;
+    candidatesTokens: number;
+    totalTokens: number;
+    estimatedCostUSD: number;
+}
