@@ -15,6 +15,7 @@ import CheatCodePage from './components/Lessons/CheatCodePage';
 import GuidePage from './components/Guide/GuidePage';
 import CostAnalyticsPage from './components/Analytics/CostAnalyticsPage';
 import BloomScrollFeed from './components/BloomScroll/BloomScrollFeed';
+import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
@@ -46,6 +47,7 @@ function AppRoutes() {
         <Route path="/prosody" element={<ProsodyLab />} />
         <Route path="/analytics" element={<CostAnalyticsPage />} />
         <Route path="/bloom" element={<BloomScrollFeed />} />
+        <Route path="/bloom/import" element={<BloomPackImporter />} />
       </Routes>
     </AnimatePresence>
   );

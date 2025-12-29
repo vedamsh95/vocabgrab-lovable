@@ -2,8 +2,9 @@
 
 import { create } from 'zustand';
 import type { BloomCard } from '../types/schema';
-import { extractAllBloomCards, interleaveCards } from '../lib/bloomExtractor';
+import { extractAllBloomCards } from '../lib/bloomExtractor';
 import { getBloomPacks, updateSRSState } from '../lib/bloomStorage';
+import { scheduleCards, getSchedulerStats, type SchedulerStats } from '../lib/bloomScheduler';
 
 interface BloomStore {
     // Feed state
@@ -17,8 +18,12 @@ interface BloomStore {
     incorrect: number;
     streak: number;
 
-    // Filter
+    // Scheduler stats
+    schedulerStats: SchedulerStats | null;
+
+    // Settings
     languageFilter: string | null;
+    useSRSScheduling: boolean;
 
     // Actions
     loadCards: () => void;
@@ -27,6 +32,7 @@ interface BloomStore {
     goToIndex: (index: number) => void;
     markAnswer: (correct: boolean) => void;
     setLanguageFilter: (lang: string | null) => void;
+    toggleSRSScheduling: () => void;
     resetSession: () => void;
 }
 
@@ -40,7 +46,10 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
     incorrect: 0,
     streak: 0,
 
+    schedulerStats: null,
+
     languageFilter: null,
+    useSRSScheduling: true, // SRS scheduling enabled by default
 
     loadCards: () => {
         set({ isLoading: true });
@@ -53,22 +62,33 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             const packs = getBloomPacks() || [];
             const packCards = packs.flatMap(p => p?.cards || []);
 
-            // 3. Combine and interleave
+            // 3. Combine all cards
             let allCards = [...extractedCards, ...packCards];
 
             // 4. Apply language filter if set
-            const { languageFilter } = get();
+            const { languageFilter, useSRSScheduling } = get();
             if (languageFilter) {
                 allCards = allCards.filter(c =>
                     c?.language?.toLowerCase() === languageFilter.toLowerCase()
                 );
             }
 
-            // 5. Interleave for variety
-            const interleavedCards = interleaveCards(allCards);
+            // 5. Calculate scheduler stats
+            const stats = getSchedulerStats(allCards);
+
+            // 6. Apply scheduling (SRS-prioritized or simple shuffle)
+            let scheduledCards: BloomCard[];
+            if (useSRSScheduling && allCards.length > 0) {
+                // Use HIS scheduler for SRS-based ordering
+                scheduledCards = scheduleCards(allCards);
+            } else {
+                // Simple shuffle fallback
+                scheduledCards = [...allCards].sort(() => Math.random() - 0.5);
+            }
 
             set({
-                cards: interleavedCards,
+                cards: scheduledCards,
+                schedulerStats: stats,
                 currentIndex: 0,
                 isLoading: false
             });
@@ -76,6 +96,7 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             console.error('Error loading bloom cards:', error);
             set({
                 cards: [],
+                schedulerStats: null,
                 currentIndex: 0,
                 isLoading: false
             });
@@ -130,6 +151,11 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
     setLanguageFilter: (lang: string | null) => {
         set({ languageFilter: lang });
         get().loadCards(); // Reload with filter
+    },
+
+    toggleSRSScheduling: () => {
+        set({ useSRSScheduling: !get().useSRSScheduling });
+        get().loadCards(); // Reload with new scheduling
     },
 
     resetSession: () => {

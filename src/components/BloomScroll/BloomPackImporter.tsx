@@ -1,0 +1,353 @@
+// BloomScroll JSON Pack Importer
+// Allows importing LLM-generated content packs
+
+import React, { useState } from 'react';
+import { Upload, CheckCircle, XCircle, Trash2, Package, FileJson, Sparkles } from 'lucide-react';
+import { getBloomPacks, saveBloomPack, deleteBloomPack } from '../../lib/bloomStorage';
+import type { BloomCard, BloomPack, BloomCardType } from '../../types/schema';
+
+// Valid card types for validation
+const VALID_CARD_TYPES: BloomCardType[] = [
+    'quick_recall', 'fill_gap', 'battle_words', 'pro_tip', 'false_friend',
+    'spot_pattern', 'dialogue_slice', 'culture_drop', 'word_surgery', 'say_it_right'
+];
+
+interface ValidationResult {
+    valid: boolean;
+    errors: string[];
+    cardCount: number;
+}
+
+function validateBloomCards(cards: unknown[]): ValidationResult {
+    const errors: string[] = [];
+    let validCount = 0;
+
+    if (!Array.isArray(cards)) {
+        return { valid: false, errors: ['Input is not an array'], cardCount: 0 };
+    }
+
+    cards.forEach((card, index) => {
+        const prefix = `Card ${index + 1}:`;
+
+        if (typeof card !== 'object' || card === null) {
+            errors.push(`${prefix} Not an object`);
+            return;
+        }
+
+        const c = card as Record<string, unknown>;
+
+        // Required fields
+        if (!c.type || !VALID_CARD_TYPES.includes(c.type as BloomCardType)) {
+            errors.push(`${prefix} Invalid or missing 'type' (must be one of: ${VALID_CARD_TYPES.join(', ')})`);
+        }
+
+        if (!c.front || typeof c.front !== 'object') {
+            errors.push(`${prefix} Missing 'front' object`);
+        } else {
+            const front = c.front as Record<string, unknown>;
+            if (!front.icon) errors.push(`${prefix} Missing 'front.icon'`);
+            if (!front.title) errors.push(`${prefix} Missing 'front.title'`);
+            if (!front.content) errors.push(`${prefix} Missing 'front.content'`);
+        }
+
+        if (!c.back || typeof c.back !== 'object') {
+            errors.push(`${prefix} Missing 'back' object`);
+        } else {
+            const back = c.back as Record<string, unknown>;
+            if (!back.content) errors.push(`${prefix} Missing 'back.content'`);
+        }
+
+        if (!c.interaction) {
+            errors.push(`${prefix} Missing 'interaction'`);
+        }
+
+        // Multi-choice specific validation
+        if (c.type === 'battle_words' || c.type === 'fill_gap') {
+            if (c.interaction === 'multi_choice') {
+                if (!Array.isArray(c.options) || c.options.length < 2) {
+                    errors.push(`${prefix} Multi-choice cards need at least 2 options`);
+                }
+                if (typeof c.correctIndex !== 'number') {
+                    errors.push(`${prefix} Multi-choice cards need 'correctIndex'`);
+                }
+            }
+        }
+
+        if (errors.filter(e => e.startsWith(prefix)).length === 0) {
+            validCount++;
+        }
+    });
+
+    return {
+        valid: errors.length === 0,
+        errors: errors.slice(0, 10), // Limit to first 10 errors
+        cardCount: validCount
+    };
+}
+
+function generateCardId(): string {
+    return crypto.randomUUID();
+}
+
+function processImportedCards(rawCards: unknown[], language: string): BloomCard[] {
+    return (rawCards as Record<string, unknown>[]).map(card => ({
+        id: generateCardId(),
+        type: card.type as BloomCardType,
+        front: card.front as BloomCard['front'],
+        back: card.back as BloomCard['back'],
+        interaction: card.interaction as BloomCard['interaction'],
+        options: card.options as string[] | undefined,
+        correctIndex: card.correctIndex as number | undefined,
+        tags: card.tags as string[] | undefined,
+        language: (card.language as string) || language,
+        srsId: `imported_${generateCardId()}`
+    }));
+}
+
+const BloomPackImporter: React.FC = () => {
+    const [jsonInput, setJsonInput] = useState('');
+    const [packName, setPackName] = useState('');
+    const [language, setLanguage] = useState('');
+    const [validation, setValidation] = useState<ValidationResult | null>(null);
+    const [importing, setImporting] = useState(false);
+    const [packs, setPacks] = useState<BloomPack[]>(() => getBloomPacks());
+    const [showPacks, setShowPacks] = useState(false);
+
+    const handleValidate = () => {
+        try {
+            const parsed = JSON.parse(jsonInput);
+            const cards = Array.isArray(parsed) ? parsed : parsed.cards || parsed;
+            const result = validateBloomCards(cards);
+            setValidation(result);
+        } catch (e) {
+            setValidation({
+                valid: false,
+                errors: [`Invalid JSON: ${(e as Error).message}`],
+                cardCount: 0
+            });
+        }
+    };
+
+    const handleImport = () => {
+        if (!validation?.valid || !packName || !language) return;
+
+        setImporting(true);
+
+        try {
+            const parsed = JSON.parse(jsonInput);
+            const rawCards = Array.isArray(parsed) ? parsed : parsed.cards || parsed;
+            const cards = processImportedCards(rawCards, language);
+
+            const pack: BloomPack = {
+                id: crypto.randomUUID(),
+                name: packName,
+                language,
+                cards,
+                createdAt: new Date().toISOString()
+            };
+
+            saveBloomPack(pack);
+            setPacks(getBloomPacks());
+
+            // Reset form
+            setJsonInput('');
+            setPackName('');
+            setLanguage('');
+            setValidation(null);
+
+            alert(`✅ Successfully imported ${cards.length} cards!`);
+        } catch (e) {
+            alert(`Failed to import: ${(e as Error).message}`);
+        } finally {
+            setImporting(false);
+        }
+    };
+
+    const handleDeletePack = (packId: string) => {
+        if (confirm('Are you sure you want to delete this pack?')) {
+            deleteBloomPack(packId);
+            setPacks(getBloomPacks());
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-b from-slate-950 to-slate-900 p-6">
+            <div className="max-w-4xl mx-auto space-y-8">
+                {/* Header */}
+                <div className="text-center space-y-2">
+                    <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30">
+                        <Sparkles className="w-5 h-5 text-purple-400" />
+                        <span className="text-purple-300 font-medium">BloomScroll Pack Importer</span>
+                    </div>
+                    <p className="text-slate-400 text-sm max-w-md mx-auto">
+                        Import JSON packs generated from AI to expand your learning library
+                    </p>
+                </div>
+
+                {/* Import Form */}
+                <div className="bg-white/5 rounded-2xl border border-white/10 p-6 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-300 mb-2">
+                                Pack Name
+                            </label>
+                            <input
+                                type="text"
+                                value={packName}
+                                onChange={(e) => setPackName(e.target.value)}
+                                placeholder="e.g., Spanish Restaurant Vocab"
+                                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-300 mb-2">
+                                Language
+                            </label>
+                            <input
+                                type="text"
+                                value={language}
+                                onChange={(e) => setLanguage(e.target.value)}
+                                placeholder="e.g., German, Spanish, French"
+                                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                            JSON Content
+                        </label>
+                        <textarea
+                            value={jsonInput}
+                            onChange={(e) => {
+                                setJsonInput(e.target.value);
+                                setValidation(null);
+                            }}
+                            placeholder='Paste your JSON array here...\n\n[\n  {\n    "type": "quick_recall",\n    "front": { "icon": "🧠", "title": "QUICK RECALL", "content": "..." },\n    ...\n  }\n]'
+                            rows={12}
+                            className="w-full px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-white placeholder-slate-600 font-mono text-sm focus:border-purple-500 focus:outline-none resize-none"
+                        />
+                    </div>
+
+                    {/* Validation Result */}
+                    {validation && (
+                        <div className={`p-4 rounded-xl border ${validation.valid
+                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                : 'bg-red-500/10 border-red-500/30'
+                            }`}>
+                            <div className="flex items-center gap-2 mb-2">
+                                {validation.valid ? (
+                                    <>
+                                        <CheckCircle className="w-5 h-5 text-emerald-400" />
+                                        <span className="text-emerald-400 font-medium">
+                                            Valid! {validation.cardCount} cards ready to import
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <XCircle className="w-5 h-5 text-red-400" />
+                                        <span className="text-red-400 font-medium">
+                                            Validation failed
+                                        </span>
+                                    </>
+                                )}
+                            </div>
+                            {validation.errors.length > 0 && (
+                                <ul className="text-sm text-red-300 space-y-1 mt-2">
+                                    {validation.errors.map((err, i) => (
+                                        <li key={i} className="flex items-start gap-2">
+                                            <span className="text-red-500">•</span>
+                                            {err}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Actions */}
+                    <div className="flex gap-4">
+                        <button
+                            onClick={handleValidate}
+                            className="flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all flex items-center justify-center gap-2"
+                        >
+                            <FileJson className="w-5 h-5" />
+                            Validate JSON
+                        </button>
+                        <button
+                            onClick={handleImport}
+                            disabled={!validation?.valid || !packName || !language || importing}
+                            className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-all flex items-center justify-center gap-2"
+                        >
+                            <Upload className="w-5 h-5" />
+                            {importing ? 'Importing...' : 'Import Pack'}
+                        </button>
+                    </div>
+                </div>
+
+                {/* Existing Packs */}
+                <div className="bg-white/5 rounded-2xl border border-white/10 p-6">
+                    <button
+                        onClick={() => setShowPacks(!showPacks)}
+                        className="w-full flex items-center justify-between text-white"
+                    >
+                        <div className="flex items-center gap-3">
+                            <Package className="w-5 h-5 text-purple-400" />
+                            <span className="font-medium">Imported Packs ({packs.length})</span>
+                        </div>
+                        <span className="text-slate-500">{showPacks ? '▲' : '▼'}</span>
+                    </button>
+
+                    {showPacks && (
+                        <div className="mt-4 space-y-3">
+                            {packs.length === 0 ? (
+                                <p className="text-slate-500 text-center py-4">
+                                    No imported packs yet
+                                </p>
+                            ) : (
+                                packs.map(pack => (
+                                    <div
+                                        key={pack.id}
+                                        className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10"
+                                    >
+                                        <div>
+                                            <h4 className="text-white font-medium">{pack.name}</h4>
+                                            <p className="text-sm text-slate-400">
+                                                {pack.language} • {pack.cards.length} cards • {new Date(pack.createdAt).toLocaleDateString()}
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => handleDeletePack(pack.id)}
+                                            className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+                                        >
+                                            <Trash2 className="w-5 h-5" />
+                                        </button>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Help Section */}
+                <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl border border-blue-500/20 p-6">
+                    <h3 className="text-white font-medium mb-3 flex items-center gap-2">
+                        <span className="text-xl">💡</span>
+                        How to Generate Content
+                    </h3>
+                    <ol className="text-sm text-slate-300 space-y-2">
+                        <li>1. Use Claude, GPT-4, or Gemini with the BloomScroll prompt template</li>
+                        <li>2. Specify your target language, CEFR level, and topic</li>
+                        <li>3. Copy the generated JSON array</li>
+                        <li>4. Paste it here and import!</li>
+                    </ol>
+                    <p className="text-slate-500 text-xs mt-4">
+                        Tip: The AI should generate cards with types like 'quick_recall', 'battle_words', 'pro_tip', etc.
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default BloomPackImporter;

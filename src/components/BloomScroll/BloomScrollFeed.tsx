@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { clsx } from 'clsx';
-import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw } from 'lucide-react';
+import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw, Upload, Clock, Star, Plus } from 'lucide-react';
 import { useBloomStore } from '../../store/useBloomStore';
 import BloomCardRenderer from './BloomCardRenderer';
+import { Link } from 'react-router-dom';
 
 const BloomScrollFeed: React.FC = () => {
     const {
@@ -14,10 +15,13 @@ const BloomScrollFeed: React.FC = () => {
         viewed,
         correct,
         streak,
+        schedulerStats,
+        useSRSScheduling,
         loadCards,
         nextCard,
         prevCard,
         markAnswer,
+        toggleSRSScheduling,
         resetSession
     } = useBloomStore();
 
@@ -117,6 +121,13 @@ const BloomScrollFeed: React.FC = () => {
                     <p className="text-slate-400">
                         Create some study sets in the Library or import a BloomScroll pack to get started.
                     </p>
+                    <Link
+                        to="/bloom/import"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium hover:from-purple-500 hover:to-pink-500 transition-all"
+                    >
+                        <Upload size={20} />
+                        Import Pack
+                    </Link>
                 </div>
             </div>
         );
@@ -143,6 +154,13 @@ const BloomScrollFeed: React.FC = () => {
                             <span className="text-white font-bold">{correct}</span>
                             <span className="text-slate-500">correct</span>
                         </div>
+                        {schedulerStats && (
+                            <div className="flex items-center gap-1.5 text-sm">
+                                <Clock size={16} className="text-amber-400" />
+                                <span className="text-white font-bold">{schedulerStats.dueCards}</span>
+                                <span className="text-slate-500">due</span>
+                            </div>
+                        )}
                     </div>
 
                     {streak > 0 && (
@@ -152,12 +170,34 @@ const BloomScrollFeed: React.FC = () => {
                         </div>
                     )}
 
-                    <button
-                        onClick={resetSession}
-                        className="p-2 text-slate-500 hover:text-white transition-colors"
-                    >
-                        <RotateCcw size={18} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={toggleSRSScheduling}
+                            className={clsx(
+                                "p-2 rounded-lg transition-colors",
+                                useSRSScheduling
+                                    ? "text-emerald-400 bg-emerald-500/20"
+                                    : "text-slate-500 hover:text-white"
+                            )}
+                            title={useSRSScheduling ? "SRS Scheduling ON" : "SRS Scheduling OFF"}
+                        >
+                            <Star size={18} />
+                        </button>
+                        <Link
+                            to="/bloom/import"
+                            className="p-2 text-slate-500 hover:text-white transition-colors"
+                            title="Import Pack"
+                        >
+                            <Plus size={18} />
+                        </Link>
+                        <button
+                            onClick={resetSession}
+                            className="p-2 text-slate-500 hover:text-white transition-colors"
+                            title="Reset Session"
+                        >
+                            <RotateCcw size={18} />
+                        </button>
+                    </div>
                 </div>
             </div>
 
