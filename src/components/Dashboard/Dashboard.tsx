@@ -166,7 +166,7 @@ const Dashboard: React.FC = () => {
     }, []);
 
     return (
-        <div className="h-screen w-full bg-[#0a0c14] overflow-hidden text-slate-200 font-sans relative flex flex-col">
+        <div className="min-h-screen lg:h-screen w-full bg-[#0a0c14] lg:overflow-hidden overflow-x-hidden text-slate-200 font-sans relative flex flex-col">
             <FloatingLetters />
 
             {/* Header / Top Bar (Minimal) */}
@@ -186,22 +186,17 @@ const Dashboard: React.FC = () => {
             </div>
 
             {/* Main Grid Content */}
-            <div className="flex-1 p-6 grid grid-cols-12 gap-6 overflow-hidden relative z-10">
+            <div className="flex-1 p-4 lg:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 lg:overflow-hidden relative z-10 overflow-visible">
 
-                {/* LEFT COLUMN (3/12): Library & Drawer */}
-                <div className="col-span-12 lg:col-span-3 h-full flex flex-col gap-6 overflow-hidden">
-                    <LibraryHighlights sets={sets} />
-                </div>
-
-                {/* CENTER COLUMN (6/12): Core Features */}
-                <div className="col-span-12 lg:col-span-6 h-full flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
+                {/* CENTER COLUMN (Hero & Focus): Order 1 on Mobile */}
+                <div className="col-span-1 lg:col-span-6 lg:h-full flex flex-col gap-4 lg:gap-6 lg:overflow-y-auto pr-0 lg:pr-2 custom-scrollbar order-1 lg:order-2">
 
                     {/* Hero (Compact) */}
-                    <div className="relative rounded-3xl overflow-hidden glass-card p-8 border border-emerald-500/20 shadow-2xl shadow-emerald-900/20 group shrink-0 bg-gradient-to-br from-emerald-900/10 to-transparent">
+                    <div className="relative rounded-3xl overflow-hidden glass-card p-6 lg:p-8 border border-emerald-500/20 shadow-2xl shadow-emerald-900/20 group shrink-0 bg-gradient-to-br from-emerald-900/10 to-transparent">
                         <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-700">
                             <Sparkles size={120} className="text-emerald-500" />
                         </div>
-                        <h1 className="text-3xl font-black text-white mb-2">
+                        <h1 className="text-2xl lg:text-3xl font-black text-white mb-2">
                             Learn on <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-500">Your Terms.</span>
                         </h1>
                         <p className="text-sm text-slate-400 mb-6 max-w-md">No forced drills. Just pure mastery.</p>
@@ -223,42 +218,42 @@ const Dashboard: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Roleplay */}
                         <div onClick={() => navigate('/roleplay')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-purple-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
-                            <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                            <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform shrink-0">
                                 <MessagesSquare size={28} />
                             </div>
-                            <div className="flex-1">
-                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">AI Roleplay Arena</h3>
-                                <p className="text-xs text-slate-500 leading-relaxed">Practice real conversations with an AI partner. Adjust tone and difficulty.</p>
+                            <div className="flex-1 min-w-0">
+                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-purple-400 transition-colors truncate">Roleplay Arena</h3>
+                                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">Practice real conversations with an AI partner.</p>
                             </div>
-                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-purple-500/20 group-hover:text-purple-400 transition-colors">
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-purple-500/20 group-hover:text-purple-400 transition-colors shrink-0">
                                 <ArrowRight size={14} />
                             </div>
                         </div>
 
                         {/* Prosody */}
                         <div onClick={() => navigate('/prosody')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-emerald-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
-                            <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                            <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform shrink-0">
                                 <Activity size={28} />
                             </div>
-                            <div className="flex-1">
-                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors">Prosody Lab</h3>
-                                <p className="text-xs text-slate-500 leading-relaxed">Perfect your accent with visual "Ghost Trace" analysis and TTS comparison.</p>
+                            <div className="flex-1 min-w-0">
+                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-emerald-400 transition-colors truncate">Prosody Lab</h3>
+                                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">Perfect your accent with visual "Ghost Trace".</p>
                             </div>
-                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 group-hover:text-emerald-400 transition-colors">
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 group-hover:text-emerald-400 transition-colors shrink-0">
                                 <ArrowRight size={14} />
                             </div>
                         </div>
 
                         {/* Practice */}
                         <div onClick={() => navigate('/practice')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-yellow-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
-                            <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform">
+                            <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform shrink-0">
                                 <Zap size={28} />
                             </div>
-                            <div className="flex-1">
-                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-yellow-400 transition-colors">Practice Arena</h3>
-                                <p className="text-xs text-slate-500 leading-relaxed">Drill vocabulary, fill-in-blanks, and speed match games.</p>
+                            <div className="flex-1 min-w-0">
+                                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-yellow-400 transition-colors truncate">Practice Arena</h3>
+                                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">Drill vocabulary and fill-in-blanks.</p>
                             </div>
-                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-yellow-500/20 group-hover:text-yellow-400 transition-colors">
+                            <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-yellow-500/20 group-hover:text-yellow-400 transition-colors shrink-0">
                                 <ArrowRight size={14} />
                             </div>
                         </div>
@@ -266,11 +261,16 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
 
-                {/* RIGHT COLUMN (3/12): Search & Stats */}
-                <div className="col-span-12 lg:col-span-3 h-full flex flex-col gap-6 overflow-hidden">
+                {/* LEFT COLUMN (Library): Order 2 on Mobile */}
+                <div className="col-span-1 lg:col-span-3 lg:h-full flex flex-col gap-4 lg:gap-6 lg:overflow-hidden order-2 lg:order-1">
+                    <LibraryHighlights sets={sets} />
+                </div>
+
+                {/* RIGHT COLUMN (Stats): Order 3 on Mobile */}
+                <div className="col-span-1 lg:col-span-3 lg:h-full flex flex-col gap-4 lg:gap-6 lg:overflow-hidden order-3 lg:order-3">
                     <SmartSearch />
 
-                    <div className="flex-1 overflow-y-auto space-y-6 pr-1 custom-scrollbar">
+                    <div className="flex-1 lg:overflow-y-auto space-y-4 lg:space-y-6 pr-0 lg:pr-1 custom-scrollbar">
                         <div className="bg-[#0a0c14]/50 border border-white/5 rounded-3xl p-1">
                             <StatsSlider />
                         </div>
