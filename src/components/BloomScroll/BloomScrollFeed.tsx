@@ -252,10 +252,10 @@ const BloomScrollFeed: React.FC = () => {
 
             {/* Main Card Area */}
             <div
-                className="pt-20 pb-32 px-4 min-h-screen flex items-center justify-center"
+                className="pt-20 pb-32 px-4 min-h-screen flex items-center justify-center max-w-4xl mx-auto"
                 onClick={handleCardClick}
             >
-                <div className="w-full max-w-lg">
+                <div className="w-full">
                     {currentCard && (
                         <BloomCardRenderer
                             card={currentCard}

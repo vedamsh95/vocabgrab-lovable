@@ -1,8 +1,9 @@
 // False Friend Card - Common mistake alerts
+// Uses new design system with larger typography and gradients
 
 import React from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, MainContent, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -16,37 +17,37 @@ const FalseFriendCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-red-900/80 to-rose-900/80"
+            cardType="false_friend"
             audioText={card.back.audioText}
         >
-            {/* Warning content */}
+            {/* Warning badge */}
             <div className="text-center">
-                <div className="inline-block px-4 py-2 bg-red-500/20 rounded-full mb-4">
-                    <span className="text-red-400 text-sm font-bold uppercase tracking-wider">
-                        Caution!
+                <div className="inline-block px-5 py-2 bg-red-500/25 rounded-full mb-5 border border-red-400/30">
+                    <span className="text-red-300 text-sm sm:text-base font-black uppercase tracking-widest">
+                        ⚠️ Caution!
                     </span>
                 </div>
-                <h2 className="text-xl font-bold text-white leading-relaxed">
+                <MainContent size="large">
                     {card.front.content}
-                </h2>
+                </MainContent>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-4">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Correct usage */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="mt-8 space-y-4 text-center">
-                    <div className="w-16 h-0.5 bg-white/20 mx-auto" />
-                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl max-w-sm mx-auto">
-                        <p className="text-lg text-emerald-400 font-medium">
-                            {card.back.content}
+                <div className="mt-8 space-y-5 text-center">
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-red-400/50 to-transparent mx-auto" />
+                    <div className="p-5 sm:p-6 bg-emerald-500/15 border-2 border-emerald-400/40 rounded-2xl max-w-md mx-auto">
+                        <p className="text-lg sm:text-xl md:text-2xl text-emerald-300 font-bold">
+                            ✅ {card.back.content}
                         </p>
                     </div>
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm max-w-xs mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
                             💡 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>

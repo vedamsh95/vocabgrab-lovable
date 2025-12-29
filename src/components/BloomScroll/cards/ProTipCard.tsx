@@ -1,8 +1,9 @@
 // Pro Tip Card - Grammar hacks and memory tricks
+// Uses new design system with larger typography and gradients
 
 import React from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, MainContent, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -16,29 +17,29 @@ const ProTipCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-yellow-900/80 to-amber-900/80"
+            cardType="pro_tip"
         >
             {/* Front - The hook */}
             <div className="text-center">
-                <h2 className="text-2xl font-bold text-white leading-relaxed">
+                <MainContent size="large">
                     {card.front.content}
-                </h2>
+                </MainContent>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-4">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Back - The tip */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="mt-8 space-y-4 text-center">
-                    <div className="w-16 h-0.5 bg-white/20 mx-auto" />
-                    <div className="p-4 bg-white/10 rounded-2xl max-w-sm mx-auto">
-                        <p className="text-lg text-white/90 whitespace-pre-line">
+                <div className="mt-8 space-y-5 text-center">
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-purple-400/50 to-transparent mx-auto" />
+                    <div className="p-5 sm:p-6 bg-white/10 rounded-2xl max-w-md mx-auto border border-purple-400/20">
+                        <p className="text-lg sm:text-xl text-white/90 whitespace-pre-line leading-relaxed">
                             {card.back.content}
                         </p>
                     </div>
                     {card.back.tip && (
-                        <p className="text-amber-400/80 text-sm">
+                        <p className="text-purple-300 text-base sm:text-lg font-medium">
                             🧠 {card.back.tip}
                         </p>
                     )}

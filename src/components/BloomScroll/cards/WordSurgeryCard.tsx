@@ -1,8 +1,9 @@
 // Word Surgery Card - Morphology breakdown
+// Uses new design system with larger typography and gradients
 
 import React from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, MainContent, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -16,41 +17,43 @@ const WordSurgeryCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-sky-900/80 to-cyan-900/80"
+            cardType="word_surgery"
             audioText={card.back.audioText}
         >
             {/* Word to break down */}
             <div className="text-center">
-                <h2 className="text-3xl font-bold text-white mb-2">
+                <MainContent size="xl">
                     {card.front.content}
-                </h2>
+                </MainContent>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Morphology breakdown */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="mt-8 space-y-4 text-center">
-                    <div className="w-16 h-0.5 bg-white/20 mx-auto" />
-                    <div className="p-4 bg-white/5 rounded-2xl space-y-3">
+                <div className="mt-8 space-y-5 text-center">
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-teal-400/50 to-transparent mx-auto" />
+
+                    <div className="p-6 sm:p-8 bg-black/20 rounded-3xl space-y-3 border border-white/10 backdrop-blur-sm inline-block min-w-[300px]">
                         {card.back.content.split('\n').map((line, i) => (
                             <p
                                 key={i}
                                 className={
                                     line.startsWith('=')
-                                        ? 'text-lg text-emerald-400 font-bold pt-2 border-t border-white/10'
-                                        : 'text-white/80 font-mono'
+                                        ? 'text-2xl sm:text-3xl text-teal-400 font-bold pt-4 mt-2 border-t border-white/10'
+                                        : 'text-xl sm:text-2xl text-white/90 font-mono tracking-wide'
                                 }
                             >
                                 {line}
                             </p>
                         ))}
                     </div>
+
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto mt-4">
                             🔬 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>

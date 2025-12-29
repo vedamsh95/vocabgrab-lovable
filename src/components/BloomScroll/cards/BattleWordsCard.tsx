@@ -1,8 +1,9 @@
 // Battle Words Card - Multiple choice / Pick the correct option
+// Uses new design system with larger buttons and gradients
 
 import React, { useState } from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, AnswerButton, RevealWrapper } from './CardBase';
+import { CardBase, AnswerButton, RevealWrapper, MainContent, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -27,24 +28,25 @@ const BattleWordsCard: React.FC<Props> = ({ card, isRevealed, onReveal, onAnswer
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-orange-900/80 to-red-900/80"
+            cardType="battle_words"
         >
             {/* Question */}
-            <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold text-white">
+            <div className="text-center mb-6 sm:mb-8">
+                <MainContent size="large">
                     {card.front.content}
-                </h2>
+                </MainContent>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-2">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
-            {/* Options */}
-            <div className="w-full space-y-3">
+            {/* Options - with letter badges */}
+            <div className="w-full space-y-3 sm:space-y-4">
                 {card.options?.map((option, i) => (
                     <AnswerButton
                         key={i}
                         label={option}
+                        index={i}
                         isCorrect={i === card.correctIndex}
                         isSelected={selectedIndex === i}
                         onClick={() => handleSelect(i)}
@@ -53,18 +55,18 @@ const BattleWordsCard: React.FC<Props> = ({ card, isRevealed, onReveal, onAnswer
                 ))}
             </div>
 
-            {/* Explanation */}
+            {/* Feedback */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="text-center mt-6 space-y-2">
+                <div className="text-center mt-6 sm:mt-8 space-y-3">
                     {selectedIndex === card.correctIndex ? (
-                        <p className="text-emerald-400 font-bold">✅ Correct!</p>
+                        <p className="text-emerald-300 font-bold text-xl sm:text-2xl">✅ Correct!</p>
                     ) : selectedIndex !== null ? (
-                        <p className="text-red-400 font-bold">❌ Not quite!</p>
+                        <p className="text-red-300 font-bold text-xl sm:text-2xl">❌ Not quite!</p>
                     ) : null}
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm max-w-xs mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
                             💡 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>

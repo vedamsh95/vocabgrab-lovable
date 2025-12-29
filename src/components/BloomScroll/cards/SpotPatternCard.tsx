@@ -1,8 +1,9 @@
 // Spot Pattern Card - Inductive learning from examples
+// Uses new design system with larger typography and gradients
 
 import React from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -16,18 +17,18 @@ const SpotPatternCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-teal-900/80 to-emerald-900/80"
+            cardType="spot_pattern"
         >
             {/* Examples */}
-            <div className="text-center space-y-4">
-                <div className="space-y-3">
+            <div className="text-center w-full max-w-lg">
+                <div className="space-y-4">
                     {card.front.content.split('\n\n').map((example, i) => (
                         <div
                             key={i}
-                            className="p-3 bg-white/5 rounded-xl text-white/90"
+                            className="p-4 sm:p-5 bg-white/10 rounded-2xl text-left border border-white/5 hover:bg-white/15 transition-colors"
                         >
                             {example.split('\n').map((line, j) => (
-                                <p key={j} className={j === 1 ? 'text-white/50 text-sm' : 'font-medium'}>
+                                <p key={j} className={j === 1 ? 'text-white/60 text-sm sm:text-base mt-2' : 'font-semibold text-lg sm:text-xl text-white'}>
                                     {line}
                                 </p>
                             ))}
@@ -35,23 +36,22 @@ const SpotPatternCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
                     ))}
                 </div>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-4">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Pattern reveal */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="mt-8 space-y-4 text-center">
-                    <div className="w-16 h-0.5 bg-white/20 mx-auto" />
-                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl">
-                        <p className="text-lg text-emerald-400 font-bold">
+                <div className="mt-8 space-y-5 text-center">
+                    <div className="p-5 sm:p-6 bg-cyan-500/15 border-2 border-cyan-400/40 rounded-2xl max-w-md mx-auto">
+                        <p className="text-xl sm:text-2xl text-cyan-300 font-bold">
                             🎯 {card.back.content}
                         </p>
                     </div>
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
                             💡 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>

@@ -1,9 +1,10 @@
 // Say It Right Card - Pronunciation practice with TTS
+// Uses new design system with larger typography and gradients
 
 import React, { useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, MainContent, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -29,46 +30,48 @@ const SayItRightCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-green-900/80 to-emerald-900/80"
+            cardType="say_it_right"
         >
             {/* Word to pronounce */}
             <div className="text-center">
-                <h2 className="text-3xl font-bold text-white mb-4">
+                <MainContent size="xl">
                     {card.front.content}
-                </h2>
+                </MainContent>
 
-                {/* Audio button */}
+                {/* Big Audio button - centerpiece */}
                 <button
                     onClick={(e) => { e.stopPropagation(); playAudio(); }}
                     className={`
-                        p-4 rounded-full transition-all
+                        mt-8 p-6 sm:p-8 rounded-full transition-all transform hover:scale-110 active:scale-95 shadow-2xl
                         ${isPlaying
-                            ? 'bg-emerald-500 text-white animate-pulse'
-                            : 'bg-white/10 text-white/70 hover:bg-white/20'
+                            ? 'bg-gradient-to-br from-pink-500 to-rose-600 text-white animate-pulse shadow-pink-500/50'
+                            : 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
                         }
                     `}
                 >
-                    <Volume2 size={28} />
+                    <Volume2 size={48} className={isPlaying ? "animate-bounce" : ""} />
                 </button>
 
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-4">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Phonetic guide */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="mt-8 space-y-4 text-center">
-                    <div className="w-16 h-0.5 bg-white/20 mx-auto" />
-                    <div className="p-4 bg-white/5 rounded-2xl">
-                        <p className="text-lg text-emerald-400 font-mono">
+                <div className="mt-8 space-y-5 text-center">
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-pink-400/50 to-transparent mx-auto" />
+
+                    <div className="p-5 sm:p-6 bg-black/20 rounded-2xl border border-white/10 inline-block min-w-[200px]">
+                        <p className="text-xl sm:text-2xl text-pink-300 font-mono tracking-wider">
                             {card.back.content}
                         </p>
                     </div>
+
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm max-w-xs mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
                             🎯 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>

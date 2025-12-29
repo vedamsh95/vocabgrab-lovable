@@ -1,8 +1,9 @@
 // Fill Gap Card - Fill in the blank exercise
+// Uses new design system with larger typography and gradients
 
 import React from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -16,20 +17,20 @@ const FillGapCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-cyan-900/80 to-blue-900/80"
+            cardType="fill_gap"
         >
             {/* Question with blank */}
             <div className="text-center">
-                <p className="text-2xl font-medium text-white leading-relaxed">
+                <p className="text-xl sm:text-2xl md:text-3xl font-semibold text-white leading-relaxed">
                     {card.front.content.split('___').map((part, i, arr) => (
                         <React.Fragment key={i}>
                             {part}
                             {i < arr.length - 1 && (
-                                <span className="inline-block mx-2 px-4 py-1 bg-white/10 rounded-lg border-2 border-dashed border-white/30 min-w-[80px]">
+                                <span className="inline-block mx-2 sm:mx-3 px-4 sm:px-6 py-2 bg-white/15 rounded-xl border-2 border-dashed border-white/40 min-w-[100px] sm:min-w-[120px]">
                                     {isRevealed ? (
-                                        <span className="text-emerald-400 font-bold">{card.back.content}</span>
+                                        <span className="text-emerald-300 font-bold text-2xl sm:text-3xl">{card.back.content}</span>
                                     ) : (
-                                        <span className="text-white/30">?</span>
+                                        <span className="text-white/40 text-2xl">?</span>
                                     )}
                                 </span>
                             )}
@@ -37,17 +38,17 @@ const FillGapCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
                     ))}
                 </p>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-4">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Explanation */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="text-center mt-8 space-y-4">
+                <div className="text-center mt-8">
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm max-w-xs mx-auto bg-white/5 px-4 py-3 rounded-xl">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
                             💡 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>

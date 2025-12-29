@@ -1,8 +1,9 @@
 // Culture Drop Card - Cultural insights
+// Uses new design system with larger typography and gradients
 
 import React from 'react';
 import type { BloomCard } from '../../../types/schema';
-import { CardBase, RevealWrapper, TapToReveal } from './CardBase';
+import { CardBase, RevealWrapper, TapToReveal, MainContent, Subtext } from './CardBase';
 
 interface Props {
     card: BloomCard;
@@ -16,30 +17,30 @@ const CultureDropCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         <CardBase
             icon={card.front.icon}
             title={card.front.title}
-            gradient="from-pink-900/80 to-rose-900/80"
+            cardType="culture_drop"
         >
             {/* Cultural fact */}
             <div className="text-center px-4">
-                <p className="text-xl font-medium text-white leading-relaxed">
+                <MainContent size="large">
                     {card.front.content}
-                </p>
+                </MainContent>
                 {card.front.subtext && (
-                    <p className="text-white/50 text-sm mt-4">{card.front.subtext}</p>
+                    <Subtext>{card.front.subtext}</Subtext>
                 )}
             </div>
 
             {/* Nice to know */}
             <RevealWrapper isRevealed={isRevealed}>
-                <div className="mt-8 text-center">
-                    <div className="inline-block px-6 py-3 bg-gradient-to-r from-pink-500/20 to-rose-500/20 rounded-full border border-pink-500/30">
-                        <span className="text-pink-300 font-medium">
+                <div className="mt-8 text-center space-y-6">
+                    <div className="inline-block px-6 sm:px-8 py-4 bg-gradient-to-r from-amber-500/20 to-orange-500/20 rounded-full border border-amber-500/30">
+                        <span className="text-amber-200 text-xl sm:text-2xl font-bold">
                             {card.back.content}
                         </span>
                     </div>
                     {card.back.tip && (
-                        <p className="text-white/60 text-sm mt-4 max-w-xs mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-lg mx-auto leading-relaxed border border-white/5">
                             📚 {card.back.tip}
-                        </p>
+                        </div>
                     )}
                 </div>
             </RevealWrapper>
