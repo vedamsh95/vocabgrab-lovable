@@ -15,10 +15,23 @@ const VALID_CARD_TYPES: BloomCardType[] = [
 // Prompt template for LLM content generation
 const PROMPT_TEMPLATE = `Generate a BloomScroll learning pack for [LANGUAGE] at [LEVEL] level about [TOPIC].
 
-Create 10-20 micro-learning cards as a JSON array. Each card should have this structure:
+Create 15-25 micro-learning cards as a JSON array. Use a MIX of these 10 card types:
 
+CARD TYPES:
+1. quick_recall - Vocab flashcard (tap to reveal translation)
+2. fill_gap - Fill in the blank sentence  
+3. battle_words - Multiple choice (needs options[] and correctIndex)
+4. pro_tip - Grammar hack or learning tip
+5. false_friend - Common mistake/pitfall warning
+6. spot_pattern - Show 2-3 examples, user spots the grammar pattern
+7. dialogue_slice - Short conversation snippet with translation
+8. culture_drop - Cultural insight or fun fact
+9. word_surgery - Break down a word into morphemes
+10. say_it_right - Pronunciation tip with phonetic guide
+
+STRUCTURE:
 {
-  "type": "quick_recall" | "fill_gap" | "battle_words" | "pro_tip" | "false_friend",
+  "type": "[one of the 10 types above]",
   "front": {
     "icon": "emoji",
     "title": "CARD TYPE TITLE",
@@ -30,36 +43,34 @@ Create 10-20 micro-learning cards as a JSON array. Each card should have this st
     "tip": "Optional learning tip"
   },
   "interaction": "tap_reveal" | "multi_choice",
-  "options": ["A", "B", "C", "D"],  // Only for battle_words with multi_choice
-  "correctIndex": 0  // Only for battle_words with multi_choice
+  "options": ["A", "B", "C", "D"],  // Only for battle_words
+  "correctIndex": 0  // Only for battle_words
 }
 
-CARD TYPES:
-1. quick_recall - Vocab flashcard (tap to reveal translation)
-2. fill_gap - Fill in the blank sentence
-3. battle_words - Multiple choice question (needs options[] and correctIndex)
-4. pro_tip - Grammar hack or learning tip
-5. false_friend - Common mistake/pitfall warning
-
-EXAMPLE OUTPUT:
+EXAMPLES:
 [
-  {
-    "type": "quick_recall",
-    "front": { "icon": "🧠", "title": "QUICK RECALL", "content": "Guten Morgen", "subtext": "What does this mean?" },
-    "back": { "content": "Good morning", "tip": "Used until about 11am" },
-    "interaction": "tap_reveal"
-  },
-  {
-    "type": "battle_words",
-    "front": { "icon": "⚔️", "title": "BATTLE OF WORDS", "content": "How do you say 'thank you'?", "subtext": "Pick one!" },
-    "back": { "content": "Danke", "tip": "Danke schön is more formal" },
-    "interaction": "multi_choice",
-    "options": ["Bitte", "Danke", "Hallo", "Tschüss"],
-    "correctIndex": 1
-  }
+  {"type": "quick_recall", "front": {"icon": "🧠", "title": "QUICK RECALL", "content": "Guten Morgen", "subtext": "What does this mean?"}, "back": {"content": "Good morning", "tip": "Used until about 11am"}, "interaction": "tap_reveal"},
+  
+  {"type": "fill_gap", "front": {"icon": "✍️", "title": "FILL THE GAP", "content": "Ich ___ müde. (am)", "subtext": "What goes in the blank?"}, "back": {"content": "bin", "tip": "ich bin = I am"}, "interaction": "tap_reveal"},
+  
+  {"type": "battle_words", "front": {"icon": "⚔️", "title": "BATTLE OF WORDS", "content": "How do you say 'thank you'?", "subtext": "Pick one!"}, "back": {"content": "Danke"}, "interaction": "multi_choice", "options": ["Bitte", "Danke", "Hallo", "Tschüss"], "correctIndex": 1},
+  
+  {"type": "pro_tip", "front": {"icon": "💡", "title": "PRO TIP", "content": "German Verb Position Rule", "subtext": "A grammar hack!"}, "back": {"content": "In main clauses, the verb is ALWAYS in position 2", "tip": "Heute gehe ich = Today go I"}, "interaction": "tap_reveal"},
+  
+  {"type": "false_friend", "front": {"icon": "⚠️", "title": "WATCH OUT!", "content": "Gift ≠ gift", "subtext": "A common trap!"}, "back": {"content": "Gift means POISON in German!", "tip": "Use 'Geschenk' for gift"}, "interaction": "tap_reveal"},
+  
+  {"type": "spot_pattern", "front": {"icon": "🎯", "title": "SPOT THE PATTERN", "content": "Ich gehe. Du gehst. Er geht.\\nWhat's the pattern?", "subtext": "Find the rule!"}, "back": {"content": "Verb endings: -e, -st, -t for ich/du/er", "tip": "Most verbs follow this!"}, "interaction": "tap_reveal"},
+  
+  {"type": "dialogue_slice", "front": {"icon": "💬", "title": "REAL TALK", "content": "A: Wie geht's?\\nB: Gut, danke!", "subtext": "What are they saying?"}, "back": {"content": "A: How's it going?\\nB: Good, thanks!", "tip": "Super casual greeting"}, "interaction": "tap_reveal"},
+  
+  {"type": "culture_drop", "front": {"icon": "🌍", "title": "CULTURE DROP", "content": "Germans shake hands A LOT", "subtext": "Good to know!"}, "back": {"content": "Even casual meetings often include a handshake. It's polite!", "tip": "Firm grip, eye contact!"}, "interaction": "tap_reveal"},
+  
+  {"type": "word_surgery", "front": {"icon": "🔗", "title": "WORD SURGERY", "content": "Handschuh", "subtext": "Let's break it down!"}, "back": {"content": "Hand (hand) + Schuh (shoe) = Glove!", "tip": "A 'hand-shoe' - love compound words!"}, "interaction": "tap_reveal"},
+  
+  {"type": "say_it_right", "front": {"icon": "🗣️", "title": "SAY IT RIGHT", "content": "Brötchen", "subtext": "Pronunciation check!"}, "back": {"content": "/ˈbrøːtçən/ - BRURT-shen", "tip": "The ö sounds like 'ir' in 'bird'"}, "interaction": "tap_reveal"}
 ]
 
-Generate ONLY the JSON array, no markdown or explanation.`;
+Generate ONLY the JSON array, no markdown or explanation. Mix card types for variety!`;
 
 interface ValidationResult {
     valid: boolean;
