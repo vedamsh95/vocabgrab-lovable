@@ -41,19 +41,30 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const location = useLocation();
+    const isBloomMode = location.pathname.includes('/bloom');
 
     React.useEffect(() => {
         loadDictionary();
     }, []);
 
     return (
-        <div className="min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30">
+        <div className={cn(
+            "min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30",
+            isBloomMode ? "h-screen overflow-hidden" : ""
+        )}>
 
-            <div className="pb-24"> {/* Padding for dock */}
+            <div className={cn(
+                "pb-24", // Default padding for dock
+                isBloomMode && "pb-0 h-full"
+            )}>
                 {children}
             </div>
 
-            {/* Floating Dock */}
+            {/* Floating Dock - Hidden on BloomScroll import/feed (handled natively there or covered) 
+                Wait, user wants dock visible on feed? Previous feed code accounted for it.
+                BloomScrollFeed has its own layout logic but lives INSIDE this.
+                We need to make sure this dock stays on top and visible unless specifically hidden.
+            */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
                 <div className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw]">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
