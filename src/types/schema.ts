@@ -379,3 +379,67 @@ export interface AIGenerationLog {
     totalTokens: number;
     estimatedCostUSD: number;
 }
+
+// ==========================================
+// BLOOMSCROLL MICRO-LEARNING CARDS
+// ==========================================
+
+export type BloomCardType =
+    | 'quick_recall'     // Vocabulary flashcard
+    | 'fill_gap'         // Fill in the blank
+    | 'battle_words'     // Two options, pick correct
+    | 'pro_tip'          // Grammar hack
+    | 'false_friend'     // Common mistake alert
+    | 'spot_pattern'     // Inductive examples
+    | 'dialogue_slice'   // Conversation snippet
+    | 'culture_drop'     // Cultural insight
+    | 'word_surgery'     // Morphology breakdown
+    | 'say_it_right';    // Pronunciation drill
+
+export type BloomInteraction = 'tap_reveal' | 'swipe' | 'multi_choice' | 'speech';
+
+export interface BloomCardFront {
+    icon: string;        // Emoji
+    title: string;       // e.g., "QUICK RECALL"
+    content: string;     // Main text
+    subtext?: string;    // Hint or translation
+}
+
+export interface BloomCardBack {
+    content: string;     // Answer/explanation
+    tip?: string;        // Memory hack
+    audioText?: string;  // Text for TTS
+}
+
+export interface BloomCard {
+    id: string;
+    type: BloomCardType;
+    front: BloomCardFront;
+    back: BloomCardBack;
+    interaction: BloomInteraction;
+    options?: string[];      // For multi_choice
+    correctIndex?: number;   // For multi_choice
+    tags?: string[];
+    language?: string;
+
+    // Source tracking
+    sourceSetId?: string;
+    sourceType?: string;     // e.g., 'vocabulary', 'grammarLesson'
+
+    // SRS fields
+    srsId?: string;
+    difficulty?: number;     // 0-1 scale
+    lastSeen?: string;       // ISO timestamp
+    stability?: number;      // Days for retention to drop to 90%
+}
+
+export interface BloomPack {
+    id: string;
+    name: string;
+    language: string;
+    level?: string;          // CEFR level
+    topic?: string;
+    cards: BloomCard[];
+    createdAt: string;
+}
+

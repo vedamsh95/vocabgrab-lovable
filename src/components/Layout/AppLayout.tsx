@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, Table, Activity, MessagesSquare, BarChart3 } from 'lucide-react';
+import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, Table, Activity, MessagesSquare, BarChart3, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -80,6 +80,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname === '/roleplay'} />
                     <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
                     <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
+                    <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
                     <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
                     <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
                     <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
