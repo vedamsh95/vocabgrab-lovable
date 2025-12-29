@@ -36,12 +36,13 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
                 />
             )}
         </Link>
-    );
+    )
 };
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const location = useLocation();
-    const isBloomMode = location.pathname.includes('/bloom');
+    // Only apply strict full-screen layout for the main feed, not the importer
+    const isBloomMode = location.pathname === '/bloom';
 
     React.useEffect(() => {
         loadDictionary();
@@ -60,11 +61,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 {children}
             </div>
 
-            {/* Floating Dock - Hidden on BloomScroll import/feed (handled natively there or covered) 
-                Wait, user wants dock visible on feed? Previous feed code accounted for it.
-                BloomScrollFeed has its own layout logic but lives INSIDE this.
-                We need to make sure this dock stays on top and visible unless specifically hidden.
-            */}
+            {/* Floating Dock */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
                 <div className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw]">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />

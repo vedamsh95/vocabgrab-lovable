@@ -309,53 +309,182 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     };
 
     return (
-        <div className="h-full flex flex-col gap-6">
+        <div className="h-full flex flex-col gap-6 p-6 max-w-7xl mx-auto w-full">
 
-            {/* Promo Tile */}
-            <div className="glass-card p-8 rounded-3xl relative overflow-hidden border border-purple-500/30">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-900/40 to-black/60 z-0" />
-                <div className="absolute top-0 right-0 p-8 opacity-20">
-                    <Sparkles size={120} className="text-purple-400" />
+            {/* Header Area: Promo & API Key - Side by Side */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                {/* Promo Tile */}
+                <div className="glass-card p-8 rounded-3xl relative overflow-hidden border border-purple-500/30 flex flex-col justify-center min-h-[320px]">
+                    <div className="absolute inset-0 bg-gradient-to-br from-purple-900/40 to-black/60 z-0" />
+                    <div className="absolute top-0 right-0 p-8 opacity-20">
+                        <Sparkles size={120} className="text-purple-400" />
+                    </div>
+
+                    <div className="relative z-10">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4">
+                            <Sparkles size={12} />
+                            Powered by LLM's
+                        </div>
+                        <h2 className="text-3xl font-bold text-white mb-4">
+                            Generate Unlimited <br />Study Sets <span className="text-purple-400">For Free</span>
+                        </h2>
+                        <p className="text-slate-300 mb-6 max-w-md">
+                            Create custom vocabulary lists, stories, and grammar lessons instantly with your own keys.
+                        </p>
+
+                        <div className="grid grid-cols-2 gap-y-2 gap-x-4">
+                            <div className="flex items-center gap-2 text-sm text-slate-300">
+                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                Free Tier Available
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-slate-300">
+                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                Context-Aware
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-slate-300">
+                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                Smart Examples
+                            </div>
+                            <div className="flex items-center gap-2 text-sm text-slate-300">
+                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                Instant Generation
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="relative z-10">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4">
-                        <Sparkles size={12} />
-                        Powered by LLM's
+                {/* API Key Section */}
+                <div className="glass-panel p-6 rounded-3xl border border-white/10 flex flex-col gap-6 justify-center min-h-[320px]">
+                    <div className="flex mb-2">
+                        <div className="bg-white/5 p-1 rounded-lg border border-white/10 flex gap-1">
+                            <button
+                                onClick={() => setProvider('gemini')}
+                                className={clsx(
+                                    "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                                    provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                                )}
+                            >
+                                <Cpu size={16} /> Gemini
+                            </button>
+                            <button
+                                onClick={() => setProvider('groq')}
+                                className={clsx(
+                                    "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                                    provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                                )}
+                            >
+                                <Zap size={16} /> Groq
+                            </button>
+                        </div>
                     </div>
-                    <h2 className="text-3xl font-bold text-white mb-4">
-                        Generate Unlimited Study Sets <span className="text-purple-400">For Free</span>
-                    </h2>
-                    <p className="text-slate-300 mb-6 max-w-lg">
-                        Use your own Gemini API key to create custom vocabulary lists, stories, and grammar lessons instantly. No subscription required.
-                    </p>
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Gemini API has Free Tier
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                            <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-emerald-500/20 text-emerald-400" : "bg-orange-500/20 text-orange-400")}>
+                                <Key size={24} />
+                            </div>
+                            <div className="flex-1">
+                                <label className="text-xs text-slate-400 block mb-1.5 font-medium uppercase tracking-wider">
+                                    {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
+                                </label>
+                                <input
+                                    type="password"
+                                    value={provider === 'gemini' ? apiKey : groqKey}
+                                    onChange={(e) => {
+                                        if (provider === 'gemini') setApiKey(e.target.value);
+                                        else setGroqKey(e.target.value);
+                                    }}
+                                    onBlur={() => {
+                                        handleSaveKey();
+                                        if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
+                                    }}
+                                    placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
+                                    className="w-full bg-transparent border-b border-white/10 pb-2 text-white focus:ring-0 focus:border-emerald-500 placeholder:text-slate-600 font-mono text-base transition-colors"
+                                />
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Context-Aware Definitions
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Smart Example Sentences
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Grammar Tips Included
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Instant Generation
+
+                        {(provider === 'gemini' ? apiKey : groqKey) && (
+                            <div className="flex items-center gap-4 pt-2">
+                                <div className="p-3 bg-blue-500/20 rounded-xl text-blue-400">
+                                    {provider === 'gemini' ? <Cpu size={24} /> : <Zap size={24} />}
+                                </div>
+                                <div className="flex-1">
+                                    <label className="text-xs text-slate-400 block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
+                                    {provider === 'gemini' ? (
+                                        isLoadingModels ? (
+                                            <div className="flex items-center gap-2 text-xs text-slate-500">
+                                                <Loader2 size={12} className="animate-spin" />
+                                                Fetching available models...
+                                            </div>
+                                        ) : models.length > 0 ? (
+                                            <select
+                                                value={selectedModel}
+                                                onChange={(e) => setSelectedModel(e.target.value)}
+                                                className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
+                                            >
+                                                {models.map(m => (
+                                                    <option key={m.name} value={m.name} className="bg-[#0a0c14]">
+                                                        {m.displayName || m.name.replace('models/', '')}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        ) : (
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
+                                                <button
+                                                    onClick={() => fetchModels(apiKey)}
+                                                    className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                                                >
+                                                    <RefreshCw size={10} /> Check Models
+                                                </button>
+                                            </div>
+                                        )
+                                    ) : (
+                                        <select
+                                            value={selectedGroqModel}
+                                            onChange={(e) => setSelectedGroqModel(e.target.value)}
+                                            className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
+                                        >
+                                            {GROQ_MODELS.map(m => (
+                                                <option key={m.id} value={m.id} className="bg-[#0a0c14]">
+                                                    {m.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="pt-2 flex justify-end">
+                            {provider === 'gemini' && !apiKey && (
+                                <a
+                                    href="https://aistudio.google.com/app/apikey"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-emerald-400 hover:text-emerald-300 text-sm font-medium flex items-center gap-1 hover:underline"
+                                >
+                                    Get Gemini Key <ChevronDown size={14} className="-rotate-90" />
+                                </a>
+                            )}
+                            {provider === 'groq' && !groqKey && (
+                                <a
+                                    href="https://console.groq.com/keys"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-orange-400 hover:text-orange-300 text-sm font-medium flex items-center gap-1 hover:underline"
+                                >
+                                    Get Groq Key <ChevronDown size={14} className="-rotate-90" />
+                                </a>
+                            )}
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Help Guide */}
+            {/* Help Guide Accordion - Full Width Strip */}
             <div className="glass-panel rounded-xl border border-white/10 overflow-hidden">
                 <button
                     onClick={() => setShowHelp(!showHelp)}
@@ -372,134 +501,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     <div className="p-4 pt-0 text-sm text-slate-400 border-t border-white/5 bg-black/20">
                         <ol className="list-decimal list-inside space-y-2">
                             <li><strong>Get a Key:</strong> Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-emerald-400 hover:underline">Google AI Studio</a> and create a free API key.</li>
-                            <li><strong>Paste Key:</strong> Paste it below. It's stored locally on your device.</li>
+                            <li><strong>Paste Key:</strong> Paste it above. It's stored locally on your device.</li>
                             <li><strong>Select Mode:</strong> Choose "Vocabulary" for words/flashcards or "Reading" for stories.</li>
                             <li><strong>Enter Topic:</strong> Be specific! e.g., "Ordering at a French Bakery" or "Business Email Etiquette".</li>
                             <li><strong>Generate:</strong> Click generate and wait for the magic. Review and import!</li>
                         </ol>
-                    </div>
-                )}
-            </div>
-
-            {/* API Key Section */}
-            <div className="glass-panel p-4 rounded-xl border border-white/10 flex flex-col gap-4">
-                {/* Provider Toggle */}
-                <div className="flex bg-white/5 p-1 rounded-lg border border-white/10 self-start">
-                    <button
-                        onClick={() => setProvider('gemini')}
-                        className={clsx(
-                            "px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                            provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                        )}
-                    >
-                        <Cpu size={14} /> Gemini
-                    </button>
-                    <button
-                        onClick={() => setProvider('groq')}
-                        className={clsx(
-                            "px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                            provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                        )}
-                    >
-                        <Zap size={14} /> Groq
-                    </button>
-                </div>
-
-                <div className="flex items-center gap-4">
-                    <div className={clsx("p-2 rounded-lg", provider === 'gemini' ? "bg-emerald-500/20 text-emerald-400" : "bg-orange-500/20 text-orange-400")}>
-                        <Key size={20} />
-                    </div>
-                    <div className="flex-1">
-                        <label className="text-xs text-slate-400 block mb-1">
-                            {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
-                        </label>
-                        <input
-                            type="password"
-                            value={provider === 'gemini' ? apiKey : groqKey}
-                            onChange={(e) => {
-                                if (provider === 'gemini') setApiKey(e.target.value);
-                                else setGroqKey(e.target.value);
-                            }}
-                            onBlur={() => {
-                                handleSaveKey();
-                                if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
-                            }}
-                            placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
-                            className="w-full bg-transparent border-none p-0 text-white focus:ring-0 placeholder:text-slate-600 font-mono text-sm"
-                        />
-                    </div>
-                    {provider === 'gemini' && !apiKey && (
-                        <a
-                            href="https://aistudio.google.com/app/apikey"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 rounded-lg text-xs font-medium transition-colors border border-emerald-500/30 whitespace-nowrap"
-                        >
-                            Get API Key
-                        </a>
-                    )}
-                    {provider === 'groq' && !groqKey && (
-                        <a
-                            href="https://console.groq.com/keys"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 rounded-lg text-xs font-medium transition-colors border border-orange-500/30 whitespace-nowrap"
-                        >
-                            Get Groq Key
-                        </a>
-                    )}
-                </div>
-
-                {(provider === 'gemini' ? apiKey : groqKey) && (
-                    <div className="flex items-center gap-4 pt-4 border-t border-white/5">
-                        <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
-                            {provider === 'gemini' ? <Cpu size={20} /> : <Zap size={20} />}
-                        </div>
-                        <div className="flex-1">
-                            <label className="text-xs text-slate-400 block mb-1">AI Model</label>
-                            {provider === 'gemini' ? (
-                                isLoadingModels ? (
-                                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                                        <Loader2 size={12} className="animate-spin" />
-                                        Fetching available models...
-                                    </div>
-                                ) : models.length > 0 ? (
-                                    <select
-                                        value={selectedModel}
-                                        onChange={(e) => setSelectedModel(e.target.value)}
-                                        className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
-                                    >
-                                        {models.map(m => (
-                                            <option key={m.name} value={m.name} className="bg-[#0a0c14]">
-                                                {m.displayName || m.name.replace('models/', '')}
-                                            </option>
-                                        ))}
-                                    </select>
-                                ) : (
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
-                                        <button
-                                            onClick={() => fetchModels(apiKey)}
-                                            className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
-                                        >
-                                            <RefreshCw size={10} /> Check Models
-                                        </button>
-                                    </div>
-                                )
-                            ) : (
-                                <select
-                                    value={selectedGroqModel}
-                                    onChange={(e) => setSelectedGroqModel(e.target.value)}
-                                    className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
-                                >
-                                    {GROQ_MODELS.map(m => (
-                                        <option key={m.id} value={m.id} className="bg-[#0a0c14]">
-                                            {m.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            )}
-                        </div>
                     </div>
                 )}
             </div>
