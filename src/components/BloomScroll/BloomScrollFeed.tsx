@@ -177,7 +177,7 @@ const BloomScrollFeed: React.FC = () => {
     return (
         <div
             ref={containerRef}
-            className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 overflow-hidden select-none"
+            className="fixed inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 overflow-hidden select-none z-0"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
@@ -252,7 +252,7 @@ const BloomScrollFeed: React.FC = () => {
 
             {/* Main Card Area - Fixed viewport height, no page scroll */}
             <div
-                className="fixed inset-0 top-[52px] bottom-[90px] flex items-center justify-center pointer-events-none [&::-webkit-scrollbar]:hidden"
+                className="fixed inset-0 top-[52px] bottom-[120px] flex items-center justify-center pointer-events-none [&::-webkit-scrollbar]:hidden"
                 style={{ scrollbarWidth: 'none' }}
             >
                 {/* 
