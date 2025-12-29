@@ -24,7 +24,7 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
                 {icon}
             </motion.div>
             <span className={cn(
-                "text-[10px] font-bold transition-colors whitespace-nowrap",
+                "text-xs font-bold transition-colors whitespace-nowrap hidden sm:block",
                 isActive ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"
             )}>
                 {label}
@@ -55,7 +55,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
             {/* Floating Dock */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
-                <div className="glass-panel px-6 py-3 rounded-3xl flex items-center gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw]">
+                <div className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw]">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
                     <DockItem to="/vocab" icon={<Table className="w-6 h-6" />} label="Vocab Table" isActive={location.pathname === '/vocab'} />
                     <DockItem to="/flashcards" icon={<Layers className="w-6 h-6" />} label="Flashcards" isActive={location.pathname === '/flashcards'} />
