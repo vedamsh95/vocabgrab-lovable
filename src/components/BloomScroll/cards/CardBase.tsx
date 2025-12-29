@@ -222,7 +222,7 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
 };
 
 // ==========================================
-// MAIN CONTENT TEXT - Rightsized for single screen
+// MAIN CONTENT TEXT - Auto-scaling
 // ==========================================
 
 interface MainContentProps {
@@ -230,16 +230,44 @@ interface MainContentProps {
     size?: 'normal' | 'large' | 'xl';
 }
 
-export const MainContent: React.FC<MainContentProps> = ({ children, size = 'large' }) => (
-    <div className={clsx(
-        "text-center font-bold text-white leading-tight",
-        size === 'normal' && "text-lg sm:text-xl",
-        size === 'large' && "text-xl sm:text-2xl md:text-3xl",
-        size === 'xl' && "text-2xl sm:text-3xl md:text-4xl"
-    )}>
-        {children}
-    </div>
-);
+export const MainContent: React.FC<MainContentProps> = ({ children, size: manualSize }) => {
+    // Determine size based on content length if text, or use manual override
+    let sizeClass = "text-xl sm:text-2xl md:text-3xl"; // Default base
+
+    if (typeof children === 'string') {
+        const length = children.length;
+        if (length < 20) {
+            // Very short: Huge
+            sizeClass = "text-4xl sm:text-5xl md:text-6xl";
+        } else if (length < 60) {
+            // Short: Large
+            sizeClass = "text-3xl sm:text-4xl md:text-5xl";
+        } else if (length < 120) {
+            // Medium: Normal
+            sizeClass = "text-2xl sm:text-3xl md:text-4xl";
+        } else if (length < 200) {
+            // Long: Compact
+            sizeClass = "text-xl sm:text-2xl";
+        } else {
+            // Very Long: Small
+            sizeClass = "text-lg sm:text-xl";
+        }
+    } else if (manualSize) {
+        // Manual override
+        if (manualSize === 'xl') sizeClass = "text-3xl sm:text-4xl md:text-5xl";
+        if (manualSize === 'large') sizeClass = "text-2xl sm:text-3xl md:text-4xl";
+        if (manualSize === 'normal') sizeClass = "text-xl sm:text-2xl";
+    }
+
+    return (
+        <div className={clsx(
+            "text-center font-bold text-white leading-tight break-words max-w-full",
+            sizeClass
+        )}>
+            {children}
+        </div>
+    );
+};
 
 // ==========================================
 // SUBTEXT - Supporting info

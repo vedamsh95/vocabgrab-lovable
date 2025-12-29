@@ -252,7 +252,8 @@ const BloomScrollFeed: React.FC = () => {
 
             {/* Main Card Area - Fixed viewport height, no page scroll */}
             <div
-                className="fixed inset-0 top-[52px] bottom-0 flex items-center justify-center pointer-events-none"
+                className="fixed inset-0 top-[52px] bottom-[90px] flex items-center justify-center pointer-events-none [&::-webkit-scrollbar]:hidden"
+                style={{ scrollbarWidth: 'none' }}
             >
                 {/* 
                    Card Container: 
@@ -261,7 +262,7 @@ const BloomScrollFeed: React.FC = () => {
                    - Vertical margins for safe area 
                 */}
                 <div
-                    className="w-full h-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl max-h-[85vh] p-4 flex flex-col pointer-events-auto"
+                    className="w-full h-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl max-h-[85vh] flex flex-col pointer-events-auto"
                     onClick={handleCardClick}
                 >
                     {currentCard && (

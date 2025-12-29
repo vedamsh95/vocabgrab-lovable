@@ -5,11 +5,14 @@
     --color-glass: rgba(255, 255, 255, 0.05);
     --color-glass-border: rgba(255, 255, 255, 0.1);
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-    
+
     /* Semantic Colors */
-    --color-primary: #10b981;  /* Emerald-500 */
-    --color-secondary: #64748b; /* Slate-500 */
-    --color-accent: #8b5cf6;    /* Violet-500 */
+    --color-primary: #10b981;
+    /* Emerald-500 */
+    --color-secondary: #64748b;
+    /* Slate-500 */
+    --color-accent: #8b5cf6;
+    /* Violet-500 */
 }
 
 @layer base {
@@ -17,21 +20,40 @@
         @apply bg-background text-slate-300 antialiased selection:bg-emerald-500/30;
     }
 
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
         @apply text-white font-bold tracking-tight;
     }
 
     /* Better Typography Defaults - Point 4 */
-    h1 { @apply text-4xl md:text-5xl lg:text-6xl; }
-    h2 { @apply text-3xl md:text-4xl; }
-    h3 { @apply text-2xl md:text-3xl; }
-    h4 { @apply text-xl md:text-2xl; }
-    
+    h1 {
+        @apply text-4xl md:text-5xl lg:text-6xl;
+    }
+
+    h2 {
+        @apply text-3xl md:text-4xl;
+    }
+
+    h3 {
+        @apply text-2xl md:text-3xl;
+    }
+
+    h4 {
+        @apply text-xl md:text-2xl;
+    }
+
     /* Prevent too small text usually */
-    p, li, span, div {
+    p,
+    li,
+    span,
+    div {
         @apply text-sm md:text-base;
     }
-    
+
     /* Small text utility exception */
     small {
         @apply text-xs;
@@ -54,30 +76,72 @@
     .btn-primary {
         @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 transition-all active:scale-95 px-6 py-3 text-base;
     }
-    
+
     /* Mobile-First Utilities - Point 5 */
     .mobile-hidden {
         @apply hidden md:block;
     }
-    
+
     .mobile-only {
         @apply block md:hidden;
     }
 
-    /* Animations & Transforms */
-    .perspective-1000 { perspective: 1000px; }
-    .preserve-3d { transform-style: preserve-3d; }
-    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .rotate-y-180 { transform: rotateY(180deg); }
-    
-    .shake-animation {
-        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
     }
-    
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        /* IE and Edge */
+        scrollbar-width: none;
+        /* Firefox */
+    }
+
+    /* Animations & Transforms */
+    .perspective-1000 {
+        perspective: 1000px;
+    }
+
+    .preserve-3d {
+        transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+        transform: rotateY(180deg);
+    }
+
+    .shake-animation {
+        animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+    }
+
     @keyframes shake {
-        10%, 90% { transform: translate3d(-1px, 0, 0); }
-        20%, 80% { transform: translate3d(2px, 0, 0); }
-        30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-        40%, 60% { transform: translate3d(4px, 0, 0); }
+
+        10%,
+        90% {
+            transform: translate3d(-1px, 0, 0);
+        }
+
+        20%,
+        80% {
+            transform: translate3d(2px, 0, 0);
+        }
+
+        30%,
+        50%,
+        70% {
+            transform: translate3d(-4px, 0, 0);
+        }
+
+        40%,
+        60% {
+            transform: translate3d(4px, 0, 0);
+        }
     }
 }
