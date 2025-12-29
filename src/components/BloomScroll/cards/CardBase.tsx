@@ -77,33 +77,33 @@ export const CardBase: React.FC<CardBaseProps> = ({
             "relative rounded-3xl overflow-hidden",
             "bg-gradient-to-br border border-white/10",
             "shadow-2xl shadow-black/60",
-            // Responsive padding and min-height
-            "min-h-[420px] sm:min-h-[480px] p-5 sm:p-8",
+            // Responsive padding and full height to fit container
+            "h-full flex flex-col p-4 sm:p-6",
             cardGradient
         )}>
             {/* Decorative glow effect */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
-            {/* Header */}
-            <div className="relative flex items-center justify-between mb-6 sm:mb-8">
+            {/* Header - More compact */}
+            <div className="relative flex items-center justify-between mb-4 flex-shrink-0">
                 <div className="flex items-center gap-3">
-                    <span className="text-4xl sm:text-5xl drop-shadow-lg">{icon}</span>
-                    <span className="text-sm sm:text-base font-black uppercase tracking-widest text-white/90">
+                    <span className="text-3xl sm:text-4xl drop-shadow-lg">{icon}</span>
+                    <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-white/90">
                         {title}
                     </span>
                 </div>
                 {audioText && (
                     <button
                         onClick={handleAudio}
-                        className="p-3 rounded-full bg-white/15 hover:bg-white/25 transition-all hover:scale-110 active:scale-95"
+                        className="p-2 rounded-full bg-white/15 hover:bg-white/25 transition-all hover:scale-110 active:scale-95"
                     >
-                        <Volume2 size={22} className="text-white" />
+                        <Volume2 size={20} className="text-white" />
                     </button>
                 )}
             </div>
 
-            {/* Content - Centered with larger area */}
-            <div className="relative flex flex-col items-center justify-center min-h-[300px] sm:min-h-[340px]">
+            {/* Content - Centered with flex-1 */}
+            <div className="relative flex flex-col items-center justify-center flex-1 min-h-0 overflow-y-auto custom-scrollbar">
                 {children}
             </div>
         </div>
@@ -131,16 +131,16 @@ export const RevealWrapper: React.FC<RevealWrapperProps> = ({ isRevealed, childr
 );
 
 // ==========================================
-// TAP TO REVEAL BUTTON - Larger, more prominent
+// TAP TO REVEAL BUTTON - More compact
 // ==========================================
 
 export const TapToReveal: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
     <button
         onClick={(e) => { e.stopPropagation(); onClick?.(); }}
         className={clsx(
-            "mt-8 px-8 py-4 rounded-2xl",
+            "mt-4 px-6 py-3 rounded-xl",
             "bg-white/15 hover:bg-white/25 backdrop-blur-sm",
-            "text-white text-lg sm:text-xl font-semibold",
+            "text-white text-base font-semibold",
             "transition-all hover:scale-105 active:scale-95",
             "border border-white/20",
             "animate-pulse"
@@ -151,7 +151,7 @@ export const TapToReveal: React.FC<{ onClick?: () => void }> = ({ onClick }) => 
 );
 
 // ==========================================
-// ANSWER BUTTON - Larger touch target (44px+)
+// ANSWER BUTTON - Compact but touchable
 // ==========================================
 
 interface AnswerButtonProps {
@@ -178,11 +178,11 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
             onClick={(e) => { e.stopPropagation(); onClick(); }}
             disabled={disabled}
             className={clsx(
-                // Base - Larger touch target (min 48px height)
-                "w-full px-5 py-4 rounded-2xl text-left font-semibold transition-all",
-                "border-2 flex items-center gap-4",
-                "text-base sm:text-lg",
-                "min-h-[52px]",
+                // Base - Compact touch target
+                "w-full px-4 py-3 rounded-xl text-left font-semibold transition-all",
+                "border flex items-center gap-3",
+                "text-sm sm:text-base",
+                "min-h-[44px]",
                 // States
                 isSelected
                     ? isCorrect
@@ -196,7 +196,7 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
             {/* Option letter badge */}
             {index !== undefined && (
                 <span className={clsx(
-                    "flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold",
+                    "flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold",
                     isSelected
                         ? isCorrect
                             ? "bg-emerald-400 text-emerald-900"
@@ -206,14 +206,14 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
                     {letters[index]}
                 </span>
             )}
-            <span className="flex-1">{label}</span>
+            <span className="flex-1 leading-tight">{label}</span>
             {/* Result icon */}
             {isSelected && (
                 <span className="flex-shrink-0">
                     {isCorrect ? (
-                        <Check size={24} className="text-emerald-400" />
+                        <Check size={20} className="text-emerald-400" />
                     ) : (
-                        <X size={24} className="text-red-400" />
+                        <X size={20} className="text-red-400" />
                     )}
                 </span>
             )}
@@ -222,7 +222,7 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
 };
 
 // ==========================================
-// MAIN CONTENT TEXT - Large, bold, readable
+// MAIN CONTENT TEXT - Rightsized for single screen
 // ==========================================
 
 interface MainContentProps {
@@ -233,9 +233,9 @@ interface MainContentProps {
 export const MainContent: React.FC<MainContentProps> = ({ children, size = 'large' }) => (
     <div className={clsx(
         "text-center font-bold text-white leading-tight",
-        size === 'normal' && "text-xl sm:text-2xl",
-        size === 'large' && "text-2xl sm:text-3xl md:text-4xl",
-        size === 'xl' && "text-3xl sm:text-4xl md:text-5xl"
+        size === 'normal' && "text-lg sm:text-xl",
+        size === 'large' && "text-xl sm:text-2xl md:text-3xl",
+        size === 'xl' && "text-2xl sm:text-3xl md:text-4xl"
     )}>
         {children}
     </div>
@@ -250,13 +250,13 @@ interface SubtextProps {
 }
 
 export const Subtext: React.FC<SubtextProps> = ({ children }) => (
-    <p className="text-base sm:text-lg text-white/60 text-center mt-3">
+    <p className="text-sm sm:text-base text-white/60 text-center mt-2 font-medium">
         {children}
     </p>
 );
 
 // ==========================================
-// ANSWER REVEAL - Big, clear feedback
+// ANSWER REVEAL - Clear feedback
 // ==========================================
 
 interface AnswerRevealProps {
@@ -266,9 +266,9 @@ interface AnswerRevealProps {
 }
 
 export const AnswerReveal: React.FC<AnswerRevealProps> = ({ answer, tip, isCorrect }) => (
-    <div className="text-center space-y-4">
+    <div className="text-center space-y-3">
         <div className={clsx(
-            "text-2xl sm:text-3xl md:text-4xl font-bold",
+            "text-xl sm:text-2xl font-bold",
             isCorrect === true && "text-emerald-300",
             isCorrect === false && "text-red-300",
             isCorrect === undefined && "text-white"
@@ -276,7 +276,7 @@ export const AnswerReveal: React.FC<AnswerRevealProps> = ({ answer, tip, isCorre
             {answer}
         </div>
         {tip && (
-            <div className="px-4 py-3 rounded-xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
+            <div className="px-3 py-2 rounded-lg bg-white/10 text-white/70 text-sm max-w-md mx-auto">
                 💡 {tip}
             </div>
         )}

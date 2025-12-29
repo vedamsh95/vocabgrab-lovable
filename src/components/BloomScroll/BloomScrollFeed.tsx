@@ -250,12 +250,20 @@ const BloomScrollFeed: React.FC = () => {
                 />
             </div>
 
-            {/* Main Card Area */}
+            {/* Main Card Area - Fixed viewport height, no page scroll */}
             <div
-                className="pt-20 pb-32 px-4 min-h-screen flex items-center justify-center max-w-4xl mx-auto"
-                onClick={handleCardClick}
+                className="fixed inset-0 top-[52px] bottom-0 flex items-center justify-center pointer-events-none"
             >
-                <div className="w-full">
+                {/* 
+                   Card Container: 
+                   - Fits within available height
+                   - Aspect ratio controls width naturally (9:16 approx) or max-width
+                   - Vertical margins for safe area 
+                */}
+                <div
+                    className="w-full h-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl max-h-[85vh] p-4 flex flex-col pointer-events-auto"
+                    onClick={handleCardClick}
+                >
                     {currentCard && (
                         <BloomCardRenderer
                             card={currentCard}

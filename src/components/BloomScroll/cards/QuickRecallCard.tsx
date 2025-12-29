@@ -21,8 +21,8 @@ const QuickRecallCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
             audioText={card.back.audioText}
         >
             {/* Front - Word */}
-            <div className="text-center">
-                <MainContent size="xl">
+            <div className="text-center w-full">
+                <MainContent size="large">
                     {card.front.content}
                 </MainContent>
                 {card.front.subtext && (
