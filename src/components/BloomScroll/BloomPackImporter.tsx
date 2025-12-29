@@ -12,6 +12,55 @@ const VALID_CARD_TYPES: BloomCardType[] = [
     'spot_pattern', 'dialogue_slice', 'culture_drop', 'word_surgery', 'say_it_right'
 ];
 
+// Prompt template for LLM content generation
+const PROMPT_TEMPLATE = `Generate a BloomScroll learning pack for [LANGUAGE] at [LEVEL] level about [TOPIC].
+
+Create 10-20 micro-learning cards as a JSON array. Each card should have this structure:
+
+{
+  "type": "quick_recall" | "fill_gap" | "battle_words" | "pro_tip" | "false_friend",
+  "front": {
+    "icon": "emoji",
+    "title": "CARD TYPE TITLE",
+    "content": "Main content/question",
+    "subtext": "Optional hint"
+  },
+  "back": {
+    "content": "Answer/explanation",
+    "tip": "Optional learning tip"
+  },
+  "interaction": "tap_reveal" | "multi_choice",
+  "options": ["A", "B", "C", "D"],  // Only for battle_words with multi_choice
+  "correctIndex": 0  // Only for battle_words with multi_choice
+}
+
+CARD TYPES:
+1. quick_recall - Vocab flashcard (tap to reveal translation)
+2. fill_gap - Fill in the blank sentence
+3. battle_words - Multiple choice question (needs options[] and correctIndex)
+4. pro_tip - Grammar hack or learning tip
+5. false_friend - Common mistake/pitfall warning
+
+EXAMPLE OUTPUT:
+[
+  {
+    "type": "quick_recall",
+    "front": { "icon": "🧠", "title": "QUICK RECALL", "content": "Guten Morgen", "subtext": "What does this mean?" },
+    "back": { "content": "Good morning", "tip": "Used until about 11am" },
+    "interaction": "tap_reveal"
+  },
+  {
+    "type": "battle_words",
+    "front": { "icon": "⚔️", "title": "BATTLE OF WORDS", "content": "How do you say 'thank you'?", "subtext": "Pick one!" },
+    "back": { "content": "Danke", "tip": "Danke schön is more formal" },
+    "interaction": "multi_choice",
+    "options": ["Bitte", "Danke", "Hallo", "Tschüss"],
+    "correctIndex": 1
+  }
+]
+
+Generate ONLY the JSON array, no markdown or explanation.`;
+
 interface ValidationResult {
     valid: boolean;
     errors: string[];
@@ -232,8 +281,8 @@ const BloomPackImporter: React.FC = () => {
                     {/* Validation Result */}
                     {validation && (
                         <div className={`p-4 rounded-xl border ${validation.valid
-                                ? 'bg-emerald-500/10 border-emerald-500/30'
-                                : 'bg-red-500/10 border-red-500/30'
+                            ? 'bg-emerald-500/10 border-emerald-500/30'
+                            : 'bg-red-500/10 border-red-500/30'
                             }`}>
                             <div className="flex items-center gap-2 mb-2">
                                 {validation.valid ? (
@@ -335,15 +384,31 @@ const BloomPackImporter: React.FC = () => {
                         <span className="text-xl">💡</span>
                         How to Generate Content
                     </h3>
-                    <ol className="text-sm text-slate-300 space-y-2">
-                        <li>1. Use Claude, GPT-4, or Gemini with the BloomScroll prompt template</li>
-                        <li>2. Specify your target language, CEFR level, and topic</li>
-                        <li>3. Copy the generated JSON array</li>
-                        <li>4. Paste it here and import!</li>
+                    <ol className="text-sm text-slate-300 space-y-2 mb-4">
+                        <li>1. Copy the prompt below</li>
+                        <li>2. Paste it into Claude, GPT-4, or Gemini</li>
+                        <li>3. Replace [LANGUAGE], [LEVEL], and [TOPIC]</li>
+                        <li>4. Copy the generated JSON and paste above!</li>
                     </ol>
-                    <p className="text-slate-500 text-xs mt-4">
-                        Tip: The AI should generate cards with types like 'quick_recall', 'battle_words', 'pro_tip', etc.
-                    </p>
+
+                    {/* Copyable Prompt Template */}
+                    <div className="mt-4 bg-black/30 rounded-xl p-4 border border-white/10">
+                        <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs text-slate-500 font-medium">PROMPT TEMPLATE</span>
+                            <button
+                                onClick={() => {
+                                    navigator.clipboard.writeText(PROMPT_TEMPLATE);
+                                    alert('Prompt copied to clipboard!');
+                                }}
+                                className="px-3 py-1 text-xs bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors"
+                            >
+                                📋 Copy Prompt
+                            </button>
+                        </div>
+                        <pre className="text-xs text-slate-400 whitespace-pre-wrap max-h-60 overflow-y-auto">
+                            {PROMPT_TEMPLATE}
+                        </pre>
+                    </div>
                 </div>
             </div>
         </div>

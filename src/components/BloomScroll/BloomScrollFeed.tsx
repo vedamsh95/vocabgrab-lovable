@@ -1,8 +1,8 @@
 // BloomScroll - Main Feed Component
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { clsx } from 'clsx';
-import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw, Upload, Clock, Star, Plus } from 'lucide-react';
+import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw, Upload, Clock, Star, Plus, ArrowRight } from 'lucide-react';
 import { useBloomStore } from '../../store/useBloomStore';
 import BloomCardRenderer from './BloomCardRenderer';
 import { Link } from 'react-router-dom';
@@ -26,7 +26,7 @@ const BloomScrollFeed: React.FC = () => {
     } = useBloomStore();
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const [touchStart, setTouchStart] = useState<number | null>(null);
+    const [touchStartY, setTouchStartY] = useState<number | null>(null);
     const [isRevealed, setIsRevealed] = useState(false);
 
     // Load cards on mount
@@ -34,67 +34,108 @@ const BloomScrollFeed: React.FC = () => {
         loadCards();
     }, [loadCards]);
 
+    // Navigate to next card
+    const goNext = useCallback(() => {
+        if (currentIndex < cards.length - 1) {
+            nextCard();
+            setIsRevealed(false);
+        }
+    }, [currentIndex, cards.length, nextCard]);
+
+    // Navigate to previous card
+    const goPrev = useCallback(() => {
+        if (currentIndex > 0) {
+            prevCard();
+            setIsRevealed(false);
+        }
+    }, [currentIndex, prevCard]);
+
     // Handle keyboard navigation
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // Prevent navigation if user is typing in an input
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+                return;
+            }
+
             if (e.key === 'ArrowUp' || e.key === 'k') {
-                prevCard();
-                setIsRevealed(false);
-            } else if (e.key === 'ArrowDown' || e.key === 'j' || e.key === ' ') {
+                e.preventDefault();
+                goPrev();
+            } else if (e.key === 'ArrowDown' || e.key === 'j') {
+                e.preventDefault();
+                goNext();
+            } else if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
                 if (isRevealed) {
-                    nextCard();
-                    setIsRevealed(false);
+                    goNext();
                 } else {
                     setIsRevealed(true);
                 }
-                e.preventDefault();
-            } else if (e.key === 'Enter') {
-                setIsRevealed(!isRevealed);
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [nextCard, prevCard, isRevealed]);
+    }, [goNext, goPrev, isRevealed]);
+
+    // Handle mouse wheel
+    useEffect(() => {
+        const handleWheel = (e: WheelEvent) => {
+            // Debounce wheel events
+            if (Math.abs(e.deltaY) < 30) return;
+
+            if (e.deltaY > 0) {
+                goNext();
+            } else {
+                goPrev();
+            }
+        };
+
+        const container = containerRef.current;
+        if (container) {
+            container.addEventListener('wheel', handleWheel, { passive: true });
+            return () => container.removeEventListener('wheel', handleWheel);
+        }
+    }, [goNext, goPrev]);
 
     // Handle touch/swipe
     const handleTouchStart = (e: React.TouchEvent) => {
-        setTouchStart(e.touches[0].clientY);
+        setTouchStartY(e.touches[0].clientY);
     };
 
     const handleTouchEnd = (e: React.TouchEvent) => {
-        if (touchStart === null) return;
+        if (touchStartY === null) return;
 
-        const touchEnd = e.changedTouches[0].clientY;
-        const diff = touchStart - touchEnd;
+        const touchEndY = e.changedTouches[0].clientY;
+        const diff = touchStartY - touchEndY;
 
+        // Minimum swipe distance of 50px
         if (Math.abs(diff) > 50) {
             if (diff > 0) {
-                // Swipe up
-                nextCard();
-                setIsRevealed(false);
+                goNext();
             } else {
-                // Swipe down
-                prevCard();
-                setIsRevealed(false);
+                goPrev();
             }
         }
 
-        setTouchStart(null);
+        setTouchStartY(null);
     };
 
-    // Handle tap to reveal
-    const handleTap = () => {
+    // Handle tap to reveal (only on card area, not buttons)
+    const handleCardClick = (e: React.MouseEvent) => {
+        // Don't trigger if clicking a button or link
+        if ((e.target as HTMLElement).closest('button, a')) {
+            return;
+        }
         setIsRevealed(!isRevealed);
     };
 
-    // Handle answer marking
-    const handleAnswer = (correct: boolean) => {
-        markAnswer(correct);
+    // Handle answer marking (for multiple choice)
+    const handleAnswer = (isCorrect: boolean) => {
+        markAnswer(isCorrect);
         setTimeout(() => {
-            nextCard();
-            setIsRevealed(false);
-        }, 500);
+            goNext();
+        }, 600);
     };
 
     const currentCard = cards[currentIndex];
@@ -211,60 +252,75 @@ const BloomScrollFeed: React.FC = () => {
 
             {/* Main Card Area */}
             <div
-                className="pt-20 pb-24 px-4 min-h-screen flex items-center justify-center"
-                onClick={handleTap}
+                className="pt-20 pb-32 px-4 min-h-screen flex items-center justify-center"
+                onClick={handleCardClick}
             >
                 <div className="w-full max-w-lg">
-                    <BloomCardRenderer
-                        card={currentCard}
-                        isRevealed={isRevealed}
-                        onReveal={() => setIsRevealed(true)}
-                        onAnswer={handleAnswer}
-                    />
+                    {currentCard && (
+                        <BloomCardRenderer
+                            card={currentCard}
+                            isRevealed={isRevealed}
+                            onReveal={() => setIsRevealed(true)}
+                            onAnswer={handleAnswer}
+                        />
+                    )}
                 </div>
             </div>
 
-            {/* Navigation Hints */}
+            {/* Navigation Controls - Larger and more prominent */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-                <div className="flex items-center gap-4 px-6 py-3 rounded-full bg-black/60 backdrop-blur-lg border border-white/10">
+                <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/80 backdrop-blur-lg border border-white/10">
+                    {/* Previous Button */}
                     <button
-                        onClick={() => { prevCard(); setIsRevealed(false); }}
+                        onClick={(e) => { e.stopPropagation(); goPrev(); }}
                         disabled={currentIndex === 0}
                         className={clsx(
-                            "p-2 rounded-full transition-all",
+                            "p-3 rounded-xl transition-all",
                             currentIndex === 0
                                 ? "text-slate-700 cursor-not-allowed"
-                                : "text-slate-400 hover:text-white hover:bg-white/10"
+                                : "text-white bg-white/10 hover:bg-white/20 active:scale-95"
                         )}
                     >
-                        <ChevronUp size={24} />
+                        <ChevronUp size={28} />
                     </button>
 
-                    <div className="text-center min-w-[80px]">
-                        <span className="text-white font-bold">{currentIndex + 1}</span>
-                        <span className="text-slate-500"> / {cards.length}</span>
+                    {/* Counter */}
+                    <div className="text-center min-w-[100px] px-4">
+                        <span className="text-white font-bold text-lg">{currentIndex + 1}</span>
+                        <span className="text-slate-500 text-lg"> / {cards.length}</span>
                     </div>
 
+                    {/* Next Button */}
                     <button
-                        onClick={() => { nextCard(); setIsRevealed(false); }}
+                        onClick={(e) => { e.stopPropagation(); goNext(); }}
                         disabled={currentIndex === cards.length - 1}
                         className={clsx(
-                            "p-2 rounded-full transition-all",
+                            "p-3 rounded-xl transition-all",
                             currentIndex === cards.length - 1
                                 ? "text-slate-700 cursor-not-allowed"
-                                : "text-slate-400 hover:text-white hover:bg-white/10"
+                                : "text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95"
                         )}
                     >
-                        <ChevronDown size={24} />
+                        <ChevronDown size={28} />
                     </button>
                 </div>
             </div>
 
-            {/* Swipe hint */}
+            {/* Quick Next Button (on card) - appears after reveal */}
+            {isRevealed && currentIndex < cards.length - 1 && (
+                <button
+                    onClick={(e) => { e.stopPropagation(); goNext(); }}
+                    className="fixed right-6 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all animate-pulse"
+                >
+                    <ArrowRight size={24} />
+                </button>
+            )}
+
+            {/* Hint */}
             {currentIndex === 0 && !isRevealed && (
-                <div className="fixed bottom-32 left-1/2 -translate-x-1/2 animate-bounce">
-                    <div className="px-4 py-2 rounded-full bg-white/5 text-slate-500 text-sm">
-                        Tap to reveal • Swipe to navigate
+                <div className="fixed bottom-28 left-1/2 -translate-x-1/2 z-40">
+                    <div className="px-4 py-2 rounded-full bg-white/10 text-slate-400 text-sm animate-bounce">
+                        👆 Tap card to reveal • Use buttons below to navigate
                     </div>
                 </div>
             )}
