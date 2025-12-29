@@ -103,7 +103,7 @@ export const CardBase: React.FC<CardBaseProps> = ({
             </div>
 
             {/* Content - Centered with flex-1 */}
-            <div className="relative flex flex-col items-center justify-center flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+            <div className="relative flex flex-col items-center justify-center flex-1 min-h-0 overflow-y-auto no-scrollbar">
                 {children}
             </div>
         </div>
@@ -225,34 +225,52 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
 // MAIN CONTENT TEXT - Auto-scaling
 // ==========================================
 
+// Helper to extract text length from React children
+const getTextLength = (children: React.ReactNode): number => {
+    if (!children) return 0;
+    if (typeof children === 'string') return children.length;
+    if (typeof children === 'number') return children.toString().length;
+    if (Array.isArray(children)) return children.reduce((acc, child) => acc + getTextLength(child), 0);
+    // Cast to access props safely
+    if (React.isValidElement(children)) {
+        const props = children.props as { children?: React.ReactNode };
+        if (props.children) return getTextLength(props.children);
+    }
+    return 0;
+};
+
 interface MainContentProps {
     children: React.ReactNode;
     size?: 'normal' | 'large' | 'xl';
 }
 
 export const MainContent: React.FC<MainContentProps> = ({ children, size: manualSize }) => {
-    // Determine size based on content length if text, or use manual override
-    let sizeClass = "text-xl sm:text-2xl md:text-3xl"; // Default base
+    // Determine size based on content length
+    let sizeClass = "text-xl sm:text-2xl"; // SAFER DEFAULT (Compact)
 
-    if (typeof children === 'string') {
-        const length = children.length;
-        if (length < 20) {
+    if (!manualSize) {
+        const length = getTextLength(children);
+
+        if (length === 0) {
+            // Fallback if no text found but content exists
+            sizeClass = "text-xl sm:text-2xl";
+        } else if (length < 20) {
             // Very short: Huge
-            sizeClass = "text-4xl sm:text-5xl md:text-6xl";
+            sizeClass = "text-3xl sm:text-4xl md:text-5xl";
         } else if (length < 60) {
             // Short: Large
-            sizeClass = "text-3xl sm:text-4xl md:text-5xl";
+            sizeClass = "text-2xl sm:text-3xl md:text-4xl";
         } else if (length < 120) {
             // Medium: Normal
-            sizeClass = "text-2xl sm:text-3xl md:text-4xl";
+            sizeClass = "text-xl sm:text-2xl md:text-3xl";
         } else if (length < 200) {
             // Long: Compact
-            sizeClass = "text-xl sm:text-2xl";
+            sizeClass = "text-lg sm:text-xl";
         } else {
             // Very Long: Small
-            sizeClass = "text-lg sm:text-xl";
+            sizeClass = "text-base sm:text-lg";
         }
-    } else if (manualSize) {
+    } else {
         // Manual override
         if (manualSize === 'xl') sizeClass = "text-3xl sm:text-4xl md:text-5xl";
         if (manualSize === 'large') sizeClass = "text-2xl sm:text-3xl md:text-4xl";
