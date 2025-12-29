@@ -402,22 +402,41 @@ function extractFromReading(set: StudySet): BloomCard[] {
 // ==========================================
 
 export function extractAllBloomCards(): BloomCard[] {
-    const allSets = getAllSets();
-    const cards: BloomCard[] = [];
+    try {
+        const allSets = getAllSets();
 
-    for (const set of allSets) {
-        // Skip nested sets (containers)
-        if (set.childSetIds && set.childSetIds.length > 0) continue;
+        // Safety check
+        if (!allSets || !Array.isArray(allSets)) {
+            console.warn('No study sets found for BloomScroll extraction');
+            return [];
+        }
 
-        cards.push(...extractFromVocabulary(set));
-        cards.push(...extractFromFlashcards(set));
-        cards.push(...extractFromExercises(set));
-        cards.push(...extractFromBlueprints(set));
-        cards.push(...extractFromCheatCodes(set));
-        cards.push(...extractFromReading(set));
+        const cards: BloomCard[] = [];
+
+        for (const set of allSets) {
+            if (!set) continue; // Skip null/undefined sets
+
+            // Skip nested sets (containers)
+            if (set.childSetIds && set.childSetIds.length > 0) continue;
+
+            try {
+                cards.push(...extractFromVocabulary(set));
+                cards.push(...extractFromFlashcards(set));
+                cards.push(...extractFromExercises(set));
+                cards.push(...extractFromBlueprints(set));
+                cards.push(...extractFromCheatCodes(set));
+                cards.push(...extractFromReading(set));
+            } catch (setError) {
+                console.error(`Error extracting from set ${set.id}:`, setError);
+                // Continue with other sets
+            }
+        }
+
+        return cards;
+    } catch (error) {
+        console.error('Error in extractAllBloomCards:', error);
+        return [];
     }
-
-    return cards;
 }
 
 // Fisher-Yates shuffle with seed for reproducibility
@@ -432,13 +451,24 @@ function shuffle<T>(array: T[]): T[] {
 
 // Interleave cards by type to prevent monotony
 export function interleaveCards(cards: BloomCard[]): BloomCard[] {
+    // Safety check: if cards is not an array or empty, return empty array
+    if (!cards || !Array.isArray(cards) || cards.length === 0) {
+        return [];
+    }
+
     // Group by type
     const byType: Map<string, BloomCard[]> = new Map();
     for (const card of cards) {
+        if (!card || !card.type) continue; // Skip invalid cards
         if (!byType.has(card.type)) {
             byType.set(card.type, []);
         }
         byType.get(card.type)!.push(card);
+    }
+
+    // If no valid cards, return empty
+    if (byType.size === 0) {
+        return [];
     }
 
     // Shuffle each group

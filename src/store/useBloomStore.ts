@@ -45,32 +45,41 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
     loadCards: () => {
         set({ isLoading: true });
 
-        // 1. Extract from study sets
-        const extractedCards = extractAllBloomCards();
+        try {
+            // 1. Extract from study sets
+            const extractedCards = extractAllBloomCards() || [];
 
-        // 2. Get cards from imported packs
-        const packs = getBloomPacks();
-        const packCards = packs.flatMap(p => p.cards);
+            // 2. Get cards from imported packs
+            const packs = getBloomPacks() || [];
+            const packCards = packs.flatMap(p => p?.cards || []);
 
-        // 3. Combine and interleave
-        let allCards = [...extractedCards, ...packCards];
+            // 3. Combine and interleave
+            let allCards = [...extractedCards, ...packCards];
 
-        // 4. Apply language filter if set
-        const { languageFilter } = get();
-        if (languageFilter) {
-            allCards = allCards.filter(c =>
-                c.language?.toLowerCase() === languageFilter.toLowerCase()
-            );
+            // 4. Apply language filter if set
+            const { languageFilter } = get();
+            if (languageFilter) {
+                allCards = allCards.filter(c =>
+                    c?.language?.toLowerCase() === languageFilter.toLowerCase()
+                );
+            }
+
+            // 5. Interleave for variety
+            const interleavedCards = interleaveCards(allCards);
+
+            set({
+                cards: interleavedCards,
+                currentIndex: 0,
+                isLoading: false
+            });
+        } catch (error) {
+            console.error('Error loading bloom cards:', error);
+            set({
+                cards: [],
+                currentIndex: 0,
+                isLoading: false
+            });
         }
-
-        // 5. Interleave for variety
-        const interleavedCards = interleaveCards(allCards);
-
-        set({
-            cards: interleavedCards,
-            currentIndex: 0,
-            isLoading: false
-        });
     },
 
     nextCard: () => {
