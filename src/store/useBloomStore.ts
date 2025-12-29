@@ -104,19 +104,28 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
     },
 
     nextCard: () => {
-        const { currentIndex, cards } = get();
+        const { currentIndex, cards, loadCards } = get();
         if (currentIndex < cards.length - 1) {
+            // Normal advance
             set({
                 currentIndex: currentIndex + 1,
                 viewed: get().viewed + 1
             });
+        } else if (cards.length > 0) {
+            // Reached end - reshuffle and loop!
+            console.log('🔄 End of deck - reshuffling for infinite scroll!');
+            loadCards(); // This reshuffles and resets to index 0
+            set({ viewed: get().viewed + 1 });
         }
     },
 
     prevCard: () => {
-        const { currentIndex } = get();
+        const { currentIndex, cards } = get();
         if (currentIndex > 0) {
             set({ currentIndex: currentIndex - 1 });
+        } else if (cards.length > 0) {
+            // At start, loop to end
+            set({ currentIndex: cards.length - 1 });
         }
     },
 

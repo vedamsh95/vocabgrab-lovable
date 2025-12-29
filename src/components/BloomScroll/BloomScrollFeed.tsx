@@ -273,13 +273,7 @@ const BloomScrollFeed: React.FC = () => {
                     {/* Previous Button */}
                     <button
                         onClick={(e) => { e.stopPropagation(); goPrev(); }}
-                        disabled={currentIndex === 0}
-                        className={clsx(
-                            "p-3 rounded-xl transition-all",
-                            currentIndex === 0
-                                ? "text-slate-700 cursor-not-allowed"
-                                : "text-white bg-white/10 hover:bg-white/20 active:scale-95"
-                        )}
+                        className="p-3 rounded-xl transition-all text-white bg-white/10 hover:bg-white/20 active:scale-95"
                     >
                         <ChevronUp size={28} />
                     </button>
@@ -293,13 +287,7 @@ const BloomScrollFeed: React.FC = () => {
                     {/* Next Button */}
                     <button
                         onClick={(e) => { e.stopPropagation(); goNext(); }}
-                        disabled={currentIndex === cards.length - 1}
-                        className={clsx(
-                            "p-3 rounded-xl transition-all",
-                            currentIndex === cards.length - 1
-                                ? "text-slate-700 cursor-not-allowed"
-                                : "text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95"
-                        )}
+                        className="p-3 rounded-xl transition-all text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95"
                     >
                         <ChevronDown size={28} />
                     </button>
@@ -307,7 +295,7 @@ const BloomScrollFeed: React.FC = () => {
             </div>
 
             {/* Quick Next Button (on card) - appears after reveal */}
-            {isRevealed && currentIndex < cards.length - 1 && (
+            {isRevealed && (
                 <button
                     onClick={(e) => { e.stopPropagation(); goNext(); }}
                     className="fixed right-6 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all animate-pulse"
