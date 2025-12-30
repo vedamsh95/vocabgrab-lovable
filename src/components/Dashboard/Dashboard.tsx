@@ -186,9 +186,9 @@ const Dashboard: React.FC = () => {
             </div>
 
             {/* Main Grid Content */}
-            <div className="flex-1 p-4 lg:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 lg:overflow-hidden relative z-10 overflow-visible">
+            <div className="flex-1 p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:overflow-hidden relative z-10 overflow-visible">
 
-                {/* CENTER COLUMN (Hero & Focus): Order 1 on Mobile */}
+                {/* CENTER COLUMN (Hero & Focus): Order 1 on Mobile/Tablet */}
                 <div className="col-span-1 lg:col-span-6 lg:h-full flex flex-col gap-4 lg:gap-6 lg:overflow-y-auto pr-0 lg:pr-2 custom-scrollbar order-1 lg:order-2">
 
                     {/* Hero (Compact) */}
