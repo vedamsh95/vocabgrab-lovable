@@ -16,6 +16,31 @@ interface LessonGroup {
     blueprints: BlueprintLesson[];
 }
 
+const SmartList = ({ text, color = "emerald", className = "" }: { text: string, color?: string, className?: string }) => {
+    if (!text) return null;
+    const items = text.split('\n').filter(line => line.trim().length > 0);
+
+    if (items.length <= 1) return <p className={className}>{text}</p>;
+
+    // Map simple color names to tailwind classes
+    const bulletColor = color === 'red' ? 'bg-red-400' :
+        color === 'blue' ? 'bg-blue-400' :
+            color === 'pink' ? 'bg-pink-400' :
+                color === 'purple' ? 'bg-purple-400' :
+                    color === 'emerald' ? 'bg-emerald-400' : 'bg-slate-400';
+
+    return (
+        <ul className={`space-y-2 ${className}`}>
+            {items.map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                    <span className={`mt-2 w-1.5 h-1.5 rounded-full ${bulletColor} shrink-0 opacity-80`} />
+                    <span className="leading-relaxed">{item}</span>
+                </li>
+            ))}
+        </ul>
+    );
+};
+
 const BlueprintView: React.FC = () => {
     // Note: This component acts as both the Index and the Player. 
     // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
@@ -490,9 +515,9 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                                 return (
                                     <div key={i} className="bg-gradient-to-br from-pink-500/10 to-purple-500/5 border border-pink-500/20 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
                                         <h5 className="font-bold text-white mb-2 text-lg">{hack.ruleName}</h5>
-                                        <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-black/20 p-3 rounded-lg">
-                                            {hack.explanation}
-                                        </p>
+                                        <div className="text-slate-300 text-sm mb-6 bg-black/20 p-3 rounded-lg">
+                                            <SmartList text={hack.explanation} color="pink" />
+                                        </div>
 
                                         <div className="relative">
                                             <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />

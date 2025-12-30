@@ -22,6 +22,31 @@ const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onCli
     </button>
 );
 
+const SmartList = ({ text, color = "emerald", className = "" }: { text: string, color?: string, className?: string }) => {
+    if (!text) return null;
+    const items = text.split('\n').filter(line => line.trim().length > 0);
+
+    if (items.length <= 1) return <p className={className}>{text}</p>;
+
+    // Map simple color names to tailwind classes
+    const bulletColor = color === 'red' ? 'bg-red-400' :
+        color === 'blue' ? 'bg-blue-400' :
+            color === 'pink' ? 'bg-pink-400' :
+                color === 'purple' ? 'bg-purple-400' :
+                    color === 'emerald' ? 'bg-emerald-400' : 'bg-slate-400';
+
+    return (
+        <ul className={`space-y-2 ${className}`}>
+            {items.map((item, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                    <span className={`mt-2 w-1.5 h-1.5 rounded-full ${bulletColor} shrink-0 opacity-80`} />
+                    <span className="leading-relaxed">{item}</span>
+                </li>
+            ))}
+        </ul>
+    );
+};
+
 const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
     const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'syntax' | 'contrast' | 'practice'>('hook');
 
@@ -188,7 +213,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             <div className="space-y-4 flex-1">
                                                                 <div>
                                                                     <div className="text-xs text-slate-500 uppercase font-bold mb-1">Use Case</div>
-                                                                    <p className="text-sm text-slate-300">{tool.usage_scenario} </p>
+                                                                    <SmartList text={tool.usage_scenario} className="text-sm text-slate-300" />
                                                                 </div>
                                                                 <div>
                                                                     <div className="text-xs text-slate-500 uppercase font-bold mb-1">Example</div>
@@ -375,7 +400,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     <span className="text-xs font-bold text-red-400 uppercase tracking-wider">The Trap</span>
                                                                 </div>
                                                                 <div className="text-lg text-white font-medium pl-4 border-l-2 border-red-500/30">
-                                                                    "{trap.trap}"
+                                                                    <SmartList text={trap.trap} color="red" />
                                                                 </div>
                                                             </div>
 
@@ -385,13 +410,13 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">The Fix</span>
                                                                 </div>
                                                                 <div className="text-lg text-white font-medium pl-4 border-l-2 border-emerald-500/30">
-                                                                    "{trap.solution}"
+                                                                    <SmartList text={trap.solution} color="emerald" />
                                                                 </div>
                                                             </div>
 
                                                             <div className="bg-white/5 rounded-lg p-4 text-sm text-slate-300 leading-relaxed border border-white/5">
-                                                                <span className="text-blue-400 font-bold block mb-1 text-xs uppercase">Logic Swap</span>
-                                                                {trap.explanation}
+                                                                <span className="text-blue-400 font-bold block mb-2 text-xs uppercase">Logic Swap</span>
+                                                                <SmartList text={trap.explanation} color="blue" />
                                                             </div>
                                                         </div>
                                                     ))}
