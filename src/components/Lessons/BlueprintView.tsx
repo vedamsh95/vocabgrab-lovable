@@ -18,7 +18,8 @@ interface LessonGroup {
 
 const SmartList = ({ text, color = "emerald", className = "" }: { text: string, color?: string, className?: string }) => {
     if (!text) return null;
-    const items = text.split('\n').filter(line => line.trim().length > 0);
+    // Split by newline, escaped newline, or HTML break
+    const items = text.split(/\\n|\n|<br\s*\/?>/g).filter(line => line.trim().length > 0);
 
     if (items.length <= 1) return <p className={className}>{text}</p>;
 
