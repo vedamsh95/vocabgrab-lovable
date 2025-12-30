@@ -7,6 +7,21 @@ import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
+const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
+    <button
+        onClick={onClick}
+        className={clsx(
+            "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
+            active
+                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                : "text-slate-500 hover:text-white border-transparent bg-white/5"
+        )}
+    >
+        {icon}
+        {label}
+    </button>
+);
+
 const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
     const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'tools' | 'syntax' | 'contrast' | 'practice'>('hook');
 
@@ -37,9 +52,24 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                 </div>
             </div>
 
-            <div className="flex-1 flex overflow-hidden">
-                {/* Navigation Sidebar */}
-                <div className="w-64 border-r border-white/10 p-4 space-y-2 bg-black/20 overflow-y-auto hidden md:block">
+            <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+                {/* Mobile Navigation Tabs (Horizontal Scroll) */}
+                <div className="md:hidden w-full border-b border-white/10 bg-black/20 overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
+                    <MobileNavTab active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={14} />} label="Pain Point" />
+                    <MobileNavTab active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={14} />} label="Patterns" />
+                    <MobileNavTab active={activeSection === 'tools'} onClick={() => setActiveSection('tools')} icon={<Cpu size={14} />} label="Toolbox" />
+                    <MobileNavTab
+                        active={activeSection === 'syntax'}
+                        onClick={() => setActiveSection('syntax')}
+                        icon={<Code size={14} />}
+                        label="Architect"
+                    />
+                    <MobileNavTab active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={14} />} label="Traps" />
+                    <MobileNavTab active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={14} />} label="Test" />
+                </div>
+
+                {/* Desktop Navigation Sidebar */}
+                <div className="w-64 border-r border-white/10 p-4 space-y-2 bg-black/20 overflow-y-auto hidden md:block shrink-0">
                     <NavButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={16} />} label="01. The Pain Point" />
                     <NavButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={16} />} label="02. Pattern Rec." />
                     <NavButton active={activeSection === 'tools'} onClick={() => setActiveSection('tools')} icon={<Cpu size={16} />} label="03. The Toolbox" />
