@@ -24,8 +24,19 @@ const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onCli
 
 const SmartList = ({ text, color = "emerald", className = "" }: { text: string, color?: string, className?: string }) => {
     if (!text) return null;
-    // Split by newline, escaped newline, or HTML break
-    const items = text.split(/\\n|\n|<br\s*\/?>/g).filter(line => line.trim().length > 0);
+
+    // 1. Try splitting by explicit newlines or HTML breaks
+    let items = text.split(/\\n|\n|<br\s*\/?>/g).filter(line => line.trim().length > 0);
+
+    // 2. HEURISTIC FALLBACK: If we only have 1 item (a giant paragraph) and it's long, 
+    // try to split by sentences (. ! ?) to create an intelligent list.
+    if (items.length === 1 && items[0].length > 150) {
+        items = items[0]
+            // Split by punctuation followed by space, keeping the punctuation
+            .replace(/([.!?])\s+(?=[A-Z])/g, "$1|")
+            .split("|")
+            .filter(line => line.trim().length > 0);
+    }
 
     if (items.length <= 1) return <p className={className}>{text}</p>;
 

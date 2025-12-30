@@ -104,7 +104,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "the_toolbox": {
-          "prompt_instruction": "Abandon the textbook approach. Create 3-5 distinct 'Mental Tools' or 'Algorithms' for the user. Tool 1 should be the '80/20 Rule' (High Frequency/The Hack). Tool 2 should be the 'Precision Tool' (for specific contexts). Explain exactly WHEN to run which code.",
+          "prompt_instruction": "Abandon the textbook approach. Create 3-5 distinct 'Mental Tools' or 'Algorithms' for the user. Tool 1 should be the '80/20 Rule' (High Frequency/The Hack). Tool 2 should be the 'Precision Tool' (for specific contexts). Explain exactly WHEN to run which code. IMPORTANT: For 'usage_scenario', provide a bulleted list of contexts separated by newlines.",
           "required_fields": [
             "description",
             "tool_1 (object with: name, structure_formula, usage_scenario, example)",
@@ -122,7 +122,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 SPECIFIC EXAMPLES). Identify 5 specific 'Logic Traps' or 'False Friends' where English logic fails. For each, provide the Trap (The Mistake), the Solution (The Fix), and a clear Explanation of the 'Logic Swap'. Explain *why* the error happens (e.g. 'In Spanish, you POSSESS sensation, you are not it').",
+          "prompt_instruction": "LOGIC TRAPS (5 SPECIFIC EXAMPLES). Identify 5 specific 'Logic Traps' or 'False Friends' where English logic fails. For each, provide the Trap (The Mistake), the Solution (The Fix), and a clear Explanation of the 'Logic Swap'. Explain *why* the error happens. IMPORTANT: Format 'explanation' as a newline-separated list of points.",
           "required_fields": [
             "description",
             "traps (array of 5 objects with: trap, solution, explanation)"
@@ -190,7 +190,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                ]
             },
             "grammarHacks": {
-                "prompt_instruction": "Identify 2-3 complex grammar points used in the Conversation. Do NOT explain the rule from a textbook. Explain the 'Hack' or the 'Native Shortcut'. How do people actually speak?",
+                "prompt_instruction": "Identify 2-3 complex grammar points used in the Conversation. Do NOT explain the rule from a textbook. Explain the 'Hack' or the 'Native Shortcut'. How do people actually speak? IMPORTANT: Format 'explanation' as a newline-separated list of points.",
                 "hacks": [
                     { "ruleName": "The Concept", "explanation": "The textbook rule...", "nativeShortcut": "The street rule..." }
                 ]
