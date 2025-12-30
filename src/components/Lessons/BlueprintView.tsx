@@ -535,7 +535,7 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                                             <div className="absolute -left-3 top-0 bottom-0 w-1 bg-emerald-500 rounded-full" />
                                             <div className="pl-4">
                                                 <span className="text-emerald-500 font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
-                                                <span className="text-xl font-bold text-white">{hack.nativeShortcut}</span>
+                                                <SmartList text={hack.nativeShortcut} color="emerald" className="text-xl font-bold text-white" />
                                             </div>
                                         </div>
                                         <Zap className="absolute top-4 right-4 text-pink-500/20" size={48} />
