@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Upload, CheckCircle, XCircle, Trash2, Package, FileJson, Sparkles } from 'lucide-react';
 import { getBloomPacks, saveBloomPack, deleteBloomPack } from '../../lib/bloomStorage';
 import type { BloomCard, BloomPack, BloomCardType } from '../../types/schema';
+import { sanitizeRecursive } from '../../utils/sanitizer';
 
 // Valid card types for validation
 const VALID_CARD_TYPES: BloomCardType[] = [
@@ -196,7 +197,11 @@ const BloomPackImporter: React.FC = () => {
         try {
             const parsed = JSON.parse(jsonInput);
             const rawCards = Array.isArray(parsed) ? parsed : parsed.cards || parsed;
-            const cards = processImportedCards(rawCards, language);
+
+            // XSS Protection: Sanitize all string content in uploaded JSON
+            const sanitizedCards = sanitizeRecursive(rawCards);
+
+            const cards = processImportedCards(sanitizedCards, language);
 
             const pack: BloomPack = {
                 id: crypto.randomUUID(),

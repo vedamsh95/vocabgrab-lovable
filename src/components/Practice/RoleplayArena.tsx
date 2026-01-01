@@ -310,6 +310,7 @@ const RoleplayArena: React.FC = () => {
                         onChange={(e) => handleKeyChange(e.target.value)}
                         placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
                         className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                        autoComplete="new-password"
                     />
                     {provider === 'groq' && !activeKey && (
                         <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" className="text-[10px] text-orange-400 hover:underline mt-2 block text-right">
@@ -392,7 +393,7 @@ const RoleplayArena: React.FC = () => {
                         min="0"
                         max="100"
                         value={register}
-                        onChange={(e) => setRegister(parseInt(e.target.value))}
+                        onChange={(e) => setRegister(parseInt(e.target.value, 10))}
                         className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500 mb-4"
                     />
 

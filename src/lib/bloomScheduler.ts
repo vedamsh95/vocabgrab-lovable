@@ -3,6 +3,7 @@
 
 import type { BloomCard } from '../types/schema';
 import { getSRSState, type BloomSRSState } from './bloomStorage';
+import { shuffleArray } from '../utils/secureRandom';
 
 // Card types that are "engagement" (palate cleansers)
 const ENGAGEMENT_TYPES = ['culture_drop', 'dialogue_slice', 'say_it_right'];
@@ -33,18 +34,6 @@ function calculatePriority(card: BloomCard, srsState: Map<string, BloomSRSState>
 }
 
 /**
- * Fisher-Yates shuffle
- */
-function shuffleArray<T>(array: T[]): T[] {
-    const result = [...array];
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
-}
-
-/**
  * Main scheduling function - NO LIMITS, uses ALL cards
  * Prioritizes due cards but includes everything
  */
@@ -55,7 +44,7 @@ export function scheduleCards(allCards: BloomCard[]): BloomCard[] {
 
     // Add priority to each card
     const cardsWithPriority = allCards
-        .filter(card => card != null)
+        .filter(card => card !== null && card !== undefined)
         .map(card => ({
             ...card,
             priority: calculatePriority(card, srsState),

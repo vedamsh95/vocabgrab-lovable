@@ -144,6 +144,8 @@ export interface StudySet {
     grammarLessons?: CheatCodeLesson[]; // Rebranded from GrammarLesson
     createdAt: string;
     lastUsed?: string;
+    // Legacy mapping (migrated to blueprints)
+    lessons?: any[];
     // Nested Sets
     childSetIds?: string[];
     // New Module: Blueprints (formerly Lessons)

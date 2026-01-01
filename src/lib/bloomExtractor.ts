@@ -4,9 +4,10 @@
 
 import { getAllSets } from './storage';
 import type { BloomCard, StudySet, Flashcard } from '../types/schema';
+import { generateUUID, shuffleArray } from '../utils/secureRandom';
 
 // Helper to generate unique IDs
-const genId = () => crypto.randomUUID();
+const genId = () => generateUUID();
 
 // ==========================================
 // EXTRACTION FUNCTIONS (5 Core Types Only)
@@ -269,15 +270,6 @@ export function extractAllBloomCards(): BloomCard[] {
 // INTERLEAVING (Simple shuffle by type)
 // ==========================================
 
-function shuffle<T>(array: T[]): T[] {
-    const result = [...array];
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
-}
-
 export function interleaveCards(cards: BloomCard[]): BloomCard[] {
     if (!cards || !Array.isArray(cards) || cards.length === 0) {
         return [];
@@ -290,7 +282,10 @@ export function interleaveCards(cards: BloomCard[]): BloomCard[] {
         if (!byType.has(card.type)) {
             byType.set(card.type, []);
         }
-        byType.get(card.type)!.push(card);
+        const group = byType.get(card.type);
+        if (group) {
+            group.push(card);
+        }
     }
 
     if (byType.size === 0) {
@@ -298,7 +293,7 @@ export function interleaveCards(cards: BloomCard[]): BloomCard[] {
     }
 
     // Shuffle each group
-    const shuffledGroups = [...byType.values()].map(shuffle);
+    const shuffledGroups = [...byType.values()].map(shuffleArray);
 
     // Interleave: round-robin from each group
     const result: BloomCard[] = [];

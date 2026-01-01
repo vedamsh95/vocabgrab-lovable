@@ -5,6 +5,7 @@ import type { BloomCard } from '../types/schema';
 import { extractAllBloomCards } from '../lib/bloomExtractor';
 import { getBloomPacks, updateSRSState } from '../lib/bloomStorage';
 import { scheduleCards, getSchedulerStats, type SchedulerStats } from '../lib/bloomScheduler';
+import { shuffleArray } from '../utils/secureRandom';
 
 interface BloomStore {
     // Feed state
@@ -83,7 +84,7 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
                 scheduledCards = scheduleCards(allCards);
             } else {
                 // Simple shuffle fallback
-                scheduledCards = [...allCards].sort(() => Math.random() - 0.5);
+                scheduledCards = shuffleArray([...allCards]);
             }
 
             set({

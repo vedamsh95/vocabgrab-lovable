@@ -6,6 +6,7 @@ import { useProgressStore } from '../../store/useProgressStore';
 import type { VocabItem } from '../../types/schema';
 import { useTTS } from '../../hooks/useTTS';
 import { getActiveSet } from '../../lib/storage';
+import { shuffleArray } from '../../utils/secureRandom';
 
 interface AudioMatchGameProps {
     vocabulary: VocabItem[];
@@ -34,7 +35,7 @@ const AudioMatchGame: React.FC<AudioMatchGameProps> = ({ vocabulary }) => {
 
     const initializeGame = () => {
         // Pick 6 random words
-        const selected = [...vocabulary].sort(() => 0.5 - Math.random()).slice(0, 6);
+        const selected = shuffleArray([...vocabulary]).slice(0, 6);
 
         const newCards: Card[] = [];
         selected.forEach((item) => {
@@ -59,7 +60,7 @@ const AudioMatchGame: React.FC<AudioMatchGameProps> = ({ vocabulary }) => {
         });
 
         // Shuffle cards
-        setCards(newCards.sort(() => 0.5 - Math.random()));
+        setCards(shuffleArray(newCards));
         setMatches(0);
         setScore(0);
         setTimeLeft(60);

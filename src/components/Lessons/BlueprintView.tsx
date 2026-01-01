@@ -78,21 +78,18 @@ const BlueprintView: React.FC = () => {
         if (currentSet.childSetIds && currentSet.childSetIds.length > 0) {
             currentSet.childSetIds.forEach((childId: string) => {
                 const child = allSets.find(s => s.id === childId);
-                // @ts-ignore
-                if (child && child.blueprints && child.blueprints.length > 0) {
+                const childSet = child as any;
+                if (childSet && childSet.blueprints && childSet.blueprints.length > 0) {
                     loadedGroups.push({
-                        sourceTitle: child.title,
-                        // @ts-ignore
-                        blueprints: child.blueprints
+                        sourceTitle: childSet.title,
+                        blueprints: childSet.blueprints
                     });
                 }
             });
         } else {
-            // @ts-ignore
             if (currentSet.blueprints && currentSet.blueprints.length > 0) {
                 loadedGroups.push({
                     sourceTitle: currentSet.title,
-                    // @ts-ignore
                     blueprints: currentSet.blueprints
                 });
             }
@@ -388,8 +385,7 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
             <div className="bg-white/5 rounded-2xl p-1 border border-white/10">
                 {(() => {
                     const raw = lesson.immersion?.dialogueScript || lesson.dialogue;
-                    // @ts-ignore
-                    const list = Array.isArray(raw) ? raw : (raw?.dialogueScript || raw?.dialogue || []);
+                    const list: any[] = Array.isArray(raw) ? raw : ((raw as any)?.dialogueScript || (raw as any)?.dialogue || []);
 
                     return list.length > 0 ? (
                         list.map((line: any, idx: number) => {
@@ -437,14 +433,12 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
     // Unwrapping Helpers
     const getVocabList = () => {
         const raw = lesson.deconstruction?.vocabulary || lesson.vocabulary;
-        // @ts-ignore
-        return Array.isArray(raw) ? raw : (raw?.items || []);
+        return Array.isArray(raw) ? raw : ((raw as any)?.items || []);
     };
 
     const getHacksList = () => {
         const raw = lesson.deconstruction?.grammarHacks;
-        // @ts-ignore
-        return Array.isArray(raw) ? raw : (raw?.hacks || []);
+        return Array.isArray(raw) ? raw : ((raw as any)?.hacks || []);
     };
 
     const vocabList = getVocabList();
@@ -577,8 +571,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
             <div className="grid md:grid-cols-1 gap-6">
                 {(() => {
                     const raw = lesson.grammarPoints;
-                    // @ts-ignore
-                    const list = Array.isArray(raw) ? raw : (raw?.points || []);
+                    const list: any[] = Array.isArray(raw) ? raw : ((raw as any)?.points || []);
 
                     return list.map((gp: any, i: number) => (
                         <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
@@ -660,8 +653,8 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
             <div className="grid md:grid-cols-2 gap-4">
                 {(() => {
                     const rawQuiz = lesson.quiz;
-                    // @ts-ignore - Handle potential wrapper objects (e.g. quiz.questions)
-                    const quizList = Array.isArray(rawQuiz) ? rawQuiz : (rawQuiz?.questions || []);
+                    // Handle potential wrapper objects (e.g. quiz.questions)
+                    const quizList: LessonQuiz[] = Array.isArray(rawQuiz) ? rawQuiz : ((rawQuiz as any)?.questions || []);
 
                     return quizList.map((q: LessonQuiz, i: number) => (
                         <QuizCard key={i} question={q} />

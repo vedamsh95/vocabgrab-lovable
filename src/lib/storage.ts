@@ -12,11 +12,9 @@ export const getAllSets = (): StudySet[] => {
         // MIGRATION: Auto-move 'lessons' to 'blueprints'
         let hasChanges = false;
         const migratedSets = sets.map(s => {
-            // @ts-ignore - Handle legacy property
+            // Handle legacy property
             if (s.lessons && !s.blueprints && s.lessons.length > 0) {
-                // @ts-ignore
                 s.blueprints = s.lessons;
-                // @ts-ignore
                 delete s.lessons;
                 hasChanges = true;
             }
@@ -45,7 +43,8 @@ export const getActiveSet = (): StudySet | null => {
 
         if (activeSet && activeSet.childSetIds && activeSet.childSetIds.length > 0) {
             // It's a nested set! Merge content dynamically.
-            const childSets = sets.filter(s => activeSet!.childSetIds!.includes(s.id));
+            const childIds = activeSet.childSetIds;
+            const childSets = sets.filter(s => childIds.includes(s.id));
 
             const mergedVocab = childSets.flatMap(s => s.vocabulary || []);
             const mergedFlashcards = childSets.flatMap(s => s.flashcards || []);

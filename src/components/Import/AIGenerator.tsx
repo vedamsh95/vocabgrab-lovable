@@ -401,6 +401,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     }}
                                     placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
                                     className="w-full bg-transparent border-b border-white/10 pb-2 text-white focus:ring-0 focus:border-emerald-500 placeholder:text-slate-600 font-mono text-base transition-colors"
+                                    autoComplete="new-password"
                                 />
                             </div>
                         </div>
@@ -700,7 +701,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                             max="50"
                                             step="5"
                                             value={vocabCount}
-                                            onChange={(e) => setVocabCount(parseInt(e.target.value))}
+                                            onChange={(e) => setVocabCount(parseInt(e.target.value, 10))}
                                             className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
                                         />
                                     </div>
@@ -717,7 +718,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                             min="5"
                                             max="40"
                                             value={readingLength}
-                                            onChange={(e) => setReadingLength(parseInt(e.target.value))}
+                                            onChange={(e) => setReadingLength(parseInt(e.target.value, 10))}
                                             className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
                                         />
                                     </div>
@@ -735,7 +736,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                                 min="3"
                                                 max="10"
                                                 value={grammarExamples}
-                                                onChange={(e) => setGrammarExamples(parseInt(e.target.value))}
+                                                onChange={(e) => setGrammarExamples(parseInt(e.target.value, 10))}
                                                 className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
                                             />
                                         </div>

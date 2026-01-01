@@ -88,6 +88,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onSave, 
                                     onChange={(e) => setGeminiKey(e.target.value)}
                                     placeholder="AIzaSy..."
                                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all placeholder:text-slate-600"
+                                    autoComplete="new-password"
                                 />
                                 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="text-[11px] text-emerald-500 hover:text-emerald-400 flex items-center gap-1 inline-flex">
                                     Get Gemini Key <ExternalLink className="w-3 h-3" />
@@ -104,6 +105,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onSave, 
                                     onChange={(e) => setGroqKey(e.target.value)}
                                     placeholder="gsk_..."
                                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all placeholder:text-slate-600"
+                                    autoComplete="new-password"
                                 />
                                 <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3 flex items-start gap-2">
                                     <AlertTriangle className="w-4 h-4 text-yellow-500 flex-shrink-0 mt-0.5" />

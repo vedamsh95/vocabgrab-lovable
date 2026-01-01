@@ -1,6 +1,11 @@
 import Groq from "groq-sdk";
 import type { AIService } from "./aiService";
 import type { FeedbackResult, PracticePhrase, Language, Difficulty, Topic, SpeakingPace } from "../components/Practice/ProsodyLab/types";
+import { sanitizeRecursive } from "../utils/sanitizer";
+import { checkRateLimit } from "../utils/rateLimiter";
+
+const RATE_LIMIT_RPM = 20; // Conservative limit (Groq free tier is ~30 RPM)
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
 
 export class GroqService implements AIService {
     private groq: Groq;
@@ -10,6 +15,13 @@ export class GroqService implements AIService {
     }
 
     async generatePracticePhrase(language: Language, difficulty: Difficulty, topic: Topic): Promise<PracticePhrase> {
+        // Rate Limit Check
+        const { allowed, waitTimeMs } = checkRateLimit('groq_generation', RATE_LIMIT_RPM, RATE_LIMIT_WINDOW);
+        if (!allowed) {
+            const waitSeconds = Math.ceil(waitTimeMs / 1000);
+            throw new Error(`Rate limit exceeded. Please wait ${waitSeconds}s before generating more.`);
+        }
+
         const prompt = `
           Generate a single ${difficulty} level sentence in ${language} for pronunciation practice.
           Topic: ${topic}.
@@ -47,6 +59,13 @@ export class GroqService implements AIService {
     }
 
     async analyzePronunciation(targetText: string, userAudioBase64: string, targetLanguage: string): Promise<FeedbackResult> {
+        // Rate Limit Check
+        const { allowed, waitTimeMs } = checkRateLimit('groq_analysis', RATE_LIMIT_RPM, RATE_LIMIT_WINDOW);
+        if (!allowed) {
+            const waitSeconds = Math.ceil(waitTimeMs / 1000);
+            throw new Error(`Rate limit exceeded. Please wait ${waitSeconds}s before analyzing.`);
+        }
+
         // 1. Transcribe with Whisper
         const audioBlob = await fetch(`data:audio/webm;base64,${userAudioBase64}`).then(res => res.blob());
         const file = new File([audioBlob], "audio.webm", { type: "audio/webm" });
@@ -117,10 +136,11 @@ export class GroqService implements AIService {
                 clean = clean.substring(firstBrace, lastBrace + 1);
             }
 
-            return JSON.parse(clean);
+            const parsed = JSON.parse(clean);
+            return sanitizeRecursive(parsed);
         } catch (e) {
-            console.error("Failed to parse JSON from Groq:", text);
-            throw new Error("Failed to generate JSON. Please adjust your prompt. " + e);
+            console.error("Failed to parse JSON from Groq:", text, e);
+            throw new Error("Failed to generate valid practice content from AI response.");
         }
     }
 }

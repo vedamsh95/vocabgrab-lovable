@@ -6,6 +6,7 @@ import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
+import { secureRandom } from '../../utils/secureRandom';
 
 // Components
 import AppDrawer from './AppDrawer';
@@ -113,12 +114,12 @@ const FloatingLetters = () => {
 
     const [positions] = useState(() =>
         Array.from({ length: 30 }).map(() => ({
-            x: Math.random() * 100,
-            y: Math.random() * 100,
-            char: characters[Math.floor(Math.random() * characters.length)],
-            color: colors[Math.floor(Math.random() * colors.length)],
-            duration: Math.random() * 20 + 20,
-            delay: Math.random() * 10
+            x: secureRandom() * 100,
+            y: secureRandom() * 100,
+            char: characters[Math.floor(secureRandom() * characters.length)],
+            color: colors[Math.floor(secureRandom() * colors.length)],
+            duration: secureRandom() * 20 + 20,
+            delay: secureRandom() * 10
         }))
     );
 

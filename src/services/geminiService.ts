@@ -3,6 +3,10 @@ import type { FeedbackResult, PracticePhrase, Language, Difficulty, Topic, Speak
 import type { AIService } from "./aiService";
 import { logAIGeneration } from "../lib/analyticsStorage";
 import { calculateCost } from "../lib/pricingUtils";
+import { checkRateLimit } from "../utils/rateLimiter";
+
+const RATE_LIMIT_RPM = 15; // Conservative limit for Gemini
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
 
 export class GeminiService implements AIService {
     private ai: GoogleGenAI;
@@ -16,6 +20,13 @@ export class GeminiService implements AIService {
         difficulty: Difficulty = 'Intermediate',
         topic: Topic = 'General'
     ): Promise<PracticePhrase> {
+        // Rate Limit Check
+        const { allowed, waitTimeMs } = checkRateLimit('gemini_generation', RATE_LIMIT_RPM, RATE_LIMIT_WINDOW);
+        if (!allowed) {
+            const waitSeconds = Math.ceil(waitTimeMs / 1000);
+            throw new Error(`Rate limit exceeded. Please wait ${waitSeconds}s before generating more.`);
+        }
+
         try {
             const prompt = `
             Generate a single ${difficulty} level sentence in ${language} for pronunciation practice.
@@ -90,6 +101,13 @@ export class GeminiService implements AIService {
         language: Language = 'English',
         pace: SpeakingPace = 'Moderate'
     ): Promise<string | null> {
+        // Rate Limit Check
+        const { allowed } = checkRateLimit('gemini_tts', RATE_LIMIT_RPM, RATE_LIMIT_WINDOW);
+        if (!allowed) {
+            // const waitSeconds = Math.ceil(waitTimeMs / 1000); // Unused
+            return null; // Fail silently for TTS or return null to fallback
+        }
+
         try {
             let styleInstruction = "";
             switch (pace) {
@@ -169,6 +187,13 @@ export class GeminiService implements AIService {
         userAudioBase64: string,
         targetLanguage: string = 'English'
     ): Promise<FeedbackResult> {
+        // Rate Limit Check
+        const { allowed, waitTimeMs } = checkRateLimit('gemini_analysis', RATE_LIMIT_RPM, RATE_LIMIT_WINDOW);
+        if (!allowed) {
+            const waitSeconds = Math.ceil(waitTimeMs / 1000);
+            throw new Error(`Rate limit exceeded. Please wait ${waitSeconds}s before analyzing.`);
+        }
+
         try {
             const prompt = `
             Task: Analyze the pronunciation of the user's audio against the target text: "${targetText}" (${targetLanguage}).

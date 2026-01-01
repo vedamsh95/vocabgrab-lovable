@@ -204,8 +204,13 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
 
             setMessages(prev => [...prev, aiMessage]);
 
-        } catch (err) {
-            setError((err as Error).message);
+        } catch (err: any) {
+            console.error("Roleplay Error:", err);
+            if (err.message && err.message.includes("Rate limit")) {
+                setError(err.message);
+            } else {
+                setError("AI Service encountered an error. Please check your connection and API key.");
+            }
         } finally {
             setIsLoading(false);
         }

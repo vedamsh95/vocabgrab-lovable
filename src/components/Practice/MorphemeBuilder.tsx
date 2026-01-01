@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, AlertTriangle, RefreshCw, Lightbulb, ArrowRight } from 'lucide-react';
 import MorphologyViewer from '../Grammar/MorphologyViewer';
+import { shuffleArray } from '../../utils/secureRandom';
 
 interface Segment {
     text: string;
@@ -26,7 +27,7 @@ const MorphemeBuilder: React.FC<MorphemeBuilderProps> = ({ word, translation, se
 
     // Shuffle segments on mount
     useEffect(() => {
-        const shuffled = [...segments].sort(() => Math.random() - 0.5);
+        const shuffled = shuffleArray([...segments]);
         setAvailableSegments(shuffled);
         setSelectedSegments([]);
         setStatus('idle');
@@ -56,7 +57,7 @@ const MorphemeBuilder: React.FC<MorphemeBuilderProps> = ({ word, translation, se
     };
 
     const reset = () => {
-        const shuffled = [...segments].sort(() => Math.random() - 0.5);
+        const shuffled = shuffleArray([...segments]);
         setAvailableSegments(shuffled);
         setSelectedSegments([]);
         setStatus('idle');

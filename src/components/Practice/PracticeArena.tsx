@@ -7,6 +7,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
+import { shuffleArray } from '../../utils/secureRandom';
 
 
 import SmartSentence from './SmartSentence';
@@ -47,7 +48,7 @@ const PracticeArena: React.FC = () => {
     // Stable Vocab List (Fixes infinite loop)
     const shuffledVocab = useMemo(() => {
         if (!activeSet?.vocabulary) return [];
-        return [...activeSet.vocabulary].sort(() => 0.5 - Math.random());
+        return shuffleArray([...activeSet.vocabulary]);
     }, [activeSet, resetKey]);
 
     if (!activeSet) {

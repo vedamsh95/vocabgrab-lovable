@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import { ArrowRight } from 'lucide-react';
 import { useProgressStore } from '../../store/useProgressStore';
+import { getRandomElement, shuffleArray, generateUUID } from '../../utils/secureRandom';
 import type { VocabItem } from '../../types/schema';
 
 interface SentenceBuilderGameProps {
@@ -26,7 +27,9 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
         const candidates = vocabulary.filter(v => v.exampleSentence && v.exampleSentence.length > 10);
         if (candidates.length === 0) return;
 
-        const randomItem = candidates[Math.floor(Math.random() * candidates.length)];
+        const randomItem = getRandomElement(candidates);
+        if (!randomItem) return;
+
         setCurrentSentence(randomItem);
         setShowAnswer(false);
 
@@ -37,11 +40,11 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
 
         // Create unique objects for each word instance
         const wordObjects: WordObj[] = rawWords.map((w, i) => ({
-            id: `word-${i}-${Math.random().toString(36).substr(2, 9)}`,
+            id: `word-${i}-${generateUUID()}`,
             text: w
         }));
 
-        setAvailableWords(wordObjects.sort(() => 0.5 - Math.random()));
+        setAvailableWords(shuffleArray(wordObjects));
         setBuiltSentence([]);
         setStatus('playing');
     };
