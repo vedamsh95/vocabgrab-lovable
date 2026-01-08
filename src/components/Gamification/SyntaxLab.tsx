@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { Code, Unlock, Lock, RefreshCw, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Code, Unlock, Lock, RefreshCw, CheckCircle, AlertTriangle, Info } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTTS } from '../../hooks/useTTS';
 import { updateQuestProgress } from '../../lib/gamification';
@@ -32,6 +32,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
 
     const [pool, setPool] = useState<Block[]>([]);
     const [slots, setSlots] = useState<(Block | null)[]>([]);
+    const [hoveredSlotIndex, setHoveredSlotIndex] = useState<number | null>(null);
 
     useEffect(() => {
         resetGame();
@@ -129,57 +130,85 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                         </button>
                     </div>
 
-                    {/* Slots Container */}
-                    <div className="flex flex-wrap gap-3 min-h-[80px] justify-center items-center">
-                        {slots.map((slot, i) => (
-                            <div
-                                key={`slot-${i}`}
-                                className={clsx(
-                                    "relative h-14 min-w-[80px] rounded-xl border-2 border-dashed flex items-center justify-center transition-colors",
-                                    status === 'ERROR' ? "border-red-500/30 bg-red-500/5 animate-pulse" :
-                                        status === 'SUCCESS' ? "border-emerald-500/20 bg-emerald-500/5" :
-                                            "border-white/10 bg-white/5"
-                                )}
-                            >
-                                {/* Placeholder Label (Hint) */}
-                                {!slot && initialPool[i] && (
-                                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-mono uppercase text-slate-600 select-none">
-                                        {initialPool[i].label}
-                                    </span>
-                                )}
-
-                                {/* Animate Presence for the Block */}
-                                <AnimatePresence mode="popLayout">
-                                    {slot && (
-                                        <motion.button
-                                            layoutId={slot.id}
-                                            initial={{ opacity: 0, scale: 0.8 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.8 }}
-                                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                                            onClick={() => handleBlockClick(slot, 'slot', i)}
-                                            className={clsx(
-                                                "h-full w-full rounded-lg px-4 font-bold text-lg shadow-lg flex items-center justify-center gap-2 relative z-10",
-                                                status === 'SUCCESS'
-                                                    ? "bg-emerald-500 text-white cursor-default"
-                                                    : "bg-white text-slate-900 hover:bg-slate-200"
-                                            )}
-                                        >
-                                            {slot.token}
-                                            {status === 'SUCCESS' && ( // Error-Driven Reveal: Show Insight only on success
-                                                <motion.div
-                                                    initial={{ opacity: 0, scale: 0 }}
-                                                    animate={{ opacity: 1, scale: 1 }}
-                                                    className="absolute -top-3 -right-3 bg-emerald-600 text-[10px] px-2 py-0.5 rounded-full text-white font-mono shadow-sm border border-emerald-400"
-                                                >
-                                                    {slot.label}
-                                                </motion.div>
-                                            )}
-                                        </motion.button>
+                    {/* Main Workspace Grid: Slots + Hint Console */}
+                    <div className="grid grid-cols-1 md:grid-cols-[1fr_200px] gap-6 items-start">
+                        {/* Slots Container */}
+                        <div className="flex flex-wrap gap-2 min-h-[60px] justify-center items-center content-center h-full">
+                            {slots.map((slot, i) => (
+                                <div
+                                    key={`slot-${i}`}
+                                    onMouseEnter={() => setHoveredSlotIndex(i)}
+                                    onMouseLeave={() => setHoveredSlotIndex(null)}
+                                    className={clsx(
+                                        "relative h-10 min-w-[60px] rounded-lg border-2 border-dashed flex items-center justify-center transition-colors cursor-help",
+                                        status === 'ERROR' ? "border-red-500/30 bg-red-500/5 animate-pulse" :
+                                            status === 'SUCCESS' ? "border-emerald-500/20 bg-emerald-500/5" :
+                                                "border-white/10 bg-white/5",
+                                        hoveredSlotIndex === i && status !== 'SUCCESS' && "border-blue-500/50 bg-blue-500/10"
                                     )}
-                                </AnimatePresence>
+                                >
+                                    {/* Minimal Placeholder (Just Number or Icon) */}
+                                    {!slot && (
+                                        <span className="text-[9px] font-mono text-slate-700 select-none">
+                                            {i + 1}
+                                        </span>
+                                    )}
+
+                                    {/* Animate Presence for the Block */}
+                                    <AnimatePresence mode="popLayout">
+                                        {slot && (
+                                            <motion.button
+                                                layoutId={slot.id}
+                                                initial={{ opacity: 0, scale: 0.8 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={{ opacity: 0, scale: 0.8 }}
+                                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                                onClick={() => handleBlockClick(slot, 'slot', i)}
+                                                className={clsx(
+                                                    "h-full w-full rounded-md px-3 font-bold text-sm shadow-sm flex items-center justify-center gap-1 relative z-10",
+                                                    status === 'SUCCESS'
+                                                        ? "bg-emerald-500 text-white cursor-default"
+                                                        : "bg-white text-slate-900 hover:bg-slate-200"
+                                                )}
+                                            >
+                                                {slot.token}
+                                            </motion.button>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Hint Console (Side Legend) */}
+                        <div className="hidden md:block bg-black/40 rounded-xl p-4 border border-white/5 h-full min-h-[100px] flex flex-col justify-center">
+                            <div className="text-[10px] text-slate-500 font-mono uppercase tracking-wider mb-2 flex items-center gap-2">
+                                <Info size={10} /> Architect's Guide
                             </div>
-                        ))}
+
+                            <AnimatePresence mode="wait">
+                                {hoveredSlotIndex !== null && initialPool[hoveredSlotIndex] ? (
+                                    <motion.div
+                                        key="hint"
+                                        initial={{ opacity: 0, x: -5 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: 5 }}
+                                        className="text-xs text-blue-300 leading-relaxed font-medium"
+                                    >
+                                        <span className="text-slate-500 mr-2">SLOT {hoveredSlotIndex + 1}:</span>
+                                        {initialPool[hoveredSlotIndex].label}
+                                    </motion.div>
+                                ) : (
+                                    <motion.div
+                                        key="empty"
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        className="text-[10px] text-slate-600 italic leading-relaxed"
+                                    >
+                                        Hover over a construction slot to reveal its architectural specifications.
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
                     </div>
 
                     {/* Status Feedback */}
