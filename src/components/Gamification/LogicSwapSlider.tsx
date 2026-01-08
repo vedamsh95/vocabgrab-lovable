@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AlertTriangle, CheckCircle, ArrowRight, RefreshCw } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTTS } from '../../hooks/useTTS';
+import { updateQuestProgress } from '../../lib/gamification';
 
 interface LogicSwapSliderProps {
     trap: string;      // English Logic (The Mistake)
@@ -25,6 +26,8 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
     const playSuccess = () => {
         speak(solution, targetLanguage);
     };
+
+
 
     // Derived Styles based on progress
     // 0% -> Red (Semantics: Wrong/English)
@@ -108,6 +111,7 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
                         if (val === 100 && !isComplete) {
                             setIsComplete(true);
                             playSuccess();
+                            updateQuestProgress('logic_swap', 1);
                         }
                         if (val < 100 && isComplete) {
                             setIsComplete(false);

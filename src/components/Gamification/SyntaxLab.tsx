@@ -3,6 +3,7 @@ import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { Code, Unlock, Lock, RefreshCw, CheckCircle, AlertTriangle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTTS } from '../../hooks/useTTS';
+import { updateQuestProgress } from '../../lib/gamification';
 
 interface Block {
     id: string; // Unique ID for keying (since tokens might duplicate)
@@ -94,6 +95,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
         if (isMatch) {
             setStatus('SUCCESS');
             speak(targetSentence, targetLanguage);
+            updateQuestProgress('syntax_lab', 1);
         } else {
             setStatus('ERROR');
             // Auto-reset error status after a shake? Or let user fix it.

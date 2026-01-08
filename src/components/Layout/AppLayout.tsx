@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { loadDictionary } from '../../lib/dictionary';
+import StreakFlame from '../Gamification/StreakFlame';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -48,11 +49,19 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         loadDictionary();
     }, []);
 
+
+
     return (
         <div className={cn(
             "min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30",
             isBloomMode ? "h-screen overflow-hidden" : ""
         )}>
+            {/* Gamification HUD */}
+            {!isBloomMode && (
+                <div className="fixed top-4 right-4 z-50 animate-in fade-in slide-in-from-top-4 duration-700">
+                    <StreakFlame />
+                </div>
+            )}
 
             <div className={cn(
                 "pb-24", // Default padding for dock

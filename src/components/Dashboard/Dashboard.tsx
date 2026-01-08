@@ -14,6 +14,7 @@ import SmartSearch from './SmartSearch';
 import StatsSlider from './StatsSlider';
 import SetupGuideTile from './SetupGuideTile';
 import SmartFocusTile from './SmartFocusTile';
+import QuestBoard from '../Gamification/QuestBoard';
 
 // Library Highlight Component (Inline)
 const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
@@ -271,7 +272,12 @@ const Dashboard: React.FC = () => {
                 <div className="col-span-1 lg:col-span-3 lg:h-full flex flex-col gap-4 lg:gap-6 lg:overflow-hidden order-3 lg:order-3">
                     <SmartSearch />
 
+
+
                     <div className="flex-1 lg:overflow-y-auto space-y-4 lg:space-y-6 pr-0 lg:pr-1 custom-scrollbar">
+                        {/* Daily Quests */}
+                        <QuestBoard />
+
                         <div className="bg-[#0a0c14]/50 border border-white/5 rounded-3xl p-1">
                             <StatsSlider />
                         </div>
