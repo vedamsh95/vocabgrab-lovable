@@ -105,20 +105,14 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "the_toolbox": {
-          "prompt_instruction": "Abandon the textbook approach. Create 3-5 distinct 'Mental Tools' for the user. Tool 1 is the '80/20 Hack'. Tool 2 is the 'Precision Tool'. For each tool, you MUST generate 'interactive_examples'. This allows the user to 'Construct' the sentence themselves. Provide 2 examples per tool, decomposed into blocks with 'hints' (grey box clues) explaining the rule for that specific block.",
+          "prompt_instruction": "Define 2-3 essential 'Mental Tools' (Logic Rules). For each tool, you MUST generate 3 'interactive_examples'. Break each example into blocks. Provide a detailed 'explanation' (Blueprint logic) for the example.",
           "required_fields": [
             "description",
-            "tool_1 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
-            "tool_2 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
-            "tool_3 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
-            "tool_4 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
-            "tool_5 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])"
+            "tool_1 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_2 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])"
           ]
         },
         "syntax_demystification": {
-          "prompt_instruction": "THE SENTENCE ARCHITECT (5 DISTINCT EXAMPLES). Instead of one master sentence, create 5 separate sentences. Each sentence must strictly demonstrate ONE of the 5 Tools you defined in the Toolbox. Explain *how* the formula is useful in real life. Deconstruct each sentence into 'LEGO Blocks' (Syntax Slots).",
-          "required_fields": [
-            "description (Intro)",
             "examples (array of 5 objects with: linked_tool, pattern_name, target_sentence, translation, explanation, blocks[token, label, color, insight])"
           ]
         },

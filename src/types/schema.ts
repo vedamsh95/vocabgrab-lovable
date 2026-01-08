@@ -284,6 +284,12 @@ export interface CheatCodeTool {
     structure_formula: string;
     usage_scenario: string;
     example: string;
+    interactive_examples?: {
+        target_sentence: string;
+        translation: string;
+        explanation?: string;
+        blocks: CheatCodeSyntaxBlock[];
+    }[];
 }
 
 export interface CheatCodeToolbox {

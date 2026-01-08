@@ -83,7 +83,11 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
     // Reset verification when lesson changes
     useEffect(() => {
         setVerifiedExamples([]);
+        setActiveToolIndex(0); // Reset tab to first tool
     }, [lesson.topic_id]);
+
+    // Toolbox State
+    const [activeToolIndex, setActiveToolIndex] = useState(0);
 
     const hasPatternData = lesson.pedagogy?.inductive_discovery?.examples?.some((e: any) => e.pattern_indices?.length > 0);
     const totalInteractive = lesson.pedagogy?.inductive_discovery?.examples?.length || 0;
@@ -285,9 +289,37 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                     <SectionHeader title="THE TOOLBOX" subtitle="Mental Algorithms" icon={<Cpu />} />
 
                                     {lesson.pedagogy?.the_toolbox ? (
-                                        <>
+                                        <div className="flex flex-col space-y-6">
                                             <p className="text-slate-400">{lesson.pedagogy.the_toolbox.description}</p>
-                                            <div className="grid md:grid-cols-2 gap-6">
+
+                                            {/* --- TAB NAVIGATION --- */}
+                                            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar border-b border-white/10">
+                                                {[
+                                                    lesson.pedagogy.the_toolbox.tool_1,
+                                                    lesson.pedagogy.the_toolbox.tool_2,
+                                                    lesson.pedagogy.the_toolbox.tool_3,
+                                                    lesson.pedagogy.the_toolbox.tool_4,
+                                                    lesson.pedagogy.the_toolbox.tool_5
+                                                ].map((tool, index) => (
+                                                    tool && (
+                                                        <button
+                                                            key={index}
+                                                            onClick={() => setActiveToolIndex(index)}
+                                                            className={clsx(
+                                                                "px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all border",
+                                                                activeToolIndex === index
+                                                                    ? "bg-emerald-500 text-white border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+                                                                    : "bg-white/5 text-slate-400 border-transparent hover:bg-white/10 hover:text-white"
+                                                            )}
+                                                        >
+                                                            {tool.name}
+                                                        </button>
+                                                    )
+                                                ))}
+                                            </div>
+
+                                            {/* --- ACTIVE TOOL CONTENT --- */}
+                                            <div className="min-h-[500px]">
                                                 {[
                                                     lesson.pedagogy.the_toolbox.tool_1,
                                                     lesson.pedagogy.the_toolbox.tool_2,
@@ -295,46 +327,62 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                     lesson.pedagogy.the_toolbox.tool_4,
                                                     lesson.pedagogy.the_toolbox.tool_5
                                                 ].map((tool: any, i: number) => (
-                                                    tool && (
-                                                        <div key={i} className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-2xl p-6 flex flex-col relative overflow-hidden">
-                                                            <div className="absolute top-0 right-0 p-4 opacity-10">
-                                                                <Cpu size={100} />
-                                                            </div>
-                                                            <div className="mb-4">
-                                                                <span className="text-xs font-mono text-emerald-500 mb-1 block">TOOL_0{i + 1}</span>
-                                                                <h3 className="text-xl font-bold text-white">{tool.name}</h3>
+                                                    tool && activeToolIndex === i && (
+                                                        <motion.div
+                                                            key={i}
+                                                            initial={{ opacity: 0, x: 20 }}
+                                                            animate={{ opacity: 1, x: 0 }}
+                                                            exit={{ opacity: 0, x: -20 }}
+                                                            transition={{ duration: 0.3 }}
+                                                            className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-2xl p-6 md:p-8 flex flex-col relative overflow-hidden shadow-2xl"
+                                                        >
+                                                            {/* Background Decoration */}
+                                                            <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                                                                <Cpu size={200} />
                                                             </div>
 
-                                                            <div className="bg-black/50 rounded-lg p-3 font-mono text-emerald-400 text-sm mb-4 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
-                                                                {tool.structure_formula}
+                                                            {/* Header */}
+                                                            <div className="mb-6 relative z-10">
+                                                                <span className="text-xs font-mono text-emerald-500 mb-2 block tracking-widest">TOOL_0{i + 1} // FOCUS MODE</span>
+                                                                <h3 className="text-3xl font-bold text-white mb-4">{tool.name}</h3>
+
+                                                                <div className="bg-black/50 rounded-xl p-4 font-mono text-emerald-400 text-base md:text-lg border border-emerald-500/20 shadow-inner">
+                                                                    {tool.structure_formula}
+                                                                </div>
                                                             </div>
 
-                                                            <div className="space-y-4 flex-1">
+                                                            <div className="space-y-8 flex-1 relative z-10">
                                                                 <div>
-                                                                    <div className="text-xs text-slate-500 uppercase font-bold mb-1">Use Case</div>
-                                                                    <SmartList text={tool.usage_scenario} className="text-sm text-slate-300" />
+                                                                    <div className="text-xs text-slate-500 uppercase font-bold mb-2">Operational Protocol</div>
+                                                                    <SmartList text={tool.usage_scenario} className="text-base text-slate-300 leading-relaxed" />
                                                                 </div>
 
                                                                 {/* Interactive Examples (New v2) */}
                                                                 {tool.interactive_examples && tool.interactive_examples.length > 0 ? (
-                                                                    <div className="mt-4 space-y-4">
-                                                                        <div className="text-xs text-emerald-500 uppercase font-bold flex items-center gap-2">
-                                                                            <Zap size={12} /> Live Test
+                                                                    <div className="mt-8 space-y-6">
+                                                                        <div className="flex items-center gap-3 text-emerald-500 uppercase font-bold text-xs tracking-wider border-b border-white/10 pb-2">
+                                                                            <Zap size={14} /> Live Field Test
                                                                         </div>
                                                                         {tool.interactive_examples.map((ex: any, idx: number) => (
-                                                                            <div key={idx} className="bg-black/30 rounded-xl overflow-hidden border border-white/5">
-                                                                                <SyntaxLab
-                                                                                    targetSentence={ex.target_sentence}
-                                                                                    blocks={(ex.blocks || []).map((b: any) => ({
-                                                                                        token: b.token,
-                                                                                        label: b.hint || b.label, // Use hint as label
-                                                                                        color: b.color || 'slate', // Default to grey/slate
-                                                                                        insight: b.hint
-                                                                                    }))}
-                                                                                    translation={ex.translation}
-                                                                                    architectNote={`Applying: ${tool.name}`}
-                                                                                    targetLanguage={lesson.target_language}
-                                                                                />
+                                                                            <div key={idx} className="bg-black/40 rounded-2xl overflow-hidden border border-white/5 shadow-lg">
+                                                                                <div className="px-4 py-2 bg-white/5 text-[10px] text-slate-500 font-mono flex justify-between">
+                                                                                    <span>SIMULATION_0{idx + 1}</span>
+                                                                                    <span>STATUS: PENDING</span>
+                                                                                </div>
+                                                                                <div className="p-2">
+                                                                                    <SyntaxLab
+                                                                                        targetSentence={ex.target_sentence}
+                                                                                        blocks={(ex.blocks || []).map((b: any) => ({
+                                                                                            token: b.token,
+                                                                                            label: b.hint || b.label, // Use hint as label
+                                                                                            color: b.color || 'slate', // Default to grey/slate
+                                                                                            insight: b.hint
+                                                                                        }))}
+                                                                                        translation={ex.translation}
+                                                                                        architectNote={ex.explanation || `Applying: ${tool.name}`}
+                                                                                        targetLanguage={lesson.target_language}
+                                                                                    />
+                                                                                </div>
                                                                             </div>
                                                                         ))}
                                                                     </div>
@@ -346,11 +394,11 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     </div>
                                                                 )}
                                                             </div>
-                                                        </div>
+                                                        </motion.div>
                                                     )
                                                 ))}
                                             </div>
-                                        </>
+                                        </div>
                                     ) : (
                                         <EmptyState title="Box Empty" message="No mental tools defined for this lesson." icon={FileX} />
                                     )}
@@ -361,7 +409,12 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                 <motion.div key="syntax" {...fadeIn} className="space-y-8">
                                     {lesson.pedagogy?.syntax_demystification ? (
                                         <>
-                                            <SectionHeader title="SENTENCE ARCHITECT" subtitle="Syntax Demystification" icon={<Code />} />
+                                            <SectionHeader title="THE FINAL INTEGRATION" subtitle="Master Architecture" icon={<Code />} />
+                                            <div className="bg-yellow-500/5 border border-yellow-500/20 p-6 rounded-xl mb-8">
+                                                <p className="text-yellow-200/80 text-sm leading-relaxed">
+                                                    <strong>Mission Objective:</strong> Combine multiple tools to synthesize complex structures. This is the final test of your architectural understanding.
+                                                </p>
+                                            </div>
                                             <p className="text-slate-400 mb-8">{lesson.pedagogy.syntax_demystification.description}</p>
 
                                             {lesson.pedagogy.syntax_demystification.examples && lesson.pedagogy.syntax_demystification.examples.length > 0 ? (
@@ -371,12 +424,12 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             {/* Tool Header */}
                                                             <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-3">
                                                                 <div>
-                                                                    <span className="text-xs font-mono text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded mb-2 inline-block">
-                                                                        {example.linked_tool || `TOOL_0${idx + 1}`}
+                                                                    <span className="text-xs font-mono text-yellow-500 bg-yellow-500/10 px-2 py-1 rounded mb-2 inline-block border border-yellow-500/20">
+                                                                        {example.linked_tool || "MULTI-TOOL INTEGRATION"}
                                                                     </span>
                                                                     <h3 className="text-white font-bold text-lg">{example.pattern_name}</h3>
                                                                 </div>
-                                                                <div className="text-slate-500 font-mono text-xs hidden md:block">EX_0{idx + 1}</div>
+                                                                <div className="text-slate-500 font-mono text-xs hidden md:block">MASTER_EX_0{idx + 1}</div>
                                                             </div>
 
                                                             <SyntaxLab
