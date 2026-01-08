@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap } from 'lucide-react';
+import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap, ImagePlus, X } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
 import { calculateCost } from '../../lib/pricingUtils';
@@ -17,7 +17,8 @@ import {
     SYSTEM_PROMPT_VOCAB,
     SYSTEM_PROMPT_READING,
     SYSTEM_PROMPT_CHEAT_CODES,
-    SYSTEM_PROMPT_BLUEPRINTS
+    SYSTEM_PROMPT_BLUEPRINTS,
+    SYSTEM_PROMPT_MULTIMODAL_CONTEXT
 } from '../../lib/prompts';
 
 interface AIGeneratorProps {
@@ -57,7 +58,24 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [models, setModels] = useState<Model[]>([]);
     const [selectedModel, setSelectedModel] = useState<string>('');
     const [selectedGroqModel, setSelectedGroqModel] = useState(GROQ_MODELS[0].id);
+
     const [isLoadingModels, setIsLoadingModels] = useState(false);
+
+    // Image Upload State
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setSelectedImage(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const clearImage = () => setSelectedImage(null);
 
     // Load API Key from local storage
     useEffect(() => {
@@ -153,15 +171,32 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             if (provider === 'gemini') {
                 const modelToUse = selectedModel || 'models/gemini-1.5-flash';
+
+                // Prepare parts
+                const parts: any[] = [
+                    { text: systemPrompt + (selectedImage ? "\n" + SYSTEM_PROMPT_MULTIMODAL_CONTEXT : "") },
+                    { text: userPrompt }
+                ];
+
+                if (selectedImage) {
+                    // Extract base64 data and mime type
+                    const base64Data = selectedImage.split(',')[1];
+                    const mimeType = selectedImage.split(';')[0].split(':')[1];
+
+                    parts.push({
+                        inlineData: {
+                            mimeType: mimeType,
+                            data: base64Data
+                        }
+                    });
+                }
+
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${activeKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{
-                            parts: [
-                                { text: systemPrompt },
-                                { text: userPrompt }
-                            ]
+                            parts: parts
                         }],
                         generationConfig: { responseMimeType: "application/json" }
                     })
@@ -598,6 +633,48 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             placeholder={mode === 'vocab' ? "e.g., Ordering Coffee" : mode === 'reading' ? "e.g., A Mystery Story" : mode === 'cheat_codes' ? "e.g., The Subjunctive Mood" : "e.g., Daily Routines"}
                             className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
                         />
+                    </div>
+
+                    {/* Image Upload Area */}
+                    <div>
+                        <label className="text-sm text-slate-400 block mb-2">Source Material (Optional)</label>
+
+                        {!selectedImage ? (
+                            <div className="relative group">
+                                <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-blue-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <label className="relative flex items-center justify-center gap-3 w-full p-4 border-2 border-dashed border-white/10 rounded-xl cursor-pointer hover:border-emerald-500/50 hover:bg-white/5 transition-all">
+                                    <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
+                                        <ImagePlus size={20} />
+                                    </div>
+                                    <div className="text-left">
+                                        <span className="block text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Snap to Study</span>
+                                        <span className="block text-xs text-slate-500">Upload a menu, page, or scene</span>
+                                    </div>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleImageUpload}
+                                        className="hidden"
+                                    />
+                                </label>
+                            </div>
+                        ) : (
+                            <div className="relative rounded-xl overflow-hidden border border-white/20 group">
+                                <img src={selectedImage} alt="Preview" className="w-full h-32 object-cover opacity-80" />
+                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button
+                                        onClick={clearImage}
+                                        className="p-2 bg-red-500/80 rounded-full text-white hover:bg-red-500 transform hover:scale-110 transition-all"
+                                    >
+                                        <X size={20} />
+                                    </button>
+                                </div>
+                                <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 rounded text-xs text-white font-medium flex items-center gap-1">
+                                    <Check size={10} className="text-emerald-400" />
+                                    Image Attached
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
