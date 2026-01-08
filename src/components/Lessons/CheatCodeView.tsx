@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
+import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
@@ -403,34 +404,13 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                             {lesson.pedagogy.contrastive_analysis.traps && lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
                                                 <div className="grid md:grid-cols-2 gap-6">
                                                     {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
-                                                        <div key={i} className="bg-black/40 border border-white/10 rounded-2xl p-6 relative group hover:border-red-500/30 transition-colors">
-                                                            <div className="absolute top-4 right-4 text-[10px] font-mono text-slate-500">TRAP_0{i + 1}</div>
-
-                                                            <div className="mb-6">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <AlertTriangle size={14} className="text-red-400" />
-                                                                    <span className="text-xs font-bold text-red-400 uppercase tracking-wider">The Trap</span>
-                                                                </div>
-                                                                <div className="text-lg text-white font-medium pl-4 border-l-2 border-red-500/30">
-                                                                    <SmartList text={trap.trap} color="red" />
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="mb-6">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <CheckCircle size={14} className="text-emerald-400" />
-                                                                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">The Fix</span>
-                                                                </div>
-                                                                <div className="text-lg text-white font-medium pl-4 border-l-2 border-emerald-500/30">
-                                                                    <SmartList text={trap.solution} color="emerald" />
-                                                                </div>
-                                                            </div>
-
-                                                            <div className="bg-white/5 rounded-lg p-4 text-sm text-slate-300 leading-relaxed border border-white/5">
-                                                                <span className="text-blue-400 font-bold block mb-2 text-xs uppercase">Logic Swap</span>
-                                                                <SmartList text={trap.explanation} color="blue" />
-                                                            </div>
-                                                        </div>
+                                                        <LogicSwapSlider
+                                                            key={i}
+                                                            trap={trap.trap}
+                                                            solution={trap.solution}
+                                                            explanation={trap.explanation}
+                                                            targetLanguage={lesson.target_language}
+                                                        />
                                                     ))}
                                                 </div>
                                             ) : (
