@@ -162,6 +162,15 @@ export interface DialogueLine {
     nativeText: string;
     translation: string;
     toneNote?: string;
+    decision?: {
+        prompt: string;
+        options: {
+            id: string;
+            text: string;
+            label?: string; // e.g. "Formal", "Aggressive"
+            feedback: string; // "Good choice! This fits the formal context."
+        }[];
+    };
 }
 
 export interface LessonVocabulary {

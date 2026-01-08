@@ -105,7 +105,7 @@ const CheatCodePage: React.FC = () => {
 
             <div className="max-w-7xl mx-auto space-y-16 pb-20">
                 {groups.map((group, groupIdx) => (
-                    <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${groupIdx * 100}ms` }}>
+                    <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${groupIdx * 100} ms` }}>
                         <div className="flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
                             <Layers className="text-emerald-500" size={20} />
                             <h2 className="text-xl font-bold text-white uppercase tracking-wider">{group.sourceTitle}</h2>

@@ -417,6 +417,7 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
                                         </div>
                                         <p className="text-slate-500 italic font-serif text-lg">{line.translation}</p>
                                     </div>
+                                    {line.decision && <DecisionCard decision={line.decision} />}
                                 </div>
                             );
                         })
@@ -428,6 +429,75 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
         </div>
     </div>
 );
+
+const DecisionCard: React.FC<{ decision: any }> = ({ decision }) => {
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+
+    return (
+        <div className="my-8 bg-gradient-to-br from-indigo-900/20 to-violet-900/20 border border-indigo-500/30 rounded-2xl p-6 relative overflow-hidden animate-in zoom-in duration-500">
+            <div className="absolute top-0 right-0 p-4 opacity-10 text-indigo-400">
+                <Brain size={64} />
+            </div>
+
+            <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-4">
+                    <span className="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-widest rounded border border-indigo-500/20 animate-pulse">
+                        Director's Cut
+                    </span>
+                </div>
+
+                <h4 className="text-xl font-bold text-white mb-6 leading-relaxed">
+                    {decision.prompt}
+                </h4>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                    {decision.options.map((option: any) => {
+                        const isSelected = selectedId === option.id;
+                        const isOtherSelected = selectedId !== null && !isSelected;
+
+                        return (
+                            <button
+                                key={option.id}
+                                disabled={selectedId !== null}
+                                onClick={() => setSelectedId(option.id)}
+                                className={clsx(
+                                    "text-left p-4 rounded-xl border transition-all relative overflow-hidden group",
+                                    isSelected ? "bg-indigo-600 border-indigo-400 shadow-xl shadow-indigo-900/40 transform scale-[1.02]" :
+                                        isOtherSelected ? "bg-white/5 border-white/5 opacity-50 grayscale" :
+                                            "bg-black/20 border-white/10 hover:bg-indigo-500/10 hover:border-indigo-500/50 hover:shadow-lg"
+                                )}
+                            >
+                                <div className="relative z-10">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider group-hover:text-indigo-300 transition-colors">
+                                            {option.label}
+                                        </span>
+                                        {isSelected && <CheckCircle size={16} className="text-white" />}
+                                    </div>
+                                    <p className={clsx("font-medium text-lg leading-snug", isSelected ? "text-white" : "text-slate-200")}>
+                                        "{option.text}"
+                                    </p>
+
+                                    {/* Feedback Reveal */}
+                                    {isSelected && (
+                                        <div className="mt-4 pt-4 border-t border-white/20 animate-in fade-in slide-in-from-top-2">
+                                            <p className="text-indigo-100 text-sm font-medium italic">
+                                                {option.feedback}
+                                            </p>
+                                            <div className="mt-2 text-[10px] text-white/50 uppercase">
+                                                Scene Consequence Applied
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </button>
+                        )
+                    })}
+                </div>
+            </div>
+        </div>
+    );
+};
 
 const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
     // Unwrapping Helpers
