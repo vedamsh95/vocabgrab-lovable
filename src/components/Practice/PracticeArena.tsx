@@ -21,7 +21,7 @@ import { TranslationClient } from '../../lib/translationClient';
 
 type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp';
 
-const PracticeArena: React.FC = () => {
+const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
     const activeSet = getActiveSet();
     const [activeTab, setActiveTab] = useState<Tab>('vocab');
     const [progress, setProgress] = useState(0);
@@ -66,8 +66,8 @@ const PracticeArena: React.FC = () => {
                         Engage in <span className="text-amber-400 font-bold">Fill-in-Blanks, Listening Drills, and Speed Contests</span> to lock in your knowledge.
                     </p>
                     <div className="flex justify-center gap-4">
-                        <Link to="/library" className="px-8 py-4 bg-amber-500 hover:bg-amber-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-amber-500/20 transition-all hover:scale-105 flex items-center gap-2">
-                            <Sparkles size={20} /> Select Study Set
+                        <Link to="/import" className="px-8 py-4 bg-amber-500 hover:bg-amber-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-amber-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                            <Sparkles size={20} /> Import Study Set
                         </Link>
                     </div>
                 </div>
@@ -113,53 +113,70 @@ const PracticeArena: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen p-6 md:p-8 max-w-5xl mx-auto pb-32">
+        <div className={clsx("pb-32", embedded ? "" : "min-h-screen p-6 md:p-8 max-w-5xl mx-auto")}>
             {/* Header */}
-            <header className="mb-8 sticky top-0 bg-background/95 backdrop-blur-xl py-4 z-20 border-b border-white/5 -mx-6 px-6 md:-mx-8 md:px-8">
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-4">
-                        <Logo size="small" showText={false} />
-                        <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
-                            <ArrowLeft className="w-5 h-5 text-slate-400" />
-                        </Link>
-                        <div>
-                            <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
-                            <p className="text-slate-400 text-sm">Practice Arena</p>
+            <header className={clsx(
+                "mb-8 sticky top-0 bg-background/95 backdrop-blur-xl z-20 border-b border-white/5",
+                embedded ? "py-4 top-[64px]" : "py-4 -mx-6 px-6 md:-mx-8 md:px-8"
+            )}>
+                {!embedded && (
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-4">
+                            <Logo size="small" showText={false} />
+                            <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
+                                <ArrowLeft className="w-5 h-5 text-slate-400" />
+                            </Link>
+                            <div>
+                                <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
+                                <p className="text-slate-400 text-sm">Practice Arena</p>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                        <HelpButton feature="practice" />
-                        <button
-                            onClick={handleResetAll}
-                            className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"
-                            title="Reset All Exercises"
-                        >
-                            <RotateCcw className="w-5 h-5" />
-                        </button>
+                        <div className="flex items-center gap-3">
+                            <HelpButton feature="practice" />
+                            <button
+                                onClick={handleResetAll}
+                                className="p-2 bg-white/5 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"
+                                title="Reset All Exercises"
+                            >
+                                <RotateCcw className="w-5 h-5" />
+                            </button>
 
-                        {['vocab', 'fill', 'choice'].includes(activeTab) && (
-                            <div className="flex items-center gap-3">
-                                <div className="text-right hidden sm:block">
-                                    <div className="text-sm text-white font-bold">{progress} / {getTotalQuestions()}</div>
-                                    <div className="text-xs text-slate-500">Completed</div>
-                                    *</div>
-                                <div className="w-10 h-10 rounded-full bg-white/5 p-1">
-                                    <div
-                                        className="w-full h-full rounded-full border-4 border-emerald-500/20 flex items-center justify-center relative"
-                                        style={{
-                                            background: `conic-gradient(#10b981 ${progress / getTotalQuestions() * 360}deg, transparent 0deg)`
-                                        }}
-                                    >
-                                        <div className="absolute inset-1 bg-background rounded-full flex items-center justify-center">
-                                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                            {['vocab', 'fill', 'choice'].includes(activeTab) && (
+                                <div className="flex items-center gap-3">
+                                    <div className="text-right hidden sm:block">
+                                        <div className="text-sm text-white font-bold">{progress} / {getTotalQuestions()}</div>
+                                        <div className="text-xs text-slate-500">Completed</div>
+                                    </div>
+                                    <div className="w-10 h-10 rounded-full bg-white/5 p-1">
+                                        <div
+                                            className="w-full h-full rounded-full border-4 border-emerald-500/20 flex items-center justify-center relative"
+                                            style={{
+                                                background: `conic-gradient(#10b981 ${progress / getTotalQuestions() * 360}deg, transparent 0deg)`
+                                            }}
+                                        >
+                                            <div className="absolute inset-1 bg-background rounded-full flex items-center justify-center">
+                                                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
-                </div>
+                )}
+
+                {embedded && ['vocab', 'fill', 'choice'].includes(activeTab) && (
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Skill Exercises</h2>
+                        <div className="flex items-center gap-4">
+                            <span className="text-xs text-slate-500">{progress} / {getTotalQuestions()} Completed</span>
+                            <button onClick={handleResetAll} className="p-1 hover:bg-white/10 rounded">
+                                <RotateCcw size={14} className="text-slate-400" />
+                            </button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Tabs */}
                 <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">

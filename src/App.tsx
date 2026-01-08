@@ -1,9 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Dashboard from './components/Dashboard/Dashboard';
 import JsonImporter from './components/Import/JsonImporter';
-import VocabTable from './components/Vocab/VocabTable';
-import FlashcardDeck from './components/Flashcards/FlashcardDeck';
-import PracticeArena from './components/Practice/PracticeArena';
+import VocabularyStudio from './components/Vocabulary/VocabularyStudio';
 import RoleplayArena from './components/Practice/RoleplayArena';
 import ProsodyLab from './components/Practice/ProsodyLab';
 import BlueprintView from './components/Lessons/BlueprintView';
@@ -36,9 +34,12 @@ function AppRoutes() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/library" element={<Library />} />
         <Route path="/import" element={<JsonImporter />} />
-        <Route path="/vocab" element={<VocabTable />} />
-        <Route path="/flashcards" element={<FlashcardDeck />} />
-        <Route path="/practice" element={<PracticeArena />} />
+        <Route path="/import" element={<JsonImporter />} />
+        <Route path="/study" element={<VocabularyStudio />} />
+        {/* Legacy Routes Redirect? Or just remove them. */}
+        <Route path="/vocab" element={<Navigate to="/study?tab=lexicon" replace />} />
+        <Route path="/flashcards" element={<Navigate to="/study?tab=flashcards" replace />} />
+        <Route path="/practice" element={<Navigate to="/study?tab=practice" replace />} />
         <Route path="/reading" element={<ReadingPage />} />
         <Route path="/cheat-codes" element={<CheatCodePage />} />
         <Route path="/blueprints" element={<BlueprintView />} />

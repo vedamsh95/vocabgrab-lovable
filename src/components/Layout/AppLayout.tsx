@@ -74,9 +74,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
                 <div className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw] no-scrollbar">
                     <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
-                    <DockItem to="/vocab" icon={<Table className="w-6 h-6" />} label="Vocab Table" isActive={location.pathname === '/vocab'} />
-                    <DockItem to="/flashcards" icon={<Layers className="w-6 h-6" />} label="Flashcards" isActive={location.pathname === '/flashcards'} />
-                    <DockItem to="/practice" icon={<PenTool className="w-6 h-6" />} label="Practice" isActive={location.pathname === '/practice'} />
+                    <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname === '/study'} />
                     <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
                     <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname === '/cheat-codes'} />
                     <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/blueprints'} />

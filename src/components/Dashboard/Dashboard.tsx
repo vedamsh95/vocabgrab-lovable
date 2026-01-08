@@ -21,7 +21,7 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
     const navigate = useNavigate();
     const handleSetClick = (id: string) => {
         setActiveSetId(id);
-        navigate('/practice');
+        navigate('/study?tab=practice');
     };
 
     const recentSets = [...sets].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 2);
@@ -247,7 +247,7 @@ const Dashboard: React.FC = () => {
                         </div>
 
                         {/* Practice */}
-                        <div onClick={() => navigate('/practice')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-yellow-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
+                        <div onClick={() => navigate('/study?tab=practice')} className="group bg-[#0a0c14]/40 border border-white/5 hover:border-yellow-500/30 p-5 rounded-2xl cursor-pointer flex items-center gap-5 transition-all hover:bg-white/5">
                             <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 flex items-center justify-center text-yellow-400 group-hover:scale-110 transition-transform shrink-0">
                                 <Zap size={28} />
                             </div>

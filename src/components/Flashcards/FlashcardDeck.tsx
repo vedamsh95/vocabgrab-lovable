@@ -8,7 +8,7 @@ import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
 import { clsx } from 'clsx';
 
-const FlashcardDeck: React.FC = () => {
+const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
     const activeSet = getActiveSet();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
@@ -77,32 +77,52 @@ const FlashcardDeck: React.FC = () => {
     }
 
     return (
-        <div className="min-h-screen p-6 md:p-12 flex flex-col overflow-hidden">
+        <div className={clsx("flex flex-col overflow-hidden", embedded ? "min-h-[600px]" : "min-h-screen p-6 md:p-12")}>
             <div className="max-w-md mx-auto w-full flex-1 flex flex-col relative">
-                <div className="mb-8 flex items-center justify-between z-10">
-                    <Logo size="small" />
-                    <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
-                        <ArrowLeft className="w-5 h-5 text-slate-400" />
-                    </Link>
-                    <div className="text-center">
-                        <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
-                        <p className="text-slate-400 text-sm">Card {currentIndex + 1} of {cards.length}</p>
-                    </div>
+                {!embedded && (
+                    <div className="mb-8 flex items-center justify-between z-10">
+                        <Logo size="small" />
+                        <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
+                            <ArrowLeft className="w-5 h-5 text-slate-400" />
+                        </Link>
+                        <div className="text-center">
+                            <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
+                            <p className="text-slate-400 text-sm">Card {currentIndex + 1} of {cards.length}</p>
+                        </div>
 
-                    <div className="flex items-center gap-2">
-                        <HelpButton feature="flashcards" />
+                        <div className="flex items-center gap-2">
+                            <HelpButton feature="flashcards" />
+                            <button
+                                onClick={() => setInvertCards(!invertCards)}
+                                className={clsx(
+                                    "p-2 rounded-full transition-colors",
+                                    invertCards ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-slate-400 hover:bg-white/10"
+                                )}
+                                title="Invert Cards"
+                            >
+                                <ArrowRightLeft className="w-5 h-5" />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {embedded && (
+                    <div className="mb-8 flex items-center justify-between z-10">
+                        <div className="text-white font-bold text-lg">Card {currentIndex + 1} of {cards.length}</div>
                         <button
                             onClick={() => setInvertCards(!invertCards)}
                             className={clsx(
-                                "p-2 rounded-full transition-colors",
-                                invertCards ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-slate-400 hover:bg-white/10"
+                                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors border",
+                                invertCards
+                                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/20"
+                                    : "bg-white/5 text-slate-400 border-white/5 hover:bg-white/10"
                             )}
-                            title="Invert Cards"
                         >
-                            <ArrowRightLeft className="w-5 h-5" />
+                            <ArrowRightLeft className="w-4 h-4" />
+                            {invertCards ? "Target First" : "Native First"}
                         </button>
                     </div>
-                </div>
+                )}
 
                 {completed ? (
                     <div className="flex-1 flex flex-col items-center justify-center glass-card p-8 text-center z-10">

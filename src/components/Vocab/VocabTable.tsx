@@ -8,7 +8,7 @@ import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
 import MorphologyViewer from '../Grammar/MorphologyViewer';
 
-const VocabTable: React.FC = () => {
+const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
     const activeSet = getActiveSet();
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
@@ -47,34 +47,58 @@ const VocabTable: React.FC = () => {
     const currentItems = filteredVocab.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
     return (
-        <div className="p-6 md:p-12 max-w-6xl mx-auto min-h-screen">
-            <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                    <Logo size="small" />
-                    <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
-                        <ArrowLeft className="w-5 h-5 text-slate-400" />
-                    </Link>
-                    <div>
-                        <h1 className="text-3xl font-bold text-white">{activeSet.title}</h1>
-                        <p className="text-slate-400">Vocabulary List • {activeSet.vocabulary?.length || 0} words</p>
+        <div className={clsx("min-h-screen", embedded ? "p-0 max-w-none" : "p-6 md:p-12 max-w-6xl mx-auto")}>
+            {!embedded && (
+                <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <Logo size="small" />
+                        <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
+                            <ArrowLeft className="w-5 h-5 text-slate-400" />
+                        </Link>
+                        <div>
+                            <h1 className="text-3xl font-bold text-white">{activeSet.title}</h1>
+                            <p className="text-slate-400">Vocabulary List • {activeSet.vocabulary?.length || 0} words</p>
+                        </div>
+                        <HelpButton feature="vocab" />
                     </div>
-                    <HelpButton feature="vocab" />
-                </div>
 
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                        type="text"
-                        placeholder="Search words..."
-                        value={searchTerm}
-                        onChange={(e) => {
-                            setSearchTerm(e.target.value);
-                            setCurrentPage(1); // Reset to page 1 on search
-                        }}
-                        className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-2 focus:ring-emerald-500/50 focus:border-transparent outline-none w-full md:w-64 transition-all"
-                    />
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search words..."
+                            value={searchTerm}
+                            onChange={(e) => {
+                                setSearchTerm(e.target.value);
+                                setCurrentPage(1); // Reset to page 1 on search
+                            }}
+                            className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-2 focus:ring-emerald-500/50 focus:border-transparent outline-none w-full md:w-64 transition-all"
+                        />
+                    </div>
                 </div>
-            </div>
+            )}
+
+            {/* In embedded mode, we still need the search bar, but maybe styled differently or placed in the Unified Header?
+                Actually, VocabularyStudio doesn't have a search bar in the header.
+                So `embedded` mode SHOULD render the search bar, but maybe purely as a toolbar.
+             */}
+            {embedded && (
+                <div className="mb-6 flex justify-end">
+                    <div className="relative w-full md:w-64">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search words..."
+                            value={searchTerm}
+                            onChange={(e) => {
+                                setSearchTerm(e.target.value);
+                                setCurrentPage(1);
+                            }}
+                            className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-2 focus:ring-emerald-500/50 focus:border-transparent outline-none w-full transition-all"
+                        />
+                    </div>
+                </div>
+            )}
 
             <div className="glass-panel rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
