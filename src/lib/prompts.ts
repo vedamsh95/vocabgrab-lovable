@@ -97,21 +97,22 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "inductive_discovery": {
-          "prompt_instruction": "Provide 3-5 distinct sentence examples that show the grammar pattern in action WITHOUT explaining it yet. Allow the user to spot the pattern. Label the 'physics' or 'logic' behind the change (e.g., Vertical vs Horizontal).",
+          "prompt_instruction": "Provide 3 examples. For each, you must identify the 'pattern_indices' (0-based index of the words that trigger the rule). Also provide a 'pattern_hint' (e.g., 'Where is the verb?').",
           "required_fields": [
             "description",
-            "examples (array of objects with: context, sentence, translation, logic_tag)"
+            "pattern_hint",
+            "examples (array of objects with: context, sentence, translation, logic_tag, pattern_indices[numbers])"
           ]
         },
         "the_toolbox": {
-          "prompt_instruction": "Abandon the textbook approach. Create 3-5 distinct 'Mental Tools' or 'Algorithms' for the user. Tool 1 should be the '80/20 Rule' (High Frequency/The Hack). Tool 2 should be the 'Precision Tool' (for specific contexts). Explain exactly WHEN to run which code. IMPORTANT: For 'usage_scenario', provide a bulleted list of contexts separated by newlines.",
+          "prompt_instruction": "Abandon the textbook approach. Create 3-5 distinct 'Mental Tools' for the user. Tool 1 is the '80/20 Hack'. Tool 2 is the 'Precision Tool'. For each tool, you MUST generate 'interactive_examples'. This allows the user to 'Construct' the sentence themselves. Provide 2 examples per tool, decomposed into blocks with 'hints' (grey box clues) explaining the rule for that specific block.",
           "required_fields": [
             "description",
-            "tool_1 (object with: name, structure_formula, usage_scenario, example)",
-            "tool_2 (object with: name, structure_formula, usage_scenario, example)",
-            "tool_3 (object with: name, structure_formula, usage_scenario, example)",
-            "tool_4 (object with: name, structure_formula, usage_scenario, example)",
-            "tool_5 (object with: name, structure_formula, usage_scenario, example)"
+            "tool_1 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
+            "tool_2 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
+            "tool_3 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
+            "tool_4 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])",
+            "tool_5 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, blocks[{token, hint}] } ])"
           ]
         },
         "syntax_demystification": {

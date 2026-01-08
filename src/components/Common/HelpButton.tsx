@@ -12,7 +12,8 @@ export type HelpFeature =
     | 'library'
     | 'import'
     | 'reading'
-    | 'grammar';
+    | 'grammar'
+    | 'studio';
 
 interface HelpContent {
     title: string;
@@ -127,6 +128,16 @@ const HELP_DATA: Record<HelpFeature, HelpContent> = {
             { title: 'Interactive Practice', description: 'Use the "Practice" tab to test your understanding with quizzes.' }
         ],
         tips: ['Look out for the "Common Pitfalls" section to avoid mistakes that other learners often make.']
+    },
+    studio: {
+        title: 'Vocabulary Studio',
+        icon: Layers,
+        steps: [
+            { title: 'Unified Learning', description: 'Access Lexicon, Flashcards, and Practice Arena all in one place using the tabs.' },
+            { title: 'Lexicon', description: 'Browse and Manage your words. Click any row for deep details.' },
+            { title: 'Flashcards & Arena', description: 'Internalize words with Spaced Repetition cards, then master them with Arena drills.' }
+        ],
+        tips: ['The studio remembers which tab you were on, so you can pick up where you left off.']
     }
 };
 

@@ -270,10 +270,12 @@ export interface CheatCodeInductiveExample {
     sentence: string;
     translation: string;
     logic_tag: string;
+    pattern_indices?: number[]; // indices of words that form the pattern
 }
 
 export interface CheatCodeInductive {
     description: string;
+    pattern_hint?: string; // Hint for the pattern detective game
     examples: CheatCodeInductiveExample[];
 }
 

@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { AlertTriangle, CheckCircle, ArrowRight, RefreshCw } from 'lucide-react';
 import { clsx } from 'clsx';
-import { useTTS } from '../../hooks/useTTS';
+// import { useTTS } from '../../hooks/useTTS';
 import { updateQuestProgress } from '../../lib/gamification';
 
 interface LogicSwapSliderProps {
     trap: string;      // English Logic (The Mistake)
     solution: string;  // Target Logic (The Fix)
     explanation: string; // The "Logic Swap" explanation
-    targetLanguage: string;
 }
 
-const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation, targetLanguage }) => {
+const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation }) => {
     const [progress, setProgress] = useState(0); // 0 to 100
     const [isComplete, setIsComplete] = useState(false);
-    const { speak } = useTTS();
+    // const { speak } = useTTS();
 
     // Reset when props change
     useEffect(() => {
@@ -24,7 +23,8 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
 
     // Audio feedback (simple)
     const playSuccess = () => {
-        speak(solution, targetLanguage);
+        // User requested no audio after swiping
+        // speak(solution, targetLanguage);
     };
 
 
@@ -32,6 +32,13 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
     // Derived Styles based on progress
     // 0% -> Red (Semantics: Wrong/English)
     // 100% -> Emerald (Semantics: Correct/German)
+
+    const getFontSize = (text: string) => {
+        if (text.length > 80) return "text-sm md:text-base";
+        if (text.length > 50) return "text-base md:text-lg";
+        if (text.length > 30) return "text-lg md:text-xl";
+        return "text-xl md:text-3xl";
+    };
 
     return (
         <div className="bg-black/40 border border-white/10 rounded-2xl p-6 relative overflow-hidden group select-none transition-all duration-500 hover:border-white/20">
@@ -57,30 +64,36 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
                 </button>
             </div>
 
-            {/* The Morphing Text Display */}
-            <div className="relative h-32 flex items-center justify-center text-center mb-8 px-4">
+            {/* The Morphing Text Display - Fixed height, fluid text size */}
+            <div className="grid place-items-center text-center mb-8 px-4 h-40">
                 {/* Layer 1: The Trap (Fades Out) */}
                 <div
-                    className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-300 pointer-events-none"
+                    className="col-start-1 row-start-1 transition-all duration-300 pointer-events-none w-full"
                     style={{
                         opacity: Math.max(0, 1 - (progress / 50)),
-                        transform: `translateY(-50%) scale(${1 - (progress / 200)}) blur(${progress > 50 ? '4px' : '0px'})`
+                        transform: `scale(${1 - (progress / 200)}) blur(${progress > 50 ? '4px' : '0px'})`
                     }}
                 >
-                    <h3 className="text-xl md:text-2xl font-medium text-red-300 line-through decoration-red-500/50 decoration-2">
+                    <h3 className={clsx(
+                        "font-medium text-red-300 line-through decoration-red-500/50 decoration-2 transition-all",
+                        getFontSize(trap)
+                    )}>
                         "{trap}"
                     </h3>
                 </div>
 
                 {/* Layer 2: The Solution (Fades In) */}
                 <div
-                    className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-300 pointer-events-none"
+                    className="col-start-1 row-start-1 transition-all duration-300 pointer-events-none w-full"
                     style={{
                         opacity: Math.max(0, (progress - 50) / 50),
-                        transform: `translateY(-50%) scale(${0.9 + (progress / 1000)})`
+                        transform: `scale(${0.9 + (progress / 1000)})`
                     }}
                 >
-                    <h3 className="text-xl md:text-3xl font-bold text-emerald-400 font-serif leading-tight">
+                    <h3 className={clsx(
+                        "font-bold text-emerald-400 font-serif leading-tight py-2 transition-all",
+                        getFontSize(solution)
+                    )}>
                         "{solution}"
                     </h3>
                 </div>
@@ -138,7 +151,7 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
             {/* Explanation Reveal */}
             <div className={clsx(
                 "mt-6 text-center transition-all duration-500 overflow-hidden",
-                isComplete ? "max-h-60 opacity-100" : "max-h-0 opacity-0"
+                isComplete ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
             )}>
                 <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl text-sm text-emerald-100 leading-relaxed shadow-[0_0_20px_rgba(16,185,129,0.1)]">
                     <span className="block text-xs font-bold uppercase text-emerald-500 mb-2">Why this works</span>

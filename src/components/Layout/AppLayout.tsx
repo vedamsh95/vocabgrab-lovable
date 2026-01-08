@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, PenTool, Home, Upload, Book, Pilcrow, GraduationCap, Table, Activity, MessagesSquare, BarChart3, Sparkles } from 'lucide-react';
+import { BookOpen, Layers, Home, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';

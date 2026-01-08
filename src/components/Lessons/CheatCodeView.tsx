@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock } from 'lucide-react';
+import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock, Search } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 import SyntaxLab from '../Gamification/SyntaxLab';
+import ClickableSentence from '../Gamification/ClickableSentence';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
@@ -75,6 +76,20 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
             updateCheatCodeProgress(lesson.topic_id);
         }
     }, [lesson.topic_id]);
+
+    // Pattern Detective State
+    const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
+
+    // Reset verification when lesson changes
+    useEffect(() => {
+        setVerifiedExamples([]);
+    }, [lesson.topic_id]);
+
+    const hasPatternData = lesson.pedagogy?.inductive_discovery?.examples?.some((e: any) => e.pattern_indices?.length > 0);
+    const totalInteractive = lesson.pedagogy?.inductive_discovery?.examples?.length || 0;
+    // Decrypted if: NO pattern data (legacy) OR all examples verified
+    const isFullyDecrypted = !hasPatternData || (verifiedExamples.length > 0 && verifiedExamples.length === totalInteractive);
+
 
     return (
         <div className="fixed inset-0 z-50 bg-[#0a0c14] text-slate-200 font-sans flex flex-col overflow-hidden">
@@ -181,22 +196,83 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                                     {lesson.pedagogy?.inductive_discovery ? (
                                         <div className="grid gap-6">
-                                            <p className="text-slate-400">{lesson.pedagogy.inductive_discovery.description}</p>
-                                            {(lesson.pedagogy.inductive_discovery.examples || []).map((ex: any, i: number) => (
-                                                <div key={i} className="bg-black/40 border border-white/10 rounded-xl p-6 hover:border-emerald-500/50 transition-colors group">
-                                                    <div className="flex justify-between items-start mb-4">
-                                                        <span className="text-xs text-slate-500 font-mono uppercase">{ex.context}</span>
-                                                        <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20 font-mono">
-                                                            {ex.logic_tag}
-                                                        </span>
-                                                    </div>
-                                                    <div className="text-2xl text-white mb-2 font-light flex items-center gap-2">
-                                                        {ex.sentence}
-                                                        <TTSButton text={ex.sentence} language={lesson.target_language} size="sm" />
-                                                    </div>
-                                                    <div className="text-slate-500 group-hover:text-slate-300 transition-colors">{ex.translation}</div>
+                                            {/* Description - Blurred until Decrypted */}
+                                            <div className="relative">
+                                                <div className={clsx(
+                                                    "transition-all duration-1000",
+                                                    !isFullyDecrypted ? "blur-md opacity-50 select-none grayscale" : "blur-0 opacity-100"
+                                                )}>
+                                                    <p className="text-slate-400 text-lg leading-relaxed">{lesson.pedagogy.inductive_discovery.description}</p>
                                                 </div>
-                                            ))}
+
+                                                {/* Classified Overlay */}
+                                                {!isFullyDecrypted && hasPatternData && (
+                                                    <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+                                                        <div className="border-[3px] border-red-500/50 text-red-500/50 font-black text-4xl uppercase tracking-widest px-8 py-2 -rotate-12 select-none backdrop-blur-sm">
+                                                            Classified
+                                                        </div>
+                                                        <div className="mt-4 bg-black/80 px-4 py-2 rounded-full border border-emerald-500/50 text-emerald-400 text-sm font-mono flex items-center gap-2 animate-pulse">
+                                                            <Search size={14} />
+                                                            <span>Mission: {lesson.pedagogy.inductive_discovery.pattern_hint || "Identify the Pattern to Decrypt"}</span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Examples - Interactive Evidence */}
+                                            <div className="space-y-4">
+                                                {(lesson.pedagogy.inductive_discovery.examples || []).map((ex: any, i: number) => (
+                                                    <div key={i} className="group">
+                                                        {hasPatternData && ex.pattern_indices ? (
+                                                            /* Interactive Component */
+                                                            <React.Fragment>
+                                                                <div className="mb-2 flex justify-between items-end">
+                                                                    <span className="text-xs text-slate-500 font-mono uppercase">{ex.context}</span>
+                                                                    {verifiedExamples.includes(i) && (
+                                                                        <span className="text-xs text-emerald-400 font-mono animate-in fade-in slide-in-from-bottom-2">
+                                                                            VERIFIED
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <ClickableSentence
+                                                                    sentence={ex.sentence}
+                                                                    patternIndices={ex.pattern_indices}
+                                                                    isVerified={verifiedExamples.includes(i)}
+                                                                    onVerify={(success) => {
+                                                                        if (success && !verifiedExamples.includes(i)) {
+                                                                            // Add to verified list
+                                                                            setVerifiedExamples(prev => [...prev, i]);
+                                                                            // Play success sound logic here if needed
+                                                                        }
+                                                                    }}
+                                                                />
+                                                                {/* Only show translation if Verified or if it's Legacy content */}
+                                                                <div className={clsx(
+                                                                    "mt-2 text-slate-500 transition-all duration-500",
+                                                                    verifiedExamples.includes(i) ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 h-0 overflow-hidden"
+                                                                )}>
+                                                                    {ex.translation}
+                                                                </div>
+                                                            </React.Fragment>
+                                                        ) : (
+                                                            /* Legacy Static Component */
+                                                            <div className="bg-black/40 border border-white/10 rounded-xl p-6 hover:border-emerald-500/50 transition-colors">
+                                                                <div className="flex justify-between items-start mb-4">
+                                                                    <span className="text-xs text-slate-500 font-mono uppercase">{ex.context}</span>
+                                                                    <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20 font-mono">
+                                                                        {ex.logic_tag}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="text-2xl text-white mb-2 font-light flex items-center gap-2">
+                                                                    {ex.sentence}
+                                                                    <TTSButton text={ex.sentence} language={lesson.target_language} size="sm" />
+                                                                </div>
+                                                                <div className="text-slate-500 group-hover:text-slate-300 transition-colors">{ex.translation}</div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
                                     ) : (
                                         <EmptyState title="No Patterns Found" message="Inductive discovery data is missing." icon={FileX} />
@@ -238,10 +314,37 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     <div className="text-xs text-slate-500 uppercase font-bold mb-1">Use Case</div>
                                                                     <SmartList text={tool.usage_scenario} className="text-sm text-slate-300" />
                                                                 </div>
-                                                                <div>
-                                                                    <div className="text-xs text-slate-500 uppercase font-bold mb-1">Example</div>
-                                                                    <p className="text-sm text-slate-300 italic">"{tool.example}"</p>
-                                                                </div>
+
+                                                                {/* Interactive Examples (New v2) */}
+                                                                {tool.interactive_examples && tool.interactive_examples.length > 0 ? (
+                                                                    <div className="mt-4 space-y-4">
+                                                                        <div className="text-xs text-emerald-500 uppercase font-bold flex items-center gap-2">
+                                                                            <Zap size={12} /> Live Test
+                                                                        </div>
+                                                                        {tool.interactive_examples.map((ex: any, idx: number) => (
+                                                                            <div key={idx} className="bg-black/30 rounded-xl overflow-hidden border border-white/5">
+                                                                                <SyntaxLab
+                                                                                    targetSentence={ex.target_sentence}
+                                                                                    blocks={(ex.blocks || []).map((b: any) => ({
+                                                                                        token: b.token,
+                                                                                        label: b.hint || b.label, // Use hint as label
+                                                                                        color: b.color || 'slate', // Default to grey/slate
+                                                                                        insight: b.hint
+                                                                                    }))}
+                                                                                    translation={ex.translation}
+                                                                                    architectNote={`Applying: ${tool.name}`}
+                                                                                    targetLanguage={lesson.target_language}
+                                                                                />
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                ) : (
+                                                                    /* Legacy Static Example */
+                                                                    <div>
+                                                                        <div className="text-xs text-slate-500 uppercase font-bold mb-1">Example</div>
+                                                                        <p className="text-sm text-slate-300 italic">"{tool.example}"</p>
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     )
@@ -360,7 +463,6 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             trap={trap.trap}
                                                             solution={trap.solution}
                                                             explanation={trap.explanation}
-                                                            targetLanguage={lesson.target_language}
                                                         />
                                                     ))}
                                                 </div>
