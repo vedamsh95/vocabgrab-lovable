@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 import LogicSwapSlider from '../Gamification/LogicSwapSlider';
+import SyntaxLab from '../Gamification/SyntaxLab';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
@@ -251,14 +252,12 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                             <SectionHeader title="SENTENCE ARCHITECT" subtitle="Syntax Demystification" icon={<Code />} />
                                             <p className="text-slate-400 mb-8">{lesson.pedagogy.syntax_demystification.description}</p>
 
-                                            {/* v2b: Multi-Example View (5 Sentences) */}
                                             {lesson.pedagogy.syntax_demystification.examples && lesson.pedagogy.syntax_demystification.examples.length > 0 ? (
-                                                <div className="space-y-6">
+                                                <div className="space-y-12">
                                                     {lesson.pedagogy.syntax_demystification.examples.map((example: any, idx: number) => (
                                                         <div key={idx} className="bg-black/20 border border-white/5 rounded-3xl p-5 md:p-6 relative overflow-hidden">
-
                                                             {/* Tool Header */}
-                                                            <div className="flex items-center justify-between mb-4 border-b border-white/5 pb-3">
+                                                            <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-3">
                                                                 <div>
                                                                     <span className="text-xs font-mono text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded mb-2 inline-block">
                                                                         {example.linked_tool || `TOOL_0${idx + 1}`}
@@ -268,84 +267,27 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                 <div className="text-slate-500 font-mono text-xs hidden md:block">EX_0{idx + 1}</div>
                                                             </div>
 
-                                                            {/* Sentence Display */}
-                                                            <div className="bg-black/40 border border-white/10 rounded-2xl p-4 text-center relative overflow-hidden mb-4">
-                                                                <h3 className="text-xl md:text-2xl font-light text-white mb-2 font-serif">
-                                                                    "{example.target_sentence}"
-                                                                    <TTSButton text={example.target_sentence} language={lesson.target_language} size="md" />
-                                                                </h3>
-                                                                <p className="text-slate-500 italic">{example.translation}</p>
-                                                            </div>
-
-                                                            {/* Blocks */}
-                                                            <div className="grid md:grid-cols-3 gap-3 mb-4">
-                                                                {(example.blocks || []).map((block: any, i: number) => (
-                                                                    <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-3 relative group hover:bg-white/10 transition-colors">
-                                                                        <div className="flex justify-between mb-2">
-                                                                            <span className={clsx(
-                                                                                "text-[10px] font-mono uppercase tracking-wider",
-                                                                                block.color === 'red' ? "text-red-400" :
-                                                                                    block.color === 'blue' ? "text-blue-400" :
-                                                                                        block.color === 'yellow' ? "text-yellow-400" :
-                                                                                            "text-emerald-400"
-                                                                            )}>{block.label}</span>
-                                                                        </div>
-                                                                        <div className="text-lg font-bold text-white mb-2">{block.token}</div>
-                                                                        <p className="text-xs text-slate-400 leading-relaxed border-t border-white/5 pt-2">{block.insight}</p>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-
-                                                            {/* Architect's Note */}
-                                                            <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-3 flex gap-3">
-                                                                <div className="mt-1 text-blue-400"><Code size={16} /></div>
-                                                                <div>
-                                                                    <div className="text-xs text-blue-400 font-bold uppercase mb-1">Architect's Note</div>
-                                                                    <p className="text-slate-300 text-sm leading-relaxed">{example.explanation}</p>
-                                                                </div>
-                                                            </div>
+                                                            <SyntaxLab
+                                                                targetSentence={example.target_sentence}
+                                                                blocks={example.blocks}
+                                                                translation={example.translation}
+                                                                architectNote={example.explanation}
+                                                                targetLanguage={lesson.target_language}
+                                                            />
                                                         </div>
                                                     ))}
                                                 </div>
                                             ) : (
                                                 /* v2a: Legacy Master Sentence Fallback */
-                                                <>
-                                                    <div className="bg-black/40 border border-white/10 rounded-2xl p-8 text-center relative overflow-hidden">
-                                                        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
-                                                        <h3 className="text-3xl font-light text-white mb-2 font-serif">
-                                                            "{lesson.pedagogy.syntax_demystification?.target_sentence || ''}"
-                                                            <TTSButton text={lesson.pedagogy.syntax_demystification?.target_sentence || ''} language={lesson.target_language} size="md" />
-                                                        </h3>
-                                                        <p className="text-slate-500 italic">{lesson.pedagogy.syntax_demystification?.translation || ''}</p>
-                                                    </div>
-
-                                                    <div className="grid md:grid-cols-3 gap-4 mt-8">
-                                                        {(lesson.pedagogy.syntax_demystification?.blocks || []).map((block: any, i: number) => (
-                                                            <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-5 relative group hover:bg-white/10 transition-colors">
-                                                                {i < ((lesson.pedagogy.syntax_demystification?.blocks?.length || 0) - 1) && (
-                                                                    <div className="hidden md:block absolute top-1/2 -right-6 w-8 h-px bg-white/10 z-0" />
-                                                                )}
-                                                                <div className="relative z-10">
-                                                                    <div className={clsx(
-                                                                        "text-xs font-mono uppercase tracking-wider mb-2",
-                                                                        block.color === 'red' ? "text-red-400" :
-                                                                            block.color === 'blue' ? "text-blue-400" :
-                                                                                block.color === 'yellow' ? "text-yellow-400" :
-                                                                                    "text-emerald-400"
-                                                                    )}>
-                                                                        {block.label}
-                                                                    </div>
-                                                                    <div className="text-xl font-bold text-white mb-3 bg-black/30 inline-block px-3 py-1 rounded-lg border border-white/5">
-                                                                        {block.token}
-                                                                    </div>
-                                                                    <p className="text-sm text-slate-400 leading-relaxed border-t border-white/5 pt-3">
-                                                                        {block.insight}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </>
+                                                <div className="bg-black/20 border border-white/5 rounded-3xl p-5 md:p-6 relative overflow-hidden">
+                                                    <SyntaxLab
+                                                        targetSentence={lesson.pedagogy.syntax_demystification?.target_sentence || ''}
+                                                        blocks={lesson.pedagogy.syntax_demystification?.blocks || []}
+                                                        translation={lesson.pedagogy.syntax_demystification?.translation || ''}
+                                                        architectNote="Master Sentence Architecture"
+                                                        targetLanguage={lesson.target_language}
+                                                    />
+                                                </div>
                                             )}
                                         </>
                                     ) : lesson.pedagogy?.morphology_focus ? (

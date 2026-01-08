@@ -1,0 +1,285 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { Code, Unlock, Lock, RefreshCw, CheckCircle, AlertTriangle } from 'lucide-react';
+import { clsx } from 'clsx';
+import { useTTS } from '../../hooks/useTTS';
+
+interface Block {
+    id: string; // Unique ID for keying (since tokens might duplicate)
+    token: string;
+    label: string;
+    color: 'red' | 'blue' | 'green' | 'yellow' | 'emerald' | string;
+    insight: string;
+}
+
+interface SyntaxLabProps {
+    targetSentence: string;
+    blocks: Omit<Block, 'id'>[]; // Incoming blocks might not have unique UI IDs yet
+    translation: string;
+    architectNote: string;
+    targetLanguage: string;
+}
+
+const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translation, architectNote, targetLanguage }) => {
+    const { speak } = useTTS();
+    const [status, setStatus] = useState<'IDLE' | 'ERROR' | 'SUCCESS'>('IDLE');
+
+    // Enrich blocks with unique IDs for Framer Motion
+    const initialPool = useMemo(() => {
+        return blocks.map((b, i) => ({ ...b, id: `block-${i}-${b.token}` }));
+    }, [blocks]);
+
+    const [pool, setPool] = useState<Block[]>([]);
+    const [slots, setSlots] = useState<(Block | null)[]>([]);
+
+    useEffect(() => {
+        resetGame();
+    }, [targetSentence]);
+
+    const resetGame = () => {
+        // 1. Create slots (all empty initially)
+        setSlots(new Array(initialPool.length).fill(null));
+
+        // 2. Shuffle pool
+        const shuffled = [...initialPool].sort(() => Math.random() - 0.5);
+        setPool(shuffled);
+
+        setStatus('IDLE');
+    };
+
+    const handleBlockClick = (block: Block, from: 'pool' | 'slot', index?: number) => {
+        if (status === 'SUCCESS') return; // Locked when done
+
+        if (from === 'pool') {
+            // Move from Pool -> First Empty Slot
+            const firstEmptyIndex = slots.findIndex(s => s === null);
+            if (firstEmptyIndex === -1) return; // No room
+
+            const newSlots = [...slots];
+            newSlots[firstEmptyIndex] = block;
+            setSlots(newSlots);
+
+            setPool(prev => prev.filter(b => b.id !== block.id));
+
+            // Check if full
+            if (newSlots.every(s => s !== null)) {
+                checkSolution(newSlots as Block[]);
+            }
+        } else {
+            // Move from Slot -> Pool
+            if (index === undefined) return;
+
+            const newSlots = [...slots];
+            newSlots[index] = null;
+            setSlots(newSlots);
+
+            setPool(prev => [...prev, block]);
+            setStatus('IDLE'); // Clear error state on retry
+        }
+    };
+
+    const checkSolution = (completedSlots: Block[]) => {
+        const constructedSentence = completedSlots.map(b => b.token).join(' ');
+
+        // Normalize for comparison (remove punctuation loose matches if needed, but strict is better for syntax)
+        // We'll do a simple strict check for now, assuming tokens act as pieces of the puzzle
+        // To be safe, we strip punctuation from the target if the tokens don't have it, 
+        // but typically tokens should match the target parts.
+
+        // Robustness: Compare against target sentence but allow minor spacing diffs
+        const normalize = (s: string) => s.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "").replace(/\s{2,}/g, " ").trim().toLowerCase();
+
+        const isMatch = normalize(constructedSentence) === normalize(targetSentence);
+
+        if (isMatch) {
+            setStatus('SUCCESS');
+            speak(targetSentence, targetLanguage);
+        } else {
+            setStatus('ERROR');
+            // Auto-reset error status after a shake? Or let user fix it.
+            // Let's keep it red until they move a block.
+        }
+    };
+
+    return (
+        <div className="space-y-6">
+            <LayoutGroup>
+                {/* 1. The Result Area (Construction Site) */}
+                <div className={clsx(
+                    "relative rounded-3xl p-6 transition-colors duration-500",
+                    status === 'SUCCESS' ? "bg-emerald-500/10 border border-emerald-500/30" :
+                        status === 'ERROR' ? "bg-red-500/10 border border-red-500/30" :
+                            "bg-black/40 border border-white/10"
+                )}>
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-6">
+                        <div className="flex items-center gap-2">
+                            <h3 className="text-white font-bold flex items-center gap-2">
+                                <Code size={18} className={status === 'SUCCESS' ? "text-emerald-400" : "text-slate-400"} />
+                                {status === 'SUCCESS' ? "ARCHITECTURE VERIFIED" : "CONSTRUCTION SITE"}
+                            </h3>
+                        </div>
+                        <button
+                            onClick={resetGame}
+                            className="p-2 hover:bg-white/10 rounded-full text-slate-500 transition-colors"
+                        >
+                            <RefreshCw size={16} />
+                        </button>
+                    </div>
+
+                    {/* Slots Container */}
+                    <div className="flex flex-wrap gap-3 min-h-[80px] justify-center items-center">
+                        {slots.map((slot, i) => (
+                            <div
+                                key={`slot-${i}`}
+                                className={clsx(
+                                    "relative h-14 min-w-[80px] rounded-xl border-2 border-dashed flex items-center justify-center transition-colors",
+                                    status === 'ERROR' ? "border-red-500/30 bg-red-500/5 animate-pulse" :
+                                        status === 'SUCCESS' ? "border-emerald-500/20 bg-emerald-500/5" :
+                                            "border-white/10 bg-white/5"
+                                )}
+                            >
+                                {/* Placeholder Label (Hint) */}
+                                {!slot && initialPool[i] && (
+                                    <span className="absolute inset-0 flex items-center justify-center text-[10px] font-mono uppercase text-slate-600 select-none">
+                                        {initialPool[i].label}
+                                    </span>
+                                )}
+
+                                {/* Animate Presence for the Block */}
+                                <AnimatePresence mode="popLayout">
+                                    {slot && (
+                                        <motion.button
+                                            layoutId={slot.id}
+                                            initial={{ opacity: 0, scale: 0.8 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.8 }}
+                                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                            onClick={() => handleBlockClick(slot, 'slot', i)}
+                                            className={clsx(
+                                                "h-full w-full rounded-lg px-4 font-bold text-lg shadow-lg flex items-center justify-center gap-2 relative z-10",
+                                                status === 'SUCCESS'
+                                                    ? "bg-emerald-500 text-white cursor-default"
+                                                    : "bg-white text-slate-900 hover:bg-slate-200"
+                                            )}
+                                        >
+                                            {slot.token}
+                                            {status === 'SUCCESS' && ( // Error-Driven Reveal: Show Insight only on success
+                                                <motion.div
+                                                    initial={{ opacity: 0, scale: 0 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    className="absolute -top-3 -right-3 bg-emerald-600 text-[10px] px-2 py-0.5 rounded-full text-white font-mono shadow-sm border border-emerald-400"
+                                                >
+                                                    {slot.label}
+                                                </motion.div>
+                                            )}
+                                        </motion.button>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Status Feedback */}
+                    <div className="h-8 mt-4 flex justify-center items-center">
+                        <AnimatePresence mode="wait">
+                            {status === 'ERROR' && (
+                                <motion.div
+                                    key="err"
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -5 }}
+                                    className="text-red-400 text-xs font-mono flex items-center gap-2"
+                                >
+                                    <AlertTriangle size={12} />
+                                    SYNTAX ERROR: STRUCTURAL INTEGRITY COMPROMISED
+                                </motion.div>
+                            )}
+                            {status === 'SUCCESS' && (
+                                <motion.div
+                                    key="success"
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -5 }}
+                                    className="text-emerald-400 text-xs font-mono flex items-center gap-2"
+                                >
+                                    <CheckCircle size={12} />
+                                    SYSTEM ONLINE: SYNTAX VERIFIED
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
+
+                {/* 2. The Part Pool (Chaos) */}
+                <div className="min-h-[100px] p-4 bg-black/20 rounded-2xl border border-white/5 flex flex-wrap gap-3 justify-center">
+                    <AnimatePresence mode="popLayout">
+                        {pool.map((block) => (
+                            <motion.button
+                                layoutId={block.id}
+                                key={block.id}
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.8 }}
+                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                onClick={() => handleBlockClick(block, 'pool')}
+                                className="h-12 px-4 bg-slate-800 border border-white/10 rounded-xl text-slate-300 font-medium hover:bg-slate-700 hover:text-white transition-colors"
+                            >
+                                {block.token}
+                            </motion.button>
+                        ))}
+                    </AnimatePresence>
+                    {pool.length === 0 && status !== 'SUCCESS' && (
+                        <div className="text-slate-600 text-xs font-mono italic p-2">
+                            NO PARTS REMAINING
+                        </div>
+                    )}
+                </div>
+            </LayoutGroup>
+
+            {/* 3. The Reveal (The Reward) */}
+            <motion.div
+                animate={{
+                    height: status === 'SUCCESS' ? 'auto' : 0,
+                    opacity: status === 'SUCCESS' ? 1 : 0
+                }}
+                initial={false}
+                className="overflow-hidden"
+            >
+                <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-6 mt-4 relative overflow-hidden group">
+                    {/* Decorative Lock Icon */}
+                    <div className="absolute top-4 right-4 text-blue-500/20">
+                        <Unlock size={48} />
+                    </div>
+
+                    <div className="flex gap-4 relative z-10">
+                        <div className="mt-1 text-blue-400 shrink-0">
+                            <Code size={20} />
+                        </div>
+                        <div>
+                            <h4 className="text-blue-400 font-bold uppercase text-xs tracking-wider mb-2">Architect's Blueprint Unlocked</h4>
+                            <p className="text-slate-300 leading-relaxed text-sm">
+                                {architectNote}
+                            </p>
+                            <div className="mt-4 pt-4 border-t border-blue-500/20">
+                                <p className="text-xl font-serif text-white italic">"{translation}"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </motion.div>
+
+            {/* Locked State Teaser */}
+            {status !== 'SUCCESS' && (
+                <div className="bg-white/5 border border-white/5 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 opacity-50 grayscale select-none">
+                    <Lock size={24} className="text-slate-500" />
+                    <p className="text-xs text-slate-500 font-mono uppercase">
+                        Blueprint Encrypted. Build sentence to decrypt.
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default SyntaxLab;
