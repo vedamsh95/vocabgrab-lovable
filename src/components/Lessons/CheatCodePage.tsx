@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import CheatCodeView from './CheatCodeView';
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
-import { ArrowLeft, Play, Brain, Layers, Sparkles } from 'lucide-react';
+import { ArrowLeft, Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import Logo from '../Common/Logo';
+import { clsx } from 'clsx';
 
 interface LessonGroup {
     sourceTitle: string;
@@ -112,33 +113,109 @@ const CheatCodePage: React.FC = () => {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                            {group.lessons.map((lesson, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => setActiveLesson(lesson)}
-                                    className="text-left group relative bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/5 hover:border-emerald-500/30 rounded-2xl p-6 transition-all hover:-translate-y-1 hover:shadow-2xl hover:shadow-emerald-900/10 overflow-hidden flex flex-col h-full"
-                                >
-                                    <div className="mb-4 flex justify-between items-start">
-                                        <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
-                                            <Brain size={20} />
+                            {group.lessons.map((lesson, idx) => {
+                                // SRS Logic
+                                const lastReviewed = lesson.progress?.last_reviewed ? new Date(lesson.progress.last_reviewed) : null;
+                                const now = new Date();
+                                const hoursSince = lastReviewed ? (now.getTime() - lastReviewed.getTime()) / (1000 * 60 * 60) : null;
+
+                                // Status Determination
+                                // NEW: Never reviewed
+                                // RUSTY: Reviewed > 72 hours ago
+                                // POLISHED: Reviewed < 72 hours ago
+
+                                let status: 'new' | 'polished' | 'rusty' = 'new';
+                                if (lastReviewed) {
+                                    status = (hoursSince && hoursSince > 72) ? 'rusty' : 'polished';
+                                }
+
+                                return (
+                                    <button
+                                        key={idx}
+                                        onClick={() => setActiveLesson(lesson)}
+                                        className={clsx(
+                                            "text-left group relative border rounded-2xl p-6 transition-all hover:-translate-y-1 hover:shadow-2xl overflow-hidden flex flex-col h-full",
+                                            status === 'polished' ? "bg-gradient-to-br from-emerald-900/10 to-transparent border-emerald-500/30 hover:border-emerald-500/50 hover:shadow-emerald-900/10" :
+                                                status === 'rusty' ? "bg-gradient-to-br from-orange-900/10 to-transparent border-orange-500/30 hover:border-orange-500/50 hover:shadow-orange-900/10" :
+                                                    "bg-gradient-to-br from-white/5 to-white/[0.02] border-white/5 hover:border-white/20"
+                                        )}
+                                    >
+                                        {/* Rust Overlay Texture (Optional CSS trick or generic overlay) */}
+                                        {status === 'rusty' && (
+                                            <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/rust.png')] mix-blend-overlay"></div>
+                                        )}
+
+                                        <div className="mb-4 flex justify-between items-start relative z-10">
+                                            <div className={clsx(
+                                                "w-10 h-10 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110",
+                                                status === 'polished' ? "bg-emerald-500/10 text-emerald-400" :
+                                                    status === 'rusty' ? "bg-orange-500/10 text-orange-400" :
+                                                        "bg-white/5 text-slate-400"
+                                            )}>
+                                                <Brain size={20} />
+                                            </div>
+
+                                            <div className="flex flex-col items-end gap-1">
+                                                <span className="text-[10px] font-bold text-slate-500 bg-black/20 px-2 py-1 rounded border border-white/5">
+                                                    {lesson.difficulty}
+                                                </span>
+
+                                                {/* Status Badge */}
+                                                {status === 'rusty' && (
+                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20 animate-pulse">
+                                                        <AlertTriangle size={10} /> RUSTY
+                                                    </span>
+                                                )}
+                                                {status === 'polished' && (
+                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                                        <CheckCircle size={10} /> FRESH
+                                                    </span>
+                                                )}
+                                                {status === 'new' && (
+                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+                                                        <Sparkles size={10} /> NEW
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
-                                        <span className="text-[10px] font-bold text-slate-500 bg-black/20 px-2 py-1 rounded border border-white/5">
-                                            {lesson.difficulty}
-                                        </span>
-                                    </div>
 
-                                    <h3 className="text-lg font-bold text-white mb-2 line-clamp-2 group-hover:text-emerald-400 transition-colors">
-                                        {lesson.title}
-                                    </h3>
+                                        <h3 className={clsx(
+                                            "text-lg font-bold mb-2 line-clamp-2 transition-colors relative z-10",
+                                            status === 'rusty' ? "text-orange-100 group-hover:text-orange-400" :
+                                                status === 'polished' ? "text-white group-hover:text-emerald-400" :
+                                                    "text-white"
+                                        )}>
+                                            {lesson.title}
+                                        </h3>
 
-                                    <div className="mt-auto pt-4 flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider group-hover:text-emerald-500/70 transition-colors">
-                                        <Play size={12} fill="currentColor" /> Start Protocol
-                                    </div>
+                                        {/* Time Text */}
+                                        {lastReviewed && (
+                                            <div className="text-[10px] text-slate-500 font-mono mb-4 flex items-center gap-1">
+                                                <Clock size={10} />
+                                                {hoursSince && hoursSince < 1 ? "Just now" :
+                                                    hoursSince && hoursSince < 24 ? `${Math.floor(hoursSince)}h ago` :
+                                                        `${Math.floor((hoursSince || 0) / 24)}d ago`}
+                                            </div>
+                                        )}
 
-                                    {/* Hover Glow */}
-                                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 via-emerald-500/5 to-emerald-500/0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                                </button>
-                            ))}
+                                        <div className={clsx(
+                                            "mt-auto pt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors relative z-10",
+                                            status === 'rusty' ? "text-orange-500/70" :
+                                                status === 'polished' ? "text-emerald-500/70" :
+                                                    "text-slate-500"
+                                        )}>
+                                            <Play size={12} fill="currentColor" />
+                                            {status === 'rusty' ? "Polishing Drill" : "Start Protocol"}
+                                        </div>
+
+                                        {/* Hover Glow */}
+                                        <div className={clsx(
+                                            "absolute inset-0 bg-gradient-to-r opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none",
+                                            status === 'rusty' ? "from-orange-500/0 via-orange-500/5 to-orange-500/0" : "from-emerald-500/0 via-emerald-500/5 to-emerald-500/0"
+                                        )} />
+                                    </button>
+                                );
+                            })}
                         </div>
                     </section>
                 ))}

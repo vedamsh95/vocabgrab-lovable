@@ -365,6 +365,11 @@ export interface CheatCodeLesson {
     target_language: string;
     difficulty: string;
     pedagogy: CheatCodePedagogy;
+    // SRS Progress Tracking
+    progress?: {
+        last_reviewed?: string; // ISO Date
+        strength?: number;      // 0-100 (Decay metric)
+    };
 }
 
 // AI Cost Analytics

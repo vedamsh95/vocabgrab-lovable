@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
+import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
 import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -66,6 +67,14 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
     // Animation variants
     const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };
+
+    // SRS: Mark as reviewed when opened (Simple "Immersive" trigger)
+    // In a stricter system, we'd wait for 50% scroll or interaction
+    useEffect(() => {
+        if (lesson.topic_id) {
+            updateCheatCodeProgress(lesson.topic_id);
+        }
+    }, [lesson.topic_id]);
 
     return (
         <div className="fixed inset-0 z-50 bg-[#0a0c14] text-slate-200 font-sans flex flex-col overflow-hidden">

@@ -151,3 +151,38 @@ export const deleteStudySet = (id: string): void => {
 
 // Legacy support wrapper (to avoid breaking existing code temporarily)
 export const saveStudySet = (set: StudySet) => addStudySet(set);
+
+// Update progress for a specific Cheat Code Lesson
+export const updateCheatCodeProgress = (topicId: string): void => {
+    try {
+        const sets = getAllSets();
+        let setUpdated = false;
+
+        // Find the set containing the lesson
+        const updatedSets = sets.map(set => {
+            if (set.grammarLessons) {
+                const lessonIndex = set.grammarLessons.findIndex(l => l.topic_id === topicId);
+                if (lessonIndex !== -1) {
+                    // Update the specific lesson
+                    set.grammarLessons[lessonIndex] = {
+                        ...set.grammarLessons[lessonIndex],
+                        progress: {
+                            last_reviewed: new Date().toISOString(),
+                            strength: 100 // Reset decay to full strength
+                        }
+                    };
+                    setUpdated = true;
+                }
+            }
+            return set;
+        });
+
+        if (setUpdated) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSets));
+            // Dispatch event to refresh UI
+            window.dispatchEvent(new Event('storage-update'));
+        }
+    } catch (e) {
+        console.error("Failed to update cheat code progress", e);
+    }
+};
