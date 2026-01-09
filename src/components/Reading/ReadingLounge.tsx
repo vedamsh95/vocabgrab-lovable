@@ -22,6 +22,7 @@ interface ReadingLoungeProps {
 const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
     const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
     const [xRayMode, setXRayMode] = useState(false);
+    const [isMissingInkMode, setIsMissingInkMode] = useState(false); // New Game Mode
     const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
     const [selectedWord, setSelectedWord] = useState<{ word: string; translation: string; grammarTip?: string } | null>(null);
 
@@ -245,6 +246,20 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             {xRayMode ? <Eye size={16} /> : <EyeOff size={16} />}
                             X-Ray Mode
                         </button>
+
+                        <button
+                            onClick={() => setIsMissingInkMode(!isMissingInkMode)}
+                            className={clsx(
+                                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border ml-2",
+                                isMissingInkMode
+                                    ? "bg-purple-500/20 text-purple-300 border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+                                    : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                            )}
+                            title="Missing Ink: Predict hidden words"
+                        >
+                            <div className={clsx("w-3 h-3 rounded-full", isMissingInkMode ? "bg-purple-400 animate-pulse" : "bg-slate-500")} />
+                            Missing Ink
+                        </button>
                     </div>
                 </div>
 
@@ -273,6 +288,8 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                                 isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
                                 isChat={isChat}
                                 xRayMode={xRayMode}
+                                isMissingInkMode={isMissingInkMode}
+                                selectedWord={selectedWord}
                                 selectionMode={selectionMode}
                                 targetLanguage={content.targetLanguage}
                                 onActivate={() => {

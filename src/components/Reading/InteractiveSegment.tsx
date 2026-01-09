@@ -11,6 +11,8 @@ interface InteractiveSegmentProps {
     isActive: boolean;
     isChat: boolean;
     xRayMode: boolean;
+    isMissingInkMode: boolean; // New Prop
+    selectedWord: { word: string } | null; // Context for highlighting
     selectionMode: 'sentence' | 'word';
     targetLanguage: string;
     onActivate: () => void;
@@ -22,6 +24,8 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
     isActive,
     isChat,
     xRayMode,
+    isMissingInkMode,
+    selectedWord,
     selectionMode,
     targetLanguage,
     onActivate,
@@ -124,17 +128,22 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                     <div className={clsx("text-xl leading-relaxed font-medium transition-all", isActive ? "text-white" : "text-slate-400")}>
                         {selectionMode === 'word' ? (
                             // Word Mode: Tokenized
-                            tokenizeText(segment.sentence, targetLanguage).map((token, idx) => (
-                                !token.isWord ? <span key={idx}>{token.text}</span> : (
+                            tokenizeText(segment.sentence, targetLanguage).map((token, idx) => {
+                                const isFocusWord = isActive && isMissingInkMode && segment.focusPoints?.some(p => token.text.toLowerCase().includes(p.toLowerCase()));
+                                return !token.isWord ? <span key={idx}>{token.text}</span> : (
                                     <span
                                         key={idx}
                                         onClick={(e) => onWordClick(token.text, e)}
-                                        className="cursor-pointer hover:text-emerald-400 hover:underline decoration-emerald-500/50 underline-offset-4 transition-colors"
+                                        className={clsx(
+                                            "cursor-pointer transition-all duration-500",
+                                            isFocusWord ? "blur-sm bg-slate-700 text-transparent hover:blur-none hover:bg-transparent hover:text-emerald-400 select-none" : "hover:text-emerald-400 hover:underline decoration-emerald-500/50 underline-offset-4",
+                                            selectedWord?.word === token.text ? "text-emerald-400 font-bold" : (isFocusWord ? "text-transparent" : "text-slate-200")
+                                        )}
                                     >
                                         {token.text}
                                     </span>
-                                )
-                            ))
+                                );
+                            })
                         ) : (
                             // Sentence Mode: X-Ray or Plain
                             xRayMode && segment.grammarAnalysis ? (
