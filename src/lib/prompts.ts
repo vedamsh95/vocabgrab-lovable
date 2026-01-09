@@ -4,16 +4,16 @@ You are a language learning content generator. Output ONLY valid JSON.
 Schema:
 {
   "title": "Topic Name",
-  "targetLanguage": "German",
+  "targetLanguage": "\${targetLanguage}",
   "difficulty": "Beginner",
   "vocabulary": [
     { 
-      "word": "Apfel", 
-      "translation": "Apple", 
-      "exampleSentence": "Ich esse einen Apfel.", 
-      "grammarTip": "Masculine noun (der Apfel)",
+      "word": "TargetWord", 
+      "translation": "EnglishTranslation", 
+      "exampleSentence": "Sentence in \${targetLanguage}", 
+      "grammarTip": "Gender/Class/Conjugation Note",
       "morphology": [
-        { "segment": "Apfel", "gloss": "apple", "type": "root" }
+        { "segment": "TargetWord", "gloss": "meanings", "type": "root" }
       ]
     }
   ],
@@ -22,10 +22,10 @@ Schema:
   ],
   "exercises": {
     "fillInBlanks": [
-        { "id": "unique_id_1", "question": "Ich esse einen ___.", "answer": "Apfel" }
+        { "id": "unique_id_1", "question": "Sentence with ___.", "answer": "TargetWord" }
     ],
     "multipleChoice": [
-        { "id": "unique_id_2", "question": "What is 'Apple'?", "answer": "Apfel", "options": ["Apfel", "Birne", "Banane"] }
+        { "id": "unique_id_2", "question": "What is 'TargetWord'?", "answer": "TargetWord", "options": ["TargetWord", "Distractor1", "Distractor2"] }
     ]
   }
 }
@@ -40,34 +40,33 @@ Output ONLY valid JSON.
 Schema:
 {
   "title": "Story Title",
-  "targetLanguage": "German",
+  "targetLanguage": "\${targetLanguage}",
   "difficulty": "Intermediate",
   "readingSections": [
     {
       "id": "unique_section_id",
       "title": "Chapter 1",
-      "targetLanguage": "German",
+      "targetLanguage": "\${targetLanguage}",
       "mode": "Story", // or "Conversation", "News"
       "content": [
         {
           "id": "sent_1",
           "speaker": "Narrator",
-          "sentence": "Der alte Mann saß auf der Bank.",
-          "translation": "The old man sat on the bench.",
-          "literalTranslation": "The old man sat on the bench.", // Word-for-word structure exposure
-          "formationNote": "Präteritum (past tense) implies a written narrative style.",
+          "sentence": "Sentence in \${targetLanguage}",
+          "translation": "Natural English translation.",
+          "literalTranslation": "Word-for-word translation.", 
+          "formationNote": "Explain tense, register, or mood.",
           "smartLesson": {
-            "construction": "Subject + Verb + Place",
-            "constructionNote": "Standard main clause. Note how 'auf der Bank' uses Dative because it is a fixed location (wo?), not a movement (wohin?).",
-            "situation": "Narrative setting"
+            "construction": "S + V + O (or applicable structure)",
+            "constructionNote": "LINGUISTIC WHY: Explain the governance of the sentence structure for the specific Target Language. Cite the specific rule governing this order. Explain WHY it deviates from standard English syntax.",
+            "situation": "Narrative / Formal"
           },
-          "nuanceNote": "Editor's Note: using 'saß' instead of 'hat ... gesessen' marks this clearly as storytelling, not casual speech.",
-          "focusPoints": ["saß", "auf"], // Key words for predictive exercises
-          "grammarTags": ["Präteritum", "Dative", "Preposition"],
+          "nuanceNote": "Editor's Note: Explain tone (sarcasm, formality) or cultural context.",
+          "focusPoints": ["keyword1", "keyword2"], 
+          "grammarTags": ["TenseName", "CaseName", "Participle"],
           "grammarAnalysis": [
-             { "segment": "Der alte Mann", "color": "blue", "label": "Subject" },
-             { "segment": "saß", "color": "red", "label": "Verb" },
-             { "segment": "auf der Bank", "color": "green", "label": "Place" }
+             { "segment": "Part1", "color": "blue", "label": "Subject" },
+             { "segment": "Part2", "color": "red", "label": "Verb" }
           ]
         }
       ]
