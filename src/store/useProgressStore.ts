@@ -15,13 +15,18 @@ interface ProgressState {
         total: number;
         history: XPRecord[];
     };
-    learnedWords: string[]; // Array of word IDs
+    dailyGoal: {
+        targetMinutes: number;
+        currentMinutes: number;
+        lastUpdated: string; // ISO Date YYYY-MM-DD
+    };
 
     // Actions
     checkStreak: () => void;
     addXP: (amount: number) => void;
     markWordLearned: (wordId: string) => void;
     getWeeklyActivity: () => number[]; // Returns array of 7 numbers (last 7 days XP)
+    addReadingTime: (minutes: number) => void;
 }
 
 export const useProgressStore = create<ProgressState>()(
@@ -36,6 +41,11 @@ export const useProgressStore = create<ProgressState>()(
                 history: [],
             },
             learnedWords: [],
+            dailyGoal: {
+                targetMinutes: 10,
+                currentMinutes: 0,
+                lastUpdated: new Date().toISOString().split('T')[0],
+            },
 
             checkStreak: () => {
                 const today = new Date().toISOString().split('T')[0];
@@ -107,6 +117,29 @@ export const useProgressStore = create<ProgressState>()(
                 }
 
                 return activity;
+            },
+
+            addReadingTime: (minutes: number) => {
+                const today = new Date().toISOString().split('T')[0];
+                set((state) => {
+                    // Reset if new day
+                    if (state.dailyGoal.lastUpdated !== today) {
+                        return {
+                            dailyGoal: {
+                                targetMinutes: 10,
+                                currentMinutes: minutes,
+                                lastUpdated: today,
+                            }
+                        };
+                    }
+                    // Accumulate
+                    return {
+                        dailyGoal: {
+                            ...state.dailyGoal,
+                            currentMinutes: state.dailyGoal.currentMinutes + minutes
+                        }
+                    };
+                });
             }
         }),
         {

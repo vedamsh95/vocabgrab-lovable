@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { BookOpen, MessageCircle, Newspaper, Eye, EyeOff, Play, Pause, Loader2, Check } from 'lucide-react';
+import { BookOpen, MessageCircle, Newspaper, Eye, EyeOff, Play, Pause, Loader2, Check, Maximize2, Minimize2, Clock } from 'lucide-react';
 import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
+import { useProgressStore } from '../../store/useProgressStore';
 import type { ReadingContent, AnalyzedSentence } from '../../types/schema';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 
 import { useReadStore } from '../../store/useReadStore';
-import { useProgressStore } from '../../store/useProgressStore';
 import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages';
 import { lookupWord } from '../../lib/dictionary';
 import { InteractiveSegment } from './InteractiveSegment';
@@ -24,10 +24,35 @@ interface ReadingLoungeProps {
 const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
     // --- State ---
     const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
+    // --- State: View Modes ---
     const [xRayMode, setXRayMode] = useState(false);
     const [isMissingInkMode, setIsMissingInkMode] = useState(false);
+    const [focusMode, setFocusMode] = useState(false);
     const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
     const [selectedWord, setSelectedWord] = useState<{ word: string; translation: string; grammarTip?: string } | null>(null);
+
+    // --- State: Gamification ---
+    const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
+    const [elapsedTime, setElapsedTime] = useState(0);
+
+    // Timer: Track active reading time
+    useEffect(() => {
+        checkStreak(); // Ensure streak is up to date
+        const timer = setInterval(() => {
+            setElapsedTime(prev => {
+                const newValue = prev + 1;
+                // Every 60 seconds, log 1 minute to store
+                if (newValue % 60 === 0) {
+                    addReadingTime(1);
+                }
+                return newValue;
+            });
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+    // Calculate Daily Progress for Ring
+    const progressPercent = Math.min((dailyGoal.currentMinutes / dailyGoal.targetMinutes) * 100, 100);
 
     // Mobile Navigation State
     const [activeTab, setActiveTab] = useState<'reader' | 'reference' | 'lab'>('reader');
@@ -160,6 +185,33 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#02040a]/80 backdrop-blur-md py-2 z-10 border-b border-white/5">
                     <Logo size="small" />
                     <div className="flex items-center gap-3">
+                        {/* Streak & Daily Goal Display */}
+                        <div className="flex items-center gap-4 mr-4">
+                            <div className="flex items-center gap-1 text-orange-400" title="Daily Streak">
+                                <div className="relative">
+                                    <Clock size={20} className={clsx(streak.count > 0 ? "fill-orange-500/20" : "")} />
+                                </div>
+                                <span className="font-bold font-mono">{streak.count}</span>
+                            </div>
+
+                            {/* Daily Goal Ring */}
+                            <div className="flex items-center gap-2 group cursor-help" title={`Daily Goal: ${dailyGoal.currentMinutes}/${dailyGoal.targetMinutes} min`}>
+                                <div className="relative w-6 h-6">
+                                    <svg className="w-full h-full -rotate-90">
+                                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="transparent" className="text-white/10" />
+                                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="transparent"
+                                            className="text-emerald-400 transition-all duration-1000"
+                                            strokeDasharray="63"
+                                            strokeDashoffset={63 - (63 * progressPercent) / 100}
+                                        />
+                                    </svg>
+                                </div>
+                                <span className="text-xs font-bold text-slate-400 group-hover:text-emerald-300 transition-colors">
+                                    {dailyGoal.currentMinutes}/{dailyGoal.targetMinutes}m
+                                </span>
+                            </div>
+                        </div>
+
                         <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 hidden sm:block">
                             {content.mode === 'Conversation' && <MessageCircle size={24} />}
                             {content.mode === 'Story' && <BookOpen size={24} />}
@@ -210,6 +262,20 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             >
                                 {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
                                 {isPlaying ? "Pause" : "Listen"}
+                            </button>
+
+                            <button
+                                onClick={() => setFocusMode(!focusMode)}
+                                className={clsx(
+                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
+                                    focusMode
+                                        ? "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                                )}
+                                title="Focus Mode"
+                            >
+                                {focusMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                                {focusMode ? "Exit Focus" : "Focus"}
                             </button>
 
                             <button
@@ -300,7 +366,8 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
 
             {/* 2. REFERENCE PANEL (Middle Loop) */}
             <div className={clsx(
-                activeTab !== 'reference' ? "hidden lg:block h-full" : "block h-full flex-1"
+                activeTab !== 'reference' ? "hidden lg:block h-full" : "block h-full flex-1",
+                focusMode && "lg:hidden" // Hide in Focus Mode
             )}>
                 <ReadingInspector
                     selectedWord={selectedWord}
@@ -315,10 +382,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
 
             {/* 3. LAB PANEL (Right Loop) */}
             <div className={clsx(
-                activeTab !== 'lab' ? "hidden xl:block h-full" : "block h-full flex-1"
+                activeTab !== 'lab' ? "hidden xl:block h-full" : "block h-full flex-1",
+                focusMode && "xl:hidden" // Hide in Focus Mode
             )}>
                 <ReadingLab
                     selectedSentence={selectedSentence}
+                    content={content}
                     targetLanguage={content.targetLanguage || 'German'}
                 />
             </div>
