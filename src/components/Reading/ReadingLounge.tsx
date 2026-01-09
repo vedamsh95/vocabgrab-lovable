@@ -322,17 +322,15 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
             </div>
 
             {/* Smart Analysis Panel (Side) */}
-            <AnimatePresence mode="wait">
-                <ReadingInspector
-                    selectedWord={selectedWord}
-                    selectedSentence={selectedSentence}
-                    onCloseWord={() => setSelectedWord(null)}
-                    onCloseSentence={() => setSelectedSentence(null)}
-                    targetLanguage={content.targetLanguage || 'German'}
-                    modelLoading={modelLoading}
-                    modelProgress={modelProgress}
-                />
-            </AnimatePresence>
+            <ReadingInspector
+                selectedWord={selectedWord}
+                selectedSentence={selectedSentence}
+                onCloseWord={() => setSelectedWord(null)}
+                onCloseSentence={() => setSelectedSentence(null)}
+                targetLanguage={content.targetLanguage || 'German'}
+                modelLoading={modelLoading}
+                modelProgress={modelProgress}
+            />
         </div>
     );
 };
