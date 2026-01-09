@@ -12,8 +12,8 @@ import { useReadStore } from '../../store/useReadStore';
 import { useProgressStore } from '../../store/useProgressStore';
 import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages';
 import { useTTS } from '../../hooks/useTTS';
-import { tokenizeText } from '../../lib/tokenizer';
 import { lookupWord } from '../../lib/dictionary';
+import { InteractiveSegment } from './InteractiveSegment';
 
 interface ReadingLoungeProps {
     content: ReadingContent;
@@ -265,78 +265,25 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                     )}
                 </AnimatePresence>
 
-                <div className={clsx("max-w-3xl mx-auto", isChat ? "space-y-6 px-2" : "px-8 py-4 leading-loose text-lg")}>
+                <div className={clsx("max-w-3xl mx-auto", isChat ? "space-y-6 px-2" : "px-8 py-4 leading-loose")}>
                     {(content.content || []).map((item) => (
-                        <div
-                            key={item.id}
-                            ref={activeSegmentId === item.id ? activeRef : null}
-                            onClick={() => {
-                                if (selectionMode === 'sentence') {
-                                    setSelectedSentence(item);
-                                    setSegment(item.id);
-                                    if (!isPlaying) play();
-                                }
-                            }}
-                            className={clsx(
-                                "relative transition-all duration-300 rounded-xl border border-transparent",
-                                isChat ? "p-4" : "inline",
-                                selectionMode === 'sentence' && (selectedSentence?.id === item.id || activeSegmentId === item.id)
-                                    ? "bg-white/10 border-emerald-500/30 shadow-lg"
-                                    : selectionMode === 'sentence' ? "hover:bg-white/5 hover:border-white/10 cursor-pointer" : "",
-                                isChat && item.speaker !== 'Narrator' ? "w-fit max-w-[85%]" : "w-full",
-                                isChat && item.speaker === 'Me' ? "ml-auto bg-emerald-900/20" : "",
-                                isChat && item.speaker !== 'Me' && item.speaker !== 'Narrator' ? "mr-auto bg-slate-800/40" : ""
-                            )}
-                        >
-                            {isChat && item.speaker && item.speaker !== 'Narrator' && (
-                                <div className="text-xs text-slate-500 mb-1 font-medium uppercase tracking-wider">
-                                    {item.speaker}
-                                </div>
-                            )}
-
-                            {selectionMode === 'word' ? (
-                                <div className={clsx("text-lg leading-relaxed", isChat ? "" : "inline")}>
-                                    {tokenizeText(item.sentence, content.targetLanguage).map((token, idx) => {
-                                        if (!token.isWord) return <span key={idx}>{token.text}</span>;
-                                        return (
-                                            <span
-                                                key={idx}
-                                                onClick={(e) => handleWordClick(token.text, e)}
-                                                className={clsx(
-                                                    "cursor-pointer hover:text-emerald-400 hover:underline decoration-emerald-500/50 underline-offset-4 transition-colors",
-                                                    selectedWord?.word === token.text ? "text-emerald-400 font-bold" : "text-slate-200"
-                                                )}
-                                            >
-                                                {token.text}
-                                            </span>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                xRayMode && item.grammarAnalysis ? (
-                                    <div className={clsx("text-lg leading-relaxed", isChat ? "" : "inline")}>
-                                        {(item.grammarAnalysis || []).map((seg, idx) => (
-                                            <span
-                                                key={idx}
-                                                className={clsx(
-                                                    "mx-0.5 px-1 rounded",
-                                                    seg.color === 'blue' && "bg-blue-500/20 text-blue-200 box-decoration-clone",
-                                                    seg.color === 'red' && "bg-red-500/20 text-red-200",
-                                                    seg.color === 'green' && "bg-emerald-500/20 text-emerald-200",
-                                                    seg.color === 'yellow' && "bg-amber-500/20 text-amber-200",
-                                                    seg.color === 'gray' && "text-slate-300"
-                                                )}
-                                            >
-                                                {seg.segment}
-                                            </span>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <span className={clsx("text-lg leading-relaxed", (selectedSentence?.id === item.id || activeSegmentId === item.id) ? "text-white" : "text-slate-200")}>
-                                        {item.sentence}
-                                    </span>
-                                )
-                            )}
+                        <div key={item.id} ref={activeSegmentId === item.id ? activeRef : null}>
+                            <InteractiveSegment
+                                segment={item}
+                                isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
+                                isChat={isChat}
+                                xRayMode={xRayMode}
+                                selectionMode={selectionMode}
+                                targetLanguage={content.targetLanguage}
+                                onActivate={() => {
+                                    if (selectionMode === 'sentence') {
+                                        setSelectedSentence(item);
+                                        setSegment(item.id);
+                                        if (!isPlaying) play(); // Optional: Auto-play on click? Maybe just select.
+                                    }
+                                }}
+                                onWordClick={handleWordClick}
+                            />
                         </div>
                     ))}
 
