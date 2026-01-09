@@ -47,6 +47,9 @@ export interface AnalyzedSentence {
     speaker?: string;
     sentence: string;
     translation: string;
+    literalTranslation?: string; // New: For Perspective Shift
+    nuanceNote?: string;         // New: Editor's Note
+    focusPoints?: string[];      // New: Predictive Hints
     formationNote: string;
     smartLesson: SmartLesson;
     grammarTags: string[];

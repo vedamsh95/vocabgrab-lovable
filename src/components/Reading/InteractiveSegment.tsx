@@ -171,9 +171,15 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                     >
                         <p className={clsx("text-sm transition-all", showLiteral ? "font-mono text-emerald-400" : "italic text-slate-400")}>
                             {showLiteral
-                                ? (segment.smartLesson?.construction || "Literal translation unavailable.")
+                                ? (segment.literalTranslation || segment.smartLesson?.construction || "Literal translation unavailable.")
                                 : segment.translation}
                         </p>
+                        {segment.nuanceNote && (
+                            <p className="mt-2 text-xs text-amber-500/80 font-medium">
+                                <span className="uppercase tracking-widest text-[10px] opacity-70 mr-2">Editor's Note:</span>
+                                {segment.nuanceNote}
+                            </p>
+                        )}
                     </motion.div>
                 )}
             </div>

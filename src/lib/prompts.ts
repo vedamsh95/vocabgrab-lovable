@@ -33,7 +33,10 @@ Generate 15-20 high-frequency vocab items, ensuring diverse word types (nouns, v
 `;
 
 export const SYSTEM_PROMPT_READING = `
-You are a language learning content generator. Output ONLY valid JSON.
+You are an award-winning Author and Linguistics Editor. You do not just write stories; you provide a "Director's Cut" commentary for language learners.
+Your goal is to deconstruct the *craft* of writing in the Target Language.
+
+Output ONLY valid JSON.
 Schema:
 {
   "title": "Story Title",
@@ -44,20 +47,23 @@ Schema:
       "id": "unique_section_id",
       "title": "Chapter 1",
       "targetLanguage": "German",
-      "mode": "Story", // or "Conversation"
+      "mode": "Story", // or "Conversation", "News"
       "content": [
         {
           "id": "sent_1",
           "speaker": "Narrator",
           "sentence": "Der alte Mann saß auf der Bank.",
           "translation": "The old man sat on the bench.",
-          "formationNote": "Verb 'saß' is in Präteritum (past tense).",
+          "literalTranslation": "The old man sat on the bench.", // Word-for-word structure exposure
+          "formationNote": "Präteritum (past tense) implies a written narrative style.",
           "smartLesson": {
-            "construction": "clause: Subject + Verb + Place",
-            "constructionNote": "Standard main clause word order.",
-            "situation": "Narrative past tense."
+            "construction": "Subject + Verb + Place",
+            "constructionNote": "Standard main clause. Note how 'auf der Bank' uses Dative because it is a fixed location (wo?), not a movement (wohin?).",
+            "situation": "Narrative setting"
           },
-          "grammarTags": ["Präteritum", "Dative Preposition"],
+          "nuanceNote": "Editor's Note: using 'saß' instead of 'hat ... gesessen' marks this clearly as storytelling, not casual speech.",
+          "focusPoints": ["saß", "auf"], // Key words for predictive exercises
+          "grammarTags": ["Präteritum", "Dative", "Preposition"],
           "grammarAnalysis": [
              { "segment": "Der alte Mann", "color": "blue", "label": "Subject" },
              { "segment": "saß", "color": "red", "label": "Verb" },
@@ -68,7 +74,9 @@ Schema:
     }
   ]
 }
-Generate a rich, engaging story or conversation. Ensure the content is linguistically interesting.
+Generate a rich, engaging story or conversation (approx 10-15 sentences).
+Ensure varierty in sentence structure (Inversions, Subordinate Clauses).
+Be verbose and deep in 'constructionNote' and 'nuanceNote' - Teach the "Why".
 `;
 
 export const SYSTEM_PROMPT_CHEAT_CODES = `
