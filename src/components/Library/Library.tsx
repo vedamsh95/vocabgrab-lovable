@@ -593,11 +593,21 @@ const Library: React.FC = () => {
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleActivate(set.id);
+                                            // Snap-to-Study Logic:
+                                            // Priority 1: Blueprints (Immersion/Complex)
                                             if (set.blueprints && set.blueprints.length > 0) {
                                                 navigate('/blueprints');
-                                            } else if (set.grammarLessons && set.grammarLessons.length > 0) {
+                                            }
+                                            // Priority 2: Cheat Codes (Grammar Rules)
+                                            else if (set.grammarLessons && set.grammarLessons.length > 0) {
                                                 navigate('/cheat-codes');
-                                            } else {
+                                            }
+                                            // Priority 3: Vocabulary (Bloom Scroll / Learning)
+                                            else if (set.vocabulary && set.vocabulary.length > 0) {
+                                                navigate('/bloom-scroll');
+                                            }
+                                            // Fallback: Dashboard
+                                            else {
                                                 navigate('/dashboard');
                                             }
                                         }}
