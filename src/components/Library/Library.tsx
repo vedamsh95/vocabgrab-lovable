@@ -602,9 +602,9 @@ const Library: React.FC = () => {
                                             else if (set.grammarLessons && set.grammarLessons.length > 0) {
                                                 navigate('/cheat-codes');
                                             }
-                                            // Priority 3: Vocabulary (Bloom Scroll / Learning)
+                                            // Priority 3: Vocabulary (Main Study Module)
                                             else if (set.vocabulary && set.vocabulary.length > 0) {
-                                                navigate('/bloom-scroll');
+                                                navigate('/study');
                                             }
                                             // Fallback: Dashboard
                                             else {
