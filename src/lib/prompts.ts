@@ -105,11 +105,14 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "the_toolbox": {
-          "prompt_instruction": "Define 2-3 essential 'Mental Tools' (Logic Rules). For each tool, you MUST generate 3 'interactive_examples'. Break each example into blocks. Provide a detailed 'explanation' (Blueprint logic) for the example.",
+          "prompt_instruction": "Define 3-5 essential 'Mental Tools' (Logic Rules). For each tool, you MUST generate 3 'interactive_examples'. Break each example into blocks. Provide a detailed 'explanation' (Blueprint logic) for the example.",
           "required_fields": [
             "description",
             "tool_1 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_2 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])"
+            "tool_2 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_3 (object with: name, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_4 (optional object)",
+            "tool_5 (optional object)"
           ]
         },
         "syntax_demystification": {
