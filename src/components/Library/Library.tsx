@@ -493,18 +493,79 @@ const Library: React.FC = () => {
                     ) : (
                         <motion.div
                             key="collections"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="bg-white/5 border border-white/5 rounded-2xl p-8 text-center"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
                         >
-                            <div className="max-w-md mx-auto">
-                                <Layers size={48} className="text-indigo-400 mx-auto mb-6" />
-                                <h3 className="text-xl font-bold text-white mb-2">Collections Layout</h3>
-                                <p className="text-slate-400 mb-6">
-                                    Feature coming in next update. Group common languages or topics together.
-                                </p>
-                            </div>
+                            {displayedSets.length === 0 ? (
+                                <div className="text-center py-20 px-6 border-2 border-dashed border-white/5 rounded-3xl bg-white/[0.02]">
+                                    <div className="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                        <Layers size={40} className="text-indigo-500" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-white mb-2">No Collections Found</h3>
+                                    <p className="text-slate-400 max-w-md mx-auto">
+                                        Select multiple sets from the "Study Sets" tab and click "New Collection" to group them.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    <AnimatePresence mode="popLayout">
+                                        {displayedSets.map((set) => (
+                                            <motion.div
+                                                key={set.id}
+                                                layoutId={set.id}
+                                                className={clsx(
+                                                    "glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full",
+                                                    activeSetId === set.id ? 'border-indigo-500/50 bg-indigo-500/5' : 'border-transparent hover:border-white/10'
+                                                )}
+                                                onClick={() => handleActivate(set.id)}
+                                            >
+                                                <div className="flex justify-between items-start mb-3">
+                                                    <div className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                                                        <Layers size={16} />
+                                                    </div>
+                                                    {activeSetId === set.id && (
+                                                        <div className="flex items-center gap-1 text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full">
+                                                            Active
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <h3 className="text-sm font-bold text-white mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
+
+                                                <div className="text-xs text-slate-500 mb-4 flex items-center gap-2">
+                                                    <span className="bg-white/5 px-2 py-1 rounded-md border border-white/5 text-slate-400">
+                                                        {set.childSetIds?.length || 0} Sets
+                                                    </span>
+                                                    <span className="text-slate-600">•</span>
+                                                    <span>{set.targetLanguage}</span>
+                                                </div>
+
+                                                <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setRenamingSetId(set.id);
+                                                            setRenamingTitle(set.title);
+                                                        }}
+                                                        className="flex-1 py-1.5 rounded-md hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-1 text-xs font-medium"
+                                                        title="Rename Collection"
+                                                    >
+                                                        <Edit2 size={12} /> Rename
+                                                    </button>
+                                                    <button
+                                                        onClick={(e) => handleDelete(e, set.id)}
+                                                        className="p-1.5 rounded-md hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors"
+                                                        title="Delete Collection (Ungroup)"
+                                                    >
+                                                        <Trash2 size={12} />
+                                                    </button>
+                                                </div>
+                                            </motion.div>
+                                        ))}
+                                    </AnimatePresence>
+                                </div>
+                            )}
                         </motion.div>
                     )}
                 </AnimatePresence>
