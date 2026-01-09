@@ -10,8 +10,9 @@ interface EditorSummaryProps {
 }
 
 export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
-    const [items, setItems] = useState<string[]>([]);
-    const [originalOrder, setOriginalOrder] = useState<string[]>([]);
+    // State now stores Objects {id, text} to handle duplicates and keys correctly
+    const [items, setItems] = useState<{ id: string, text: string }[]>([]);
+    const [originalOrderIds, setOriginalOrderIds] = useState<string[]>([]);
     const [isCorrect, setIsCorrect] = useState(false);
     const { addXP } = useProgressStore();
 
@@ -20,17 +21,21 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
         if (!content.content || content.content.length === 0) return;
 
         // Strategy: Take up to 5 sentences from the content
-        // Map to their translation for the summary ordering game
-        const keySentences = content.content.slice(0, 5).map(s => s.translation);
+        // Use 'sentence' (Target Language) instead of 'translation'
+        const keySentences = content.content.slice(0, 5).map(s => ({
+            id: s.id, // Use unique ID from segment
+            text: s.sentence
+        }));
 
         if (keySentences.length < 2) return;
 
-        setOriginalOrder([...keySentences]);
+        setOriginalOrderIds(keySentences.map(s => s.id));
         setItems(shuffleArray([...keySentences]));
         setIsCorrect(false);
     }, [content]);
 
-    const shuffleArray = (array: string[]) => {
+    // Shuffle helper that handles objects
+    const shuffleArray = (array: { id: string, text: string }[]) => {
         const newArr = [...array];
         for (let i = newArr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -40,14 +45,17 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
     };
 
     const handleCheck = () => {
-        const currentString = items.join('|');
-        const correctString = originalOrder.join('|');
-        if (currentString === correctString) {
+        const currentIds = items.map(i => i.id).join('|');
+        const correctIds = originalOrderIds.join('|');
+
+        if (currentIds === correctIds) {
             setIsCorrect(true);
             addXP(20); // +20 XP Bonus
         } else {
             // Shake or error feedback could go here
             setIsCorrect(false);
+            // Optional: visual feedback for wrong attempt
+            alert("Order incorrect. Try again!");
         }
     };
 
@@ -62,8 +70,13 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
                 </h3>
                 <div className="flex gap-2">
                     <button
-                        onClick={() => { setItems(shuffleArray([...originalOrder])); setIsCorrect(false); }}
+                        onClick={() => {
+                            // Re-shuffle current items
+                            setItems(shuffleArray([...items]));
+                            setIsCorrect(false);
+                        }}
                         className="p-2 hover:bg-white/10 rounded-lg text-slate-400"
+                        title="Reshuffle"
                     >
                         <RefreshCw size={16} />
                     </button>
@@ -72,12 +85,12 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
             </div>
 
             <p className="text-sm text-slate-400 mb-4">
-                The logic flow is broken. Drag and drop the summary points to restore the original narrative order.
+                The narrative flow is broken. Drag and drop the sentences to restore the original <strong>Target Language</strong> order.
             </p>
 
             <Reorder.Group axis="y" values={items} onReorder={setItems} className="space-y-2">
                 {items.map((item) => (
-                    <Reorder.Item key={item} value={item}>
+                    <Reorder.Item key={item.id} value={item}>
                         <div className={clsx(
                             "p-3 rounded-lg border cursor-grab active:cursor-grabbing text-sm transition-colors",
                             isCorrect
@@ -85,8 +98,8 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
                                 : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
                         )}>
                             <div className="flex items-start gap-3">
-                                <div className="mt-1 text-white/20">::</div>
-                                {item}
+                                <div className="mt-1 text-white/20 font-mono text-xs">::</div>
+                                <div className="leading-relaxed">{item.text}</div>
                             </div>
                         </div>
                     </Reorder.Item>

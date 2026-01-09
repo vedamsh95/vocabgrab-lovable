@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { BookOpen, MessageCircle, Newspaper, Eye, EyeOff, Play, Pause, Loader2, Check, Maximize2, Minimize2, Clock } from 'lucide-react';
+import { BookOpen, MessageCircle, Newspaper, Eye, EyeOff, Play, Pause, Loader2, Check, Maximize2, Minimize2, Clock, Volume2, VolumeX } from 'lucide-react';
 import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
@@ -28,6 +28,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
     const [xRayMode, setXRayMode] = useState(false);
     const [isMissingInkMode, setIsMissingInkMode] = useState(false);
     const [focusMode, setFocusMode] = useState(false);
+    const [autoPlay, setAutoPlay] = useState(false); // New: Toggle for Auto-TTS
     const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
     const [selectedWord, setSelectedWord] = useState<{ word: string; translation: string; grammarTip?: string } | null>(null);
 
@@ -247,7 +248,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             </button>
                         </div>
 
-                        {/* Desktop: Full Controls */}
+                        {/* Desktop: Status Indicators Only (Controls moved to bottom) */}
                         <div className="hidden lg:flex items-center gap-3">
                             <HelpButton feature="reading" />
                             {modelLoading && (
@@ -256,54 +257,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                                     {modelProgress ? `Loading AI: ${Math.round(modelProgress.progress || 0)}%` : "Loading AI..."}
                                 </div>
                             )}
-                            <button
-                                onClick={handleTogglePlay}
-                                className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold transition-all shadow-lg shadow-emerald-500/20"
-                            >
-                                {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-                                {isPlaying ? "Pause" : "Listen"}
-                            </button>
-
-                            <button
-                                onClick={() => setFocusMode(!focusMode)}
-                                className={clsx(
-                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
-                                    focusMode
-                                        ? "bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
-                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
-                                )}
-                                title="Focus Mode"
-                            >
-                                {focusMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                                {focusMode ? "Exit Focus" : "Focus"}
-                            </button>
-
-                            <button
-                                onClick={() => setXRayMode(!xRayMode)}
-                                className={clsx(
-                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
-                                    xRayMode
-                                        ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)]"
-                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
-                                )}
-                            >
-                                {xRayMode ? <Eye size={16} /> : <EyeOff size={16} />}
-                                X-Ray Mode
-                            </button>
-
-                            <button
-                                onClick={() => setIsMissingInkMode(!isMissingInkMode)}
-                                className={clsx(
-                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
-                                    isMissingInkMode
-                                        ? "bg-purple-500/20 text-purple-300 border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]"
-                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
-                                )}
-                                title="Missing Ink: Predict hidden words"
-                            >
-                                <div className={clsx("w-3 h-3 rounded-full", isMissingInkMode ? "bg-purple-400 animate-pulse" : "bg-slate-500")} />
-                                Missing Ink
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -341,7 +294,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                                 if (selectionMode === 'sentence') {
                                     setSelectedSentence(item);
                                     setSegment(item.id);
-                                    if (!isPlaying) play();
+                                    if (autoPlay && !isPlaying) play(); // Only auto-play if enabled
                                 }
                             }}
                             onWordClick={handleWordClick}
@@ -362,12 +315,95 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                         </button>
                     </div>
                 </div>
+
+                {/* Floating Control Bar (Desktop) */}
+                <div className="hidden lg:flex sticky bottom-6 left-0 right-0 justify-center z-50 pointer-events-none">
+                    <div className="flex items-center gap-2 p-2 bg-[#0F172A]/80 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl pointer-events-auto transition-all hover:bg-[#0F172A]/90 hover:border-white/20 hover:scale-105">
+                        {/* Play/Pause */}
+                        <button
+                            onClick={handleTogglePlay}
+                            className="p-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
+                            title={isPlaying ? "Pause" : "Listen"}
+                        >
+                            {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+                        </button>
+
+                        {/* Divider */}
+                        <div className="w-px h-6 bg-white/10 mx-1"></div>
+
+                        {/* Auto-TTS */}
+                        <button
+                            onClick={() => setAutoPlay(!autoPlay)}
+                            className={clsx(
+                                "p-2.5 rounded-full transition-all relative group",
+                                autoPlay ? "text-purple-300 bg-purple-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                            )}
+                            title="Auto-TTS Mode"
+                        >
+                            {autoPlay ? <Volume2 size={20} /> : <VolumeX size={20} />}
+                            {/* Tooltip */}
+                            <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/90 text-xs rounded text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                {autoPlay ? "Auto-TTS: ON" : "Auto-TTS: OFF"}
+                            </span>
+                        </button>
+
+                        {/* X-Ray */}
+                        <button
+                            onClick={() => setXRayMode(!xRayMode)}
+                            className={clsx(
+                                "p-2.5 rounded-full transition-all relative group",
+                                xRayMode ? "text-indigo-300 bg-indigo-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                            )}
+                            title="X-Ray Grammer"
+                        >
+                            {xRayMode ? <Eye size={20} /> : <EyeOff size={20} />}
+                            <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/90 text-xs rounded text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                X-Ray Mode
+                            </span>
+                        </button>
+
+                        {/* Missing Ink */}
+                        <button
+                            onClick={() => setIsMissingInkMode(!isMissingInkMode)}
+                            className={clsx(
+                                "p-2.5 rounded-full transition-all relative group",
+                                isMissingInkMode ? "text-amber-300 bg-amber-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                            )}
+                            title="Missing Ink"
+                        >
+                            <div className={clsx("w-5 h-5 border-2 rounded-full flex items-center justify-center transition-colors", isMissingInkMode ? "border-amber-400" : "border-current")}>
+                                <div className={clsx("w-2.5 h-2.5 rounded-full transition-all", isMissingInkMode ? "bg-amber-400" : "bg-transparent")} />
+                            </div>
+                            <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/90 text-xs rounded text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                Missing Ink
+                            </span>
+                        </button>
+
+                        {/* Divider */}
+                        <div className="w-px h-6 bg-white/10 mx-1"></div>
+
+                        {/* Focus Mode */}
+                        <button
+                            onClick={() => setFocusMode(!focusMode)}
+                            className={clsx(
+                                "p-2.5 rounded-full transition-all relative group",
+                                focusMode ? "text-blue-300 bg-blue-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                            )}
+                            title="Focus Mode"
+                        >
+                            {focusMode ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+                            <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/90 text-xs rounded text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                {focusMode ? "Exit Focus" : "Focus Mode"}
+                            </span>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            {/* 2. REFERENCE PANEL (Middle Loop) */}
+            {/* 2. REFERENCE PANEL */}
             <div className={clsx(
                 activeTab !== 'reference' ? "hidden lg:block h-full" : "block h-full flex-1",
-                focusMode && "lg:hidden" // Hide in Focus Mode
+                focusMode && "lg:hidden"
             )}>
                 <ReadingInspector
                     selectedWord={selectedWord}
@@ -380,10 +416,10 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 />
             </div>
 
-            {/* 3. LAB PANEL (Right Loop) */}
+            {/* 3. LAB PANEL */}
             <div className={clsx(
                 activeTab !== 'lab' ? "hidden xl:block h-full" : "block h-full flex-1",
-                focusMode && "xl:hidden" // Hide in Focus Mode
+                focusMode && "xl:hidden"
             )}>
                 <ReadingLab
                     selectedSentence={selectedSentence}
@@ -392,7 +428,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 />
             </div>
 
-            {/* MOBILE NAVIGATION Bar (Always visible on mobile) */}
+            {/* MOBILE NAVIGATION Bar */}
             <ReadingMobileNav
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}

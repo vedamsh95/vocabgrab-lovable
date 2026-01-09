@@ -26,32 +26,34 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
             exit={{ opacity: 0, x: 20 }}
             className="w-full xl:w-[450px] h-full flex flex-col bg-black/40 backdrop-blur-xl border-l border-white/10 shrink-0 overflow-y-auto shadow-2xl transition-all"
         >
-            <div className="p-6 border-b border-white/5 bg-white/5 flex justify-between items-center">
-                <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2 uppercase tracking-widest">
-                    <Microscope size={16} className="text-amber-400" />
-                    The Lab
-                </h3>
+            <div className="p-6 border-b border-white/5 bg-white/5 flex flex-col gap-4">
+                <div className="flex justify-between items-center">
+                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2 uppercase tracking-widest">
+                        <Microscope size={16} className="text-amber-400" />
+                        The Lab
+                    </h3>
+                </div>
 
                 {/* Lab Tools Toggle */}
-                <div className="flex bg-black/40 rounded-lg p-1 border border-white/5">
+                <div className="flex bg-black/40 rounded-xl p-1.5 border border-white/5 w-full">
                     <button
                         onClick={() => setActiveTool('deconstruct')}
                         className={clsx(
-                            "px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all flex items-center gap-2",
-                            activeTool === 'deconstruct' ? "bg-white/10 text-white" : "text-slate-500 hover:text-slate-300"
+                            "flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2",
+                            activeTool === 'deconstruct' ? "bg-white/10 text-white shadow-lg" : "text-slate-500 hover:text-slate-300 hover:bg-white/5"
                         )}
                     >
-                        <Wrench size={12} />
+                        <Wrench size={14} />
                         Syntax
                     </button>
                     <button
                         onClick={() => setActiveTool('summary')}
                         className={clsx(
-                            "px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all flex items-center gap-2",
-                            activeTool === 'summary' ? "bg-white/10 text-white" : "text-slate-500 hover:text-slate-300"
+                            "flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2",
+                            activeTool === 'summary' ? "bg-white/10 text-white shadow-lg" : "text-slate-500 hover:text-slate-300 hover:bg-white/5"
                         )}
                     >
-                        <Shuffle size={12} />
+                        <Shuffle size={14} />
                         Logic
                     </button>
                 </div>
