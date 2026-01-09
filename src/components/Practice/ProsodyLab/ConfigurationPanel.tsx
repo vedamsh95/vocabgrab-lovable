@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Activity, Settings2, RefreshCw } from 'lucide-react';
-import type { AppSettings, Language, Difficulty, Topic, SpeakingPace, AudioStatus } from './types';
+import type { AppSettings, Language, Difficulty, Topic, SpeakingPace } from './types';
 
 interface ConfigurationPanelProps {
     settings: AppSettings;
