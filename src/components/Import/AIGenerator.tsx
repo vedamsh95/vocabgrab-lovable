@@ -37,6 +37,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [groqKey, setGroqKey] = useState('');
     const [topic, setTopic] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('German');
+    const [sourceLanguage, setSourceLanguage] = useState('English');
     const [difficulty, setDifficulty] = useState('Beginner');
     const [learningStyle, setLearningStyle] = useState('General');
     const [mode, setMode] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('blueprints');
@@ -148,6 +149,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 mode === 'reading' ? SYSTEM_PROMPT_READING :
                     mode === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES;
 
+            // Universal Language Injection
+            systemPrompt = systemPrompt
+                .replace(/\${targetLanguage}/g, targetLanguage)
+                .replace(/\${sourceLanguage}/g, sourceLanguage);
+
             // Inject advanced constraints into system prompt
             if (mode === 'vocab') {
                 systemPrompt = systemPrompt.replace(/Generate \d+-\d+ vocab items/, `Generate ${vocabCount} vocab items`);
@@ -159,6 +165,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             const userPrompt = `
             Topic: ${topic}
+            Source Language (User's Native Language): ${sourceLanguage}
             Target Language: ${targetLanguage}
             Difficulty: ${difficulty}
             Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'blueprints' ? 'Learning Blueprint' : 'Cheat Code Sheet'}
@@ -677,9 +684,31 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div>
-                            <label className="text-sm text-slate-400 block mb-2">Target Language</label>
+                            <label className="text-sm text-slate-400 block mb-2">Your Native Language</label>
+                            <div className="relative">
+                                <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                                <select
+                                    value={sourceLanguage}
+                                    onChange={(e) => setSourceLanguage(e.target.value)}
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
+                                >
+                                    <option value="English" className="bg-slate-900">English</option>
+                                    <option value="German" className="bg-slate-900">German</option>
+                                    <option value="Spanish" className="bg-slate-900">Spanish</option>
+                                    <option value="French" className="bg-slate-900">French</option>
+                                    <option value="Italian" className="bg-slate-900">Italian</option>
+                                    <option value="Japanese" className="bg-slate-900">Japanese</option>
+                                    <option value="Chinese" className="bg-slate-900">Chinese</option>
+                                    <option value="Korean" className="bg-slate-900">Korean</option>
+                                    <option value="Russian" className="bg-slate-900">Russian</option>
+                                    <option value="Portuguese" className="bg-slate-900">Portuguese</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label className="text-sm text-slate-400 block mb-2">Language to Learn</label>
                             <div className="relative">
                                 <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                                 <select

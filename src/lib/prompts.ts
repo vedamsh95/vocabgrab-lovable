@@ -9,7 +9,7 @@ Schema:
   "vocabulary": [
     { 
       "word": "TargetWord", 
-      "translation": "EnglishTranslation", 
+      "translation": "\${sourceLanguage}Translation", 
       "exampleSentence": "Sentence in \${targetLanguage}", 
       "grammarTip": "Gender/Class/Conjugation Note",
       "morphology": [
@@ -53,12 +53,12 @@ Schema:
           "id": "sent_1",
           "speaker": "Narrator",
           "sentence": "Sentence in \${targetLanguage}",
-          "translation": "Natural English translation.",
+          "translation": "Natural \${sourceLanguage} translation.",
           "literalTranslation": "Word-for-word translation.", 
           "formationNote": "Explain tense, register, or mood.",
           "smartLesson": {
             "construction": "S + V + O (or applicable structure)",
-            "constructionNote": "LINGUISTIC WHY: Explain the governance of the sentence structure for the specific Target Language. Cite the specific rule governing this order. Explain WHY it deviates from standard English syntax.",
+            "constructionNote": "LINGUISTIC WHY: Explain the governance of the sentence structure for the specific Target Language. Cite the specific rule governing this order. Explain WHY it deviates from standard \${sourceLanguage} syntax.",
             "situation": "Narrative / Formal"
           },
           "nuanceNote": "Editor's Note: Explain tone (sarcasm, formality) or cultural context.",
@@ -87,7 +87,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
   },
   "content_generation_rules": {
     "verbosity_enforcement": "Do not summarize. Be verbose in the 'analysis' and 'insight' fields. Explain the 'WHY' deeply. If a list is requested, provide a minimum of 3 distinct items.",
-    "language_constraint": "All analysis, explanations, and meta-commentary must be in English. Only the examples should be in the Target Language."
+    "language_constraint": "All analysis, explanations, and meta-commentary must be in \${sourceLanguage}. Only the examples should be in the Target Language."
   },
   "generation_schema": {
     "cheat_code_module": {
@@ -97,7 +97,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
       "difficulty": "Estimate CEFR Level (e.g., A2, B1)",
       "pedagogy": {
         "hook": {
-          "prompt_instruction": "Generate a 'Pain Point' scenario. Create a script with two actors: 'The Rookie' (who fails using English logic/literal translation) and 'The Pro' (who succeeds using target logic). Explicitly analyze the social consequence of the error (e.g., sounding rude, confusing physics).",
+          "prompt_instruction": "Generate a 'Pain Point' scenario. Create a script with two actors: 'The Rookie' (who fails using \${sourceLanguage} logic/literal translation) and 'The Pro' (who succeeds using target logic). Explicitly analyze the social consequence of the error (e.g., sounding rude, confusing physics).",
           "required_fields": [
             "description",
             "scenarios (array of objects with: actor, line, reaction, analysis)"
@@ -127,7 +127,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 SPECIFIC EXAMPLES). Identify 5 specific 'Logic Traps' or 'False Friends' where English logic fails. For each, provide the Trap (The Mistake), the Solution (The Fix), and a clear Explanation of the 'Logic Swap'. Explain *why* the error happens. IMPORTANT: Format 'explanation' as a newline-separated list of points.",
+          "prompt_instruction": "LOGIC TRAPS (5 SPECIFIC EXAMPLES). Identify 5 specific 'Logic Traps' or 'False Friends' where \${sourceLanguage} logic fails. For each, provide the Trap (The Mistake), the Solution (The Fix), and a clear Explanation of the 'Logic Swap'. Explain *why* the error happens. IMPORTANT: Format 'explanation' as a newline-separated list of points.",
           "required_fields": [
             "description",
             "traps (array of 5 objects with: trap, solution, explanation)"
@@ -156,7 +156,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
   },
   "content_generation_rules": {
     "verbosity_enforcement": "Be verbose in 'culture' and 'etymology' fields. Dig deep. If a list is requested, provide high-quality, distinct items.",
-    "language_constraint": "All analysis, explanations, and meta-commentary must be in English. Only the examples and dialogue lines should be in the Target Language."
+    "language_constraint": "All analysis, explanations, and meta-commentary must be in \${sourceLanguage}. Only the examples and dialogue lines should be in the Target Language."
   },
   "generation_schema": {
     "blueprint_module": {
