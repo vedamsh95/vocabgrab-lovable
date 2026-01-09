@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Info, X, Volume2, Loader2, Languages, Quote } from 'lucide-react';
+import { BookOpen, Info, X, Volume2, Loader2, Quote, Puzzle, Sparkles } from 'lucide-react';
 import { useTTS } from '../../hooks/useTTS';
 import { clsx } from 'clsx';
 // SyntaxLab moved to ReadingLab
@@ -37,55 +37,69 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[400px] glass-panel rounded-2xl p-6 overflow-y-auto border-l border-white/10 h-full"
+                    className="w-full lg:w-[400px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
-                    <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                            <BookOpen size={20} className="text-emerald-400" />
-                            Word Lookup
-                        </h3>
-                        <button onClick={onCloseWord} className="p-1 hover:bg-white/10 rounded-full transition-colors">
-                            <X size={20} className="text-slate-400" />
+                    <div className="flex items-center justify-between mb-8">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                                <BookOpen size={20} className="text-emerald-400" />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-widest">Dictionary</h3>
+                                <p className="text-[10px] text-slate-500 font-mono">LIVE LOOKUP</p>
+                            </div>
+                        </div>
+                        <button onClick={onCloseWord} className="p-2 hover:bg-white/10 rounded-full transition-colors group">
+                            <X size={18} className="text-slate-500 group-hover:text-white" />
                         </button>
                     </div>
-                    <div className="space-y-6">
-                        <div className="p-6 rounded-xl bg-white/5 border border-white/10 text-center">
-                            <div className="flex items-center justify-center gap-3 mb-2">
-                                <h2 className="text-3xl font-bold text-white">{selectedWord.word}</h2>
-                                <button
-                                    onClick={() => speak(selectedWord.word, targetLanguage)}
-                                    className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-emerald-400"
-                                    title="Listen"
-                                >
-                                    <Volume2 size={24} />
-                                </button>
-                            </div>
-                            <div className="text-xl text-emerald-400 min-h-[2rem] flex items-center justify-center">
-                                {modelLoading && modelProgress ? (
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="flex items-center gap-2 text-sm text-emerald-300">
-                                            <Loader2 className="animate-spin w-4 h-4" />
-                                            <span>
-                                                {modelProgress.status === 'progress'
-                                                    ? `Downloading model... ${Math.round(modelProgress.progress || 0)}%`
-                                                    : 'Initializing AI...'}
-                                            </span>
+
+                    <div className="flex-1 space-y-8">
+                        <div className="text-center space-y-4">
+                            <h2 className="text-5xl font-serif font-medium text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400 filter drop-shadow-lg">
+                                {selectedWord.word}
+                            </h2>
+
+                            <button
+                                onClick={() => speak(selectedWord.word, targetLanguage)}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-emerald-400 text-sm font-medium group"
+                            >
+                                <Volume2 size={16} className="group-hover:scale-110 transition-transform" />
+                                Listen
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-center relative overflow-hidden group hover:border-emerald-500/30 transition-colors">
+                                <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                                    <Sparkles size={40} />
+                                </div>
+                                <div className="text-2xl text-emerald-300 font-light flex items-center justify-center min-h-[3rem]">
+                                    {modelLoading && modelProgress ? (
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="flex items-center gap-2 text-sm text-emerald-300">
+                                                <Loader2 className="animate-spin w-4 h-4" />
+                                                <span>
+                                                    {modelProgress.status === 'progress'
+                                                        ? `Fetching... ${Math.round(modelProgress.progress || 0)}%`
+                                                        : 'Initializing AI...'}
+                                                </span>
+                                            </div>
                                         </div>
-                                        {modelProgress.file && (
-                                            <span className="text-xs text-slate-500 max-w-[200px] truncate">
-                                                {modelProgress.file}
-                                            </span>
-                                        )}
-                                    </div>
-                                ) : (
-                                    selectedWord.translation
-                                )}
+                                    ) : (
+                                        selectedWord.translation
+                                    )}
+                                </div>
                             </div>
+
                             {selectedWord.grammarTip && (
-                                <div className="mt-4 pt-4 border-t border-white/10">
-                                    <span className="px-2 py-1 rounded bg-white/10 text-xs text-slate-400">
+                                <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                                    <div className="flex items-center gap-2 mb-2 text-indigo-400 text-xs font-bold uppercase tracking-wider">
+                                        <Puzzle size={14} /> Usage Tip
+                                    </div>
+                                    <p className="text-sm text-indigo-200/80 leading-relaxed">
                                         {selectedWord.grammarTip}
-                                    </span>
+                                    </p>
                                 </div>
                             )}
                         </div>
@@ -101,70 +115,102 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[400px] glass-panel rounded-2xl p-6 overflow-y-auto border-l border-white/10 h-full"
+                    className="w-full lg:w-[400px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
-                    <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                            <Info size={20} className="text-emerald-400" />
-                            The Inspector
-                        </h3>
-                        <button onClick={onCloseSentence} className="p-1 hover:bg-white/10 rounded-full transition-colors">
-                            <X size={20} className="text-slate-400" />
-                        </button>
-                    </div>
-                    <div className="space-y-6">
-                        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                            <div className="flex items-start gap-3 mb-3">
-                                <Quote size={16} className="text-slate-500 shrink-0 mt-1" />
-                                <p className="text-lg font-medium text-white leading-relaxed">{selectedSentence.sentence}</p>
+                    <div className="flex items-center justify-between mb-8">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
+                                <Info size={20} className="text-blue-400" />
                             </div>
-                            <div className="pl-7 relative">
-                                <div className="absolute -top-3 right-0">
-                                    <button
-                                        onClick={() => setShowLiteral(!showLiteral)}
-                                        className="p-1.5 rounded-lg bg-black/40 text-slate-400 hover:text-white hover:bg-emerald-500/20 transition-colors"
-                                        title={showLiteral ? "Switch to Prose" : "Switch to Literal"}
-                                    >
-                                        <Languages size={14} />
-                                    </button>
-                                </div>
-                                <p className={clsx("transition-all", showLiteral ? "font-mono text-emerald-400 text-sm" : "text-slate-400 italic")}>
-                                    {showLiteral
-                                        ? (selectedSentence.literalTranslation || selectedSentence.smartLesson?.construction || "Literal translation unavailable.")
-                                        : selectedSentence.translation}
-                                </p>
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-widest">Inspector</h3>
+                                <p className="text-[10px] text-slate-500 font-mono">SENTENCE DATA</p>
                             </div>
                         </div>
-                        {selectedSentence.nuanceNote && (
-                            <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
-                                <h4 className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                    Director's Note
-                                </h4>
-                                <p className="text-sm text-amber-100/80 italic leading-relaxed">
-                                    "{selectedSentence.nuanceNote}"
-                                </p>
+                        <button onClick={onCloseSentence} className="p-2 hover:bg-white/10 rounded-full transition-colors group">
+                            <X size={18} className="text-slate-500 group-hover:text-white" />
+                        </button>
+                    </div>
+
+                    <div className="space-y-6">
+                        {/* Native Text */}
+                        <div className="p-5 rounded-2xl bg-white/5 border border-white/10 relative group">
+                            <Quote size={20} className="text-slate-600 absolute top-4 left-4" />
+                            <p className="text-lg font-medium text-white leading-relaxed pl-8">
+                                {selectedSentence.sentence}
+                            </p>
+                        </div>
+
+                        {/* Translation Toggle */}
+                        <div className="bg-black/20 rounded-2xl p-1 border border-white/10 flex relative">
+                            <div
+                                className={clsx(
+                                    "absolute top-1 bottom-1 w-[calc(50%-4px)] bg-white/10 rounded-xl border border-white/10 shadow-sm transition-all duration-300",
+                                    showLiteral ? "left-[calc(50%+2px)]" : "left-1"
+                                )}
+                            />
+                            <button
+                                onClick={() => setShowLiteral(false)}
+                                className={clsx("flex-1 py-3 text-xs font-bold uppercase tracking-wider relative z-10 transition-colors", !showLiteral ? "text-white" : "text-slate-500 hover:text-slate-300")}
+                            >
+                                Meaning
+                            </button>
+                            <button
+                                onClick={() => setShowLiteral(true)}
+                                className={clsx("flex-1 py-3 text-xs font-bold uppercase tracking-wider relative z-10 transition-colors", showLiteral ? "text-emerald-400" : "text-slate-500 hover:text-slate-300")}
+                            >
+                                Literal
+                            </button>
+                        </div>
+
+                        {/* Translation Display */}
+                        <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-900/50 border border-white/10 min-h-[100px] flex items-center justify-center text-center">
+                            <p className={clsx(
+                                "text-lg transition-all duration-500",
+                                showLiteral ? "font-mono text-emerald-400 leading-relaxed" : "text-slate-300 font-light italic"
+                            )}>
+                                {showLiteral
+                                    ? (selectedSentence.literalTranslation || selectedSentence.smartLesson?.construction || "Literal map unavailable.")
+                                    : selectedSentence.translation}
+                            </p>
+                        </div>
+
+                        {/* Formation Note (NEW) */}
+                        {selectedSentence.formationNote && (
+                            <div className="space-y-2">
+                                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-widest pl-1">Grammar Logic</div>
+                                <div className="p-4 rounded-xl bg-purple-500/5 border border-purple-500/10 text-purple-200/80 text-sm leading-relaxed">
+                                    {selectedSentence.formationNote}
+                                </div>
                             </div>
                         )}
 
-                        {/* 
-                            NOTE: Deep Analysis (SyntaxLab) has been moved to the ReadingLab component 
-                            for the 3-panel layout. This panel is now strictly for Reference (Translation/Notes).
-                        */}
-
+                        {/* Nuance Note */}
+                        {selectedSentence.nuanceNote && (
+                            <div className="space-y-2">
+                                <div className="text-[10px] uppercase font-bold text-amber-500/80 tracking-widest pl-1">Director's Note</div>
+                                <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 text-amber-100/80 text-sm leading-relaxed italic">
+                                    "{selectedSentence.nuanceNote}"
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </motion.div>
             );
         }
 
-        // Empty State (Implicitly returned if neither active)
+        // Empty State (Refined)
         return (
             <div
                 key="empty"
-                className="hidden lg:flex w-full lg:w-[400px] h-full items-center justify-center text-slate-500 glass-panel rounded-2xl border-l border-white/10 shrink-0"
+                className="hidden lg:flex w-full lg:w-[400px] h-full items-center justify-center glass-panel rounded-2xl border-l border-white/10 shrink-0 bg-black/20"
             >
-                <div className="text-center p-6">
-                    <BookOpen size={48} className="mx-auto mb-4 opacity-20" />
-                    <p>Select a sentence to open<br />The Inspector</p>
+                <div className="text-center p-8 max-w-[200px]">
+                    <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 rotate-12">
+                        <Info size={32} className="text-slate-600" />
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-400 mb-2">Inspector Ready</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">Select any word or sentence to inspect details.</p>
                 </div>
             </div>
         );

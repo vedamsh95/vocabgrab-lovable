@@ -11,24 +11,39 @@ import HelpButton from '../Common/HelpButton';
 import { useReadStore } from '../../store/useReadStore';
 import { useProgressStore } from '../../store/useProgressStore';
 import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages';
-// import { useTTS } from '../../hooks/useTTS'; // Unused here, moved to Inspector
 import { lookupWord } from '../../lib/dictionary';
 import { InteractiveSegment } from './InteractiveSegment';
 import { ReadingInspector } from './ReadingInspector';
 import { ReadingLab } from './ReadingLab';
+import { ReadingMobileNav } from './ReadingMobileNav'; // NEW
 
 interface ReadingLoungeProps {
     content: ReadingContent;
 }
 
 const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
+    // --- State ---
     const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
     const [xRayMode, setXRayMode] = useState(false);
-    const [isMissingInkMode, setIsMissingInkMode] = useState(false); // New Game Mode
+    const [isMissingInkMode, setIsMissingInkMode] = useState(false);
     const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
     const [selectedWord, setSelectedWord] = useState<{ word: string; translation: string; grammarTip?: string } | null>(null);
 
-    // Karaoke Store
+    // Mobile Navigation State
+    const [activeTab, setActiveTab] = useState<'reader' | 'reference' | 'lab'>('reader');
+
+    // Auto-Switch Tabs on Selection (Mobile UX)
+    useEffect(() => {
+        if (window.innerWidth < 1024) { // Mobile Only Check
+            if (selectedWord || selectedSentence) {
+                // If user selects something, show Reference (unless they are already in Lab)
+                if (activeTab === 'reader') setActiveTab('reference');
+            }
+        }
+    }, [selectedSentence, selectedWord]);
+
+
+    // --- Karaoke Store ---
     const { isPlaying, activeSegmentId, play, pause, setSegment } = useReadStore();
     const synthRef = useRef<SpeechSynthesis | null>(null);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -39,13 +54,10 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
     const [modelProgress, setModelProgress] = useState<{ status: string; file: string; progress: number } | null>(null);
     const translationClientRef = useRef<TranslationClient | null>(null);
     const grammarClientRef = useRef<GrammarClient | null>(null);
-    // const { speak } = useTTS(); 
 
-    // Initialize Speech Synthesis & Translation Client
+    // --- Init ---
     useEffect(() => {
         synthRef.current = window.speechSynthesis;
-
-        // Init Translation Client
         translationClientRef.current = new TranslationClient((data) => {
             setModelLoading(true);
             setModelProgress(data);
@@ -54,58 +66,39 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 setModelProgress(null);
             }
         });
-
-        // Init Grammar Client (for context explanation)
         grammarClientRef.current = new GrammarClient((data) => {
-            if (data.status === 'loading') {
-                setModelLoading(true);
-            } else if (data.status === 'complete' || data.status === 'ready') {
-                setModelLoading(false);
-            }
+            if (data.status === 'loading') setModelLoading(true);
+            else if (data.status === 'complete' || data.status === 'ready') setModelLoading(false);
         });
 
         return () => {
-            if (synthRef.current) {
-                synthRef.current.cancel();
-            }
+            if (synthRef.current) synthRef.current.cancel();
             translationClientRef.current?.terminate();
         };
     }, []);
 
-    // Handle Playback Logic
+    // --- Playback ---
     useEffect(() => {
         if (isPlaying && !activeSegmentId) {
-            // Start from beginning if nothing selected
-            if (content.content.length > 0) {
-                setSegment(content.content[0].id);
-            }
+            if (content.content.length > 0) setSegment(content.content[0].id);
         } else if (!isPlaying) {
             synthRef.current?.cancel();
         }
     }, [isPlaying, activeSegmentId, content.content, setSegment]);
 
-    // Speak Active Segment
     useEffect(() => {
         if (isPlaying && activeSegmentId && synthRef.current) {
             const segment = content.content.find(s => s.id === activeSegmentId);
             if (segment) {
-                // Cancel previous
                 synthRef.current.cancel();
-
                 const utterance = new SpeechSynthesisUtterance(segment.sentence);
                 utteranceRef.current = utterance;
-
-                // Set Language based on content
-                const langCode = getLanguageCode(content.targetLanguage || 'German'); // Fallback for old sets
+                const langCode = getLanguageCode(content.targetLanguage || 'German');
                 utterance.lang = langCode;
-
                 const voice = getBestVoice(langCode);
                 if (voice) utterance.voice = voice;
-
-                utterance.rate = 0.9; // Slightly slower for learning
-
+                utterance.rate = 0.9;
                 utterance.onend = () => {
-                    // Move to next segment
                     const currentIndex = content.content.findIndex(s => s.id === activeSegmentId);
                     if (currentIndex < content.content.length - 1) {
                         setSegment(content.content[currentIndex + 1].id);
@@ -114,13 +107,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                         setSegment(null);
                     }
                 };
-
                 synthRef.current.speak(utterance);
             }
         }
     }, [activeSegmentId, isPlaying, content.content, setSegment, pause]);
 
-    // Auto-scroll to active segment
+    // Auto-scroll
     const activeRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (activeRef.current) {
@@ -129,80 +121,52 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
     }, [activeSegmentId]);
 
 
-    const handleTogglePlay = () => {
-        if (isPlaying) {
-            pause();
-        } else {
-            play();
-        }
-    };
+    const handleTogglePlay = () => isPlaying ? pause() : play();
 
     const handleWordClick = async (word: string, e: React.MouseEvent) => {
         e.stopPropagation();
-
-        // Priority 1: Check Local Dictionary (Instant, Reliable)
         const dictEntry = lookupWord(word);
         if (dictEntry) {
-            setSelectedWord({
-                word: dictEntry.word,
-                translation: dictEntry.definition,
-                grammarTip: dictEntry.pos || "Dictionary"
-            });
+            setSelectedWord({ word: dictEntry.word, translation: dictEntry.definition, grammarTip: dictEntry.pos || "Dictionary" });
             return;
         }
 
-        // Priority 2: Fallback to AI (Slow, Flexible)
-        setSelectedWord({
-            word: word,
-            translation: "Translating...",
-            grammarTip: "Neural AI"
-        });
-
+        setSelectedWord({ word: word, translation: "Translating...", grammarTip: "Neural AI" });
         try {
-            // Revert to TranslationClient (NLLB) for better accuracy
             if (translationClientRef.current) {
                 const nllbCode = getNLLBCode(content.targetLanguage);
                 const translation = await translationClientRef.current.translate(word, nllbCode, 'eng_Latn');
                 setModelLoading(false);
                 setModelProgress(null);
-
-                setSelectedWord({
-                    word: word,
-                    translation: translation,
-                    grammarTip: "Direct Translation"
-                });
+                setSelectedWord({ word: word, translation: translation, grammarTip: "Direct Translation" });
             } else {
-                // Fallback
-                setSelectedWord({
-                    word: word,
-                    translation: "Model not ready",
-                    grammarTip: "Offline"
-                });
+                setSelectedWord({ word: word, translation: "Model not ready", grammarTip: "Offline" });
             }
         } catch (err) {
             console.error(err);
-            setSelectedWord({
-                word: word,
-                translation: "Error translating",
-                grammarTip: "Offline Mode"
-            });
+            setSelectedWord({ word: word, translation: "Error translating", grammarTip: "Offline Mode" });
         }
     };
 
+    // --- RENDER ---
     return (
-        <div className="flex flex-col lg:flex-row h-[calc(100vh-100px)] gap-6">
-            {/* Main Reader Area */}
-            <div className="flex-1 glass-panel rounded-2xl p-6 overflow-y-auto relative">
+        <div className="relative h-[calc(100vh-80px)] lg:h-[calc(100vh-100px)] flex flex-col lg:flex-row gap-6 overflow-hidden">
+
+            {/* 1. READER PANEL (Visible if tab='reader' OR desktop) */}
+            <div className={clsx(
+                "flex-1 glass-panel rounded-2xl p-6 overflow-y-auto relative transition-all duration-300",
+                activeTab !== 'reader' ? "hidden lg:block" : "block"
+            )}>
                 <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#02040a]/80 backdrop-blur-md py-2 z-10 border-b border-white/5">
                     <Logo size="small" />
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 hidden sm:block">
                             {content.mode === 'Conversation' && <MessageCircle size={24} />}
                             {content.mode === 'Story' && <BookOpen size={24} />}
                             {content.mode === 'News' && <Newspaper size={24} />}
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white">{content.title}</h2>
+                            <h2 className="text-xl sm:text-2xl font-bold text-white truncate max-w-[200px] sm:max-w-md">{content.title}</h2>
                             <div className="flex gap-2 mt-1">
                                 <button
                                     onClick={() => { setSelectionMode('sentence'); setSelectedWord(null); }}
@@ -220,48 +184,61 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                        <HelpButton feature="reading" />
-                        {modelLoading && (
-                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-medium border border-blue-500/20">
-                                <Loader2 size={14} className="animate-spin" />
-                                {modelProgress ? `Loading AI: ${Math.round(modelProgress.progress || 0)}%` : "Loading AI..."}
-                            </div>
-                        )}
-                        <button
-                            onClick={handleTogglePlay}
-                            className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold transition-all shadow-lg shadow-emerald-500/20"
-                        >
-                            {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-                            {isPlaying ? "Pause" : "Listen"}
-                        </button>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        {/* Mobile: Compact Controls */}
+                        <div className="flex lg:hidden gap-2">
+                            <button
+                                onClick={handleTogglePlay}
+                                className="p-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg"
+                            >
+                                {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+                            </button>
+                        </div>
 
-                        <button
-                            onClick={() => setXRayMode(!xRayMode)}
-                            className={clsx(
-                                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
-                                xRayMode
-                                    ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)]"
-                                    : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                        {/* Desktop: Full Controls */}
+                        <div className="hidden lg:flex items-center gap-3">
+                            <HelpButton feature="reading" />
+                            {modelLoading && (
+                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-medium border border-blue-500/20">
+                                    <Loader2 size={14} className="animate-spin" />
+                                    {modelProgress ? `Loading AI: ${Math.round(modelProgress.progress || 0)}%` : "Loading AI..."}
+                                </div>
                             )}
-                        >
-                            {xRayMode ? <Eye size={16} /> : <EyeOff size={16} />}
-                            X-Ray Mode
-                        </button>
+                            <button
+                                onClick={handleTogglePlay}
+                                className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold transition-all shadow-lg shadow-emerald-500/20"
+                            >
+                                {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+                                {isPlaying ? "Pause" : "Listen"}
+                            </button>
 
-                        <button
-                            onClick={() => setIsMissingInkMode(!isMissingInkMode)}
-                            className={clsx(
-                                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border ml-2",
-                                isMissingInkMode
-                                    ? "bg-purple-500/20 text-purple-300 border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]"
-                                    : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
-                            )}
-                            title="Missing Ink: Predict hidden words"
-                        >
-                            <div className={clsx("w-3 h-3 rounded-full", isMissingInkMode ? "bg-purple-400 animate-pulse" : "bg-slate-500")} />
-                            Missing Ink
-                        </button>
+                            <button
+                                onClick={() => setXRayMode(!xRayMode)}
+                                className={clsx(
+                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
+                                    xRayMode
+                                        ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)]"
+                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                                )}
+                            >
+                                {xRayMode ? <Eye size={16} /> : <EyeOff size={16} />}
+                                X-Ray Mode
+                            </button>
+
+                            <button
+                                onClick={() => setIsMissingInkMode(!isMissingInkMode)}
+                                className={clsx(
+                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
+                                    isMissingInkMode
+                                        ? "bg-purple-500/20 text-purple-300 border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                                )}
+                                title="Missing Ink: Predict hidden words"
+                            >
+                                <div className={clsx("w-3 h-3 rounded-full", isMissingInkMode ? "bg-purple-400 animate-pulse" : "bg-slate-500")} />
+                                Missing Ink
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -282,7 +259,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                     )}
                 </AnimatePresence>
 
-                <div className={clsx("max-w-3xl mx-auto", isChat ? "space-y-6 px-2" : "px-8 py-4 leading-loose")}>
+                <div className={clsx("max-w-3xl mx-auto pb-24 lg:pb-8", isChat ? "space-y-6 px-2" : "px-4 sm:px-8 py-4 leading-loose")}>
                     {(content.content || []).map((item) => (
                         <InteractiveSegment
                             key={item.id}
@@ -321,22 +298,38 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 </div>
             </div>
 
-            {/* Reference Panel (Middle) - Shows Translation etc. */}
-            <ReadingInspector
-                selectedWord={selectedWord}
-                selectedSentence={selectedSentence}
-                onCloseWord={() => setSelectedWord(null)}
-                onCloseSentence={() => setSelectedSentence(null)}
-                targetLanguage={content.targetLanguage || 'German'}
-                modelLoading={modelLoading}
-                modelProgress={modelProgress}
+            {/* 2. REFERENCE PANEL (Middle Loop) */}
+            <div className={clsx(
+                activeTab !== 'reference' ? "hidden lg:block h-full" : "block h-full flex-1"
+            )}>
+                <ReadingInspector
+                    selectedWord={selectedWord}
+                    selectedSentence={selectedSentence}
+                    onCloseWord={() => setSelectedWord(null)}
+                    onCloseSentence={() => setSelectedSentence(null)}
+                    targetLanguage={content.targetLanguage || 'German'}
+                    modelLoading={modelLoading}
+                    modelProgress={modelProgress}
+                />
+            </div>
+
+            {/* 3. LAB PANEL (Right Loop) */}
+            <div className={clsx(
+                activeTab !== 'lab' ? "hidden xl:block h-full" : "block h-full flex-1"
+            )}>
+                <ReadingLab
+                    selectedSentence={selectedSentence}
+                    targetLanguage={content.targetLanguage || 'German'}
+                />
+            </div>
+
+            {/* MOBILE NAVIGATION Bar (Always visible on mobile) */}
+            <ReadingMobileNav
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                hasSelection={!!selectedWord || !!selectedSentence}
             />
 
-            {/* Lab Panel (Right) - Shows Deconstruction & Syntax */}
-            <ReadingLab
-                selectedSentence={selectedSentence}
-                targetLanguage={content.targetLanguage || 'German'}
-            />
         </div>
     );
 };
