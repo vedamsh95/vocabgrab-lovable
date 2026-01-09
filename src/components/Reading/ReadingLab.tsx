@@ -53,10 +53,11 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                             <Wrench size={12} /> Deconstruction
                         </h4>
                     </div>
-                    <div className="bg-black/20 rounded-xl p-1 border border-white/5 flex-1 relative">
-                        <div className="absolute inset-0 overflow-hidden rounded-xl">
+                    <div className="bg-black/20 rounded-xl p-1 border border-white/5 relative">
+                        <div className="rounded-xl">
                             <SyntaxLab
-                                targetSentence={""}
+                                key={selectedSentence.id}
+                                targetSentence={selectedSentence.sentence}
                                 translation={selectedSentence.translation}
                                 embedded={true}
                                 blocks={(selectedSentence.grammarAnalysis || []).map(seg => ({

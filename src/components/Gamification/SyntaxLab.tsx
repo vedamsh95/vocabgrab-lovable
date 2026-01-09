@@ -159,7 +159,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                     onMouseEnter={() => setHoveredSlotIndex(i)}
                                     onMouseLeave={() => setHoveredSlotIndex(null)}
                                     className={clsx(
-                                        "relative h-10 min-w-[60px] rounded-lg border-2 border-dashed flex items-center justify-center transition-colors cursor-help",
+                                        "relative min-h-[40px] h-auto min-w-[60px] w-auto max-w-full rounded-lg border-2 border-dashed flex items-center justify-center transition-colors cursor-help p-1",
                                         status === 'ERROR' ? "border-red-500/30 bg-red-500/5 animate-pulse" :
                                             status === 'SUCCESS' ? "border-emerald-500/20 bg-emerald-500/5" :
                                                 "border-white/10 bg-white/5",
@@ -184,7 +184,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
                                                 onClick={() => handleBlockClick(slot, 'slot', i)}
                                                 className={clsx(
-                                                    "h-full w-full rounded-md px-3 font-bold text-sm shadow-sm flex items-center justify-center gap-1 relative z-10",
+                                                    "min-h-[32px] h-full w-full rounded-md px-3 py-1 font-bold text-sm shadow-sm flex items-center justify-center gap-1 relative z-10 whitespace-normal text-center leading-tight",
                                                     status === 'SUCCESS'
                                                         ? "bg-emerald-500 text-white cursor-default"
                                                         : "bg-white text-slate-900 hover:bg-slate-200"
