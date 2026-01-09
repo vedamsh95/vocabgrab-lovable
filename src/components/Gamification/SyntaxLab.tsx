@@ -19,9 +19,10 @@ interface SyntaxLabProps {
     translation: string;
     architectNote: string;
     targetLanguage: string;
+    embedded?: boolean;
 }
 
-const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translation, architectNote, targetLanguage }) => {
+const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translation, architectNote, targetLanguage, embedded }) => {
     const { speak } = useTTS();
     const [status, setStatus] = useState<'IDLE' | 'ERROR' | 'SUCCESS'>('IDLE');
 
@@ -109,10 +110,11 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
             <LayoutGroup>
                 {/* 1. The Result Area (Construction Site) */}
                 <div className={clsx(
-                    "relative rounded-3xl p-6 transition-colors duration-500",
-                    status === 'SUCCESS' ? "bg-emerald-500/10 border border-emerald-500/30" :
-                        status === 'ERROR' ? "bg-red-500/10 border border-red-500/30" :
-                            "bg-black/40 border border-white/10"
+                    "relative rounded-3xl transition-colors duration-500",
+                    embedded ? "p-4 border-none bg-transparent" : "p-6", // Compact mode
+                    !embedded && status === 'SUCCESS' ? "bg-emerald-500/10 border border-emerald-500/30" :
+                        !embedded && status === 'ERROR' ? "bg-red-500/10 border border-red-500/30" :
+                            !embedded && "bg-black/40 border border-white/10"
                 )}>
                     {/* Header */}
                     <div className="flex justify-between items-center mb-6">
