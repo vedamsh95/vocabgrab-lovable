@@ -79,6 +79,15 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
     const fillInBlanks = exercises.fillInBlanks || [];
     const multipleChoice = exercises.multipleChoice || [];
 
+    // Pagination State
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 25;
+
+    // Reset pagination on tab change
+    React.useEffect(() => {
+        setCurrentPage(1);
+    }, [activeTab]);
+
     // Calculate total for current tab
     const getTotalQuestions = () => {
         switch (activeTab) {
@@ -102,7 +111,16 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const tabs = [
+    // Helper to paginate arrays
+    const paginate = <T,>(array: T[]) => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return array.slice(startIndex, startIndex + itemsPerPage);
+    };
+
+    const currentFillInBlanks = paginate(fillInBlanks);
+    const currentMultipleChoice = paginate(multipleChoice);
+
+    const tabs: { id: Tab; label: string; icon: typeof LayoutGrid }[] = [
         { id: 'vocab', label: 'Vocabulary', icon: LayoutGrid },
         { id: 'fill', label: 'Fill Blanks', icon: Type },
         { id: 'choice', label: 'Multiple Choice', icon: ListChecks },
@@ -111,6 +129,34 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
         { id: 'audio', label: 'Audio Match', icon: Ear },
         { id: 'rsvp', label: 'RSVP Reader', icon: Eye },
     ];
+
+    // Pagination Controls Component
+    const PaginationControls = ({ totalItems }: { totalItems: number }) => {
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        if (totalPages <= 1) return null;
+
+        return (
+            <div className="flex justify-center items-center gap-4 mt-8 pt-4 border-t border-white/5">
+                <button
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                    <ArrowLeft className="w-5 h-5" />
+                </button>
+                <span className="text-slate-400 text-sm">
+                    Page <span className="text-white font-bold">{currentPage}</span> of {totalPages}
+                </span>
+                <button
+                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    disabled={currentPage === totalPages}
+                    className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                    <ArrowLeft className="w-5 h-5 rotate-180" />
+                </button>
+            </div>
+        );
+    };
 
     return (
         <div className={clsx("pb-32", embedded ? "" : "min-h-screen p-6 md:p-8 max-w-5xl mx-auto")}>
@@ -245,19 +291,23 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                 {fillInBlanks.length === 0 ? (
                                     <div className="text-center text-slate-500 py-10">No Fill-in-Blank exercises available.</div>
                                 ) : (
-                                    fillInBlanks.map((ex, i) => {
-                                        const parts = ex.question.split('___');
-                                        return (
-                                            <div key={ex.id} className="glass-card p-6 border-l-4 border-l-emerald-500/50">
-                                                <div className="flex items-baseline flex-wrap gap-1 text-lg leading-relaxed">
-                                                    <span className="text-slate-400 font-mono text-sm mr-2">{i + 1}.</span>
-                                                    <SmartSentence sentence={parts[0]} translationClient={translationClient} />
-                                                    <ClozeInput answer={ex.answer} onComplete={handleQuestionComplete} />
-                                                    {parts[1] && <SmartSentence sentence={parts[1]} translationClient={translationClient} />}
+                                    <>
+                                        {currentFillInBlanks.map((ex, i) => {
+                                            const parts = ex.question.split('___');
+                                            const globalIndex = (currentPage - 1) * itemsPerPage + i;
+                                            return (
+                                                <div key={ex.id} className="glass-card p-6 border-l-4 border-l-emerald-500/50">
+                                                    <div className="flex items-baseline flex-wrap gap-1 text-lg leading-relaxed">
+                                                        <span className="text-slate-400 font-mono text-sm mr-2">{globalIndex + 1}.</span>
+                                                        <SmartSentence sentence={parts[0]} translationClient={translationClient} />
+                                                        <ClozeInput answer={ex.answer} onComplete={handleQuestionComplete} />
+                                                        {parts[1] && <SmartSentence sentence={parts[1]} translationClient={translationClient} />}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        );
-                                    })
+                                            );
+                                        })}
+                                        <PaginationControls totalItems={fillInBlanks.length} />
+                                    </>
                                 )}
                             </div>
                         )}
@@ -267,21 +317,27 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                 {multipleChoice.length === 0 ? (
                                     <div className="text-center text-slate-500 py-10">No Multiple Choice exercises available.</div>
                                 ) : (
-                                    multipleChoice.map((ex, i) => (
-                                        <div key={ex.id} className="glass-card p-6 border-l-4 border-l-blue-500/50">
-                                            <div className="flex items-start gap-3">
-                                                <span className="text-slate-400 font-mono text-sm mt-1">{i + 1}.</span>
-                                                <div className="flex-1">
-                                                    <SmartSentence sentence={ex.question} className="mb-4" translationClient={translationClient} />
-                                                    <ChoiceGroup
-                                                        options={ex.options}
-                                                        correctAnswer={ex.answer}
-                                                        onComplete={handleQuestionComplete}
-                                                    />
+                                    <>
+                                        {currentMultipleChoice.map((ex, i) => {
+                                            const globalIndex = (currentPage - 1) * itemsPerPage + i;
+                                            return (
+                                                <div key={ex.id} className="glass-card p-6 border-l-4 border-l-blue-500/50">
+                                                    <div className="flex items-start gap-3">
+                                                        <span className="text-slate-400 font-mono text-sm mt-1">{globalIndex + 1}.</span>
+                                                        <div className="flex-1">
+                                                            <SmartSentence sentence={ex.question} className="mb-4" translationClient={translationClient} />
+                                                            <ChoiceGroup
+                                                                options={ex.options}
+                                                                correctAnswer={ex.answer}
+                                                                onComplete={handleQuestionComplete}
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    ))
+                                            )
+                                        })}
+                                        <PaginationControls totalItems={multipleChoice.length} />
+                                    </>
                                 )}
                             </div>
                         )}

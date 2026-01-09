@@ -15,7 +15,7 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 50;
+    const itemsPerPage = 25;
 
     if (!activeSet) {
         return (
