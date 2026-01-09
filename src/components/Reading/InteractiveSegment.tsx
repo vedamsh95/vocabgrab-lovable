@@ -1,6 +1,6 @@
 import React from 'react';
 import { clsx } from 'clsx';
-import { motion } from 'framer-motion';
+// import { motion } from 'framer-motion'; // Unused now
 import type { AnalyzedSentence } from '../../types/schema';
 
 interface InteractiveSegmentProps {
@@ -52,27 +52,19 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
     };
 
     return (
-        <motion.div
-            layout
-            initial={{ opacity: 0.9 }}
-            animate={{
-                opacity: isActive ? 1 : 0.7,
-                backgroundColor: isActive ? "rgba(255,255,255,0.05)" : "transparent",
-            }}
-            whileHover={{ backgroundColor: "rgba(255,255,255,0.02)" }}
-            transition={{ duration: 0.2 }}
+        <span
             onClick={onActivate}
             className={clsx(
-                "rounded-lg transition-all duration-200",
-                isChat ? "p-3 mx-2 mb-4" : "p-1 mb-1", // Reduced margins for flow
-                isActive && !isChat ? "shadow-sm" : "cursor-pointer",
-                isChat && segment.speaker !== 'Narrator' ? "w-fit max-w-[90%]" : "w-full",
+                "transition-all duration-200 inline decoration-clone rounded py-1 px-1 mx-0.5 box-decoration-clone leading-loose", // Inline flow styles
+                isChat ? "block w-fit mb-4 p-3 rounded-lg mx-2" : "", // Keep chat distinct
+                isActive && !isChat ? "bg-white/10 shadow-sm" : !isChat && "cursor-pointer hover:bg-white/5",
+                isChat && segment.speaker !== 'Narrator' ? "max-w-[90%]" : "",
                 isChat && segment.speaker === 'Me' ? "ml-auto bg-emerald-900/20 border border-emerald-500/20" : "",
                 isChat && segment.speaker !== 'Me' && segment.speaker !== 'Narrator' ? "mr-auto bg-slate-800/40 border border-white/5" : ""
             )}
         >
             {/* Content Area */}
-            <div>
+            <span>
                 {/* Speaker Label (Chat only) */}
                 {isChat && segment.speaker && segment.speaker !== 'Narrator' && (
                     <div className="text-[10px] text-slate-500 mb-1 font-bold uppercase tracking-widest">
@@ -81,9 +73,9 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                 )}
 
                 {/* Main Text Render */}
-                <div
+                <span
                     className={clsx(
-                        isChat ? "text-base lg:text-lg leading-relaxed" : "text-lg lg:text-xl leading-8", // Increased leading for paragraph flow
+                        isChat ? "text-base lg:text-lg leading-relaxed block" : "text-lg lg:text-xl",
                         isActive ? "text-white" : "text-slate-300"
                     )}
                 >
@@ -110,8 +102,8 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                             </span>
                         );
                     })}
-                </div>
-            </div>
-        </motion.div>
+                </span>
+            </span>
+        </span>
     );
 };

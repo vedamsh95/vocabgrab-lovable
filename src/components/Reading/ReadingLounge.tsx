@@ -283,26 +283,25 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
 
                 <div className={clsx("max-w-3xl mx-auto", isChat ? "space-y-6 px-2" : "px-8 py-4 leading-loose")}>
                     {(content.content || []).map((item) => (
-                        <div key={item.id} ref={activeSegmentId === item.id ? activeRef : null}>
-                            <InteractiveSegment
-                                segment={item}
-                                isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
-                                isChat={isChat}
-                                xRayMode={xRayMode}
-                                isMissingInkMode={isMissingInkMode}
-                                selectedWord={selectedWord}
-                                selectionMode={selectionMode}
-                                targetLanguage={content.targetLanguage}
-                                onActivate={() => {
-                                    if (selectionMode === 'sentence') {
-                                        setSelectedSentence(item);
-                                        setSegment(item.id);
-                                        if (!isPlaying) play();
-                                    }
-                                }}
-                                onWordClick={handleWordClick}
-                            />
-                        </div>
+                        <InteractiveSegment
+                            key={item.id}
+                            segment={item}
+                            isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
+                            isChat={isChat}
+                            xRayMode={xRayMode}
+                            isMissingInkMode={isMissingInkMode}
+                            selectedWord={selectedWord}
+                            selectionMode={selectionMode}
+                            targetLanguage={content.targetLanguage}
+                            onActivate={() => {
+                                if (selectionMode === 'sentence') {
+                                    setSelectedSentence(item);
+                                    setSegment(item.id);
+                                    if (!isPlaying) play();
+                                }
+                            }}
+                            onWordClick={handleWordClick}
+                        />
                     ))}
 
                     {/* Finish Button */}
