@@ -41,6 +41,30 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
             </div>
 
             <div className="p-4 space-y-6">
+                {/* Smart Lesson / Construction Logic */}
+                {selectedSentence.smartLesson && (
+                    <div className="bg-gradient-to-br from-indigo-500/10 to-indigo-500/5 rounded-xl border border-indigo-500/20 p-5">
+                        <div className="flex justify-between items-start mb-3">
+                            <div className="text-xs font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
+                                <Zap size={12} /> Core Logic
+                            </div>
+                            {selectedSentence.smartLesson.situation && (
+                                <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/20">
+                                    {selectedSentence.smartLesson.situation}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="text-lg font-mono text-white mb-2 font-medium tracking-tight">
+                            {selectedSentence.smartLesson.construction}
+                        </div>
+
+                        <p className="text-sm text-indigo-200/70 leading-relaxed italic">
+                            "{selectedSentence.smartLesson.constructionNote}"
+                        </p>
+                    </div>
+                )}
+
                 {/* Syntax Lab Section */}
                 <div>
                     <div className="flex items-center justify-between mb-3">
