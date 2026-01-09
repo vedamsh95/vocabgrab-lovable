@@ -15,6 +15,7 @@ interface ProgressState {
         total: number;
         history: XPRecord[];
     };
+    learnedWords: string[];
     dailyGoal: {
         targetMinutes: number;
         currentMinutes: number;

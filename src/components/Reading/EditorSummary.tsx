@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, Reorder } from 'framer-motion';
+import { Reorder } from 'framer-motion';
 import { Check, Shuffle, RefreshCw } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useProgressStore } from '../../store/useProgressStore';

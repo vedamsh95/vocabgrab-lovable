@@ -33,7 +33,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
 
     // --- State: Gamification ---
     const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
-    const [elapsedTime, setElapsedTime] = useState(0);
+    const [, setElapsedTime] = useState(0);
 
     // Timer: Track active reading time
     useEffect(() => {
