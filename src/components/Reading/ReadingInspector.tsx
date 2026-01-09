@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Info, X, Volume2, Loader2, Wrench, Languages, Quote } from 'lucide-react';
+import { BookOpen, Info, X, Volume2, Loader2, Languages, Quote } from 'lucide-react';
 import { useTTS } from '../../hooks/useTTS';
 import { clsx } from 'clsx';
-import SyntaxLab from '../Gamification/SyntaxLab';
+// SyntaxLab moved to ReadingLab
 import type { AnalyzedSentence } from '../../types/schema';
 
 interface ReadingInspectorProps {
@@ -145,35 +145,12 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 </p>
                             </div>
                         )}
-                        <div>
-                            <div className="flex items-center justify-between mb-3">
-                                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                                    <Wrench size={12} /> The Architecture
-                                </h4>
-                            </div>
-                            <SyntaxLab
-                                targetSentence={""}
-                                translation={selectedSentence.translation}
-                                embedded={true}
-                                blocks={(selectedSentence.grammarAnalysis || []).map(seg => ({
-                                    token: seg.segment,
-                                    label: seg.label || 'Part',
-                                    color: seg.color || 'slate',
-                                    insight: seg.label || ''
-                                }))}
-                                architectNote={selectedSentence.smartLesson?.constructionNote || ""}
-                                targetLanguage={targetLanguage || 'German'}
-                            />
-                        </div>
-                        {selectedSentence.grammarTags.length > 0 && (
-                            <div className="flex flex-wrap gap-2 pt-4 border-t border-white/10">
-                                {selectedSentence.grammarTags.map((tag, i) => (
-                                    <span key={i} className="px-2 py-1 rounded-md bg-white/5 text-xs text-slate-400 border border-white/10">
-                                        #{tag}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
+
+                        {/* 
+                            NOTE: Deep Analysis (SyntaxLab) has been moved to the ReadingLab component 
+                            for the 3-panel layout. This panel is now strictly for Reference (Translation/Notes).
+                        */}
+
                     </div>
                 </motion.div>
             );

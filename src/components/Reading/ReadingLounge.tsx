@@ -15,6 +15,7 @@ import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages'
 import { lookupWord } from '../../lib/dictionary';
 import { InteractiveSegment } from './InteractiveSegment';
 import { ReadingInspector } from './ReadingInspector';
+import { ReadingLab } from './ReadingLab';
 
 interface ReadingLoungeProps {
     content: ReadingContent;
@@ -320,7 +321,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 </div>
             </div>
 
-            {/* Smart Analysis Panel (Side) */}
+            {/* Reference Panel (Middle) - Shows Translation etc. */}
             <ReadingInspector
                 selectedWord={selectedWord}
                 selectedSentence={selectedSentence}
@@ -329,6 +330,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 targetLanguage={content.targetLanguage || 'German'}
                 modelLoading={modelLoading}
                 modelProgress={modelProgress}
+            />
+
+            {/* Lab Panel (Right) - Shows Deconstruction & Syntax */}
+            <ReadingLab
+                selectedSentence={selectedSentence}
+                targetLanguage={content.targetLanguage || 'German'}
             />
         </div>
     );
