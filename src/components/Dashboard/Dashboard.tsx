@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Upload, Sparkles, Activity, BookOpen, Clock, Play, Plus, ArrowRight, Zap, MessagesSquare } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
-import Logo from '../Common/Logo';
+
 import HelpButton from '../Common/HelpButton';
 import { secureRandom } from '../../utils/secureRandom';
 import { PageLayout } from '../Layout/PageLayout';
