@@ -34,7 +34,7 @@ function AppRoutes() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/library" element={<Library />} />
         <Route path="/import" element={<JsonImporter />} />
-        <Route path="/import" element={<JsonImporter />} />
+
         <Route path="/study" element={<VocabularyStudio />} />
         {/* Legacy Routes Redirect? Or just remove them. */}
         <Route path="/vocab" element={<Navigate to="/study?tab=lexicon" replace />} />
