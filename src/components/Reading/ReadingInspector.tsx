@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, Info, X, Volume2, Loader2, Quote, Puzzle, Sparkles } from 'lucide-react';
+import { BookOpen, Info, X, Volume2, Loader2, Quote, Puzzle, Sparkles, Zap, Tag } from 'lucide-react';
 import { useTTS } from '../../hooks/useTTS';
 import { clsx } from 'clsx';
 // SyntaxLab moved to ReadingLab
@@ -37,7 +37,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[400px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+                    className="w-full lg:w-[320px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[400px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+                    className="w-full lg:w-[320px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
@@ -170,10 +170,56 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 showLiteral ? "font-mono text-emerald-400 leading-relaxed" : "text-slate-300 font-light italic"
                             )}>
                                 {showLiteral
-                                    ? (selectedSentence.literalTranslation || selectedSentence.smartLesson?.construction || "Literal map unavailable.")
+                                    ? (selectedSentence.literalTranslation || "Literal translation unavailable.")
                                     : selectedSentence.translation}
                             </p>
                         </div>
+
+                        {/* Smart Lesson / Construction Logic (Moved from Lab) */}
+                        {selectedSentence.smartLesson && (
+                            <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-indigo-500/10 to-indigo-900/10 p-5 group">
+                                <div className="absolute top-0 right-0 p-3 opacity-10">
+                                    <Zap size={64} />
+                                </div>
+
+                                <div className="flex justify-between items-start mb-4 relative z-10">
+                                    <div className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
+                                        Core Logic
+                                    </div>
+                                    {selectedSentence.smartLesson.situation && (
+                                        <span className="text-[9px] bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full border border-indigo-500/20 font-bold tracking-wide">
+                                            {selectedSentence.smartLesson.situation.toUpperCase()}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="text-lg font-mono text-white mb-3 font-medium tracking-tight relative z-10">
+                                    {selectedSentence.smartLesson.construction}
+                                </div>
+
+                                <div className="relative z-10 pl-3 border-l-2 border-indigo-500/30">
+                                    <p className="text-xs text-indigo-200/80 leading-relaxed font-medium">
+                                        {selectedSentence.smartLesson.constructionNote}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Grammar Tags (Moved from Lab) */}
+                        {selectedSentence.grammarTags.length > 0 && (
+                            <div className="space-y-2">
+                                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-widest pl-1 flex items-center gap-2">
+                                    <Tag size={12} /> Detected Patterns
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {selectedSentence.grammarTags.map((tag, i) => (
+                                        <span key={i} className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 border border-white/10 transition-colors cursor-default">
+                                            #{tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Formation Note (NEW) */}
                         {selectedSentence.formationNote && (
@@ -203,7 +249,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
         return (
             <div
                 key="empty"
-                className="hidden lg:flex w-full lg:w-[400px] h-full items-center justify-center glass-panel rounded-2xl border-l border-white/10 shrink-0 bg-black/20"
+                className="hidden lg:flex w-full lg:w-[320px] h-full items-center justify-center glass-panel rounded-2xl border-l border-white/10 shrink-0 bg-black/20"
             >
                 <div className="text-center p-8 max-w-[200px]">
                     <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 rotate-12">
