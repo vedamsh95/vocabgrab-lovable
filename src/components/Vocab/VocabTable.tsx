@@ -161,18 +161,55 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                         <tr className="bg-black/20">
                                             <td colSpan={4} className="p-4 md:p-6">
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                    <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                                                        <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Example Sentence</h4>
-                                                        <p className="text-slate-200 italic">"{item.exampleSentence}"</p>
+                                                    <div className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-4">
+                                                        <div>
+                                                            <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Example Sentence</h4>
+                                                            <p className="text-slate-200 italic">"{item.exampleSentence}"</p>
+                                                        </div>
+
+                                                        {item.pronunciation && (
+                                                            <div className="pt-4 border-t border-white/10">
+                                                                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Pronunciation</h4>
+                                                                <p className="font-mono text-emerald-300">/{item.pronunciation}/</p>
+                                                            </div>
+                                                        )}
                                                     </div>
+
+                                                    <div className="space-y-4">
+                                                        {item.etymology && (
+                                                            <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                                                                <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">Origin (Etymology)</h4>
+                                                                <p className="text-blue-100 text-sm">{item.etymology}</p>
+                                                            </div>
+                                                        )}
+
+                                                        {item.mnemonic && (
+                                                            <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex gap-3">
+                                                                <Sparkles className="text-yellow-500 shrink-0" size={16} />
+                                                                <div>
+                                                                    <h4 className="text-xs font-bold text-yellow-500 uppercase tracking-wider mb-1">Memory Hack</h4>
+                                                                    <p className="text-yellow-100 text-sm">{item.mnemonic}</p>
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    {item.contextNotes && (
+                                                        <div className="md:col-span-2 p-4 rounded-xl bg-slate-800/50 border border-white/10">
+                                                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">NATIVE CONTEXT & USAGE</h4>
+                                                            <p className="text-slate-300 text-sm italic">{item.contextNotes}</p>
+                                                        </div>
+                                                    )}
+
                                                     {item.grammarTip && (
-                                                        <div className="p-4 rounded-xl bg-teal-500/10 border border-teal-500/20">
+                                                        <div className="md:col-span-2 p-4 rounded-xl bg-teal-500/10 border border-teal-500/20">
                                                             <h4 className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-2">Grammar Tip</h4>
                                                             <p className="text-teal-100 text-sm">
                                                                 {item.grammarTip}
                                                             </p>
                                                         </div>
                                                     )}
+
                                                     {item.morphology && (
                                                         <div className="md:col-span-2 p-4 rounded-xl bg-purple-500/10 border border-purple-500/20">
                                                             <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3">Morphological Breakdown</h4>

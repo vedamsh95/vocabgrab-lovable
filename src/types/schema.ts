@@ -3,6 +3,10 @@ export interface VocabItem {
     translation: string;
     exampleSentence?: string;
     grammarTip?: string;
+    pronunciation?: string;
+    etymology?: string;
+    mnemonic?: string;
+    contextNotes?: string;
     morphology?: MorphologySegment[];
 }
 

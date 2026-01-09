@@ -9,8 +9,12 @@ Schema:
   "vocabulary": [
     { 
       "word": "TargetWord", 
+      "pronunciation": "\${ipa_transcription}",
       "translation": "\${sourceLanguage}Translation", 
-      "exampleSentence": "Sentence in \${targetLanguage}", 
+      "etymology": "Break it down: Roots, history, or literal meaning (e.g. 'To understand' -> 'To stand under')",
+      "mnemonic": "A vivid, sticky mental image to remember this word.",
+      "contextNotes": "Nuance: Is it formal? Rude? Old-fashioned?",
+      "exampleSentence": "Sentence in \${targetLanguage}",
       "grammarTip": "Gender/Class/Conjugation Note",
       "morphology": [
         { "segment": "TargetWord", "gloss": "meanings", "type": "root" }
