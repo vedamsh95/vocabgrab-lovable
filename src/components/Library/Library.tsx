@@ -211,22 +211,7 @@ const Library: React.FC = () => {
                 showLogo
                 actions={
                     <div className="flex items-center gap-3">
-                        {activeTab === 'collections' && (
-                            <button
-                                onClick={() => setShowNameModal(true)}
-                                disabled={selectedSets.size === 0}
-                                className={clsx(
-                                    "flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all",
-                                    selectedSets.size > 0
-                                        ? "bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg shadow-indigo-500/20"
-                                        : "bg-white/5 text-slate-500 cursor-not-allowed"
-                                )}
-                            >
-                                <Plus size={18} />
-                                <span className="hidden sm:inline">New Collection</span>
-                                {selectedSets.size > 0 && <span className="bg-white/20 px-1.5 rounded text-xs">{selectedSets.size}</span>}
-                            </button>
-                        )}
+
                         <HelpButton feature="library" />
                     </div>
                 }
@@ -275,6 +260,24 @@ const Library: React.FC = () => {
                                         <Plus size={18} />
                                         <span className="hidden sm:inline">New Set</span>
                                     </Link>
+
+                                    <div className="h-8 w-px bg-white/10 mx-2" />
+
+                                    <button
+                                        onClick={() => setShowNameModal(true)}
+                                        disabled={selectedSets.size === 0}
+                                        className={clsx(
+                                            "flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all",
+                                            selectedSets.size > 0
+                                                ? "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/20"
+                                                : "bg-white/5 text-slate-500 cursor-not-allowed"
+                                        )}
+                                        title={selectedSets.size === 0 ? "Select sets to create a collection" : "Create collection from selected sets"}
+                                    >
+                                        <Layers size={18} />
+                                        <span className="hidden sm:inline">Group Selected</span>
+                                        {selectedSets.size > 0 && <span className="bg-white/20 px-1.5 rounded text-xs">{selectedSets.size}</span>}
+                                    </button>
 
                                     <div className="h-8 w-px bg-white/10 mx-2" />
 
