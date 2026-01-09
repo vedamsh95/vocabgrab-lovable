@@ -215,8 +215,26 @@ export interface GrammarHack {
     example?: string;
 }
 
+export interface NativeHackLogic {
+    connected_speech: {
+        phonetic_slur: string;
+        rhythm_pattern: string;
+    };
+    pragmatic_intensity: {
+        scale_1_to_10: number;
+        social_consequence: string;
+    };
+    the_unspoken_rule: string;
+}
+
+export interface NativePhrase {
+    phrase: string;
+    translation: string;
+    logic: NativeHackLogic;
+}
+
 export interface Deconstruction {
-    vocabulary: LessonVocabulary[];
+    nativePhrases: NativePhrase[]; // Replaces vocabulary
     grammarHacks?: GrammarHack[];
 }
 

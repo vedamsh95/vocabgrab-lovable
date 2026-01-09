@@ -180,17 +180,23 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
 
           "deconstruction": {
-            "vocabulary": {
-               "prompt_instruction": "Select 8-12 'High-Value' terms from the Conversation. Do not pick simple words like 'cat' or 'dog'. Pick the words that carry the emotional/academic weight.",
+            "nativePhrases": {
+               "prompt_instruction": "Select 8-10 'Native Phrases' (not just words, but chunks/idioms) from the Conversation. For each, apply the 'Native Hack Logic'.",
                "items": [
                   { 
-                    "term": "Word", 
-                    "pronunciation": "IPA", 
-                    "translation": "Meaning", 
-                    "etymology": "Break it down: Roots, history, or literal meaning (e.g. 'To understand' -> 'To stand under')",
-                    "mnemonic": "A vivid, sticky mental image to remember this word.", 
-                    "contextNotes": "Nuance: Is it formal? Rude? Old-fashioned?",
-                    "exampleSentence": "Usage in a new context." 
+                    "phrase": "Bah, en fait", 
+                    "translation": "Well, actually...", 
+                    "logic": {
+                        "connected_speech": {
+                            "phonetic_slur": "Ben-fett",
+                            "rhythm_pattern": "Quick-Short"
+                        },
+                        "pragmatic_intensity": {
+                            "scale_1_to_10": 3,
+                            "social_consequence": "Safe with friends, slightly filler-ish in formal settings."
+                        },
+                        "the_unspoken_rule": "French people use this as a 'thinking noise' rather than an actual contradiction."
+                    }
                   }
                ]
             },

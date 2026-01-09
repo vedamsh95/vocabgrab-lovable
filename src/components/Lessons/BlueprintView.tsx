@@ -499,10 +499,10 @@ const DecisionCard: React.FC<{ decision: any }> = ({ decision }) => {
     );
 };
 
-const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
+const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson }) => {
     // Unwrapping Helpers
-    const getVocabList = () => {
-        const raw = lesson.deconstruction?.vocabulary || lesson.vocabulary;
+    const getPhraseList = () => {
+        const raw = lesson.deconstruction?.nativePhrases;
         return Array.isArray(raw) ? raw : ((raw as any)?.items || []);
     };
 
@@ -511,73 +511,39 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
         return Array.isArray(raw) ? raw : ((raw as any)?.hacks || []);
     };
 
-    const vocabList = getVocabList();
+    const phraseList = getPhraseList();
     const hacksList = getHacksList();
 
+    // Use a fixed "Handwritten" font style for the Director's Note
+    const handwritingStyle = {
+        fontFamily: '"Caveat", "Kalam", "Patrick Hand", cursive',
+    };
+
     return (
-        <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+        <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center gap-3 text-purple-400 mb-2">
                 <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 2</span>
-                <span className="text-xl font-bold text-white">Smart Vocabulary</span>
+                <span className="text-xl font-bold text-white">Logic Overlay</span>
             </div>
 
             <div className="grid lg:grid-cols-2 gap-8 items-start">
-                {/* Column 1: Vocabulary */}
+                {/* Column 1: Native Phrases (X-Ray UI) */}
                 <div className="space-y-6">
                     <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                        <Book className="text-purple-400" size={24} />
-                        <h3 className="text-lg font-bold text-white">Lexicon & Memory</h3>
+                        <Zap className="text-purple-400" size={24} />
+                        <h3 className="text-lg font-bold text-white">Native X-Ray</h3>
                     </div>
+                    <p className="text-slate-400 text-sm">Long press or click to reveal the subtext.</p>
 
-                    <div className="space-y-4">
-                        {vocabList.map((vocab: any, i: number) => {
-                            if (!vocab) return null;
-                            return (
-                                <div key={i} className="bg-white/5 rounded-xl p-5 border border-white/5 hover:border-purple-500/30 transition-all hover:bg-white/10 group relative overflow-hidden">
-                                    <div className="flex justify-between items-start mb-4 relative z-10">
-                                        <div>
-                                            <div className="flex items-baseline gap-3">
-                                                <span className="text-2xl font-bold text-white tracking-tight">{vocab.term}</span>
-                                                <TTSButton text={vocab.term} language={targetLanguage} size="sm" />
-                                                <span className="text-sm font-mono text-slate-500">/{vocab.pronunciation}/</span>
-                                            </div>
-                                            <div className="text-emerald-400 font-medium mt-1">{vocab.translation}</div>
-                                        </div>
-                                    </div>
-
-                                    {/* Etymology & Roots */}
-                                    {vocab.etymology && (
-                                        <div className="mb-4 text-xs text-slate-400 bg-black/40 p-3 rounded-lg border border-white/5 relative z-10">
-                                            <strong className="text-purple-400 uppercase tracking-wider mr-2">Origin</strong>
-                                            {vocab.etymology}
-                                        </div>
-                                    )}
-
-                                    {/* Mnemonic */}
-                                    {vocab.mnemonic && (
-                                        <div className="bg-yellow-500/5 border border-yellow-500/10 p-4 rounded-lg flex gap-3 relative z-10">
-                                            <Zap className="text-yellow-500 shrink-0" size={18} />
-                                            <div className="text-sm text-slate-300">
-                                                <strong className="block text-yellow-500 text-xs uppercase tracking-widest mb-1">Memory Hack</strong>
-                                                {vocab.mnemonic}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {vocab.contextNotes && (
-                                        <div className="mt-4 pt-4 border-t border-white/5 text-xs text-slate-500 relative z-10">
-                                            {vocab.contextNotes}
-                                        </div>
-                                    )}
-
-                                    <div className="absolute top-0 right-0 p-8 bg-purple-500/5 rounded-bl-[100px] -mr-4 -mt-4 opacity-50 pointer-events-none" />
-                                </div>
-                            );
+                    <div className="space-y-6">
+                        {phraseList.map((item: any, i: number) => {
+                            if (!item) return null;
+                            return <XRayCard key={i} item={item} handwritingStyle={handwritingStyle} />;
                         })}
                     </div>
                 </div>
 
-                {/* Column 2: Native Hacks */}
+                {/* Column 2: Native Hacks (Preserved) */}
                 <div className="space-y-6">
                     <div className="flex items-center gap-3 border-b border-white/10 pb-4">
                         <Brain className="text-pink-400" size={24} />
@@ -614,6 +580,98 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                     )}
                 </div>
             </div>
+        </div>
+    );
+};
+
+const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwritingStyle }) => {
+    const [revealed, setRevealed] = useState(false);
+
+    return (
+        <div className="relative group">
+            {/* The Surface Layer */}
+            <button
+                onClick={() => setRevealed(!revealed)}
+                className={clsx(
+                    "w-full text-left bg-white/5 border rounded-xl p-6 transition-all duration-300 relative overflow-hidden",
+                    revealed ? "border-purple-500/50 bg-purple-500/5 shadow-2xl shadow-purple-900/20" : "border-white/5 hover:border-purple-500/30 hover:bg-white/10"
+                )}
+            >
+                <div className="flex justify-between items-start mb-2">
+                    <h4 className={clsx(
+                        "text-2xl font-bold transition-all duration-300 relative z-10",
+                        revealed ? "text-purple-300 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]" : "text-white"
+                    )}>
+                        {item.phrase}
+                    </h4>
+                    {/* Visual Indicator for Toggle */}
+                    <div className={clsx(
+                        "px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider border transition-colors",
+                        revealed ? "bg-purple-500 text-white border-purple-400" : "bg-white/10 text-slate-400 border-white/10"
+                    )}>
+                        Native Logic
+                    </div>
+                </div>
+                <p className="text-slate-400 text-lg mb-4">{item.translation}</p>
+
+                {/* The X-Ray Reveal */}
+                {revealed && (
+                    <div className="animate-in fade-in zoom-in-95 duration-300 space-y-6 pt-4 border-t border-purple-500/20 mt-4">
+
+                        {/* 1. Phonetic Slur (Audio Cheat Code) */}
+                        <div className="flex items-center gap-4 bg-black/40 p-3 rounded-lg border border-purple-500/10">
+                            <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                                <MessageSquare size={18} />
+                            </div>
+                            <div>
+                                <div className="text-[10px] text-purple-400 uppercase tracking-widest font-bold mb-1">Slur (How it Sounds)</div>
+                                <div className="text-white font-mono text-lg tracking-wide">{item.logic?.connected_speech?.phonetic_slur || "---"}</div>
+                                <div className="text-xs text-slate-500 mt-1">{item.logic?.connected_speech?.rhythm_pattern}</div>
+                            </div>
+                        </div>
+
+                        {/* 2. Pragmatic Meter */}
+                        <div>
+                            <div className="flex justify-between text-[10px] text-slate-400 uppercase tracking-widest mb-2 font-bold">
+                                <span>Pragmatic Intensity</span>
+                                <span className={clsx(
+                                    "px-2 py-0.5 rounded",
+                                    (item.logic?.pragmatic_intensity?.scale_1_to_10 || 0) > 7 ? "bg-red-500/20 text-red-400" :
+                                        (item.logic?.pragmatic_intensity?.scale_1_to_10 || 0) > 4 ? "bg-yellow-500/20 text-yellow-400" : "bg-emerald-500/20 text-emerald-400"
+                                )}>
+                                    Level {item.logic?.pragmatic_intensity?.scale_1_to_10 || 0}/10
+                                </span>
+                            </div>
+                            <div className="h-2 bg-white/10 rounded-full overflow-hidden flex">
+                                {[...Array(10)].map((_, i) => (
+                                    <div
+                                        key={i}
+                                        className={clsx(
+                                            "flex-1 border-r border-[#0a0c14] last:border-0 transition-colors duration-500",
+                                            i < (item.logic?.pragmatic_intensity?.scale_1_to_10 || 0)
+                                                ? (i > 7 ? "bg-red-500" : i > 4 ? "bg-yellow-500" : "bg-emerald-500")
+                                                : "bg-transparent"
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                            <p className="text-xs text-slate-500 mt-2 italic">
+                                {item.logic?.pragmatic_intensity?.social_consequence}
+                            </p>
+                        </div>
+
+                        {/* 3. The Unspoken Rule (Director's Note) */}
+                        <div className="relative p-6 bg-[#fff9e6] text-slate-800 rounded-xl shadow-lg rotate-1 transform hover:rotate-0 transition-transform duration-300">
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-4 h-16 bg-red-500/20 blur-sm rounded-full opacity-0" /> {/* Tape effect placeholder if desired, removed for clean look */}
+                            <div className="text-xs font-bold text-amber-800/50 uppercase tracking-widest mb-1">Director's Secret Note</div>
+                            <p className="text-xl leading-snug" style={handwritingStyle}>
+                                "{item.logic?.the_unspoken_rule}"
+                            </p>
+                        </div>
+
+                    </div>
+                )}
+            </button>
         </div>
     );
 };
