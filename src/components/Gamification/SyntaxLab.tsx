@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { Code, Unlock, Lock, RefreshCw, CheckCircle, AlertTriangle, Info } from 'lucide-react';
+import { Code, Unlock, Lock, RefreshCw, CheckCircle, AlertTriangle, Info, Eye } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTTS } from '../../hooks/useTTS';
 import { updateQuestProgress } from '../../lib/gamification';
@@ -105,6 +105,14 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
         }
     };
 
+    const revealSolution = () => {
+        // Fill slots with correct blocks from initialPool (assumed correct order)
+        setSlots([...initialPool]);
+        setPool([]);
+        setStatus('SUCCESS');
+        updateQuestProgress('syntax_lab', 1); // Optional: Do we reward revealing? Maybe.
+    };
+
     return (
         <div className="space-y-6">
             <LayoutGroup>
@@ -124,12 +132,21 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                 {status === 'SUCCESS' ? "ARCHITECTURE VERIFIED" : "CONSTRUCTION SITE"}
                             </h3>
                         </div>
-                        <button
-                            onClick={resetGame}
-                            className="p-2 hover:bg-white/10 rounded-full text-slate-500 transition-colors"
-                        >
-                            <RefreshCw size={16} />
-                        </button>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={revealSolution}
+                                className="p-2 hover:bg-white/10 rounded-full text-slate-500 hover:text-blue-400 transition-colors"
+                                title="Reveal Blueprint"
+                            >
+                                <Eye size={16} />
+                            </button>
+                            <button
+                                onClick={resetGame}
+                                className="p-2 hover:bg-white/10 rounded-full text-slate-500 transition-colors"
+                            >
+                                <RefreshCw size={16} />
+                            </button>
+                        </div>
                     </div>
 
                     {/* Main Workspace Grid: Slots + Hint Console */}
