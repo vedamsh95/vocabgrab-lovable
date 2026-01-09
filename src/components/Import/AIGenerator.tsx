@@ -704,6 +704,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     <option value="Korean" className="bg-slate-900">Korean</option>
                                     <option value="Russian" className="bg-slate-900">Russian</option>
                                     <option value="Portuguese" className="bg-slate-900">Portuguese</option>
+                                    <option value="Hindi" className="bg-slate-900">Hindi</option>
+                                    <option value="Telugu" className="bg-slate-900">Telugu</option>
                                 </select>
                             </div>
                         </div>
@@ -716,6 +718,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     onChange={(e) => setTargetLanguage(e.target.value)}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
                                 >
+                                    <option value="English" className="bg-slate-900">English</option>
                                     <option value="German" className="bg-slate-900">German</option>
                                     <option value="Spanish" className="bg-slate-900">Spanish</option>
                                     <option value="French" className="bg-slate-900">French</option>
@@ -725,6 +728,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     <option value="Korean" className="bg-slate-900">Korean</option>
                                     <option value="Russian" className="bg-slate-900">Russian</option>
                                     <option value="Portuguese" className="bg-slate-900">Portuguese</option>
+                                    <option value="Hindi" className="bg-slate-900">Hindi</option>
+                                    <option value="Telugu" className="bg-slate-900">Telugu</option>
                                 </select>
                             </div>
                         </div>
