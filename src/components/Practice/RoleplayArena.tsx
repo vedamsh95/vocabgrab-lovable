@@ -137,7 +137,7 @@ const RoleplayArena: React.FC = () => {
                         name: mission.scenario_name,
                         icon: Activity, // Use Activity icon for Stress Test
                         defaultRegister: 50, // Default to neutral, let persona drive it
-                        description: mission.context.the_conflict,
+                        description: mission.context?.the_conflict || 'Stress Scenario',
                         isCustom: true
                     }
                 ] as ScenarioItem[];
