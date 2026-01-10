@@ -112,8 +112,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           "required_fields": [
             "description",
             "pattern_hint",
-            "examples (array of objects with: context, sentence, translation, logic_tag, pattern_indices[numbers])",
-            "interrogation (object with: question, options[3 strings], correctIndex, explanation)" 
+examples (array of objects with: context, sentence, translation, logic_tag, pattern_indices[numbers], interrogation { question: string, options: [3 strings], correctIndex: 0-2, explanation: string }) 
           ]
         },
         "the_toolbox": {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock, Search, HelpCircle } from 'lucide-react';
+import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
@@ -292,7 +292,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                             if (currentInterrogation) {
                                                                                 setInterrogationTarget({
                                                                                     ...currentInterrogation,
-                                                                                    context_sentence: ex.sentence
+                                                                                    context_sentence: ex.sentence,
+                                                                                    index: i
                                                                                 });
                                                                                 setShowDirectorModal(true);
                                                                             } else {
@@ -399,43 +400,39 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             transition={{ duration: 0.3 }}
                                                             className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-2xl p-6 md:p-8 flex flex-col relative overflow-hidden shadow-2xl"
                                                         >
-                                                            {/* Navigation Arrows (User Request) */}
-                                                            <div className="absolute top-6 right-6 z-20 flex gap-2">
-                                                                <button
-                                                                    disabled={i === 0}
-                                                                    onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev - 1); }}
-                                                                    className="p-2 rounded-full bg-black/40 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed border border-white/5"
-                                                                >
-                                                                    ←
-                                                                </button>
-                                                                <button
-                                                                    disabled={i === 4 || !lesson.pedagogy.the_toolbox[`tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox]}
-                                                                    onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev + 1); }}
-                                                                    className="p-2 rounded-full bg-black/40 text-slate-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed border border-white/5"
-                                                                >
-                                                                    →
-                                                                </button>
-                                                            </div>
+                                                            {/* Header & Nav */}
+                                                            <div className="mb-6 relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-4">
+                                                                <div>
+                                                                    <span className="text-xs font-mono text-emerald-500 mb-2 block tracking-widest">TOOL_0{i + 1} // FOCUS MODE</span>
+                                                                    <h3 className="text-3xl font-bold text-white mb-4 flex items-center gap-3">
+                                                                        {tool.name}
+                                                                        {tool.frequency_label && (
+                                                                            <span className="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono tracking-wide border border-emerald-500/30">
+                                                                                {tool.frequency_label}
+                                                                            </span>
+                                                                        )}
+                                                                    </h3>
+                                                                    <div className="bg-black/50 rounded-xl p-4 font-mono text-emerald-400 text-base md:text-lg border border-emerald-500/20 shadow-inner">
+                                                                        {tool.structure_formula}
+                                                                    </div>
+                                                                </div>
 
-                                                            {/* Background Decoration */}
-                                                            <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                                                                <Cpu size={200} />
-                                                            </div>
-
-                                                            {/* Header */}
-                                                            <div className="mb-6 relative z-10">
-                                                                <span className="text-xs font-mono text-emerald-500 mb-2 block tracking-widest">TOOL_0{i + 1} // FOCUS MODE</span>
-                                                                <h3 className="text-3xl font-bold text-white mb-4 flex items-center gap-3">
-                                                                    {tool.name}
-                                                                    {tool.frequency_label && (
-                                                                        <span className="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono tracking-wide border border-emerald-500/30">
-                                                                            {tool.frequency_label}
-                                                                        </span>
-                                                                    )}
-                                                                </h3>
-
-                                                                <div className="bg-black/50 rounded-xl p-4 font-mono text-emerald-400 text-base md:text-lg border border-emerald-500/20 shadow-inner">
-                                                                    {tool.structure_formula}
+                                                                {/* Navigation Buttons (Relative) */}
+                                                                <div className="flex gap-2 self-end md:self-start">
+                                                                    <button
+                                                                        disabled={i === 0}
+                                                                        onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev - 1); }}
+                                                                        className="px-4 py-2 rounded-lg bg-white/5 text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed border border-white/10 hover:bg-white/10 text-xs font-bold uppercase transition-all flex items-center gap-2"
+                                                                    >
+                                                                        ← PREV
+                                                                    </button>
+                                                                    <button
+                                                                        disabled={i === 4 || !lesson.pedagogy.the_toolbox[`tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox]}
+                                                                        onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev + 1); }}
+                                                                        className="px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 disabled:opacity-30 disabled:cursor-not-allowed border border-emerald-500/30 text-xs font-bold uppercase transition-all flex items-center gap-2"
+                                                                    >
+                                                                        NEXT TOOL →
+                                                                    </button>
                                                                 </div>
                                                             </div>
 
@@ -496,92 +493,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                             {/* SOTA: ARCHITECTURE REMOVED AS PER USER REQUEST (Simplification) */}
                             {/* {activeSection === 'syntax' && ( ... )} */}
 
-                            {activeSection === 'toolbox' && (
-                                <motion.div key="syntax" {...fadeIn} className="space-y-8">
-                                    {lesson.pedagogy?.syntax_demystification ? (
-                                        <>
-                                            <SectionHeader title="THE FINAL INTEGRATION" subtitle="Master Architecture" icon={<Code />} />
-                                            <div className="bg-yellow-500/5 border border-yellow-500/20 p-6 rounded-xl mb-8">
-                                                <p className="text-yellow-200/80 text-sm leading-relaxed">
-                                                    <strong>Mission Objective:</strong> Combine multiple tools to synthesize complex structures. This is the final test of your architectural understanding.
-                                                </p>
-                                            </div>
-                                            <p className="text-slate-400 mb-8">{lesson.pedagogy.syntax_demystification.description}</p>
 
-                                            {lesson.pedagogy.syntax_demystification.examples && lesson.pedagogy.syntax_demystification.examples.length > 0 ? (
-                                                <div className="space-y-12">
-                                                    {lesson.pedagogy.syntax_demystification.examples.map((example: any, idx: number) => (
-                                                        <div key={idx} className="bg-black/20 border border-white/5 rounded-3xl p-5 md:p-6 relative overflow-hidden">
-                                                            {/* Tool Header */}
-                                                            <div className="flex items-center justify-between mb-6 border-b border-white/5 pb-3">
-                                                                <div>
-                                                                    <span className="text-xs font-mono text-yellow-500 bg-yellow-500/10 px-2 py-1 rounded mb-2 inline-block border border-yellow-500/20">
-                                                                        {example.linked_tool || "MULTI-TOOL INTEGRATION"}
-                                                                    </span>
-                                                                    <h3 className="text-white font-bold text-lg">{example.pattern_name}</h3>
-                                                                </div>
-                                                                <div className="text-slate-500 font-mono text-xs hidden md:block">MASTER_EX_0{idx + 1}</div>
-                                                            </div>
-
-                                                            <SyntaxLab
-                                                                targetSentence={example.target_sentence}
-                                                                blocks={example.blocks}
-                                                                translation={example.translation}
-                                                                architectNote={example.explanation}
-                                                                targetLanguage={lesson.target_language}
-                                                            />
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                /* v2a: Legacy Master Sentence Fallback */
-                                                <div className="bg-black/20 border border-white/5 rounded-3xl p-5 md:p-6 relative overflow-hidden">
-                                                    <SyntaxLab
-                                                        targetSentence={lesson.pedagogy.syntax_demystification?.target_sentence || ''}
-                                                        blocks={lesson.pedagogy.syntax_demystification?.blocks || []}
-                                                        translation={lesson.pedagogy.syntax_demystification?.translation || ''}
-                                                        architectNote="Master Sentence Architecture"
-                                                        targetLanguage={lesson.target_language}
-                                                    />
-                                                </div>
-                                            )}
-                                        </>
-                                    ) : lesson.pedagogy?.morphology_focus ? (
-                                        /* v1: Legacy Morphology Fallback */
-                                        <>
-                                            <SectionHeader title="DECOMPILATION" subtitle="Morphological Analysis" icon={<Code />} />
-                                            <p className="text-slate-400">{lesson.pedagogy.morphology_focus.description}</p>
-                                            <div className="space-y-12">
-                                                {(lesson.pedagogy.morphology_focus.examples || []).map((item: any, i: number) => (
-                                                    <div key={i} className="relative">
-                                                        <div className="flex flex-col md:flex-row md:items-center gap-8">
-                                                            <div className="text-4xl font-light text-white font-serif flex items-center gap-3">
-                                                                {item.word}
-                                                                <TTSButton text={item.word} language={lesson.target_language} size="md" />
-                                                            </div>
-                                                            <div className="h-px bg-white/10 flex-1 hidden md:block" />
-                                                            <div className="text-xl text-slate-400">{item.translation}</div>
-                                                        </div>
-
-                                                        <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-                                                            <div className="col-span-full bg-black/40 p-4 rounded-xl border border-white/10 font-mono text-emerald-300 text-sm">
-                                                                DNA: {JSON.stringify(item.morphology_breakdown).replace(/"/g, '')}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="mt-4 flex items-start gap-3 bg-blue-500/5 p-4 rounded-xl border border-blue-500/10">
-                                                            <div className="mt-1 text-blue-400"><Unlock size={16} /></div>
-                                                            <p className="text-slate-300 text-sm leading-relaxed">{item.insight}</p>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <EmptyState title="Blueprint Missing" message="Syntax architecture unavailable." icon={FileX} />
-                                    )}
-                                </motion.div>
-                            )}
 
                             {activeSection === 'contrast' && (
                                 <motion.div key="contrast" {...fadeIn} className="space-y-8">
@@ -684,44 +596,6 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                         <EmptyState title="No Test Configured" message="Interactive practice module is missing." icon={FileX} />
                                     )}
                                 </motion.div>
-                            )}
-
-                            {/* Director Modal (SOTA Interrogation) */}
-                            {interrogationTarget !== null && (
-                                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                                    <motion.div
-                                        initial={{ scale: 0.9, opacity: 0 }}
-                                        animate={{ scale: 1, opacity: 1 }}
-                                        className="bg-[#0a0c14] border border-emerald-500/30 p-6 rounded-2xl max-w-md w-full shadow-[0_0_50px_rgba(16,185,129,0.2)]"
-                                    >
-                                        <div className="flex items-center gap-2 mb-4 text-emerald-500">
-                                            <HelpCircle />
-                                            <h3 className="font-bold text-lg">Director's Query</h3>
-                                        </div>
-                                        <p className="text-white text-lg mb-6">
-                                            {(lesson.pedagogy?.inductive_discovery as any)?.interrogation?.question || "Why does this pattern work here?"}
-                                        </p>
-                                        <div className="space-y-2">
-                                            {((lesson.pedagogy?.inductive_discovery as any)?.interrogation?.options || []).map((opt: string, idx: number) => (
-                                                <button
-                                                    key={idx}
-                                                    onClick={() => {
-                                                        const correctIdx = (lesson.pedagogy?.inductive_discovery as any)?.interrogation?.correctIndex ?? 0;
-                                                        if (idx === correctIdx) {
-                                                            confirmVerification(interrogationTarget);
-                                                        } else {
-                                                            // Wrong Answer Feedback?
-                                                            alert("That's logic, but not THIS logic. Try again.");
-                                                        }
-                                                    }}
-                                                    className="w-full text-left p-4 rounded-xl bg-white/5 hover:bg-emerald-500/10 hover:border-emerald-500/50 border border-white/10 transition-all font-light text-slate-300 hover:text-white"
-                                                >
-                                                    {opt}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </motion.div>
-                                </div>
                             )}
 
                         </AnimatePresence>
