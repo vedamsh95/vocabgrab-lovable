@@ -4,7 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, GraduationCap, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare } from 'lucide-react';
+import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, GraduationCap, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -87,6 +87,7 @@ const RoleplayArena: React.FC = () => {
     const [stressContext, setStressContext] = useState<any>(null); // Full RoleplayMission
     const [missionReport, setMissionReport] = useState<MissionReport | null>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const [showStressInfo, setShowStressInfo] = useState(false);
 
     // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
@@ -636,6 +637,14 @@ const RoleplayArena: React.FC = () => {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
+                        {/* Info Button for Stress Mode */}
+                        <button
+                            onClick={() => setShowStressInfo(true)}
+                            className="p-2 text-slate-500 hover:text-white transition-colors"
+                            title="What is Stress Mode?"
+                        >
+                            <Info size={18} />
+                        </button>
                         <HelpButton feature="roleplay" />
                         <button
                             onClick={clearChat}
@@ -914,17 +923,14 @@ const RoleplayArena: React.FC = () => {
                                         <Zap size={14} /> Native Hacks
                                     </h3>
                                     <div className="grid grid-cols-1 gap-2">
-                                        {stressContext.native_hacks.map((hack: any, i: number) => (
+                                        {stressContext.native_hacks.map((hack: string, i: number) => (
                                             <button
                                                 key={i}
-                                                onClick={() => setInput(hack.phrase)}
+                                                onClick={() => setInput(hack)}
                                                 className="text-left p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 transition-colors group"
                                             >
                                                 <div className="font-bold text-purple-200 text-sm group-hover:text-white transition-colors">
-                                                    {hack.phrase}
-                                                </div>
-                                                <div className="text-[10px] text-purple-300/60 mt-1">
-                                                    {hack.context}
+                                                    {hack}
                                                 </div>
                                             </button>
                                         ))}
@@ -1025,6 +1031,72 @@ const RoleplayArena: React.FC = () => {
                         )
                     )}
                 </div>
+                {/* Stress Mode Info Modal */}
+                <AnimatePresence>
+                    {showStressInfo && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                className="w-full max-w-md bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
+                            >
+                                <div className="flex items-center justify-between mb-6">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-3 rounded-full bg-red-500/20 text-red-500">
+                                            <Activity size={24} />
+                                        </div>
+                                        <h2 className="text-xl font-black text-white uppercase tracking-wider">Stress Mode</h2>
+                                    </div>
+                                    <button onClick={() => setShowStressInfo(false)} className="text-slate-500 hover:text-white">
+                                        <X size={24} />
+                                    </button>
+                                </div>
+
+                                <div className="space-y-4 text-sm text-slate-300 leading-relaxed">
+                                    <p>
+                                        <strong className="text-white">What is this?</strong><br />
+                                        Stress Mode pushes your language skills to the limit by simulating high-pressure, realistic scenarios.
+                                    </p>
+
+                                    <ul className="space-y-3">
+                                        <li className="flex gap-3">
+                                            <Brain className="text-purple-400 shrink-0" size={18} />
+                                            <span>
+                                                <strong className="text-purple-400 block text-xs uppercase tracking-wide">Difficult Personas</strong>
+                                                The AI will be skeptical, impatient, or distracted—just like real people.
+                                            </span>
+                                        </li>
+                                        <li className="flex gap-3">
+                                            <Zap className="text-amber-400 shrink-0" size={18} />
+                                            <span>
+                                                <strong className="text-amber-400 block text-xs uppercase tracking-wide">Native Hacks</strong>
+                                                Use "Cheat Codes" to defuse tension and win the negotiation.
+                                            </span>
+                                        </li>
+                                        <li className="flex gap-3">
+                                            <Award className="text-emerald-400 shrink-0" size={18} />
+                                            <span>
+                                                <strong className="text-emerald-400 block text-xs uppercase tracking-wide">Mission Report</strong>
+                                                End the mission to get a "Director's Cut" analysis of your performance.
+                                            </span>
+                                        </li>
+                                    </ul>
+
+                                    <div className="pt-4 mt-4 border-t border-white/10 text-center">
+                                        <button
+                                            onClick={() => setShowStressInfo(false)}
+                                            className="px-6 py-2 bg-white text-black font-bold rounded-full hover:bg-slate-200 transition-colors"
+                                        >
+                                            Got it
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
+                    )}
+                </AnimatePresence>
+
             </div>
             {/* Mission Report Modal */}
             <AnimatePresence>
