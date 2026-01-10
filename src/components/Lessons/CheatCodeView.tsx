@@ -346,7 +346,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                             key={level}
                                                                             className={clsx(
                                                                                 "w-1 h-2 rounded-sm",
-                                                                                level <= tool.frequency_level
+                                                                                level <= (tool.frequency_level ?? 0)
                                                                                     ? (activeToolIndex === index ? "bg-white" : "bg-emerald-500")
                                                                                     : "bg-white/10"
                                                                             )}
