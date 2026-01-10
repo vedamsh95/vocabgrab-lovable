@@ -9,9 +9,10 @@ interface LogicSwapSliderProps {
     explanation: string; // The "Logic Swap" explanation
     ghostSentence?: string; // SOTA: Literal translation layer
     label?: string; // SOTA: Concept Name (e.g. "False Friend")
+    solutionTranslation?: string; // SOTA: English meaning of solution
 }
 
-const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation, ghostSentence, label }) => {
+const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation, ghostSentence, label, solutionTranslation }) => {
     const [progress, setProgress] = useState(0); // 0 to 100
     const [isComplete, setIsComplete] = useState(false);
 
@@ -102,6 +103,11 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
                     <h3 className={clsx("font-bold text-emerald-400 font-serif text-center mb-2", getFontSize(solution))}>
                         "{solution}"
                     </h3>
+                    {solutionTranslation && (
+                        <p className="text-sm text-emerald-500/60 font-serif italic mb-2 text-center">
+                            "{solutionTranslation}"
+                        </p>
+                    )}
                     <div className="text-xs font-mono text-emerald-600 uppercase tracking-widest mt-2">
                         Native Frequency: High
                     </div>
@@ -147,7 +153,7 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
                     </div>
                     <div>
                         <span className="text-xs font-bold uppercase text-blue-400 block mb-1">
-                            {isComplete ? "Why it works" : "Logic Breach Analysis"}
+                            Logic Breach Analysis
                         </span>
                         <p className="text-sm text-slate-300 leading-relaxed">
                             {explanation}

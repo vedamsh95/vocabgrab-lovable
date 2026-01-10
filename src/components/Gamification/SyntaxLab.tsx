@@ -92,7 +92,11 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
         // Robustness: Compare against target sentence but allow minor spacing diffs
         const normalize = (s: string) => s.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "").replace(/\s{2,}/g, " ").trim().toLowerCase();
 
-        const isMatch = normalize(constructedSentence) === normalize(targetSentence);
+        // Also normalize the target since user tokens might not have punctuation
+        const normalizedTarget = normalize(targetSentence);
+        const normalizedConstructed = normalize(constructedSentence);
+
+        const isMatch = normalizedConstructed === normalizedTarget;
 
         if (isMatch) {
             setStatus('SUCCESS');

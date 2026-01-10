@@ -311,6 +311,7 @@ export interface CheatCodeInductiveExample {
     translation: string;
     logic_tag: string;
     pattern_indices?: number[]; // indices of words that form the pattern
+    interrogation: CheatCodeInductiveInterrogation; // SOTA: Question specific to this example
 }
 
 export interface CheatCodeInductiveInterrogation {
@@ -324,7 +325,6 @@ export interface CheatCodeInductive {
     description: string;
     pattern_hint?: string; // Hint for the pattern detective game
     examples: CheatCodeInductiveExample[];
-    interrogation?: CheatCodeInductiveInterrogation; // SOTA: Director's Query
 }
 
 export interface CheatCodeTool {
@@ -393,6 +393,7 @@ export interface CheatCodeTrap {
     label?: string; // SOTA: Concept Name (e.g. "False Friend")
     trap: string;
     solution: string;
+    solution_translation: string; // SOTA: English meaning of the solution
     ghost_sentence?: string; // SOTA: Literal English Translation
     explanation: string;
 }
