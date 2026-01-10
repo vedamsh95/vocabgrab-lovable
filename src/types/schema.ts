@@ -313,14 +313,24 @@ export interface CheatCodeInductiveExample {
     pattern_indices?: number[]; // indices of words that form the pattern
 }
 
+export interface CheatCodeInductiveInterrogation {
+    question: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+}
+
 export interface CheatCodeInductive {
     description: string;
     pattern_hint?: string; // Hint for the pattern detective game
     examples: CheatCodeInductiveExample[];
+    interrogation?: CheatCodeInductiveInterrogation; // SOTA: Director's Query
 }
 
 export interface CheatCodeTool {
     name: string;
+    frequency_level?: number; // 1-5 (SOTA: Rarity Badge)
+    frequency_label?: string; // e.g. "Daily Essential"
     structure_formula: string;
     usage_scenario: string;
     example: string;
@@ -382,6 +392,7 @@ export interface CheatCodeMorphology {
 export interface CheatCodeTrap {
     trap: string;
     solution: string;
+    ghost_sentence?: string; // SOTA: Literal English Translation
     explanation: string;
 }
 
@@ -403,6 +414,8 @@ export interface CheatCodePracticeItem {
 export interface CheatCodePractice {
     type: string;
     instruction: string;
+    sprint_mode?: boolean; // SOTA: Decryption Sprint Trigger
+    time_limit?: number;   // default 30s
     items: CheatCodePracticeItem[];
 }
 

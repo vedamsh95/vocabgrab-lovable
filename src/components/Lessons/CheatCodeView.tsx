@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock, Search } from 'lucide-react';
+import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock, Search, Signal, HelpCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
@@ -9,6 +9,7 @@ import TTSButton from '../Common/TTSButton';
 import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 import SyntaxLab from '../Gamification/SyntaxLab';
 import ClickableSentence from '../Gamification/ClickableSentence';
+import DecryptionSprint from '../Gamification/DecryptionSprint';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
@@ -79,6 +80,33 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
     // Pattern Detective State
     const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
+
+    // SOTA: Interrogation Modal State
+    // If set, we show the modal for this example index
+    const [interrogationTarget, setInterrogationTarget] = useState<number | null>(null);
+
+    const handlePatternVerify = (index: number) => {
+        // Check if this example has an Interrogation Protocol
+        const examples = lesson.pedagogy?.inductive_discovery?.examples || [];
+        const interrogation = (lesson.pedagogy?.inductive_discovery as any)?.interrogation;
+
+        // If we have interrogation logic AND it hasn't been verified yet
+        if (interrogation && !verifiedExamples.includes(index)) {
+            setInterrogationTarget(index);
+            // We DO NOT setVerifiedExamples yet. 
+            // The modal must call confirmVerification(index)
+        } else {
+            // Standard behavior
+            if (!verifiedExamples.includes(index)) {
+                setVerifiedExamples(prev => [...prev, index]);
+            }
+        }
+    };
+
+    const confirmVerification = (index: number) => {
+        setVerifiedExamples(prev => [...prev, index]);
+        setInterrogationTarget(null);
+    };
 
     // Reset verification when lesson changes
     useEffect(() => {
@@ -243,10 +271,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     patternIndices={ex.pattern_indices}
                                                                     isVerified={verifiedExamples.includes(i)}
                                                                     onVerify={(success) => {
-                                                                        if (success && !verifiedExamples.includes(i)) {
-                                                                            // Add to verified list
-                                                                            setVerifiedExamples(prev => [...prev, i]);
-                                                                            // Play success sound logic here if needed
+                                                                        if (success) {
+                                                                            handlePatternVerify(i);
                                                                         }
                                                                     }}
                                                                 />
@@ -313,6 +339,22 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             )}
                                                         >
                                                             {tool.name}
+                                                            {/* SOTA: Signal Bar */}
+                                                            {tool.frequency_level && (
+                                                                <span className="ml-2 flex gap-0.5" title={`Frequency Level: ${tool.frequency_level}/5`}>
+                                                                    {[1, 2, 3, 4, 5].map(level => (
+                                                                        <div
+                                                                            key={level}
+                                                                            className={clsx(
+                                                                                "w-1 h-2 rounded-sm",
+                                                                                level <= tool.frequency_level
+                                                                                    ? (activeToolIndex === index ? "bg-white" : "bg-emerald-500")
+                                                                                    : "bg-white/10"
+                                                                            )}
+                                                                        />
+                                                                    ))}
+                                                                </span>
+                                                            )}
                                                         </button>
                                                     )
                                                 ))}
@@ -344,7 +386,14 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             {/* Header */}
                                                             <div className="mb-6 relative z-10">
                                                                 <span className="text-xs font-mono text-emerald-500 mb-2 block tracking-widest">TOOL_0{i + 1} // FOCUS MODE</span>
-                                                                <h3 className="text-3xl font-bold text-white mb-4">{tool.name}</h3>
+                                                                <h3 className="text-3xl font-bold text-white mb-4 flex items-center gap-3">
+                                                                    {tool.name}
+                                                                    {tool.frequency_label && (
+                                                                        <span className="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono tracking-wide border border-emerald-500/30">
+                                                                            {tool.frequency_label}
+                                                                        </span>
+                                                                    )}
+                                                                </h3>
 
                                                                 <div className="bg-black/50 rounded-xl p-4 font-mono text-emerald-400 text-base md:text-lg border border-emerald-500/20 shadow-inner">
                                                                     {tool.structure_formula}
@@ -516,6 +565,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             trap={trap.trap}
                                                             solution={trap.solution}
                                                             explanation={trap.explanation}
+                                                            ghostSentence={trap.ghost_sentence}
                                                         />
                                                     ))}
                                                 </div>
@@ -541,43 +591,93 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                             {activeSection === 'practice' && (
                                 <motion.div key="practice" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="SYSTEM TEST" subtitle="Interactive Practice" icon={<Zap />} />
+                                    <SectionHeader title="SYSTEM TEST" subtitle="Decryption Sprint" icon={<Zap />} />
 
                                     {lesson.pedagogy?.interactive_practice ? (
-                                        <>
-                                            <div className="text-center mb-8">
-                                                <div className="inline-block p-2 bg-emerald-500/20 rounded-lg text-emerald-400 mb-4">
-                                                    <PlayCircle size={32} />
-                                                </div>
-                                                <h3 className="text-xl font-bold text-white">{lesson.pedagogy.interactive_practice.instruction}</h3>
-                                                <p className="text-slate-500 text-sm mt-2 font-mono">TYPE: {lesson.pedagogy.interactive_practice.type}</p>
-                                            </div>
-
-                                            <div className="space-y-4">
-                                                {(lesson.pedagogy.interactive_practice.items || []).map((item: any, i: number) => (
-                                                    <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-6 transition-all hover:bg-white/10">
-                                                        <div className="text-lg text-white mb-4">{item.prompt}</div>
-
-                                                        <div className="relative group">
-                                                            <div className="bg-black/50 p-4 rounded-lg border border-white/20 text-slate-500 text-center font-mono cursor-help select-none">
-                                                                HOVER TO REVEAL KEY
-                                                            </div>
-                                                            <div className="absolute inset-0 bg-emerald-600 flex items-center justify-center rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-white font-bold shadow-lg">
-                                                                {item.correct_answer}
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="mt-4 text-xs text-slate-400 pl-4 border-l border-slate-700">
-                                                            LOGIC: {item.reasoning}
-                                                        </div>
+                                        lesson.pedagogy.interactive_practice.sprint_mode ? (
+                                            <DecryptionSprint
+                                                items={lesson.pedagogy.interactive_practice.items}
+                                                onComplete={(score) => {
+                                                    // console.log("Sprint Complete", score);
+                                                    // Maybe show a final summary modal or XP toast?
+                                                }}
+                                                timeLimit={lesson.pedagogy.interactive_practice.time_limit || 30}
+                                            />
+                                        ) : (
+                                            /* Legacy Check */
+                                            <>
+                                                <div className="text-center mb-8">
+                                                    <div className="inline-block p-2 bg-emerald-500/20 rounded-lg text-emerald-400 mb-4">
+                                                        <PlayCircle size={32} />
                                                     </div>
-                                                ))}
-                                            </div>
-                                        </>
+                                                    <h3 className="text-xl font-bold text-white">{lesson.pedagogy.interactive_practice.instruction}</h3>
+                                                    <p className="text-slate-500 text-sm mt-2 font-mono">TYPE: {lesson.pedagogy.interactive_practice.type}</p>
+                                                </div>
+
+                                                <div className="space-y-4">
+                                                    {(lesson.pedagogy.interactive_practice.items || []).map((item: any, i: number) => (
+                                                        <div key={i} className="bg-white/5 border border-white/10 rounded-xl p-6 transition-all hover:bg-white/10">
+                                                            <div className="text-lg text-white mb-4">{item.prompt}</div>
+
+                                                            <div className="relative group">
+                                                                <div className="bg-black/50 p-4 rounded-lg border border-white/20 text-slate-500 text-center font-mono cursor-help select-none">
+                                                                    HOVER TO REVEAL KEY
+                                                                </div>
+                                                                <div className="absolute inset-0 bg-emerald-600 flex items-center justify-center rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-white font-bold shadow-lg">
+                                                                    {item.correct_answer}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="mt-4 text-xs text-slate-400 pl-4 border-l border-slate-700">
+                                                                LOGIC: {item.reasoning}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </>
+                                        )
                                     ) : (
                                         <EmptyState title="No Test Configured" message="Interactive practice module is missing." icon={FileX} />
                                     )}
                                 </motion.div>
+                            )}
+
+                            {/* Director Modal (SOTA Interrogation) */}
+                            {interrogationTarget !== null && (
+                                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+                                    <motion.div
+                                        initial={{ scale: 0.9, opacity: 0 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        className="bg-[#0a0c14] border border-emerald-500/30 p-6 rounded-2xl max-w-md w-full shadow-[0_0_50px_rgba(16,185,129,0.2)]"
+                                    >
+                                        <div className="flex items-center gap-2 mb-4 text-emerald-500">
+                                            <HelpCircle />
+                                            <h3 className="font-bold text-lg">Director's Query</h3>
+                                        </div>
+                                        <p className="text-white text-lg mb-6">
+                                            {(lesson.pedagogy?.inductive_discovery as any)?.interrogation?.question || "Why does this pattern work here?"}
+                                        </p>
+                                        <div className="space-y-2">
+                                            {((lesson.pedagogy?.inductive_discovery as any)?.interrogation?.options || []).map((opt: string, idx: number) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={() => {
+                                                        const correctIdx = (lesson.pedagogy?.inductive_discovery as any)?.interrogation?.correctIndex ?? 0;
+                                                        if (idx === correctIdx) {
+                                                            confirmVerification(interrogationTarget);
+                                                        } else {
+                                                            // Wrong Answer Feedback?
+                                                            alert("That's logic, but not THIS logic. Try again.");
+                                                        }
+                                                    }}
+                                                    className="w-full text-left p-4 rounded-xl bg-white/5 hover:bg-emerald-500/10 hover:border-emerald-500/50 border border-white/10 transition-all font-light text-slate-300 hover:text-white"
+                                                >
+                                                    {opt}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </motion.div>
+                                </div>
                             )}
 
                         </AnimatePresence>

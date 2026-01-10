@@ -8,9 +8,10 @@ interface LogicSwapSliderProps {
     trap: string;      // English Logic (The Mistake)
     solution: string;  // Target Logic (The Fix)
     explanation: string; // The "Logic Swap" explanation
+    ghostSentence?: string; // SOTA: Literal translation layer
 }
 
-const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation }) => {
+const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation, ghostSentence }) => {
     const [progress, setProgress] = useState(0); // 0 to 100
     const [isComplete, setIsComplete] = useState(false);
     // const { speak } = useTTS();
@@ -65,7 +66,24 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
             </div>
 
             {/* The Morphing Text Display - Fixed height, fluid text size */}
-            <div className="grid place-items-center text-center mb-8 px-4 h-40">
+            <div className="grid place-items-center text-center mb-8 px-4 h-40 relative">
+
+                {/* SOTA: Ghost Sentence Layer (Literal Translation) */}
+                {ghostSentence && (
+                    <div
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full transition-all duration-500 pointer-events-none"
+                        style={{
+                            opacity: isComplete ? 0 : Math.max(0, (progress / 100) * 0.5), // Fades IN as you slide, then SHATTERS
+                            transform: `translate(-50%, -50%) scale(${1 + (progress / 200)})`,
+                            filter: 'blur(1px)'
+                        }}
+                    >
+                        <p className="text-white/20 font-mono text-sm md:text-base tracking-widest uppercase">
+                            {ghostSentence}
+                        </p>
+                    </div>
+                )}
+
                 {/* Layer 1: The Trap (Fades Out) */}
                 <div
                     className="col-start-1 row-start-1 transition-all duration-300 pointer-events-none w-full"
@@ -91,7 +109,7 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
                     }}
                 >
                     <h3 className={clsx(
-                        "font-bold text-emerald-400 font-serif leading-tight py-2 transition-all",
+                        "font-bold text-emerald-400 font-serif leading-tight py-2 transition-all relative z-10",
                         getFontSize(solution)
                     )}>
                         "{solution}"
