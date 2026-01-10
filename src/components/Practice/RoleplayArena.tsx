@@ -373,10 +373,28 @@ const RoleplayArena: React.FC = () => {
     const latestFeedback = messages.slice().reverse().find(m => m.role === 'model' && m.feedback)?.feedback;
 
     const handleEndMission = async () => {
-        if (!stressContext || messages.length < 2) return;
         setIsAnalyzing(true);
-        const report = await analyzeMission(stressContext);
-        setMissionReport(report);
+        let context = stressContext;
+
+        if (roleplayMode === 'standard') {
+            const activeScenario = scenariosList.find(s => s.id === scenarioId) || scenariosList[0];
+            context = {
+                mission_id: activeScenario.id,
+                scenario_name: activeScenario.name,
+                context: {
+                    location: "Roleplay Arena",
+                    the_conflict: activeScenario.description,
+                    objective: "Practice conversation and improve grammar."
+                },
+                ai_persona: { name: "Language Tutor", disposition: "Helpful, patient, corrective." },
+                native_hacks: []
+            };
+        }
+
+        const report = await analyzeMission(context);
+        if (report) {
+            setMissionReport(report);
+        }
         setIsAnalyzing(false);
     };
 
@@ -689,6 +707,7 @@ const RoleplayArena: React.FC = () => {
                                 setRoleplayMode('standard');
                             } else {
                                 setRoleplayMode('stress');
+                                setShowStressInfo(true); // Auto-show info modal
                                 // Load standard stress profile if available
                                 const current = scenariosList.find(s => s.id === scenarioId);
                                 if (current && (current as any).stressProfile) {
@@ -710,20 +729,24 @@ const RoleplayArena: React.FC = () => {
                                         difficulty: 'Hard',
                                         context: { location: "Unknown", the_conflict: current.description, objective: "Survive" },
                                         ai_persona: { name: "Antagonist", disposition: "Hostile", trigger_phrases: [] },
-                                        success_criteria: [],
+                                        success_criteria: ["Survive"],
                                         native_hacks: []
                                     });
                                 }
                             }
                         }}
                         className={clsx(
-                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                            roleplayMode === 'stress' ? "bg-red-500/20 text-red-400 animate-pulse-slow" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                            "ml-2 px-4 py-2 rounded-lg transition-all flex items-center gap-2 font-bold uppercase tracking-wider text-xs",
+                            roleplayMode === 'stress'
+                                ? "bg-red-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] animate-pulse"
+                                : "hover:bg-white/10 text-slate-400 hover:text-white"
                         )}
-                        title={roleplayMode === 'stress' ? "Stress Mode ON (High Stakes)" : "Switch to Stress Mode"}
+                        title={roleplayMode === 'stress' ? "Disable Stress Mode" : "Enable Stress Mode"}
                     >
-                        <Activity size={18} />
+                        <Activity size={16} />
+                        {roleplayMode === 'stress' ? 'Stress Mode Active' : 'Enter Stress Mode'}
                     </button>
+
                 </div>
 
                 {/* Messages */}
@@ -1026,6 +1049,44 @@ const RoleplayArena: React.FC = () => {
                                             {latestFeedback.pragmatic_analysis}
                                         </div>
                                     </div>
+
+                                    {/* End Session Button (Standard Mode) */}
+                                    <div className="pt-6 border-t border-white/10">
+                                        <button
+                                            onClick={handleEndMission}
+                                            disabled={isAnalyzing || messages.length < 2}
+                                            className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {isAnalyzing ? (
+                                                <>
+                                                    <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Award size={14} /> Generate Standard Report
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
+
+                                    {/* End Session Button (Standard Mode) */}
+                                    <div className="pt-6 border-t border-white/10">
+                                        <button
+                                            onClick={handleEndMission}
+                                            disabled={isAnalyzing || messages.length < 2}
+                                            className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                        >
+                                            {isAnalyzing ? (
+                                                <>
+                                                    <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Award size={14} /> Generate Session Report
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
                                 </motion.div>
                             </AnimatePresence>
                         )
@@ -1276,7 +1337,7 @@ const RoleplayArena: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
-        </div>
+        </div >
     );
 };
 

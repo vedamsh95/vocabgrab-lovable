@@ -11,7 +11,7 @@ export default defineConfig({
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
       'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com blob:; media-src 'self' data: blob:; connect-src 'self' ws: wss: https://generativelanguage.googleapis.com https://api.groq.com; worker-src 'self' blob:;",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com blob:; media-src 'self' data: blob:; connect-src 'self' ws: wss: https://generativelanguage.googleapis.com https://api.groq.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co; worker-src 'self' blob: https://cdn.jsdelivr.net;",
     },
   },
   optimizeDeps: {
