@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Timer, Zap, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { Timer, Zap, AlertTriangle, Brain } from 'lucide-react';
 import { clsx } from 'clsx';
 import confetti from 'canvas-confetti';
 
 interface SprintItem {
     prompt: string;
     correct_answer: string;
+    options?: string[]; // SOTA: Binary Choice
+    correct_index?: number;
     reasoning: string;
 }
 
@@ -20,49 +22,10 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [timeLeft, setTimeLeft] = useState(timeLimit);
     const [isActive, setIsActive] = useState(false);
-    const [score, setScore] = useState(0); // Simple correct count for now, or speed bonus?
+    const [score, setScore] = useState(0);
     const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
 
-    // Parsing the item: The prompts usually have a blank or an error.
-    // Ideally, for sprint mode, we want a simple choice or tap.
-    // For now, let's assume valid "Fill in the blank" or "Correction" style.
-    // If prompt has "___", it's fill in blank.
-    // If prompt is a full sentence, maybe it's "Spot the Error"? 
-    // Let's keep it simple: Show Prompt, Show Correct Answer + Distractor?
-    // Actually, schema `items` just has prompt/correct/reasoning. 
-    // We'll treat it as a "Recall" or "Type" exercise?
-    // OR: "True/False" if we had that data.
-    // Given current data structure, let's make it a "Speed Read":
-    // "Is this Correct?" (But we need distraction data).
-    // Fallback: Just show the prompt and reveal the answer? No, that's not a game.
-    // Let's assume we can generate a distractor on the fly or just use "Recall" mode where they tap "I Know It".
-    // BETTER: If it's "Decryption Sprint", let's make it "Spot the Error".
-    // We display the prompt. They have to click the ERROR. 
-    // BUT we don't have error indices.
-    // FALLBACK SCHEME: Multi-choice if we have options (we don't in basic schema).
-    // Let's use the `correct_answer` as a "Key". 
-    // We will show the Prompt. The user has to TYPE the answer? Too slow.
-    // We will show the Prompt (with a gap). The User has 3 options (1 correct, 2 dummies).
-    // We need dummies. 
-    // STRATEGY: Mixed Mode.
-    // If prompt has "___", it's a gap fill. We need distractors.
-    // Since we don't have distractors in the schema, we will strictly rely on `items` structure.
-    // If we only have `correct_answer`, we might need to fake distractors or just asking for "Mental Verification".
-    // REVISION: The schema has `items: { prompt, correct_answer }`.
-    // Let's make it a "Rapid Typing" or "Flashcard" style if no distractors.
-    // OR: Just verification. "True/False". 
-    // Let's stick to "Flash Reveal" for MVP of Sprint if data is thin.
-    // WAIT, SOTA Plan said: "Click the Error".
-    // I will implementation a "Mock Distractor" system if needed, 
-    // OR better: The "Prompt" IS the broken sentence. The "Correct Answer" IS the fix.
-    // User clicks "Fix". 
-    // Let's implementation a simple "Review" card for speed.
-    // "Reading..." -> "Fixed!"
-
-    // ACTUALLY, BEST APPROACH for MVP given data: 
-    // Show Prompt. User must click "Hack" button. 
-    // Then show Reasoning. User rates "I knew it" (Green) or "Missed" (Red).
-    // Speed SRS.
+    // Audio/Vibration effects would go here
 
     useEffect(() => {
         let interval: NodeJS.Timeout;
@@ -96,12 +59,30 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
         }
     };
 
-    const handleChoice = (isCorrect: boolean) => {
+    const handleChoice = (selectedIndex: number) => {
+        const item = items[currentIndex];
+
+        // Determine correctness
+        // 1. If correct_index exists, use it.
+        // 2. If options exist, check text match against correct_answer.
+        // 3. Fallback: If no options, assume button 1 (True) is correct? (Legacy fallback)
+
+        let isCorrect = false;
+
+        if (item.correct_index !== undefined) {
+            isCorrect = selectedIndex === item.correct_index;
+        } else if (item.options && item.options[selectedIndex]) {
+            // Heuristic: Does option match correct_answer?
+            isCorrect = item.options[selectedIndex] === item.correct_answer;
+        } else {
+            // Fallback for boolean choice (0=False, 1=True)
+            // This is risky, but assumes "Correct Link" was the second button in old UI.
+            isCorrect = selectedIndex === 1;
+        }
+
         if (isCorrect) {
             setScore(s => s + 1);
             setFeedback('correct');
-            // Bonus time?
-            // setTimeLeft(t => t + 1); 
         } else {
             setFeedback('wrong');
             setTimeLeft(t => Math.max(0, t - 2)); // Penalty
@@ -114,12 +95,16 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
             } else {
                 handleFinish(score + (isCorrect ? 1 : 0));
             }
-        }, 500);
+        }, 300); // Faster transition for sprint feel
     };
 
     const formatTime = (t: number) => t.toFixed(1);
 
     const currentItem = items[currentIndex];
+
+    // Prepare Options
+    // If no options provided, generic fallback (shouldn't happen with new prompt)
+    const displayOptions = currentItem?.options || ["False Logic", "True Logic"];
 
     if (!isActive) {
         return (
@@ -148,7 +133,7 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     return (
         <div className="bg-black/80 border border-red-500/30 rounded-2xl p-6 relative overflow-hidden min-h-[400px] flex flex-col">
             {/* HUD */}
-            <div className="flex justify-between items-center mb-8 border-b border-red-500/20 pb-4">
+            <div className="flex justify-between items-center mb-6 border-b border-red-500/20 pb-4">
                 <div className="flex items-center gap-2 text-red-500 font-mono">
                     <Timer size={20} />
                     <span className="text-2xl font-bold">{formatTime(timeLeft)}s</span>
@@ -158,8 +143,8 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
                         <div
                             key={i}
                             className={clsx(
-                                "w-2 h-2 rounded-full",
-                                i < currentIndex ? "bg-red-500" : i === currentIndex ? "bg-white animate-pulse" : "bg-white/10"
+                                "w-2 h-2 rounded-full transition-all duration-300",
+                                i < currentIndex ? "bg-emerald-500" : i === currentIndex ? "bg-white animate-pulse scale-125" : "bg-white/10"
                             )}
                         />
                     ))}
@@ -170,46 +155,44 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
             </div>
 
             {/* Content */}
-            <div className="flex-1 flex flex-col items-center justify-center relative">
+            <div className="flex-1 flex flex-col items-center justify-center relative w-full max-w-2xl mx-auto">
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={currentIndex}
                         initial={{ opacity: 0, x: 50 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -50 }}
+                        transition={{ duration: 0.15 }}
                         className="w-full text-center"
                     >
-                        <h4 className="text-slate-400 text-xs font-mono uppercase mb-4 tracking-widest">
+                        <h4 className="text-emerald-500 text-xs font-mono uppercase mb-4 tracking-widest flex items-center justify-center gap-2">
+                            <Brain size={14} />
                             LOGIC FRAGMENT {currentIndex + 1}
                         </h4>
-                        <div className="text-2xl md:text-3xl font-bold text-white mb-8 leading-snug">
-                            {currentItem.prompt.replace(currentItem.correct_answer, '___')}
+
+                        {/* The Question / Prompt */}
+                        <div className="text-xl md:text-2xl font-medium text-white mb-8 leading-snug min-h-[60px] flex items-center justify-center">
+                            {currentItem.prompt.includes('___')
+                                ? currentItem.prompt
+                                : `"${currentItem.prompt}"`
+                            }
                         </div>
 
-                        {/* Speed Options - Since we lack distractors, we do a Recall Check */}
-                        <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
-                            {/* Fake options for visual - in a real app we'd generate weak distractors */}
-                            {/* For now, let's just show the ANSWER concealed? No, that's not fun. */}
-                            {/* Let's show the Answer and a 'Wrong' option (randomly generated or hardcoded 'False Logic')? */}
-                            {/* We don't have false logic. */}
-                            {/* OK, fallback: Simple "Self-Verify" Card. */}
-                            {/* Show "Reveal". User taps "I knew it" or "Failed". */}
-
-                            <button
-                                onClick={() => handleChoice(false)}
-                                className="p-4 rounded-xl border border-red-500/30 hover:bg-red-500/10 text-red-400 flex flex-col items-center gap-2 transition-all"
-                            >
-                                <XCircle size={24} />
-                                <span className="text-xs font-mono uppercase">Unclear</span>
-                            </button>
-                            <button
-                                onClick={() => handleChoice(true)}
-                                className="p-4 rounded-xl border border-emerald-500/30 hover:bg-emerald-500/10 text-emerald-400 flex flex-col items-center gap-2 transition-all"
-                            >
-                                <CheckCircle size={24} />
-                                <span className="text-xs font-mono uppercase">Correct Link</span>
-                            </button>
+                        {/* Binary Options */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                            {displayOptions.map((opt, idx) => (
+                                <button
+                                    key={idx}
+                                    onClick={() => handleChoice(idx)}
+                                    className="p-6 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-emerald-500/50 hover:shadow-[0_0_15px_rgba(16,185,129,0.2)] text-slate-200 transition-all group flex flex-col items-center gap-2 relative overflow-hidden"
+                                >
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <span className="text-xs font-mono text-slate-500 mb-1 group-hover:text-emerald-400 transition-colors">OPTION_0{idx + 1}</span>
+                                    <span className="text-lg font-bold relative z-10">{opt}</span>
+                                </button>
+                            ))}
                         </div>
+
                     </motion.div>
                 </AnimatePresence>
             </div>
@@ -218,15 +201,22 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
             <AnimatePresence>
                 {feedback && (
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.8 }}
+                        initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
                         className="absolute inset-0 flex items-center justify-center bg-black/80 z-20 backdrop-blur-sm"
                     >
                         {feedback === 'correct' ? (
-                            <Zap size={80} className="text-emerald-500 drop-shadow-[0_0_30px_rgba(16,185,129,0.8)]" strokeWidth={1} />
+                            <div className="flex flex-col items-center text-emerald-500">
+                                <Zap size={80} className="drop-shadow-[0_0_30px_rgba(16,185,129,0.8)] mb-4" strokeWidth={1} />
+                                <span className="text-2xl font-bold font-mono tracking-widest uppercase">Decrypted</span>
+                            </div>
                         ) : (
-                            <AlertTriangle size={80} className="text-red-500 drop-shadow-[0_0_30px_rgba(220,38,38,0.8)]" strokeWidth={1} />
+                            <div className="flex flex-col items-center text-red-500">
+                                <AlertTriangle size={80} className="drop-shadow-[0_0_30px_rgba(220,38,38,0.8)] mb-4" strokeWidth={1} />
+                                <span className="text-2xl font-bold font-mono tracking-widest uppercase">Breach</span>
+                            </div>
                         )}
                     </motion.div>
                 )}
@@ -234,5 +224,3 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
         </div>
     );
 }
-
-export default DecryptionSprint;

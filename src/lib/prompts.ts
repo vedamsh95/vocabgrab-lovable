@@ -108,7 +108,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "inductive_discovery": {
-          "prompt_instruction": "Provide 3 examples. For each, you must identify the 'pattern_indices'. CRITICAL: Generate an 'interrogation' object for a 'Director's Query' which asks the user *why* the rule applies.",
+          "prompt_instruction": "Provide 3 examples. CRITICAL: The 'sentence' must be NATURAL text (e.g. 'Ich arbeite hier'). Do NOT use bracketed numbers like 'Ich [1] arbeite'. Only list the indices in 'pattern_indices'. Generate an 'interrogation' object for a 'Director's Query' which asks the user *why* the rule applies.",
           "required_fields": [
             "description",
             "pattern_hint",
@@ -122,23 +122,25 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
             "description",
             "tool_1 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
             "tool_2 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_3 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])"
+            "tool_3 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_4 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_5 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: Provide a 'ghost_sentence' which is the LITERAL word-for-word translation of the target sentence into \${sourceLanguage}, showing the awkward syntax.",
+          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps'or 'False Friends' where \${sourceLanguage} logic fails. CRITICAL: Provide a 'ghost_sentence' which is the LITERAL word-for-word translation of the target sentence into \${sourceLanguage}. The 'explanation' must clarify WHY the trap is wrong and WHY the solution is right.",
           "required_fields": [
             "description",
             "traps (array of 5 objects with: trap, solution, ghost_sentence, explanation)"
           ]
         },
         "interactive_practice": {
-          "prompt_instruction": "Create a 'Decryption Sprint' dataset. Rapid-fire error correction or fill-in-the-gap. 5-7 items designed for speed.",
+          "prompt_instruction": "Create a 'Decryption Sprint' dataset. 5-7 items. Each must be a 'Binary Choice' related to the lesson's traps or tools. Example: 'Which is natural?'. Provide 2 options: One Trap (English Logic), One Correct (Target Logic).",
           "required_fields": [
             "type",
             "instruction",
             "sprint_mode (boolean: true)",
-            "items (array of objects with: prompt, correct_answer, reasoning)"
+            "items (array of objects with: prompt, options[string, string], correct_index, reasoning)"
           ]
         }
       }

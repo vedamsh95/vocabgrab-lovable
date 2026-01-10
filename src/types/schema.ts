@@ -408,6 +408,8 @@ export interface CheatCodeContrastive {
 export interface CheatCodePracticeItem {
     prompt: string;
     correct_answer: string;
+    options?: string[]; // SOTA: Binary Choice [Trap, Correct]
+    correct_index?: number; // 0 or 1
     reasoning: string;
 }
 
