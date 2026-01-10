@@ -747,13 +747,13 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = (
                             <Star size={16} /> AI Roleplay Challenge
                         </h3>
                         <h4 className="text-2xl font-bold text-white mb-4">
-                            {lesson.roleplayScenario.name}
+                            {lesson.roleplayScenario.scenario_name || (lesson.roleplayScenario as any).name}
                         </h4>
                         <p className="text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
-                            {lesson.roleplayScenario.context}
+                            {(lesson.roleplayScenario as any).context?.the_conflict || (lesson.roleplayScenario as any).context?.the_situation || (lesson.roleplayScenario as any).context}
                         </p>
                         <button
-                            onClick={() => navigate('/roleplay', { state: { customScenario: lesson.roleplayScenario } })}
+                            onClick={() => navigate('/roleplay', { state: { roleplayMission: lesson.roleplayScenario } })}
                             className="bg-emerald-500 hover:bg-emerald-400 text-white px-8 py-3 rounded-xl font-bold font-mono uppercase tracking-wider flex items-center gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-500/20"
                         >
                             <Play size={18} fill="currentColor" /> Enter the Arena

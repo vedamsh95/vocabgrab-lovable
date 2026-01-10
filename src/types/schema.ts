@@ -242,6 +242,26 @@ export interface Deconstruction {
     grammarHacks?: GrammarHack[];
 }
 
+export interface RoleplayMission {
+    mission_id: string;
+    scenario_name: string;
+    difficulty: string; // e.g. "Elite (Pragmatic Focus)"
+    context: {
+        location: string;
+        the_conflict: string;
+        objective: string;
+    };
+    ai_persona: {
+        name: string;
+        disposition: string;  // e.g. "Harried, defensive"
+        trigger_phrases: string[]; // Lines the AI uses to raise heat
+    };
+    success_criteria: {
+        metric: string;
+        requirement: string;
+    }[];
+}
+
 export interface BlueprintLesson {
     title: string;
     duration: string;
@@ -260,12 +280,7 @@ export interface BlueprintLesson {
     grammarPoints: BlueprintGrammarPoint[];
     culturalInsight?: string;
     practicalTask?: string; // Legacy support
-    roleplayScenario?: {
-        id: string; // url-safe id
-        name: string; // e.g. "Convincing the Police Officer"
-        context: string; // e.g. "You are driving 50km/h in a 30 zone..."
-        initialMessage: string; // e.g. "Guten Tag. Wissen Sie, warum ich Sie angehalten habe?" (Optional)
-    };
+    roleplayScenario?: RoleplayMission; // Updated from legacy structure
     quiz: LessonQuiz[];
 }
 

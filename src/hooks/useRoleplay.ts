@@ -1,12 +1,19 @@
 import { useState, useCallback } from 'react';
 import { logAIGeneration } from '../lib/analyticsStorage';
 import { calculateCost } from '../lib/pricingUtils';
+import { SYSTEM_PROMPT_ROLEPLAY_STRESS, SYSTEM_PROMPT_ROLEPLAY_ANALYSIS } from '../lib/prompts';
+import type { MissionReport } from '../types/mission_report';
 
 export interface Feedback {
-    grammar_correction: string | null;
-    explanation: string;
-    better_ways_to_say: string[];
-    pragmatic_analysis: string;
+    // Standard Mode
+    grammar_correction?: string | null;
+    explanation?: string;
+    better_ways_to_say?: string[];
+    pragmatic_analysis?: string;
+
+    // Stress Mode
+    sentiment_score?: number;
+    director_feedback?: string;
 }
 
 export interface Message {
@@ -30,7 +37,15 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const sendMessage = useCallback(async (text: string, scenario: string, registerLevel: number, targetLanguage: string, interruptMode: boolean = false) => {
+    const sendMessage = useCallback(async (
+        text: string,
+        scenario: string,
+        registerLevel: number,
+        targetLanguage: string,
+        interruptMode: boolean = false,
+        mode: 'standard' | 'stress' = 'standard',
+        stressContext?: any // Optional extra data for stress mode (persona, etc)
+    ) => {
         if (!apiKey) {
             setError("API Key is missing");
             return;
@@ -48,42 +63,55 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         setError(null);
 
         try {
-            const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
-                registerLevel < 70 ? "Neutral/Polite" : "Very Formal/Honorific";
+            let systemInstruction = '';
 
-            const interruptInstruction = interruptMode
-                ? `CRITICAL INSTRUCTION: If the user makes a grammar mistake or uses unnatural phrasing, you MUST interrupt the roleplay. 
-                   1. Break character briefly.
-                   2. START your response with "⚠️ [Correction in ${targetLanguage}]" to fix the error.
-                   3. Then resume the roleplay naturally.`
-                : `Do NOT interrupt the flow for minor errors during the roleplay response. Provide feedback strictly in the JSON 'feedback' field.`;
+            if (mode === 'stress') {
+                // Stress Mode: Inject Persona from stressContext or Scenario string
+                const persona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
 
-            const systemInstruction = `
-            You are a roleplay partner in a language learning app.
-            
-            SCENARIO: ${scenario}
-            TARGET LANGUAGE: ${targetLanguage}
-            CURRENT REGISTER LEVEL: ${registerLevel}/100 (${registerDesc})
-            
-            ${interruptInstruction}
-            
-            INSTRUCTIONS:
-            1. Roleplay the scenario naturally in ${targetLanguage}.
-            2. Adapt your tone and vocabulary strictly to the Register Level.
-            3. Analyze the user's latest message for grammar and pragmatics.
-            4. Provide your response AND feedback in the following JSON format:
-            {
-                "roleplay_response": "Your character's reply in ${targetLanguage}",
-                "feedback": {
-                    "grammar_correction": "Corrected sentence in ${targetLanguage} or null if perfect",
-                    "explanation": "Brief explanation of the error or suggestion in English",
-                    "better_ways_to_say": ["Alternative 1", "Alternative 2"],
-                    "pragmatic_analysis": "Brief comment on tone/appropriateness in English"
+                systemInstruction = SYSTEM_PROMPT_ROLEPLAY_STRESS
+                    .replace('${persona_name}', persona.name)
+                    .replace('${persona_disposition}', persona.disposition)
+                    .replace('${scenario_context}', typeof scenario === 'string' ? scenario : JSON.stringify(scenario));
+            } else {
+                // Standard Mode
+                const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
+                    registerLevel < 70 ? "Neutral/Polite" : "Very Formal/Honorific";
+
+                const interruptInstruction = interruptMode
+                    ? `CRITICAL INSTRUCTION: If the user makes a grammar mistake or uses unnatural phrasing, you MUST interrupt the roleplay. 
+                       1. Break character briefly.
+                       2. START your response with "⚠️ [Correction in ${targetLanguage}]" to fix the error.
+                       3. Then resume the roleplay naturally.`
+                    : `Do NOT interrupt the flow for minor errors during the roleplay response. Provide feedback strictly in the JSON 'feedback' field.`;
+
+                systemInstruction = `
+                You are a roleplay partner in a language learning app.
+                
+                SCENARIO: ${typeof scenario === 'string' ? scenario : JSON.stringify(scenario)}
+                TARGET LANGUAGE: ${targetLanguage}
+                CURRENT REGISTER LEVEL: ${registerLevel}/100 (${registerDesc})
+                
+                ${interruptInstruction}
+                
+                INSTRUCTIONS:
+                1. Roleplay the scenario naturally in ${targetLanguage}.
+                2. Adapt your tone and vocabulary strictly to the Register Level.
+                3. Analyze the user's latest message for grammar and pragmatics.
+                4. Provide your response AND feedback in the following JSON format:
+                {
+                    "roleplay_response": "Your character's reply in ${targetLanguage}",
+                    "feedback": {
+                        "grammar_correction": "Corrected sentence in ${targetLanguage} or null if perfect",
+                        "explanation": "Brief explanation of the error or suggestion in English",
+                        "better_ways_to_say": ["Alternative 1", "Alternative 2"],
+                        "pragmatic_analysis": "Brief comment on tone/appropriateness in English"
+                    }
                 }
+                5. Do NOT act as an AI assistant in the 'roleplay_response' UNLESS correcting an error in Interrupt Mode.
+                6. Ensure the output is valid JSON.
+                `;
             }
-            5. Do NOT act as an AI assistant in the 'roleplay_response' UNLESS correcting an error in Interrupt Mode.
-            6. Ensure the output is valid JSON.
-            `;
 
             let aiText = '';
             let feedback: Feedback | undefined;
@@ -123,8 +151,16 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
 
                 try {
                     const parsed = JSON.parse(rawText);
-                    aiText = parsed.roleplay_response;
-                    feedback = parsed.feedback;
+                    if (mode === 'stress') {
+                        aiText = parsed.ai_response;
+                        feedback = {
+                            sentiment_score: parsed.sentiment_score,
+                            director_feedback: parsed.director_feedback
+                        };
+                    } else {
+                        aiText = parsed.roleplay_response;
+                        feedback = parsed.feedback;
+                    }
                 } catch (e) {
                     console.error("Failed to parse JSON", e);
                     aiText = rawText; // Fallback
@@ -184,8 +220,16 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
 
                 try {
                     const parsed = JSON.parse(rawText);
-                    aiText = parsed.roleplay_response;
-                    feedback = parsed.feedback;
+                    if (mode === 'stress') {
+                        aiText = parsed.ai_response;
+                        feedback = {
+                            sentiment_score: parsed.sentiment_score,
+                            director_feedback: parsed.director_feedback
+                        };
+                    } else {
+                        aiText = parsed.roleplay_response;
+                        feedback = parsed.feedback;
+                    }
                 } catch (e) {
                     console.error("Failed to parse JSON", e);
                     aiText = rawText;
@@ -221,11 +265,85 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         setError(null);
     }, []);
 
+    const analyzeMission = useCallback(async (missionContext: any): Promise<MissionReport | null> => {
+        if (!apiKey) return null;
+
+        setIsLoading(true);
+        try {
+            const history = messages.map(m => ({
+                role: m.role,
+                content: m.text,
+                feedback: m.feedback
+            }));
+
+            const prompt = `
+            CONTEXT:
+            ${JSON.stringify(missionContext)}
+
+            HISTORY:
+            ${JSON.stringify(history)}
+            `;
+
+            let analysisJson: MissionReport | null = null;
+
+            if (provider === 'gemini') {
+                const finalModel = model || 'models/gemini-1.5-flash';
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${finalModel}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT_ROLEPLAY_ANALYSIS }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Analysis failed");
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) analysisJson = JSON.parse(text);
+
+            } else if (provider === 'groq') {
+                const finalModel = model || 'llama3-8b-8192';
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            { role: 'system', content: SYSTEM_PROMPT_ROLEPLAY_ANALYSIS },
+                            { role: 'user', content: prompt }
+                        ],
+                        model: finalModel,
+                        response_format: { type: "json_object" }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Analysis failed");
+                const data = await response.json();
+                const text = data.choices?.[0]?.message?.content;
+                if (text) analysisJson = JSON.parse(text);
+            }
+
+            return analysisJson;
+
+        } catch (e) {
+            console.error("Analysis Error", e);
+            setError("Failed to generate mission report.");
+            return null;
+        } finally {
+            setIsLoading(false);
+        }
+    }, [apiKey, model, provider, messages]);
+
     return {
         messages,
         sendMessage,
         isLoading,
         error,
-        clearChat
+        clearChat,
+        analyzeMission
     };
 };

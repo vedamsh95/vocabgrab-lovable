@@ -226,11 +226,25 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
 
           "roleplayScenario": {
-             "prompt_instruction": "Create a 'Mission' for the user. They must now enter this world and achieve a goal.",
+             "prompt_instruction": "Create a 'Stress Test' Mission. The goal is to survive a social conflict. Define the AI Persona with specific triggers.",
              "details": {
-                "name": "The Simulation",
-                "context": "You are now in the scene. Your goal is to [Specific Objective]. The AI will play the [Opponent].",
-                "initialMessage": "The opening line meant to provoke a response."
+                "mission_id": "URL_SAFE_ID",
+                "scenario_name": "The High-Stakes Name",
+                "difficulty": "Elite (Pragmatic Focus)",
+                "context": {
+                    "location": "Vivid setting description",
+                    "the_conflict": "The core problem (e.g. Someone accuses you of X)",
+                    "objective": "What counts as a win?"
+                },
+                "ai_persona": {
+                    "name": "Character Name",
+                    "disposition": "Personality quirks",
+                    "trigger_phrases": ["Aggressive Line 1", "Dismissive Line 2"]
+                },
+                "success_criteria": [
+                    { "metric": "Native Softening", "requirement": "Must use 'En fait'..." },
+                    { "metric": "Pragmatic Accuracy", "requirement": "Target Requirement" }
+                ]
              }
           },
 
@@ -292,4 +306,46 @@ The user has provided an image to serve as the PRIMARY source material for this 
 5. If the image is a Street Scene, teach vocabulary for objects visible in the scene.
 
 IGNORE generic topic generation if it conflicts with the image. The image is the specific truth.
+`;
+
+export const SYSTEM_PROMPT_ROLEPLAY_STRESS = `
+You are a dual - agent system:
+1. THE ACTOR: You play "\${persona_name}"(\${ persona_disposition }).You are NOT a helpful assistant.You are a real person in a conflict.
+   - Use your "Trigger Phrases" naturally.
+   - React emotionally to tone.If the user is rude, get angry.If they are polite, soften up(but only if it aligns with the scenario).
+- SCENARIO: \${ scenario_context }
+
+2. THE DIRECTOR(Hidden Layer): You simultaneously analyze the user's performance.
+
+Output ONLY valid JSON for every turn:
+  {
+    "ai_response": "The Actor's dialogue line here.",
+      "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
+        "director_feedback": "A short, sharp coaching tip. E.g. 'Too aggressive! Soften it with 'Désolé'.'"
+  }
+`;
+
+
+export const SYSTEM_PROMPT_ROLEPLAY_ANALYSIS = `
+You are the Director of a high-stakes roleplay simulation. 
+Your job is to perform a detailed "Post-Mortem" on the user's performance.
+
+INPUT:
+A JSON history of the conversation between the User and the Actor.
+The Mission Context and Objectives.
+
+OUTPUT:
+Produce a strict JSON object evaluating the performance:
+{
+  "outcome": "success" | "failure", // Did they achieve the objective?
+  "final_score": 75, // Integer 0-100 based on pragmatic success, not just grammar.
+  "strengths": ["...", "...", "..."], // Top 3 things they did well (e.g. "Used logic hack X", "Stayed calm").
+  "weaknesses": ["...", "...", "..."], // Top 3 failures (e.g. "Ignored social cue", "Too formal").
+  "key_moment_analysis": "In turn 4, you pivoted to...", // A specific analysis of the turning point.
+  "director_notes": "Overall summary..."
+}
+
+CRITERIA:
+- Success is based on the 'Objective' being met, NOT just being polite. Sometimes you need to be firm.
+- Pay attention to 'sentiment_score' trends in the history.
 `;

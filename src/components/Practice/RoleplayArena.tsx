@@ -4,15 +4,65 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Send, User, Bot, RefreshCw, Settings, MessageSquare, Briefcase, Coffee, Heart, AlertCircle, Cpu, Zap, BookOpen, CheckCircle, Lightbulb, MessageCircle, Mic, Volume2, StopCircle, Activity, GraduationCap, Star, Edit2, X } from 'lucide-react';
+import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, GraduationCap, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare } from 'lucide-react';
+import type { MissionReport } from '../../types/mission_report';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 
-const SCENARIOS = [
-    { id: 'interview', name: 'Job Interview', icon: Briefcase, defaultRegister: 90, description: 'You are interviewing for a job. Impress the hiring manager.' },
-    { id: 'cafe', name: 'Ordering Coffee', icon: Coffee, defaultRegister: 50, description: 'Order a drink and a pastry at a local cafe.' },
-    { id: 'date', name: 'First Date', icon: Heart, defaultRegister: 20, description: 'Get to know someone on a casual first date.' },
+
+interface ScenarioItem {
+    id: string;
+    name: string;
+    icon: any;
+    defaultRegister: number;
+    description: string;
+    stressProfile?: {
+        ai_persona: any;
+        context: any;
+        native_hacks: string[];
+    };
+    isPlaceholder?: boolean;
+    isCustom?: boolean;
+}
+
+const SCENARIOS: ScenarioItem[] = [
+    {
+        id: 'interview',
+        name: 'Job Interview',
+        icon: Briefcase,
+        defaultRegister: 90,
+        description: 'You are interviewing for a job. Impress the hiring manager.',
+        stressProfile: {
+            ai_persona: { name: "Mr. Sterling", disposition: "Skeptical, efficient, demanding. Hates vague answers.", trigger_phrases: ["Is that your best answer?", "We have many candidates.", "Be specific."] },
+            context: { location: "Corporate Boardroom", the_conflict: "The interviewer doubts your qualifications.", objective: "Win his trust and get the offer." },
+            native_hacks: ["Pivot to 'Future Value'", "Admit weakness, then Frame as Strength", "Use specific metrics"]
+        }
+    },
+    {
+        id: 'cafe',
+        name: 'Ordering Coffee',
+        icon: Coffee,
+        defaultRegister: 50,
+        description: 'Order a drink and a pastry at a local cafe.',
+        stressProfile: {
+            ai_persona: { name: "The Barista", disposition: "Rushed, annoyed, speaks fast. Zero patience.", trigger_phrases: ["Next!", "We're out of almond milk.", "Can you hurry up?"] },
+            context: { location: "Busy Downtown Cafe", the_conflict: "Huge line behind you, barista is rushing you.", objective: "Order correctly without panicking." },
+            native_hacks: ["Keep it short", "Use 'Just' to minimize request", "Apologize for delay"]
+        }
+    },
+    {
+        id: 'date',
+        name: 'First Date',
+        icon: Heart,
+        defaultRegister: 20,
+        description: 'Get to know someone on a casual first date.',
+        stressProfile: {
+            ai_persona: { name: "Alex", disposition: "Distracted, checking phone, hard to impress.", trigger_phrases: ["Sorry, what?", "My ex used to say that.", "Is this going somewhere?"] },
+            context: { location: "Trendy Bistro", the_conflict: "Your date is losing interest fast.", objective: "Capture their attention and make a connection." },
+            native_hacks: ["Ask open-ended question", "Call out the distraction (playfully)", "Change topic to Travel"]
+        }
+    },
     { id: 'custom', name: 'Custom Mission', icon: Star, defaultRegister: 50, description: 'Select a Blueprint to activate this mission.', isPlaceholder: true },
 ];
 
@@ -26,15 +76,24 @@ const RoleplayArena: React.FC = () => {
     const location = useLocation();
 
     // State
-    const [scenariosList, setScenariosList] = useState(SCENARIOS);
+    const [scenariosList, setScenariosList] = useState<ScenarioItem[]>(SCENARIOS);
+    const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
+
+
+    const [input, setInput] = useState('');
+
+    // Stress Mode
+    const [roleplayMode, setRoleplayMode] = useState<'standard' | 'stress'>('standard');
+    const [stressContext, setStressContext] = useState<any>(null); // Full RoleplayMission
+    const [missionReport, setMissionReport] = useState<MissionReport | null>(null);
+    const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+    // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
     const [groqKey, setGroqKey] = useState('');
-    const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
-
     const [scenarioId, setScenarioId] = useState('interview');
     const [register, setRegister] = useState(90);
-    const [input, setInput] = useState('');
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
     const [isInterruptMode, setIsInterruptMode] = useState(false);
 
@@ -55,6 +114,35 @@ const RoleplayArena: React.FC = () => {
             ));
 
             setScenarioId('custom');
+        }
+    }, [location.state]);
+
+    // Handle incoming Stress Mission
+    useEffect(() => {
+        if (location.state?.roleplayMission) {
+            const mission = location.state.roleplayMission;
+            setRoleplayMode('stress');
+            setStressContext(mission);
+
+            // Create a temporary scenario entry for this mission
+            setScenariosList(prev => {
+                const exists = prev.find(s => s.id === mission.mission_id);
+                if (exists) return prev;
+
+                return [
+                    ...prev,
+                    {
+                        id: mission.mission_id,
+                        name: mission.scenario_name,
+                        icon: Activity, // Use Activity icon for Stress Test
+                        defaultRegister: 50, // Default to neutral, let persona drive it
+                        description: mission.context.the_conflict,
+                        isCustom: true
+                    }
+                ] as ScenarioItem[];
+            });
+
+            setScenarioId(mission.mission_id);
         }
     }, [location.state]);
 
@@ -88,7 +176,7 @@ const RoleplayArena: React.FC = () => {
                     isPlaceholder: false
                 }
                 : s
-        ));
+        ) as ScenarioItem[]);
 
         setScenarioId('custom');
         setShowCustomModal(false);
@@ -106,7 +194,7 @@ const RoleplayArena: React.FC = () => {
                     isPlaceholder: true
                 }
                 : s
-        ));
+        ) as ScenarioItem[]);
         setCustomForm({ name: '', context: '' });
         setShowCustomModal(false);
     };
@@ -123,6 +211,13 @@ const RoleplayArena: React.FC = () => {
     const { isRecording, startRecording, stopRecording, devices: audioInputDevices } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
     const { speak, stop: stopTTS, isSpeaking, ttsProvider } = useTTS();
+
+    // RESTORED HOOK
+    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission } = useRoleplay({
+        apiKey: provider === 'groq' ? groqKey : geminiKey,
+        model: selectedModel,
+        provider
+    });
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -177,13 +272,9 @@ const RoleplayArena: React.FC = () => {
         }
     };
 
-    const activeKey = provider === 'gemini' ? geminiKey : groqKey;
 
-    const { messages, sendMessage, isLoading, error, clearChat } = useRoleplay({
-        apiKey: activeKey,
-        model: selectedModel,
-        provider
-    });
+
+    const activeKey = provider === 'gemini' ? geminiKey : groqKey;
 
     const activeScenario = scenariosList.find(s => s.id === scenarioId) || scenariosList[0];
 
@@ -246,7 +337,15 @@ const RoleplayArena: React.FC = () => {
 
     const handleSend = () => {
         if (!input.trim() || isLoading) return;
-        sendMessage(input, activeScenario.name, register, targetLanguage, isInterruptMode);
+        sendMessage(
+            input,
+            activeScenario.name,
+            register,
+            targetLanguage,
+            isInterruptMode,
+            roleplayMode,
+            stressContext
+        );
         setInput('');
     };
 
@@ -271,6 +370,14 @@ const RoleplayArena: React.FC = () => {
 
     // Get the latest AI message with feedback
     const latestFeedback = messages.slice().reverse().find(m => m.role === 'model' && m.feedback)?.feedback;
+
+    const handleEndMission = async () => {
+        if (!stressContext || messages.length < 2) return;
+        setIsAnalyzing(true);
+        const report = await analyzeMission(stressContext);
+        setMissionReport(report);
+        setIsAnalyzing(false);
+    };
 
     return (
         <div className="h-full flex gap-6 p-6 max-w-[1600px] mx-auto overflow-hidden">
@@ -504,7 +611,16 @@ const RoleplayArena: React.FC = () => {
             </div>
 
             {/* Center: Chat Area */}
-            <div className="flex-1 flex flex-col glass-panel rounded-3xl border border-white/10 overflow-hidden relative min-w-[350px]">
+            <div className={clsx(
+                "flex-1 flex flex-col glass-panel rounded-3xl border overflow-hidden relative min-w-[350px] transition-all duration-500",
+                roleplayMode === 'stress' && latestFeedback?.sentiment_score !== undefined
+                    ? latestFeedback.sentiment_score < -2
+                        ? "border-red-500/50 shadow-[0_0_50px_rgba(239,68,68,0.2)]"
+                        : latestFeedback.sentiment_score > 2
+                            ? "border-emerald-500/50 shadow-[0_0_50px_rgba(16,185,129,0.2)]"
+                            : "border-white/10"
+                    : "border-white/10"
+            )}>
                 {/* Header */}
                 <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
                     <div className="flex items-center gap-3">
@@ -556,6 +672,49 @@ const RoleplayArena: React.FC = () => {
                     >
                         <GraduationCap size={18} />
                     </button>
+
+                    {/* Stress Mode Toggle */}
+                    <button
+                        onClick={() => {
+                            if (roleplayMode === 'stress') {
+                                setRoleplayMode('standard');
+                            } else {
+                                setRoleplayMode('stress');
+                                // Load standard stress profile if available
+                                const current = scenariosList.find(s => s.id === scenarioId);
+                                if (current && (current as any).stressProfile) {
+                                    const sp = (current as any).stressProfile;
+                                    setStressContext({
+                                        mission_id: current.id,
+                                        scenario_name: current.name,
+                                        difficulty: 'Hard',
+                                        context: sp.context,
+                                        ai_persona: sp.ai_persona,
+                                        success_criteria: ["Achieve objective"],
+                                        native_hacks: sp.native_hacks
+                                    });
+                                } else if (current) {
+                                    // Fallback for custom/other
+                                    setStressContext({
+                                        mission_id: current.id,
+                                        scenario_name: current.name,
+                                        difficulty: 'Hard',
+                                        context: { location: "Unknown", the_conflict: current.description, objective: "Survive" },
+                                        ai_persona: { name: "Antagonist", disposition: "Hostile", trigger_phrases: [] },
+                                        success_criteria: [],
+                                        native_hacks: []
+                                    });
+                                }
+                            }
+                        }}
+                        className={clsx(
+                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                            roleplayMode === 'stress' ? "bg-red-500/20 text-red-400 animate-pulse-slow" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                        )}
+                        title={roleplayMode === 'stress' ? "Stress Mode ON (High Stakes)" : "Switch to Stress Mode"}
+                    >
+                        <Activity size={18} />
+                    </button>
                 </div>
 
                 {/* Messages */}
@@ -585,13 +744,27 @@ const RoleplayArena: React.FC = () => {
                                     {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
                                 </div>
 
-                                <div className={clsx(
-                                    "p-4 rounded-2xl text-sm leading-relaxed",
-                                    msg.role === 'user'
-                                        ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
-                                        : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
-                                )}>
-                                    {msg.text}
+                                <div className="space-y-2">
+                                    <div className={clsx(
+                                        "p-4 rounded-2xl text-sm leading-relaxed",
+                                        msg.role === 'user'
+                                            ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
+                                            : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
+                                    )}>
+                                        {msg.text}
+                                    </div>
+
+                                    {/* Director Feedback Toast */}
+                                    {msg.role === 'model' && msg.feedback?.director_feedback && (
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            className="text-xs text-amber-400 italic flex items-center gap-2 bg-amber-500/5 p-2 rounded-lg border border-amber-500/10"
+                                        >
+                                            <Activity size={10} />
+                                            Director: "{msg.feedback.director_feedback}"
+                                        </motion.div>
+                                    )}
                                 </div>
                             </motion.div>
                         ))}
@@ -695,80 +868,274 @@ const RoleplayArena: React.FC = () => {
                 </div>
             </div>
 
-            {/* Right Sidebar: Lesson Panel */}
+            {/* Right Sidebar: Lesson Panel or Mission Control */}
             <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
                 <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
-                    <BookOpen size={18} className="text-emerald-400" />
-                    <h2 className="font-bold text-white text-sm uppercase tracking-wider">Lesson Panel</h2>
+                    {roleplayMode === 'stress' ? <Activity size={18} className="text-red-400" /> : <BookOpen size={18} className="text-emerald-400" />}
+                    <h2 className="font-bold text-white text-sm uppercase tracking-wider">
+                        {roleplayMode === 'stress' ? 'Mission Control' : 'Lesson Panel'}
+                    </h2>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                    {!latestFeedback ? (
-                        <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
-                            <Lightbulb size={48} className="mb-4" />
-                            <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
-                        </div>
-                    ) : (
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={messages.length} // Re-animate on new message
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="space-y-6"
-                            >
-                                {/* Grammar Correction */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <CheckCircle size={14} /> Grammar Check
-                                    </h3>
-                                    <div className={clsx(
-                                        "p-3 rounded-xl text-sm border",
-                                        latestFeedback.grammar_correction
-                                            ? "bg-red-500/10 border-red-500/20 text-red-200"
-                                            : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
-                                    )}>
-                                        {latestFeedback.grammar_correction ? (
-                                            <>
-                                                <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
-                                                <div className="font-medium">{latestFeedback.grammar_correction}</div>
-                                            </>
-                                        ) : (
-                                            "Perfect grammar! 🎉"
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-slate-400 leading-relaxed">
-                                        {latestFeedback.explanation}
-                                    </p>
+                    {roleplayMode === 'stress' ? (
+                        // STRESS MODE HUD
+                        <div className="space-y-6">
+                            {/* Sentiment Gauge */}
+                            <div className="space-y-2">
+                                <div className="flex justify-between text-xs text-slate-400 uppercase font-bold tracking-wider">
+                                    <span>Hostile</span>
+                                    <span>Neutral</span>
+                                    <span>Friendly</span>
                                 </div>
+                                <div className="h-2 bg-white/10 rounded-full overflow-hidden relative">
+                                    <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white/20 -translate-x-1/2" />
+                                    <motion.div
+                                        className={clsx(
+                                            "h-full transition-all duration-500",
+                                            (latestFeedback?.sentiment_score || 0) < 0 ? "bg-red-500" : "bg-emerald-500"
+                                        )}
+                                        style={{
+                                            width: `${Math.abs(latestFeedback?.sentiment_score || 0) * 10}%`,
+                                            left: (latestFeedback?.sentiment_score || 0) < 0 ? 'auto' : '50%',
+                                            right: (latestFeedback?.sentiment_score || 0) < 0 ? '50%' : 'auto',
+                                        }}
+                                    />
+                                </div>
+                                <div className="text-center font-mono text-xs text-slate-500">
+                                    Score: {latestFeedback?.sentiment_score || 0}
+                                </div>
+                            </div>
 
-                                {/* Better Ways to Say It */}
+                            {/* Native Hacks (Cheats) */}
+                            {stressContext?.native_hacks && stressContext.native_hacks.length > 0 && (
                                 <div className="space-y-2">
                                     <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <MessageCircle size={14} /> Better Phrasing
+                                        <Zap size={14} /> Native Hacks
                                     </h3>
-                                    <div className="space-y-2">
-                                        {(latestFeedback.better_ways_to_say || []).map((phrase, i) => (
-                                            <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
-                                                {phrase}
-                                            </div>
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {stressContext.native_hacks.map((hack: any, i: number) => (
+                                            <button
+                                                key={i}
+                                                onClick={() => setInput(hack.phrase)}
+                                                className="text-left p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 transition-colors group"
+                                            >
+                                                <div className="font-bold text-purple-200 text-sm group-hover:text-white transition-colors">
+                                                    {hack.phrase}
+                                                </div>
+                                                <div className="text-[10px] text-purple-300/60 mt-1">
+                                                    {hack.context}
+                                                </div>
+                                            </button>
                                         ))}
                                     </div>
                                 </div>
+                            )}
 
-                                {/* Pragmatic Analysis */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                        <Settings size={14} /> Tone Analysis
-                                    </h3>
-                                    <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
-                                        {latestFeedback.pragmatic_analysis}
-                                    </div>
+                            {!stressContext?.native_hacks && (
+                                <div className="text-xs text-slate-500 text-center italic p-4">
+                                    No security hacks available for this mission. Good luck.
                                 </div>
-                            </motion.div>
-                        </AnimatePresence>
+                            )}
+
+                            {/* End Mission Button */}
+                            <div className="pt-6 border-t border-white/10">
+                                <button
+                                    onClick={handleEndMission}
+                                    disabled={isAnalyzing || messages.length < 2}
+                                    className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isAnalyzing ? (
+                                        <>
+                                            <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Flag size={14} /> End Mission Report
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        // STANDARD MODE PANEL
+                        !latestFeedback ? (
+                            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
+                                <Lightbulb size={48} className="mb-4" />
+                                <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
+                            </div>
+                        ) : (
+                            <AnimatePresence mode="wait">
+                                <motion.div
+                                    key={messages.length} // Re-animate on new message
+                                    initial={{ opacity: 0, x: 20 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    className="space-y-6"
+                                >
+                                    {/* Grammar Correction */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                            <CheckCircle size={14} /> Grammar Check
+                                        </h3>
+                                        <div className={clsx(
+                                            "p-3 rounded-xl text-sm border",
+                                            latestFeedback.grammar_correction
+                                                ? "bg-red-500/10 border-red-500/20 text-red-200"
+                                                : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
+                                        )}>
+                                            {latestFeedback.grammar_correction ? (
+                                                <>
+                                                    <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
+                                                    <div className="font-medium">{latestFeedback.grammar_correction}</div>
+                                                </>
+                                            ) : (
+                                                "Perfect grammar! 🎉"
+                                            )}
+                                        </div>
+                                        <p className="text-xs text-slate-400 leading-relaxed">
+                                            {latestFeedback.explanation}
+                                        </p>
+                                    </div>
+
+                                    {/* Better Ways to Say It */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                            <MessageCircle size={14} /> Better Phrasing
+                                        </h3>
+                                        <div className="space-y-2">
+                                            {(latestFeedback.better_ways_to_say || []).map((phrase, i) => (
+                                                <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
+                                                    {phrase}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Pragmatic Analysis */}
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                            <Settings size={14} /> Tone Analysis
+                                        </h3>
+                                        <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
+                                            {latestFeedback.pragmatic_analysis}
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            </AnimatePresence>
+                        )
                     )}
                 </div>
             </div>
+            {/* Mission Report Modal */}
+            <AnimatePresence>
+                {missionReport && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md">
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.9 }}
+                            className="w-full max-w-2xl bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                        >
+                            {/* Header */}
+                            <div className={clsx(
+                                "p-6 flex items-center justify-between border-b border-white/5",
+                                missionReport.outcome === 'success' ? "bg-emerald-500/10" : "bg-red-500/10"
+                            )}>
+                                <div className="flex items-center gap-3">
+                                    <div className={clsx(
+                                        "p-3 rounded-full",
+                                        missionReport.outcome === 'success' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "bg-red-500 text-white shadow-lg shadow-red-500/20"
+                                    )}>
+                                        {missionReport.outcome === 'success' ? <Award size={32} /> : <Activity size={32} />}
+                                    </div>
+                                    <div>
+                                        <h2 className={clsx(
+                                            "text-2xl font-black uppercase tracking-wider",
+                                            missionReport.outcome === 'success' ? "text-emerald-400" : "text-red-400"
+                                        )}>
+                                            {missionReport.outcome === 'success' ? "Mission Success" : "Mission Failed"}
+                                        </h2>
+                                        <div className="text-sm text-slate-400 font-mono">
+                                            Final Score: <span className="text-white font-bold">{missionReport.final_score}/100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onClick={() => setMissionReport(null)} className="text-slate-500 hover:text-white transition-colors">
+                                    <X size={24} />
+                                </button>
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                                {/* Director's Note */}
+                                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                                        <Mic size={14} /> Director's Debrief
+                                    </h3>
+                                    <p className="text-slate-200 leading-relaxed italic">
+                                        "{missionReport.director_notes}"
+                                    </p>
+                                </div>
+
+                                {/* Key Moment */}
+                                <div>
+                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                        <Target size={14} /> Critical Moment Analysis
+                                    </h3>
+                                    <p className="text-sm text-slate-300 leading-relaxed">
+                                        {missionReport.key_moment_analysis}
+                                    </p>
+                                </div>
+
+                                {/* Strengths & Weaknesses Grid */}
+                                <div className="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                            <Sparkles size={14} /> Strengths
+                                        </h3>
+                                        <ul className="space-y-2">
+                                            {missionReport.strengths.map((s, i) => (
+                                                <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                                                    <span className="text-emerald-500 mt-1">•</span> {s}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                            <Brain size={14} /> Needs Work
+                                        </h3>
+                                        <ul className="space-y-2">
+                                            {missionReport.weaknesses.map((w, i) => (
+                                                <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                                                    <span className="text-red-500 mt-1">•</span> {w}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Footer Actions */}
+                            <div className="p-6 border-t border-white/5 bg-black/20 flex gap-3">
+                                <button
+                                    onClick={() => { setMissionReport(null); /* Could reset chat here */ }}
+                                    className="flex-1 py-3 rounded-xl font-bold bg-white/10 text-white hover:bg-white/20 transition-colors"
+                                >
+                                    Dismiss
+                                </button>
+                                <button
+                                    onClick={() => { setMissionReport(null); clearChat(); }}
+                                    className="flex-1 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                                >
+                                    Replay Mission
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
             {/* Custom Scenario Modal */}
             <AnimatePresence>
                 {showCustomModal && (
