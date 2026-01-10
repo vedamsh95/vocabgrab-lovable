@@ -24,6 +24,8 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     const [isActive, setIsActive] = useState(false);
     const [score, setScore] = useState(0);
     const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
+    const [showReportCard, setShowReportCard] = useState(false);
+    const [finalResults, setFinalResults] = useState<{ score: number, total: number, timeBonus: number } | null>(null);
 
     // Audio/Vibration effects would go here
 
@@ -44,11 +46,21 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     }, [isActive, timeLeft, score]);
 
     const handleStart = () => {
+        // Reset all state for retest
+        setCurrentIndex(0);
+        setScore(0);
+        setTimeLeft(timeLimit);
+        setFeedback(null);
+        setShowReportCard(false);
+        setFinalResults(null);
         setIsActive(true);
     };
 
     const handleFinish = (finalScore: number) => {
         setIsActive(false);
+        const timeBonus = Math.floor(timeLeft);
+        setFinalResults({ score: finalScore, total: items.length, timeBonus });
+        setShowReportCard(true);
         onComplete(finalScore);
         if (finalScore >= items.length * 0.8) {
             confetti({
@@ -105,6 +117,54 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     // Prepare Options
     // If no options provided, generic fallback (shouldn't happen with new prompt)
     const displayOptions = currentItem?.options || ["False Logic", "True Logic"];
+
+    // Report Card Screen
+    if (showReportCard && finalResults) {
+        const percentage = Math.round((finalResults.score / finalResults.total) * 100);
+        const grade = percentage >= 90 ? 'S' : percentage >= 80 ? 'A' : percentage >= 70 ? 'B' : percentage >= 60 ? 'C' : 'D';
+        const gradeColor = grade === 'S' ? 'text-purple-400' : grade === 'A' ? 'text-emerald-400' : grade === 'B' ? 'text-blue-400' : grade === 'C' ? 'text-yellow-400' : 'text-red-400';
+
+        return (
+            <div className="bg-black/80 border border-emerald-500/30 rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
+                {/* Background Effect */}
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-purple-500/5" />
+
+                <div className="relative z-10">
+                    <div className={`text-8xl font-black mb-4 ${gradeColor} drop-shadow-[0_0_30px_currentColor]`}>
+                        {grade}
+                    </div>
+                    <h3 className="text-2xl font-bold text-white mb-2">System Test Complete</h3>
+                    <p className="text-slate-400 mb-8">Decryption Analysis Report</p>
+
+                    <div className="grid grid-cols-3 gap-4 mb-8 max-w-md mx-auto">
+                        <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                            <div className="text-3xl font-bold text-emerald-400">{finalResults.score}</div>
+                            <div className="text-xs text-slate-500 uppercase font-mono">Correct</div>
+                        </div>
+                        <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                            <div className="text-3xl font-bold text-white">{finalResults.total}</div>
+                            <div className="text-xs text-slate-500 uppercase font-mono">Total</div>
+                        </div>
+                        <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                            <div className="text-3xl font-bold text-blue-400">+{finalResults.timeBonus}</div>
+                            <div className="text-xs text-slate-500 uppercase font-mono">Time Bonus</div>
+                        </div>
+                    </div>
+
+                    <div className="text-4xl font-bold text-white mb-8">
+                        {percentage}% Accuracy
+                    </div>
+
+                    <button
+                        onClick={handleStart}
+                        className="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_40px_rgba(16,185,129,0.6)] uppercase tracking-wider"
+                    >
+                        Retest System
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     if (!isActive) {
         return (

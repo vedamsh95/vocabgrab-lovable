@@ -108,11 +108,11 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "inductive_discovery": {
-          "prompt_instruction": "Provide 3 examples. CRITICAL: The 'sentence' must be NATURAL text (e.g. 'Ich arbeite hier'). Do NOT use bracketed numbers like 'Ich [1] arbeite'. Only list the indices in 'pattern_indices'. Generate an 'interrogation' object for a 'Director's Query' which asks the user *why* the rule applies.",
+          "prompt_instruction": "Provide 3 examples. MANDATORY: Every example MUST include an 'interrogation' object - no exceptions. The 'sentence' must be NATURAL text (no brackets). For 'interrogation', generate a unique learning-focused question for each. Vary types: 'Why does X happen?', 'What would break if Y?', 'Which rule enables Z?'. correctIndex (0-2) marks the right answer.",
           "required_fields": [
             "description",
             "pattern_hint",
-examples (array of objects with: context, sentence, translation, logic_tag, pattern_indices[numbers], interrogation { question: string, options: [3 strings], correctIndex: 0-2, explanation: string }) 
+            "examples (array: context, sentence, translation, logic_tag, pattern_indices[numbers], interrogation { question, options[3 strings], correctIndex: 0|1|2, explanation })"
           ]
         },
         "the_toolbox": {

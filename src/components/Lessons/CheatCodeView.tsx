@@ -287,21 +287,25 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     isVerified={verifiedExamples.includes(i)}
                                                                     onVerify={(success) => {
                                                                         if (success) {
-                                                                            // SOTA: Use the interrogation specific to this example
+                                                                            // MANDATORY MODAL: Always show interrogation
                                                                             const currentInterrogation = lesson.pedagogy.inductive_discovery.examples[i].interrogation;
-                                                                            if (currentInterrogation) {
-                                                                                setInterrogationTarget({
-                                                                                    ...currentInterrogation,
-                                                                                    context_sentence: ex.sentence,
-                                                                                    index: i
-                                                                                });
-                                                                                setShowDirectorModal(true);
-                                                                            } else {
-                                                                                // If no interrogation, verify immediately
-                                                                                if (!verifiedExamples.includes(i)) {
-                                                                                    setVerifiedExamples(prev => [...prev, i]);
-                                                                                }
-                                                                            }
+                                                                            // Use data or fallback
+                                                                            const interrogationData = currentInterrogation || {
+                                                                                question: "Why does this pattern work in this context?",
+                                                                                options: [
+                                                                                    "It follows the grammatical rule we're learning",
+                                                                                    "It's a common exception to the rule",
+                                                                                    "It only works in informal speech"
+                                                                                ],
+                                                                                correctIndex: 0,
+                                                                                explanation: "This example demonstrates the core pattern."
+                                                                            };
+                                                                            setInterrogationTarget({
+                                                                                ...interrogationData,
+                                                                                context_sentence: ex.sentence,
+                                                                                index: i
+                                                                            });
+                                                                            setShowDirectorModal(true);
                                                                         }
                                                                     }}
                                                                 />
