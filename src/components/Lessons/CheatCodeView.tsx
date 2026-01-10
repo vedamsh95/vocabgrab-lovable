@@ -561,6 +561,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                     {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
                                                         <LogicSwapSlider
                                                             key={i}
+                                                            label={trap.label}
                                                             trap={trap.trap}
                                                             solution={trap.solution}
                                                             explanation={trap.explanation}

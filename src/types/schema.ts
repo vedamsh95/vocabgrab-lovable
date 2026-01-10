@@ -390,6 +390,7 @@ export interface CheatCodeMorphology {
 }
 
 export interface CheatCodeTrap {
+    label?: string; // SOTA: Concept Name (e.g. "False Friend")
     trap: string;
     solution: string;
     ghost_sentence?: string; // SOTA: Literal English Translation
