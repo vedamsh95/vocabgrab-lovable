@@ -128,7 +128,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: 'label' must be the Concept Name (e.g. 'False Friend: Event'). 'trap' must be an INCORRECT SENTENCE (e.g. 'I visit the event'). 'solution' must be the CORRECT SENTENCE. 'ghost_sentence' is the LITERAL translation of the target logic.",
+          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: 'label' must be the Concept Name (e.g. 'False Friend: Event'). 'trap' must be an INCORRECT SENTENCE (e.g. 'I visit the event'). 'solution' must be the CORRECT SENTENCE. 'ghost_sentence' is the LITERAL translation of the target logic. 'explanation' must clearly explain the difference.",
           "required_fields": [
             "description",
             "traps (array of 5 objects with: label, trap, solution, ghost_sentence, explanation)"

@@ -8,9 +8,10 @@ interface LogicSwapSliderProps {
     solution: string;  // Target Logic (The Fix)
     explanation: string; // The "Logic Swap" explanation
     ghostSentence?: string; // SOTA: Literal translation layer
+    label?: string; // SOTA: Concept Name (e.g. "False Friend")
 }
 
-const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation, ghostSentence }) => {
+const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, explanation, ghostSentence, label }) => {
     const [progress, setProgress] = useState(0); // 0 to 100
     const [isComplete, setIsComplete] = useState(false);
 
@@ -37,12 +38,21 @@ const LogicSwapSlider: React.FC<LogicSwapSliderProps> = ({ trap, solution, expla
 
             {/* Header: Status */}
             <div className="flex justify-between items-start">
-                <div className={clsx(
-                    "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-colors duration-500",
-                    isComplete ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
-                )}>
-                    {isComplete ? <CheckCircle size={14} /> : <AlertTriangle size={14} />}
-                    {isComplete ? "Logic Repaired" : "Logic Glitch Detected"}
+                <div className="flex flex-col gap-2">
+                    {/* Concept Label */}
+                    {label && (
+                        <span className="text-xs font-mono text-purple-400 uppercase tracking-widest ml-1">
+                            {label}
+                        </span>
+                    )}
+
+                    <div className={clsx(
+                        "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider transition-colors duration-500",
+                        isComplete ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
+                    )}>
+                        {isComplete ? <CheckCircle size={14} /> : <AlertTriangle size={14} />}
+                        {isComplete ? "Logic Repaired" : "Logic Glitch Detected"}
+                    </div>
                 </div>
                 <button
                     onClick={() => { setProgress(0); setIsComplete(false); }}

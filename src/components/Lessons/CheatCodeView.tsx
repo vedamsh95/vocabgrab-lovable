@@ -597,7 +597,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                         lesson.pedagogy.interactive_practice.sprint_mode ? (
                                             <DecryptionSprint
                                                 items={lesson.pedagogy.interactive_practice.items}
-                                                onComplete={(_score) => {
+                                                onComplete={(_score: number) => {
                                                     // console.log("Sprint Complete", _score);
                                                     // Maybe show a final summary modal or XP toast?
                                                 }}

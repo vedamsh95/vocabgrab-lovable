@@ -224,3 +224,5 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
         </div>
     );
 }
+
+export default DecryptionSprint;
