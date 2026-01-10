@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock, Search, Signal, HelpCircle } from 'lucide-react';
+import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Unlock, Search, HelpCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
@@ -87,7 +87,6 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
     const handlePatternVerify = (index: number) => {
         // Check if this example has an Interrogation Protocol
-        const examples = lesson.pedagogy?.inductive_discovery?.examples || [];
         const interrogation = (lesson.pedagogy?.inductive_discovery as any)?.interrogation;
 
         // If we have interrogation logic AND it hasn't been verified yet
@@ -340,7 +339,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                         >
                                                             {tool.name}
                                                             {/* SOTA: Signal Bar */}
-                                                            {tool.frequency_level && (
+                                                            {tool.frequency_level !== undefined && (
                                                                 <span className="ml-2 flex gap-0.5" title={`Frequency Level: ${tool.frequency_level}/5`}>
                                                                     {[1, 2, 3, 4, 5].map(level => (
                                                                         <div
@@ -597,8 +596,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                         lesson.pedagogy.interactive_practice.sprint_mode ? (
                                             <DecryptionSprint
                                                 items={lesson.pedagogy.interactive_practice.items}
-                                                onComplete={(score) => {
-                                                    // console.log("Sprint Complete", score);
+                                                onComplete={(_score) => {
+                                                    // console.log("Sprint Complete", _score);
                                                     // Maybe show a final summary modal or XP toast?
                                                 }}
                                                 timeLimit={lesson.pedagogy.interactive_practice.time_limit || 30}
