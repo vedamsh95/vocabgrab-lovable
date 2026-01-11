@@ -29,6 +29,15 @@ export interface Feedback {
     // Social Simulator Mode (NEW)
     turn_analysis?: TurnAnalysis;
     tactical_options?: TacticalOption[];
+
+    // Internal Monologue (Shared across modes)
+    internal_monologue?: {
+        emotional_state: string;
+        patience_level: number;
+        logic_trigger: string;
+        persona_evaluation: string;
+        tipping_point_probability: string;
+    };
 }
 
 export interface Message {
@@ -185,7 +194,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         aiText = parsed.ai_response;
                         feedback = {
                             sentiment_score: parsed.sentiment_score,
-                            director_feedback: parsed.director_feedback
+                            director_feedback: parsed.director_feedback,
+                            internal_monologue: parsed.internal_monologue
                         };
                     } else if (mode === 'social_sim') {
                         // Social Simulator Mode: Extract full behavioral analysis
@@ -263,7 +273,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         aiText = parsed.ai_response;
                         feedback = {
                             sentiment_score: parsed.sentiment_score,
-                            director_feedback: parsed.director_feedback
+                            director_feedback: parsed.director_feedback,
+                            internal_monologue: parsed.internal_monologue
                         };
                     } else if (mode === 'social_sim') {
                         // Social Simulator Mode

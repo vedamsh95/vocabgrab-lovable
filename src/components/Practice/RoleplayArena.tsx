@@ -463,6 +463,58 @@ const RoleplayArena: React.FC = () => {
                     )}
                 </div>
 
+                {/* Language & Model Selector */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-4">
+                    <div>
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
+                        <select
+                            value={targetLanguage}
+                            onChange={(e) => setTargetLanguage(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                        >
+                            <option value="English" className="bg-slate-900">English</option>
+                            <option value="Spanish" className="bg-slate-900">Spanish</option>
+                            <option value="French" className="bg-slate-900">French</option>
+                            <option value="German" className="bg-slate-900">German</option>
+                            <option value="Japanese" className="bg-slate-900">Japanese</option>
+                            <option value="Chinese" className="bg-slate-900">Chinese</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                            {provider === 'gemini' ? <Cpu size={12} /> : <Zap size={12} />} AI Model
+                        </h3>
+                        {provider === 'gemini' && isLoadingModels ? (
+                            <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
+                        ) : (
+                            <select
+                                value={selectedModel}
+                                onChange={(e) => setSelectedModel(e.target.value)}
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                            >
+                                {provider === 'gemini' ? (
+                                    geminiModels.length > 0 ? (
+                                        geminiModels.map(m => (
+                                            <option key={m.name} value={m.name} className="bg-slate-900">
+                                                {m.displayName || m.name.split('/').pop()}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
+                                    )
+                                ) : (
+                                    GROQ_MODELS.map(m => (
+                                        <option key={m.id} value={m.id} className="bg-slate-900">
+                                            {m.name}
+                                        </option>
+                                    ))
+                                )}
+                            </select>
+                        )}
+                    </div>
+                </div>
+
                 {/* Social Simulator Mode Card - MOVED UP */}
                 <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-3">
                     <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
@@ -618,57 +670,7 @@ const RoleplayArena: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Language & Model Selector */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-4">
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
-                        <select
-                            value={targetLanguage}
-                            onChange={(e) => setTargetLanguage(e.target.value)}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                        >
-                            <option value="English" className="bg-slate-900">English</option>
-                            <option value="Spanish" className="bg-slate-900">Spanish</option>
-                            <option value="French" className="bg-slate-900">French</option>
-                            <option value="German" className="bg-slate-900">German</option>
-                            <option value="Japanese" className="bg-slate-900">Japanese</option>
-                            <option value="Chinese" className="bg-slate-900">Chinese</option>
-                        </select>
-                    </div>
 
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                            {provider === 'gemini' ? <Cpu size={12} /> : <Zap size={12} />} AI Model
-                        </h3>
-                        {provider === 'gemini' && isLoadingModels ? (
-                            <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
-                        ) : (
-                            <select
-                                value={selectedModel}
-                                onChange={(e) => setSelectedModel(e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
-                            >
-                                {provider === 'gemini' ? (
-                                    geminiModels.length > 0 ? (
-                                        geminiModels.map(m => (
-                                            <option key={m.name} value={m.name} className="bg-slate-900">
-                                                {m.displayName || m.name.split('/').pop()}
-                                            </option>
-                                        ))
-                                    ) : (
-                                        <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
-                                    )
-                                ) : (
-                                    GROQ_MODELS.map(m => (
-                                        <option key={m.id} value={m.id} className="bg-slate-900">
-                                            {m.name}
-                                        </option>
-                                    ))
-                                )}
-                            </select>
-                        )}
-                    </div>
-                </div>
 
                 {/* Microphone Selector */}
                 <div>

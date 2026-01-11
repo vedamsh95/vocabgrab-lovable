@@ -93,6 +93,14 @@ export const LOCAL_VARIANTS: Record<string, { name: string; phrases: string[] }>
 
 export type PersonaFailureType = 'english_logic' | 'register_mismatch' | 'cultural_faux_pas' | 'persona_break';
 
+export interface InternalMonologue {
+    emotional_state: string;
+    patience_level: number;       // 0-10
+    logic_trigger: string;
+    persona_evaluation: string;
+    tipping_point_probability: string;
+}
+
 export interface TurnAnalysis {
     turn_number: number;
     user_message: string;
@@ -106,10 +114,20 @@ export interface TurnAnalysis {
     persona_sync_score: number;       // 0-100%
     persona_failure_type?: PersonaFailureType;
     persona_failure_reason?: string;
+    suggested_correction?: string;    // Better phrasing for the user's specific mistake
 
     // Influence Tracking
     cheat_code_used?: string;
     influence_delta: number;          // -10 to +10
+
+    // Internal Monologue (Hidden Layer)
+    internal_monologue?: {
+        emotional_state: string;
+        patience_level: number;       // 0-10
+        logic_trigger: string;
+        persona_evaluation: string;
+        tipping_point_probability: string;
+    };
 
     // Tactical Options (shown to user after this turn)
     tactical_options?: TacticalOption[];
@@ -174,6 +192,8 @@ export interface BehavioralForensicReport {
         behavioral_flaw: string;         // e.g., "Transactional Aggression"
         cultural_mismatch: string;       // Explanation
         logic_repair: string;            // Suggested fix with cheat code
+        better_option_message?: string;  // Gold Standard phrase
+        internal_thought?: string;       // "Why" the AI reacted this way
         severity: 'minor' | 'moderate' | 'critical';
     }>;
 

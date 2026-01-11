@@ -99,8 +99,15 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                             {turnAnalysis.persona_failure_type.replace('_', ' ')}
                         </span>
                     )}
+                    {turnAnalysis.suggested_correction && (
+                        <div className="mt-2 pt-2 border-t border-red-500/20">
+                            <span className="text-[10px] uppercase font-bold text-red-300 block mb-0.5">Gold Standard Option:</span>
+                            <span className="text-xs text-white italic">"{turnAnalysis.suggested_correction}"</span>
+                        </div>
+                    )}
                 </motion.div>
-            )}
+            )
+            }
 
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                 <Zap size={14} className="text-purple-400" />
@@ -183,7 +190,7 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                     })}
                 </motion.div>
             </AnimatePresence>
-        </div>
+        </div >
     );
 };
 

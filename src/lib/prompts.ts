@@ -317,8 +317,15 @@ You are a dual - agent system:
 Output ONLY valid JSON for every turn:
   {
     "ai_response": "The Actor's dialogue line here.",
-      "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
-        "director_feedback": "A short, sharp coaching tip. E.g. 'Too aggressive! Soften it with 'Désolé'.'"
+    "internal_monologue": {
+        "emotional_state": "Annoyed / Guarded",
+        "patience_level": 2,
+        "logic_trigger": "User used demanding tone.",
+        "persona_evaluation": "User is acting entitled.",
+        "tipping_point_probability": "85%"
+    },
+    "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
+    "director_feedback": "A short, sharp coaching tip. E.g. 'Too aggressive! Soften it with 'Désolé'.'"
   }
 `;
 
@@ -371,9 +378,17 @@ OUTPUT ONLY valid JSON for every turn:
     "turn_number": 1,
     "ai_aggression_intensity": 5,      // 0-10, how hostile/defensive is AI right now
     "ai_trigger": "Neutral entry",     // What caused this intensity
+    "internal_monologue": {
+        "emotional_state": "Annoyed / Guarded",
+        "patience_level": 2,
+        "logic_trigger": "The user used a 'Demanding' tone instead of a 'Polite Inquiry'. This triggered my 'Bureaucratic Shield'.",
+        "persona_evaluation": "The user is acting like a 'Rookie' (Tourist). They are not using the 'Native Softener' hacks.",
+        "tipping_point_probability": "85% (One more blunt sentence and I will end the call)."
+    },
     "persona_sync_score": 85,          // 0-100%, how well user stayed in their Alter-Ego
     "persona_failure_type": null,      // "english_logic" | "register_mismatch" | "cultural_faux_pas" | null
     "persona_failure_reason": null,    // Explanation if failed
+    "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0               // -10 to +10, did user gain or lose influence?
   },
@@ -458,6 +473,8 @@ Produce a strict JSON report following this schema:
       "behavioral_flaw": "Transactional Aggression",
       "cultural_mismatch": "In French culture, demands without rapport create immediate resistance.",
       "logic_repair": "Use Conditional Mood: 'Would it be possible to discuss a discount?'",
+      "better_option_message": "Je me demandais si, par hasard, il y aurait une petite réduction possible ?",
+      "internal_thought": "This person treats me like a vending machine. I will now block them.",
       "severity": "critical"
     }
   ],

@@ -116,6 +116,51 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
 
                 {/* Scrollable Content */}
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                    {/* Psychological Autopsy (Respect Meter) */}
+                    <div className="p-4 rounded-xl bg-slate-900/50 border border-white/10">
+                        <div className="flex items-center gap-2 mb-4">
+                            <TrendingUp size={16} className="text-pink-400" />
+                            <span className="text-sm font-bold text-white">The Psychological Autopsy (Respect Meter)</span>
+                        </div>
+                        {/* Simple SVG Line Chart */}
+                        <div className="h-32 w-full flex items-end gap-1 relative border-l border-b border-white/10 pl-1 pb-1">
+                            {report.psychological_arc.turns.length > 0 ? (
+                                <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none">
+                                    <polyline
+                                        points={report.psychological_arc.turns.map((t, i) =>
+                                            `${(i / (report.psychological_arc.turns.length - 1 || 1)) * 100}%,${100 - (t.aggression * 10)}%`
+                                        ).join(' ')}
+                                        fill="none"
+                                        stroke="#f472b6"
+                                        strokeWidth="2"
+                                        vectorEffect="non-scaling-stroke"
+                                    />
+                                    {/* Areas */}
+                                    <linearGradient id="respectGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#f472b6" stopOpacity="0.2" />
+                                        <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
+                                    </linearGradient>
+                                    <polygon
+                                        points={`0,100 ${report.psychological_arc.turns.map((t, i) =>
+                                            `${(i / (report.psychological_arc.turns.length - 1 || 1)) * 100}%,${100 - (t.aggression * 10)}%`
+                                        ).join(' ')} 100,100`}
+                                        fill="url(#respectGradient)"
+                                    />
+                                </svg>
+                            ) : (
+                                <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-600">No data points</div>
+                            )}
+                            {/* Labels */}
+                            <div className="absolute -left-6 top-0 text-[10px] text-slate-500">10</div>
+                            <div className="absolute -left-6 bottom-0 text-[10px] text-slate-500">0</div>
+                        </div>
+                        <div className="flex justify-between text-[10px] text-slate-500 mt-2 font-mono uppercase">
+                            <span>Start</span>
+                            <span>Mid-Point</span>
+                            <span>End</span>
+                        </div>
+                    </div>
+
                     {/* Score Bars (Compact) */}
                     <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
                         <ScoreBar score={personaScore} label="Persona Sync" color="text-purple-400" />
@@ -170,7 +215,16 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                                         <div className="space-y-1 text-xs">
                                             <p><span className="text-red-400 font-bold">❌ Issue:</span> <span className="text-slate-300">{item.behavioral_flaw}</span></p>
                                             <p><span className="text-yellow-400 font-bold">🎯 Why:</span> <span className="text-slate-300">{item.cultural_mismatch}</span></p>
+                                            {item.internal_thought && (
+                                                <p><span className="text-pink-400 font-bold">💭 Thought:</span> <span className="text-slate-300 italic">"{item.internal_thought}"</span></p>
+                                            )}
                                             <p><span className="text-emerald-400 font-bold">✅ Better:</span> <span className="text-slate-300">{item.logic_repair}</span></p>
+                                            {item.better_option_message && (
+                                                <div className="mt-2 p-2 rounded bg-emerald-500/10 border border-emerald-500/20">
+                                                    <span className="text-[10px] uppercase font-bold text-emerald-400 block pb-1">Gold Standard Phrasing</span>
+                                                    <span className="text-sm font-medium text-emerald-200">"{item.better_option_message}"</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 ))}
