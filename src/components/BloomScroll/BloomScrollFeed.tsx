@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { clsx } from 'clsx';
-import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw, Upload, Clock, Star, Plus, ArrowRight } from 'lucide-react';
+import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw, Upload, Clock, Plus, ArrowRight } from 'lucide-react';
 import { useBloomStore } from '../../store/useBloomStore';
 import BloomCardRenderer from './BloomCardRenderer';
 import { Link } from 'react-router-dom';
@@ -212,17 +212,18 @@ const BloomScrollFeed: React.FC = () => {
                     )}
 
                     <div className="flex items-center gap-2">
+                        {/* SRS Toggle - Text Format */}
                         <button
                             onClick={toggleSRSScheduling}
                             className={clsx(
-                                "p-2 rounded-lg transition-colors",
+                                "px-3 py-1.5 rounded-lg transition-all text-xs font-bold uppercase tracking-wide",
                                 useSRSScheduling
-                                    ? "text-emerald-400 bg-emerald-500/20"
-                                    : "text-slate-500 hover:text-white"
+                                    ? "text-emerald-400 bg-emerald-500/20 border border-emerald-500/30"
+                                    : "text-purple-400 bg-purple-500/20 border border-purple-500/30"
                             )}
-                            title={useSRSScheduling ? "SRS Scheduling ON" : "SRS Scheduling OFF"}
+                            title={useSRSScheduling ? "Showing due cards (SRS)" : "Showing all cards"}
                         >
-                            <Star size={18} />
+                            {useSRSScheduling ? "📚 Due" : "∞ All"}
                         </button>
                         <Link
                             to="/bloom/import"
@@ -262,7 +263,7 @@ const BloomScrollFeed: React.FC = () => {
                    - Vertical margins for safe area 
                 */}
                 <div
-                    className="w-full h-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl max-h-[85vh] flex flex-col pointer-events-auto"
+                    className="w-full h-full max-w-sm sm:max-w-md md:max-w-lg max-h-[70vh] flex flex-col pointer-events-auto"
                     onClick={handleCardClick}
                 >
                     {currentCard && (

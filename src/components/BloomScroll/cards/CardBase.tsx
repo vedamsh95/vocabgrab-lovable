@@ -78,7 +78,7 @@ export const CardBase: React.FC<CardBaseProps> = ({
             "bg-gradient-to-br border border-white/10",
             "shadow-2xl shadow-black/60",
             // Responsive padding and full height to fit container
-            "h-full flex flex-col p-4 sm:p-6",
+            "h-full flex flex-col p-3 sm:p-4",
             cardGradient
         )}>
             {/* Decorative glow effect */}
@@ -279,7 +279,7 @@ export const MainContent: React.FC<MainContentProps> = ({ children, size: manual
 
     return (
         <div className={clsx(
-            "text-center font-bold text-white leading-tight break-words max-w-full",
+            "text-center font-bold text-white leading-tight break-words max-w-full overflow-hidden line-clamp-5",
             sizeClass
         )}>
             {children}
