@@ -26,7 +26,8 @@ import type { AIGenerationLog, AIModule } from '../../types/schema';
 const MODULE_LABELS: Record<AIModule, { label: string; icon: React.ReactNode; color: string }> = {
     ai_generator: { label: 'AI Generator', icon: <Sparkles size={16} />, color: 'from-purple-500 to-indigo-600' },
     prosody_lab: { label: 'Prosody Lab', icon: <Mic size={16} />, color: 'from-emerald-500 to-teal-600' },
-    roleplay_arena: { label: 'Roleplay Arena', icon: <MessageSquare size={16} />, color: 'from-amber-500 to-orange-600' }
+    roleplay_arena: { label: 'Roleplay Arena', icon: <MessageSquare size={16} />, color: 'from-amber-500 to-orange-600' },
+    reading: { label: 'Reading', icon: <BarChart3 size={16} />, color: 'from-blue-500 to-cyan-600' }
 };
 
 // Default token estimates per action (fallback if no historical data)
@@ -39,6 +40,7 @@ const DEFAULT_TOKENS: Record<string, { input: number; output: number; label: str
     stress_chat: { input: 500, output: 700, label: 'Stress Mode', icon: '⚡' },
     forensic_report: { input: 1200, output: 3500, label: 'Forensic Reports', icon: '📊' },
     analyze_pronunciation: { input: 300, output: 500, label: 'Pronunciation', icon: '🎤' },
+    reading_tts: { input: 200, output: 400, label: 'Reading TTS', icon: '📖' },
 };
 
 const CostAnalyticsPage: React.FC = () => {
@@ -63,7 +65,11 @@ const CostAnalyticsPage: React.FC = () => {
         stress_chat: 10,
         forensic_report: 5,
         analyze_pronunciation: 10,
+        reading_tts: 0,
     });
+
+    // Token overrides for custom predictions (user can edit these)
+    const [tokenOverrides, setTokenOverrides] = useState<Record<string, { input: number; output: number }>>({});
 
     const loadData = () => {
         setLogs(getAnalyticsLogs());
@@ -75,12 +81,22 @@ const CostAnalyticsPage: React.FC = () => {
         loadData();
     }, []);
 
+    // Multi-step clear confirmation
+    const [clearStep, setClearStep] = useState<0 | 1 | 2>(0);
+
     const handleClearLogs = () => {
-        if (window.confirm('Are you sure you want to clear all analytics logs? This cannot be undone.')) {
+        if (clearStep === 0) {
+            setClearStep(1);
+        } else if (clearStep === 1) {
+            setClearStep(2);
+        } else {
             clearAnalyticsLogs();
             loadData();
+            setClearStep(0);
         }
     };
+
+    const cancelClear = () => setClearStep(0);
 
     const handleResetPricing = () => {
         if (window.confirm('Reset all pricing to defaults?')) {
@@ -150,18 +166,22 @@ const CostAnalyticsPage: React.FC = () => {
 
         for (const [action, count] of Object.entries(forecast)) {
             if (count > 0) {
-                const tokenData = avgTokensPerAction[action] || DEFAULT_TOKENS[action];
-                const inputTokens = count * tokenData.input;
-                const outputTokens = count * tokenData.output;
+                // Priority: 1) User overrides, 2) Historical avg, 3) Defaults
+                const override = tokenOverrides[action];
+                const historical = avgTokensPerAction[action];
+                const defaults = DEFAULT_TOKENS[action];
+
+                const inputTokens = count * (override?.input ?? historical?.input ?? defaults?.input ?? 500);
+                const outputTokens = count * (override?.output ?? historical?.output ?? defaults?.output ?? 500);
                 const cost = calculateCost(forecastModel, inputTokens, outputTokens);
                 totalInputTokens += inputTokens;
                 totalOutputTokens += outputTokens;
-                breakdown.push({ action, count, input: inputTokens, output: outputTokens, cost, label: tokenData.label, icon: tokenData.icon });
+                breakdown.push({ action, count, input: inputTokens, output: outputTokens, cost, label: defaults?.label ?? action, icon: defaults?.icon ?? '📦' });
             }
         }
         const totalCost = calculateCost(forecastModel, totalInputTokens, totalOutputTokens);
         return { totalInputTokens, totalOutputTokens, totalTokens: totalInputTokens + totalOutputTokens, totalCost, breakdown: breakdown.sort((a, b) => b.cost - a.cost) };
-    }, [forecast, forecastModel, avgTokensPerAction]);
+    }, [forecast, forecastModel, avgTokensPerAction, tokenOverrides]);
 
     return (
         <div className="p-6 md:p-8 max-w-6xl mx-auto pb-32 space-y-8">
@@ -177,9 +197,20 @@ const CostAnalyticsPage: React.FC = () => {
                     <button onClick={() => setShowSettings(!showSettings)} className={clsx("px-4 py-2 rounded-xl font-medium flex items-center gap-2 transition-all", showSettings ? "bg-white/10" : "bg-white/5 hover:bg-white/10")}>
                         <Settings size={18} /> Pricing {showSettings ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </button>
-                    <button onClick={handleClearLogs} className="px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl font-medium flex items-center gap-2 transition-all">
-                        <Trash2 size={18} /> Clear
-                    </button>
+                    {clearStep === 0 ? (
+                        <button onClick={handleClearLogs} className="px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl font-medium flex items-center gap-2 transition-all">
+                            <Trash2 size={18} /> Clear
+                        </button>
+                    ) : (
+                        <div className="flex gap-2">
+                            <button onClick={handleClearLogs} className={clsx("px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all", clearStep === 1 ? "bg-orange-500/20 text-orange-400" : "bg-red-600 text-white")}>
+                                <Trash2 size={18} /> {clearStep === 1 ? "Confirm?" : "DELETE ALL"}
+                            </button>
+                            <button onClick={cancelClear} className="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-sm">
+                                Cancel
+                            </button>
+                        </div>
+                    )}
                 </div>
             </header>
 
@@ -292,15 +323,30 @@ const CostAnalyticsPage: React.FC = () => {
                         ))}
                     </select>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
                     {Object.entries(DEFAULT_TOKENS).map(([action, meta]) => {
                         const hist = avgTokensPerAction[action];
+                        const override = tokenOverrides[action];
                         const isHist = logs.some(l => l.action === action);
+                        const currentIn = override?.input ?? hist?.input ?? meta.input;
+                        const currentOut = override?.output ?? hist?.output ?? meta.output;
                         return (
                             <div key={action} className="bg-black/20 rounded-xl p-3 border border-white/5">
                                 <div className="flex items-center gap-2 mb-2"><span className="text-lg">{meta.icon}</span><span className="text-xs text-slate-300 font-medium">{meta.label}</span></div>
-                                <input type="number" min="0" value={forecast[action as keyof typeof forecast]} onChange={(e) => setForecast(prev => ({ ...prev, [action]: Math.max(0, Number(e.target.value)) }))} className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white text-lg font-bold text-center" />
-                                <div className="text-[10px] text-slate-500 mt-1 text-center">~{formatTokens(hist.input + hist.output)} tok/call{isHist && <span className="text-emerald-400 ml-1">✓</span>}</div>
+                                <input type="number" min="0" value={forecast[action as keyof typeof forecast]} onChange={(e) => setForecast(prev => ({ ...prev, [action]: Math.max(0, Number(e.target.value)) }))} className="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white text-lg font-bold text-center mb-2" placeholder="Count" />
+                                <div className="flex gap-1 text-[10px]">
+                                    <div className="flex-1">
+                                        <label className="text-slate-500">In</label>
+                                        <input type="number" min="0" value={currentIn} onChange={(e) => setTokenOverrides(prev => ({ ...prev, [action]: { input: Math.max(0, Number(e.target.value)), output: currentOut } }))} className="w-full bg-black/40 border border-white/5 rounded px-1 py-0.5 text-slate-300 text-center" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <label className="text-slate-500">Out</label>
+                                        <input type="number" min="0" value={currentOut} onChange={(e) => setTokenOverrides(prev => ({ ...prev, [action]: { input: currentIn, output: Math.max(0, Number(e.target.value)) } }))} className="w-full bg-black/40 border border-white/5 rounded px-1 py-0.5 text-slate-300 text-center" />
+                                    </div>
+                                </div>
+                                <div className="text-[10px] text-slate-500 mt-1 text-center">
+                                    {isHist ? <span className="text-emerald-400">✓ from history</span> : <span>defaults</span>}
+                                </div>
                             </div>
                         );
                     })}
