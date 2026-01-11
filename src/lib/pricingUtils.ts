@@ -3,14 +3,33 @@
 
 const PRICING_KEY = 'lang_app_ai_pricing';
 
-// Default pricing per 1M tokens (in USD)
+// Default pricing per 1M tokens (in USD) - Updated Jan 2026
 const DEFAULT_PRICING: Record<string, { input: number; output: number }> = {
+    // Gemini 3.x (Latest)
+    'gemini-3.0-flash': { input: 0.50, output: 3.00 },
+    'gemini-3-pro-preview': { input: 2.00, output: 12.00 },
+
+    // Gemini 2.x
+    'gemini-2.5-pro': { input: 1.25, output: 10.00 },
+    'gemini-2.5-flash': { input: 0.15, output: 0.60 },
+    'gemini-2.5-flash-lite': { input: 0.10, output: 0.40 },
+    'gemini-2.0-flash': { input: 0.10, output: 0.40 },
+    'gemini-2.0-flash-lite': { input: 0.10, output: 0.40 },
+
+    // Gemini 1.5 (Legacy)
+    'gemini-1.5-pro': { input: 1.25, output: 5.00 },
     'gemini-1.5-flash': { input: 0.075, output: 0.30 },
     'gemini-1.5-flash-8b': { input: 0.0375, output: 0.15 },
-    'gemini-1.5-pro': { input: 1.25, output: 5.00 },
-    'gemini-2.0-flash': { input: 0.10, output: 0.40 },
-    'gemini-2.0-flash-lite': { input: 0.075, output: 0.30 },
-    'gemini-2.5-flash-preview-tts': { input: 0.15, output: 0.60 },
+
+    // Groq / xAI Models
+    'grok-4.1-fast': { input: 0.20, output: 0.50 },
+    'llama-3.1-8b': { input: 0.03, output: 0.03 },
+    'llama-3.3-70b': { input: 0.20, output: 0.20 },
+    'llama3-70b-8192': { input: 0.20, output: 0.20 },
+    'llama3-8b-8192': { input: 0.03, output: 0.03 },
+    'mixtral-8x7b-32768': { input: 0.27, output: 0.27 },
+    'whisper-large-v3': { input: 0.111, output: 0.00 }, // Audio transcription
+
     // Fallback for unknown models
     'default': { input: 0.10, output: 0.40 }
 };

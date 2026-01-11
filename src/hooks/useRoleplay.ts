@@ -282,6 +282,25 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     console.error("Failed to parse JSON", e);
                     aiText = rawText;
                 }
+
+                // Log token usage for analytics (Groq)
+                const groqUsage = data.usage;
+                if (groqUsage) {
+                    const promptTokens = groqUsage.prompt_tokens || 0;
+                    const candidatesTokens = groqUsage.completion_tokens || 0;
+                    const totalTokens = groqUsage.total_tokens || 0;
+                    const cost = calculateCost(finalModel, promptTokens, candidatesTokens);
+
+                    logAIGeneration({
+                        module: 'roleplay_arena',
+                        action: mode === 'social_sim' ? 'social_sim_chat' : mode === 'stress' ? 'stress_chat' : 'roleplay_chat',
+                        model: finalModel,
+                        promptTokens,
+                        candidatesTokens,
+                        totalTokens,
+                        estimatedCostUSD: cost
+                    });
+                }
             }
 
             if (!aiText) throw new Error("No content generated");
@@ -432,6 +451,25 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (text) forensicReport = JSON.parse(text);
 
+                // Log token usage for analytics (Gemini Forensic Report)
+                const usageMetadata = data.usageMetadata;
+                if (usageMetadata) {
+                    const promptTokens = usageMetadata.promptTokenCount || 0;
+                    const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
+                    const totalTokens = usageMetadata.totalTokenCount || 0;
+                    const cost = calculateCost(finalModel, promptTokens, candidatesTokens);
+
+                    logAIGeneration({
+                        module: 'roleplay_arena',
+                        action: 'forensic_report',
+                        model: finalModel,
+                        promptTokens,
+                        candidatesTokens,
+                        totalTokens,
+                        estimatedCostUSD: cost
+                    });
+                }
+
             } else if (provider === 'groq') {
                 const finalModel = model || 'llama3-8b-8192';
                 const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -454,6 +492,25 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 const data = await response.json();
                 const text = data.choices?.[0]?.message?.content;
                 if (text) forensicReport = JSON.parse(text);
+
+                // Log token usage for analytics (Groq Forensic Report)
+                const groqUsage = data.usage;
+                if (groqUsage) {
+                    const promptTokens = groqUsage.prompt_tokens || 0;
+                    const candidatesTokens = groqUsage.completion_tokens || 0;
+                    const totalTokens = groqUsage.total_tokens || 0;
+                    const cost = calculateCost(finalModel, promptTokens, candidatesTokens);
+
+                    logAIGeneration({
+                        module: 'roleplay_arena',
+                        action: 'forensic_report',
+                        model: finalModel,
+                        promptTokens,
+                        candidatesTokens,
+                        totalTokens,
+                        estimatedCostUSD: cost
+                    });
+                }
             }
 
             return forensicReport;
