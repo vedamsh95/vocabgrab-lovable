@@ -128,3 +128,64 @@ export const getAnalyticsSummary = () => {
 
     return summary;
 };
+
+/**
+ * Token profile for an action type
+ */
+export interface ActionTokenProfile {
+    action: string;
+    avgInputTokens: number;
+    avgOutputTokens: number;
+    avgTotalTokens: number;
+    avgCostUSD: number;
+    sampleCount: number;
+}
+
+/**
+ * Get average input/output tokens per action from historical logs
+ * Useful for cost forecasting based on actual usage patterns
+ */
+export const getAverageTokensPerAction = (): Record<string, ActionTokenProfile> => {
+    const logs = getAnalyticsLogs();
+
+    // Group by action
+    const actionGroups: Record<string, AIGenerationLog[]> = {};
+    for (const log of logs) {
+        if (!actionGroups[log.action]) {
+            actionGroups[log.action] = [];
+        }
+        actionGroups[log.action].push(log);
+    }
+
+    // Calculate averages for each action
+    const result: Record<string, ActionTokenProfile> = {};
+
+    for (const [action, actionLogs] of Object.entries(actionGroups)) {
+        const count = actionLogs.length;
+        if (count === 0) continue;
+
+        const totalInput = actionLogs.reduce((sum, l) => sum + l.promptTokens, 0);
+        const totalOutput = actionLogs.reduce((sum, l) => sum + l.candidatesTokens, 0);
+        const totalTokens = actionLogs.reduce((sum, l) => sum + l.totalTokens, 0);
+        const totalCost = actionLogs.reduce((sum, l) => sum + l.estimatedCostUSD, 0);
+
+        result[action] = {
+            action,
+            avgInputTokens: Math.round(totalInput / count),
+            avgOutputTokens: Math.round(totalOutput / count),
+            avgTotalTokens: Math.round(totalTokens / count),
+            avgCostUSD: totalCost / count,
+            sampleCount: count
+        };
+    }
+
+    return result;
+};
+
+/**
+ * Get token profile for a specific action, or null if no data
+ */
+export const getActionTokenProfile = (action: string): ActionTokenProfile | null => {
+    const profiles = getAverageTokensPerAction();
+    return profiles[action] || null;
+};

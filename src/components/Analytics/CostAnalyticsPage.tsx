@@ -19,7 +19,7 @@ import {
     Activity,
     PieChart
 } from 'lucide-react';
-import { getAnalyticsLogs, getAnalyticsSummary, clearAnalyticsLogs } from '../../lib/analyticsStorage';
+import { getAnalyticsLogs, getAnalyticsSummary, clearAnalyticsLogs, getAverageTokensPerAction } from '../../lib/analyticsStorage';
 import { getPricing, updatePricing, resetPricing, calculateCost, type ModelPricing } from '../../lib/pricingUtils';
 import type { AIGenerationLog, AIModule } from '../../types/schema';
 
@@ -119,16 +119,23 @@ const CostAnalyticsPage: React.FC = () => {
     const maxDayTokens = useMemo(() => Math.max(...chartData.map(d => d.tokens), 1), [chartData]);
     const maxModuleCost = summary ? Math.max(...Object.values(summary.byModule).map(m => m.cost), 0.0001) : 1;
 
-    // Calculate average tokens per action from historical data
+    // Calculate average tokens per action from historical data (uses reusable function)
     const avgTokensPerAction = useMemo(() => {
+        const historicalProfiles = getAverageTokensPerAction();
         const result: Record<string, { input: number; output: number; label: string; icon: string }> = {};
+
         for (const [action, defaults] of Object.entries(DEFAULT_TOKENS)) {
-            const actionLogs = logs.filter(l => l.action === action);
-            if (actionLogs.length > 0) {
-                const avgInput = actionLogs.reduce((sum, l) => sum + l.promptTokens, 0) / actionLogs.length;
-                const avgOutput = actionLogs.reduce((sum, l) => sum + l.candidatesTokens, 0) / actionLogs.length;
-                result[action] = { input: Math.round(avgInput), output: Math.round(avgOutput), label: defaults.label, icon: defaults.icon };
+            const profile = historicalProfiles[action];
+            if (profile && profile.sampleCount > 0) {
+                // Use historical data when available
+                result[action] = {
+                    input: profile.avgInputTokens,
+                    output: profile.avgOutputTokens,
+                    label: defaults.label,
+                    icon: defaults.icon
+                };
             } else {
+                // Fall back to defaults
                 result[action] = defaults;
             }
         }
