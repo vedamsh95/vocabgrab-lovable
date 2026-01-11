@@ -21,7 +21,7 @@ const ProTipCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         >
             {/* Front - The hook */}
             <div className="text-center">
-                <MainContent size="large">
+                <MainContent>
                     {card.front.content}
                 </MainContent>
                 {card.front.subtext && (

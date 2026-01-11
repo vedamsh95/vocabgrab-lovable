@@ -27,7 +27,7 @@ const FalseFriendCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
                         ⚠️ Caution!
                     </span>
                 </div>
-                <MainContent size="large">
+                <MainContent>
                     {card.front.content}
                 </MainContent>
                 {card.front.subtext && (

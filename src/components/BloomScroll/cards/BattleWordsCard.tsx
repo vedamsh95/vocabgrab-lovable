@@ -1,7 +1,7 @@
 // Battle Words Card - Multiple choice / Pick the correct option
 // Uses new design system with larger buttons and gradients
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { BloomCard } from '../../../types/schema';
 import { CardBase, AnswerButton, RevealWrapper, MainContent, Subtext } from './CardBase';
 
@@ -14,6 +14,11 @@ interface Props {
 
 const BattleWordsCard: React.FC<Props> = ({ card, isRevealed, onReveal, onAnswer }) => {
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+    // Reset selection when card changes
+    useEffect(() => {
+        setSelectedIndex(null);
+    }, [card.front.content]);
 
     const handleSelect = (index: number) => {
         if (selectedIndex !== null) return; // Already answered

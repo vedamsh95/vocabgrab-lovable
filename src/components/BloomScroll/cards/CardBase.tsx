@@ -102,8 +102,8 @@ export const CardBase: React.FC<CardBaseProps> = ({
                 )}
             </div>
 
-            {/* Content - Centered with flex-1 */}
-            <div className="relative flex flex-col items-center justify-center flex-1 min-h-0 overflow-y-auto no-scrollbar">
+            {/* Content - Centered with flex-1, NO SCROLL */}
+            <div className="relative flex flex-col items-center justify-center flex-1 min-h-0">
                 {children}
             </div>
         </div>
