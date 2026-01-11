@@ -84,11 +84,11 @@ export const CardBase: React.FC<CardBaseProps> = ({
             {/* Decorative glow effect */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
-            {/* Header - More compact */}
-            <div className="relative flex items-center justify-between mb-4 flex-shrink-0">
-                <div className="flex items-center gap-3">
-                    <span className="text-3xl sm:text-4xl drop-shadow-lg">{icon}</span>
-                    <span className="text-xs sm:text-sm font-black uppercase tracking-widest text-white/90">
+            {/* Header - Compact */}
+            <div className="relative flex items-center justify-between mb-2 flex-shrink-0">
+                <div className="flex items-center gap-2">
+                    <span className="text-2xl drop-shadow-lg">{icon}</span>
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white/80">
                         {title}
                     </span>
                 </div>
@@ -253,22 +253,22 @@ export const MainContent: React.FC<MainContentProps> = ({ children, size: manual
 
         if (length === 0) {
             // Fallback if no text found but content exists
-            sizeClass = "text-xl sm:text-2xl";
-        } else if (length < 20) {
-            // Very short: Huge
-            sizeClass = "text-3xl sm:text-4xl md:text-5xl";
-        } else if (length < 60) {
-            // Short: Large
-            sizeClass = "text-2xl sm:text-3xl md:text-4xl";
-        } else if (length < 120) {
-            // Medium: Normal
-            sizeClass = "text-xl sm:text-2xl md:text-3xl";
-        } else if (length < 200) {
-            // Long: Compact
             sizeClass = "text-lg sm:text-xl";
+        } else if (length < 15) {
+            // Very short: Large (but not huge)
+            sizeClass = "text-2xl sm:text-3xl";
+        } else if (length < 40) {
+            // Short: Medium-large
+            sizeClass = "text-xl sm:text-2xl";
+        } else if (length < 80) {
+            // Medium: Normal
+            sizeClass = "text-lg sm:text-xl";
+        } else if (length < 150) {
+            // Long: Compact
+            sizeClass = "text-base sm:text-lg";
         } else {
             // Very Long: Small
-            sizeClass = "text-base sm:text-lg";
+            sizeClass = "text-sm sm:text-base";
         }
     } else {
         // Manual override

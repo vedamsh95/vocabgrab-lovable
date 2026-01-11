@@ -7,6 +7,35 @@ import { getBloomPacks, updateSRSState } from '../lib/bloomStorage';
 import { scheduleCards, getSchedulerStats, type SchedulerStats } from '../lib/bloomScheduler';
 import { shuffleArray } from '../utils/secureRandom';
 
+// Diversified shuffle: ensures no two consecutive cards are of the same type
+function diversifiedShuffle(cards: BloomCard[]): BloomCard[] {
+    if (cards.length <= 1) return cards;
+
+    // First, shuffle normally
+    const shuffled = shuffleArray([...cards]);
+
+    // Then, fix consecutive duplicates
+    const result: BloomCard[] = [];
+    const remaining = [...shuffled];
+
+    while (remaining.length > 0) {
+        const lastType = result.length > 0 ? result[result.length - 1].type : null;
+
+        // Find a card with a different type
+        const differentTypeIdx = remaining.findIndex(c => c.type !== lastType);
+
+        if (differentTypeIdx !== -1) {
+            // Use the card with different type
+            result.push(remaining.splice(differentTypeIdx, 1)[0]);
+        } else {
+            // No different type found, just take the first one (unavoidable duplicate)
+            result.push(remaining.shift()!);
+        }
+    }
+
+    return result;
+}
+
 interface BloomStore {
     // Feed state
     cards: BloomCard[];
@@ -77,14 +106,14 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             // 5. Calculate scheduler stats
             const stats = getSchedulerStats(allCards);
 
-            // 6. Apply scheduling (SRS-prioritized or simple shuffle)
+            // 6. Apply scheduling (SRS-prioritized or diversified shuffle)
             let scheduledCards: BloomCard[];
             if (useSRSScheduling && allCards.length > 0) {
                 // Use HIS scheduler for SRS-based ordering
                 scheduledCards = scheduleCards(allCards);
             } else {
-                // Simple shuffle fallback
-                scheduledCards = shuffleArray([...allCards]);
+                // Diversified shuffle: no two consecutive cards of same type
+                scheduledCards = diversifiedShuffle([...allCards]);
             }
 
             set({
