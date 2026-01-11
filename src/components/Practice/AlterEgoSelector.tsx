@@ -6,12 +6,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import { ChevronRight, Plus, User, Sparkles, X, Check } from 'lucide-react';
 import {
-    AlterEgo,
     PRESET_PERSONAS,
     getLocalPersonaForLanguage,
     createCustomPersona,
-    type CustomPersonaInput
 } from '../../types/behavioral_forensics';
+import type { AlterEgo, CustomPersonaInput } from '../../types/behavioral_forensics';
 
 interface Props {
     targetLanguage: string;

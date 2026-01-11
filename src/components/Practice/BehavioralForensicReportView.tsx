@@ -5,7 +5,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import {
-    Award, Target, TrendingDown, TrendingUp, AlertTriangle,
+    Target, TrendingDown, TrendingUp, AlertTriangle,
     CheckCircle, XCircle, Zap, BookOpen, ArrowRight, RotateCcw,
     Activity, User, MessageCircle
 } from 'lucide-react';
