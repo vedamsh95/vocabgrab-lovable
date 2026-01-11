@@ -1,12 +1,12 @@
-// BehavioralForensicReportView - Concise post-session analysis with gradient scores
-// Shows: Grade, Score Cards (gradient bars), Key Moments, Grammar, Next Steps
+// BehavioralForensicReportView - Balanced post-session analysis with gradient scores + text
+// Shows: Grade, Score Cards, What Went Wrong + How to Improve, Conversation Summary, Next Steps
 
 import React from 'react';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import {
     CheckCircle, XCircle, RotateCcw, User, MessageCircle, BookOpen,
-    TrendingUp, TrendingDown, AlertTriangle, Sparkles
+    TrendingUp, TrendingDown, AlertTriangle, Sparkles, FileText
 } from 'lucide-react';
 import type { BehavioralForensicReport } from '../../types/behavioral_forensics';
 
@@ -47,18 +47,13 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
         ? Math.round(report.psychological_arc.turns.reduce((sum, t) => sum + t.aggression, 0) / report.psychological_arc.turns.length)
         : 5;
     const controlScore = 10 - avgAggression; // Lower aggression = better control
-
-    // Get top critical moment (if any)
-    const criticalMoment = report.forensic_analysis.find(f => f.severity === 'critical') || report.forensic_analysis[0];
+    const tacticsScore = Math.min(10, report.influence_index.filter(i => i.was_effective).length * 2 + 4);
 
     // Gradient bar component
-    const ScoreBar = ({ score, label, description, color }: { score: number; label: string; description: string; color: string }) => (
-        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-            <div className="flex justify-between items-center mb-2">
-                <span className="text-sm font-bold text-white">{label}</span>
-                <span className={clsx("text-xl font-black", color)}>{score}/10</span>
-            </div>
-            <div className="h-2 bg-white/10 rounded-full overflow-hidden mb-2">
+    const ScoreBar = ({ score, label, color }: { score: number; label: string; color: string }) => (
+        <div className="flex items-center gap-3">
+            <span className="text-xs text-slate-400 w-28 shrink-0">{label}</span>
+            <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
                 <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${score * 10}%` }}
@@ -71,7 +66,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                     )}
                 />
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">{description}</p>
+            <span className={clsx("text-sm font-bold w-8 text-right", color)}>{score}/10</span>
         </div>
     );
 
@@ -80,26 +75,27 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-4xl glass-panel rounded-3xl border border-white/10 overflow-hidden max-h-[85vh] flex flex-col"
+                className="w-full max-w-4xl glass-panel rounded-3xl border border-white/10 overflow-hidden max-h-[90vh] flex flex-col"
             >
                 {/* Compact Header with Grade */}
-                <div className="p-6 border-b border-white/5 bg-gradient-to-r from-purple-500/10 via-transparent to-emerald-500/10">
-                    <div className="flex items-center gap-6">
+                <div className="p-5 border-b border-white/5 bg-gradient-to-r from-purple-500/10 via-transparent to-emerald-500/10">
+                    <div className="flex items-center gap-5">
                         {/* Grade Badge */}
                         <div className={clsx(
-                            "w-20 h-20 rounded-2xl flex items-center justify-center text-4xl font-black text-white shadow-xl bg-gradient-to-br shrink-0",
+                            "w-16 h-16 rounded-xl flex items-center justify-center text-3xl font-black text-white shadow-xl bg-gradient-to-br shrink-0",
                             getGradeColor(report.grade.letter)
                         )}>
                             {report.grade.letter}
                         </div>
                         {/* Title & Summary */}
                         <div className="flex-1 min-w-0">
-                            <h2 className="text-xl font-bold text-white mb-1">{report.grade.title}</h2>
-                            <div className="flex items-center gap-3 text-sm text-slate-400">
-                                <span className="font-mono">{report.grade.score}/100</span>
-                                <span className="text-slate-600">•</span>
-                                <div className="flex items-center gap-1.5">
-                                    <OutcomeIcon size={14} className={clsx(
+                            <div className="flex items-center gap-3 mb-1">
+                                <h2 className="text-lg font-bold text-white">{report.grade.title}</h2>
+                                <span className="font-mono text-sm text-slate-400">{report.grade.score}/100</span>
+                            </div>
+                            <div className="flex items-center gap-3 text-xs text-slate-400">
+                                <div className="flex items-center gap-1">
+                                    <OutcomeIcon size={12} className={clsx(
                                         report.psychological_arc.mission_outcome === 'success' && 'text-emerald-400',
                                         report.psychological_arc.mission_outcome === 'stalled' && 'text-yellow-400',
                                         report.psychological_arc.mission_outcome === 'failure' && 'text-red-400'
@@ -108,80 +104,91 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                                 </div>
                                 <span className="text-slate-600">•</span>
                                 <div className="flex items-center gap-1">
-                                    <User size={12} className="text-purple-400" />
+                                    <User size={10} className="text-purple-400" />
                                     <span>{report.persona_sync.selected_ego.icon} {report.persona_sync.selected_ego.name}</span>
                                 </div>
+                                <span className="text-slate-600">•</span>
+                                <span>{report.psychological_arc.turns.length} turns</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Scrollable Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                    {/* Score Cards Grid */}
-                    <div className="grid grid-cols-2 gap-4">
-                        <ScoreBar
-                            score={personaScore}
-                            label="Persona Authenticity"
-                            description={report.persona_sync.consistency_trend === 'stable'
-                                ? "Maintained character throughout the conversation."
-                                : report.persona_sync.consistency_trend === 'improved'
-                                    ? "Got better at staying in character over time."
-                                    : `Broke character ${report.persona_sync.mask_failure_points.length} time(s).`}
-                            color="text-purple-400"
-                        />
-                        <ScoreBar
-                            score={influenceScore}
-                            label="Goal Progress"
-                            description={report.psychological_arc.outcome_explanation.slice(0, 80) + (report.psychological_arc.outcome_explanation.length > 80 ? '...' : '')}
-                            color="text-emerald-400"
-                        />
-                        <ScoreBar
-                            score={controlScore}
-                            label="Situation Control"
-                            description={controlScore >= 7
-                                ? "Kept the AI calm and cooperative."
-                                : controlScore >= 4
-                                    ? "Some tension but mostly manageable."
-                                    : "Triggered significant resistance from the AI."}
-                            color="text-blue-400"
-                        />
-                        <ScoreBar
-                            score={Math.min(10, report.influence_index.filter(i => i.was_effective).length * 2 + 4)}
-                            label="Tactics Effectiveness"
-                            description={report.influence_index.filter(i => i.was_effective).length > 0
-                                ? `${report.influence_index.filter(i => i.was_effective).length} of ${report.influence_index.length} power moves landed.`
-                                : "No advanced tactics used this session."}
-                            color="text-amber-400"
-                        />
+                <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                    {/* Score Bars (Compact) */}
+                    <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                        <ScoreBar score={personaScore} label="Persona Sync" color="text-purple-400" />
+                        <ScoreBar score={influenceScore} label="Goal Progress" color="text-emerald-400" />
+                        <ScoreBar score={controlScore} label="Situation Control" color="text-blue-400" />
+                        <ScoreBar score={tacticsScore} label="Tactics Used" color="text-amber-400" />
                     </div>
 
-                    {/* Key Moment (if any critical issues) */}
-                    {criticalMoment && (
-                        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20">
-                            <div className="flex items-center gap-2 mb-2">
-                                <AlertTriangle size={16} className="text-red-400" />
-                                <span className="text-sm font-bold text-red-300">Critical Moment (Turn {criticalMoment.turn_number})</span>
+                    {/* Conversation Summary */}
+                    <div className="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20">
+                        <div className="flex items-center gap-2 mb-3">
+                            <FileText size={16} className="text-slate-400" />
+                            <span className="text-sm font-bold text-white">Conversation Summary</span>
+                        </div>
+                        <p className="text-sm text-slate-300 leading-relaxed">
+                            {report.psychological_arc.outcome_explanation}
+                        </p>
+                        <div className="mt-3 flex gap-3 text-xs">
+                            <div className="flex items-center gap-1 text-red-400">
+                                <TrendingDown size={12} /> Peak Tension: Turn {report.psychological_arc.peak_aggression_turn}
                             </div>
-                            <p className="text-sm text-white/80 italic mb-2">"{criticalMoment.user_message}"</p>
-                            <div className="text-xs text-slate-300 space-y-1">
-                                <p><span className="text-red-400 font-bold">Issue:</span> {criticalMoment.behavioral_flaw}</p>
-                                <p><span className="text-emerald-400 font-bold">Fix:</span> {criticalMoment.logic_repair}</p>
+                            {report.psychological_arc.recovery_turn && (
+                                <div className="flex items-center gap-1 text-emerald-400">
+                                    <TrendingUp size={12} /> Recovery: Turn {report.psychological_arc.recovery_turn}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* What Went Wrong + How to Improve */}
+                    {report.forensic_analysis.length > 0 && (
+                        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20">
+                            <div className="flex items-center gap-2 mb-3">
+                                <AlertTriangle size={16} className="text-red-400" />
+                                <span className="text-sm font-bold text-red-300">What Went Wrong & How to Improve</span>
+                            </div>
+                            <div className="space-y-3">
+                                {report.forensic_analysis.slice(0, 3).map((item, i) => (
+                                    <div key={i} className="p-3 rounded-lg bg-black/20 border-l-2 border-red-500/50">
+                                        <div className="flex items-center gap-2 mb-1">
+                                            <span className="text-xs font-mono text-slate-500">Turn {item.turn_number}</span>
+                                            <span className={clsx(
+                                                "text-[10px] px-1.5 py-0.5 rounded-full font-bold",
+                                                item.severity === 'critical' && "bg-red-500/20 text-red-300",
+                                                item.severity === 'moderate' && "bg-yellow-500/20 text-yellow-300",
+                                                item.severity === 'minor' && "bg-blue-500/20 text-blue-300"
+                                            )}>
+                                                {item.severity}
+                                            </span>
+                                        </div>
+                                        <p className="text-sm text-white/80 italic mb-2">"{item.user_message}"</p>
+                                        <div className="space-y-1 text-xs">
+                                            <p><span className="text-red-400 font-bold">❌ Issue:</span> <span className="text-slate-300">{item.behavioral_flaw}</span></p>
+                                            <p><span className="text-yellow-400 font-bold">🎯 Why:</span> <span className="text-slate-300">{item.cultural_mismatch}</span></p>
+                                            <p><span className="text-emerald-400 font-bold">✅ Better:</span> <span className="text-slate-300">{item.logic_repair}</span></p>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     )}
 
-                    {/* Grammar Highlights (simulated from persona failures) */}
+                    {/* Communication Patterns */}
                     {report.persona_sync.failure_patterns.length > 0 && (
                         <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
                             <div className="flex items-center gap-2 mb-3">
                                 <MessageCircle size={16} className="text-yellow-400" />
-                                <span className="text-sm font-bold text-yellow-300">Communication Patterns</span>
+                                <span className="text-sm font-bold text-yellow-300">Persona Slip-Ups</span>
                             </div>
                             <div className="space-y-2">
-                                {report.persona_sync.failure_patterns.slice(0, 2).map((pattern, i) => (
-                                    <div key={i} className="flex items-start gap-2 text-xs">
-                                        <TrendingDown size={12} className="text-yellow-400 mt-0.5 shrink-0" />
+                                {report.persona_sync.failure_patterns.slice(0, 3).map((pattern, i) => (
+                                    <div key={i} className="flex items-start gap-2 text-sm">
+                                        <TrendingDown size={14} className="text-yellow-400 mt-0.5 shrink-0" />
                                         <span className="text-slate-300">{pattern}</span>
                                     </div>
                                 ))}
@@ -189,35 +196,51 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                         </div>
                     )}
 
-                    {/* What Worked (if any) */}
+                    {/* What Worked */}
                     {report.influence_index.filter(i => i.was_effective).length > 0 && (
                         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
                             <div className="flex items-center gap-2 mb-3">
                                 <Sparkles size={16} className="text-emerald-400" />
                                 <span className="text-sm font-bold text-emerald-300">What Worked</span>
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="space-y-2">
                                 {report.influence_index.filter(i => i.was_effective).slice(0, 3).map((item, i) => (
-                                    <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/30 border border-emerald-500/20">
-                                        <span className="text-sm font-bold text-emerald-400">{item.impact_score}</span>
-                                        <span className="text-xs text-slate-300">{item.cheat_code}</span>
+                                    <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-black/20">
+                                        <span className="text-lg font-bold text-emerald-400">{item.impact_score}</span>
+                                        <div className="flex-1">
+                                            <span className="text-sm text-white font-medium">{item.cheat_code}</span>
+                                            <p className="text-xs text-slate-400">Turn {item.turn_used} → {item.ai_reaction}</p>
+                                        </div>
+                                        <CheckCircle size={14} className="text-emerald-400" />
                                     </div>
                                 ))}
                             </div>
                         </div>
                     )}
 
-                    {/* Next Steps (Compact) */}
+                    {/* Next Steps */}
                     <div className="p-4 rounded-xl bg-gradient-to-r from-purple-500/10 to-emerald-500/10 border border-purple-500/20">
                         <div className="flex items-center gap-2 mb-2">
                             <BookOpen size={16} className="text-purple-400" />
                             <span className="text-sm font-bold text-white">Next Steps</span>
                         </div>
-                        <p className="text-sm text-white/80 mb-2">{report.real_life_transfer.key_takeaway}</p>
-                        <div className="flex items-center gap-2 text-xs text-slate-400">
-                            <TrendingUp size={12} className="text-emerald-400" />
-                            <span>{report.real_life_transfer.actionable_drill}</span>
+                        <p className="text-sm text-white/80 mb-3">{report.real_life_transfer.key_takeaway}</p>
+                        <div className="p-3 rounded-lg bg-black/20 flex items-center gap-3">
+                            <TrendingUp size={16} className="text-emerald-400 shrink-0" />
+                            <div>
+                                <p className="text-sm text-white">{report.real_life_transfer.actionable_drill}</p>
+                                <p className="text-xs text-slate-500">{report.real_life_transfer.recommended_study_time_minutes} min practice suggested</p>
+                            </div>
                         </div>
+                        {report.real_life_transfer.related_cheat_codes.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-1">
+                                {report.real_life_transfer.related_cheat_codes.slice(0, 4).map((code, i) => (
+                                    <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">
+                                        {code}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
