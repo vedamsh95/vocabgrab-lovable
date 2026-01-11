@@ -4,16 +4,17 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Shield, Sword, Home, ArrowRight, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
-import type { TacticalOption, IntensityLevel, RiskLevel } from '../../types/behavioral_forensics';
+import { Shield, Sword, Home, ArrowRight, AlertTriangle, CheckCircle, Zap, XCircle } from 'lucide-react';
+import type { TacticalOption, IntensityLevel, RiskLevel, TurnAnalysis } from '../../types/behavioral_forensics';
 
 interface Props {
     options: TacticalOption[];
     onSelectOption: (option: TacticalOption) => void;
     isVisible: boolean;
+    turnAnalysis?: TurnAnalysis | null;  // NEW: For showing what went wrong
 }
 
-const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisible }) => {
+const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisible, turnAnalysis }) => {
     if (!isVisible || options.length === 0) return null;
 
     const getEgoIcon = (egoType: string) => {
@@ -74,8 +75,33 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
         }
     };
 
+    // Check if there's a failure to highlight
+    const hasFailure = turnAnalysis?.persona_failure_type || (turnAnalysis?.influence_delta && turnAnalysis.influence_delta < 0);
+
     return (
         <div className="space-y-3">
+            {/* What Went Wrong Section (NEW) */}
+            {hasFailure && turnAnalysis && (
+                <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-3 rounded-xl bg-red-500/10 border border-red-500/30"
+                >
+                    <div className="flex items-center gap-2 mb-1">
+                        <XCircle size={14} className="text-red-400" />
+                        <span className="text-xs font-bold text-red-300 uppercase tracking-wider">What Went Wrong</span>
+                    </div>
+                    <p className="text-sm text-red-200/90">
+                        {turnAnalysis.persona_failure_reason || `Lost ${Math.abs(turnAnalysis.influence_delta || 0)} influence points this turn.`}
+                    </p>
+                    {turnAnalysis.persona_failure_type && (
+                        <span className="mt-1 inline-block text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">
+                            {turnAnalysis.persona_failure_type.replace('_', ' ')}
+                        </span>
+                    )}
+                </motion.div>
+            )}
+
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                 <Zap size={14} className="text-purple-400" />
                 Tactical Options

@@ -645,6 +645,77 @@ const RoleplayArena: React.FC = () => {
                     </div>
                 </div>
 
+                {/* Social Simulator Mode Card (NEW) */}
+                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-3">
+                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <Brain size={14} /> Social Mode
+                    </h3>
+
+                    {/* Mode Selector */}
+                    <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
+                        <button
+                            onClick={() => {
+                                setRoleplayMode('standard');
+                                setSelectedPersona(null);
+                            }}
+                            className={clsx(
+                                "flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors",
+                                roleplayMode === 'standard' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white"
+                            )}
+                        >
+                            Standard
+                        </button>
+                        <button
+                            onClick={() => setShowPersonaSelector(true)}
+                            className={clsx(
+                                "flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors",
+                                roleplayMode === 'social_sim' ? "bg-purple-500 text-white shadow" : "text-slate-400 hover:text-white"
+                            )}
+                        >
+                            Social Sim
+                        </button>
+                    </div>
+
+                    {/* Active Persona Display */}
+                    {roleplayMode === 'social_sim' && selectedPersona && (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20"
+                        >
+                            <div className="flex items-center gap-2 mb-2">
+                                <span className="text-xl">{selectedPersona.icon}</span>
+                                <div className="flex-1">
+                                    <div className="text-sm font-bold text-white">{selectedPersona.name}</div>
+                                    <div className="text-[10px] text-purple-300/70">{selectedPersona.description}</div>
+                                </div>
+                            </div>
+                            <div className="flex gap-2 text-[10px]">
+                                <div className="flex-1 p-1.5 rounded-lg bg-black/20 text-center">
+                                    <span className="text-blue-400 font-bold">{selectedPersona.behavior_profile.politeness_level}</span>
+                                    <span className="text-slate-500">/10 Polite</span>
+                                </div>
+                                <div className="flex-1 p-1.5 rounded-lg bg-black/20 text-center">
+                                    <span className="text-red-400 font-bold">{selectedPersona.behavior_profile.directness}</span>
+                                    <span className="text-slate-500">/10 Direct</span>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setShowPersonaSelector(true)}
+                                className="mt-2 w-full py-1.5 text-xs text-purple-300 hover:text-white hover:bg-purple-500/20 rounded-lg transition-colors"
+                            >
+                                Change Persona
+                            </button>
+                        </motion.div>
+                    )}
+
+                    {roleplayMode !== 'social_sim' && (
+                        <p className="text-[10px] text-slate-500 leading-relaxed">
+                            Get AI coaching on your social influence: persona tracking, tactical options, and behavioral forensics report.
+                        </p>
+                    )}
+                </div>
+
             </div>
 
             {/* Center: Chat Area */}
@@ -717,33 +788,6 @@ const RoleplayArena: React.FC = () => {
                     >
                         <GraduationCap size={18} />
                     </button>
-
-                    {/* Social Simulator Mode Toggle (NEW) */}
-                    <button
-                        onClick={() => {
-                            if (roleplayMode === 'social_sim') {
-                                setRoleplayMode('standard');
-                                setSelectedPersona(null);
-                            } else {
-                                setShowPersonaSelector(true);
-                            }
-                        }}
-                        className={clsx(
-                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                            roleplayMode === 'social_sim' ? "bg-purple-500/20 text-purple-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
-                        )}
-                        title="Social Simulator Mode"
-                    >
-                        <Brain size={18} />
-                    </button>
-
-                    {/* Persona Badge (when in social_sim mode) */}
-                    {roleplayMode === 'social_sim' && selectedPersona && (
-                        <div className="ml-2 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-500/30">
-                            <span className="text-sm">{selectedPersona.icon}</span>
-                            <span className="text-xs text-purple-300 font-medium">{selectedPersona.name}</span>
-                        </div>
-                    )}
 
                     {/* Stress Mode Toggle */}
                     <button
@@ -981,6 +1025,7 @@ const RoleplayArena: React.FC = () => {
                                 options={latestFeedback?.tactical_options || []}
                                 onSelectOption={(option) => setInput(option.suggested_message)}
                                 isVisible={!!latestFeedback?.tactical_options?.length}
+                                turnAnalysis={latestFeedback?.turn_analysis}
                             />
 
                             {/* Director Feedback */}

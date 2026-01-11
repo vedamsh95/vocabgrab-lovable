@@ -49,7 +49,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-4xl glass-panel rounded-3xl border border-white/10 overflow-hidden my-8"
+                className="w-full max-w-5xl glass-panel rounded-3xl border border-white/10 overflow-hidden my-4 max-h-[90vh] flex flex-col"
             >
                 {/* Header with Grade */}
                 <div className="relative p-8 border-b border-white/5 bg-gradient-to-r from-purple-500/10 via-transparent to-emerald-500/10 overflow-hidden">
@@ -88,8 +88,8 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                     </div>
                 </div>
 
-                {/* Main Content */}
-                <div className="p-6 space-y-8">
+                {/* Main Content - Scrollable */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-8">
                     {/* Row 1: Persona Sync & Goal Progress */}
                     <div className="grid grid-cols-2 gap-6">
                         {/* Persona Sync Gauge */}
