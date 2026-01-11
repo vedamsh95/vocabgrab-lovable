@@ -1,8 +1,19 @@
 import { useState, useCallback } from 'react';
 import { logAIGeneration } from '../lib/analyticsStorage';
 import { calculateCost } from '../lib/pricingUtils';
-import { SYSTEM_PROMPT_ROLEPLAY_STRESS, SYSTEM_PROMPT_ROLEPLAY_ANALYSIS } from '../lib/prompts';
+import {
+    SYSTEM_PROMPT_ROLEPLAY_STRESS,
+    SYSTEM_PROMPT_ROLEPLAY_ANALYSIS,
+    SYSTEM_PROMPT_SOCIAL_SIMULATOR,
+    SYSTEM_PROMPT_BEHAVIORAL_FORENSICS
+} from '../lib/prompts';
 import type { MissionReport } from '../types/mission_report';
+import type {
+    AlterEgo,
+    TurnAnalysis,
+    TacticalOption,
+    BehavioralForensicReport
+} from '../types/behavioral_forensics';
 
 export interface Feedback {
     // Standard Mode
@@ -14,6 +25,10 @@ export interface Feedback {
     // Stress Mode
     sentiment_score?: number;
     director_feedback?: string;
+
+    // Social Simulator Mode (NEW)
+    turn_analysis?: TurnAnalysis;
+    tactical_options?: TacticalOption[];
 }
 
 export interface Message {
@@ -43,8 +58,9 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         registerLevel: number,
         targetLanguage: string,
         interruptMode: boolean = false,
-        mode: 'standard' | 'stress' = 'standard',
-        stressContext?: any // Optional extra data for stress mode (persona, etc)
+        mode: 'standard' | 'stress' | 'social_sim' = 'standard',
+        stressContext?: any, // Optional extra data for stress mode (persona, etc)
+        userPersona?: AlterEgo // NEW: User's selected alter-ego for social_sim mode
     ) => {
         if (!apiKey) {
             setError("API Key is missing");
@@ -73,6 +89,20 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     .replace('${persona_name}', persona.name)
                     .replace('${persona_disposition}', persona.disposition)
                     .replace('${scenario_context}', typeof scenario === 'string' ? scenario : JSON.stringify(scenario));
+            } else if (mode === 'social_sim') {
+                // Social Simulator Mode: User has a persona, AI tracks behavior
+                const aiPersona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
+                const userEgo = userPersona || { name: "Unknown", description: "No persona selected" };
+                const nativeHackExample = stressContext?.native_hacks?.[0] || "Use local slang";
+
+                systemInstruction = SYSTEM_PROMPT_SOCIAL_SIMULATOR
+                    .replace(/\${persona_name}/g, aiPersona.name)
+                    .replace(/\${persona_disposition}/g, aiPersona.disposition)
+                    .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
+                    .replace(/\${user_persona_name}/g, userEgo.name)
+                    .replace(/\${user_persona_desc}/g, userEgo.description)
+                    .replace(/\${target_language}/g, targetLanguage)
+                    .replace(/\${native_hack_example}/g, nativeHackExample);
             } else {
                 // Standard Mode
                 const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
@@ -157,6 +187,15 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                             sentiment_score: parsed.sentiment_score,
                             director_feedback: parsed.director_feedback
                         };
+                    } else if (mode === 'social_sim') {
+                        // Social Simulator Mode: Extract full behavioral analysis
+                        aiText = parsed.ai_response;
+                        feedback = {
+                            sentiment_score: parsed.turn_analysis?.ai_aggression_intensity,
+                            director_feedback: parsed.director_feedback,
+                            turn_analysis: parsed.turn_analysis,
+                            tactical_options: parsed.tactical_options
+                        };
                     } else {
                         aiText = parsed.roleplay_response;
                         feedback = parsed.feedback;
@@ -225,6 +264,15 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         feedback = {
                             sentiment_score: parsed.sentiment_score,
                             director_feedback: parsed.director_feedback
+                        };
+                    } else if (mode === 'social_sim') {
+                        // Social Simulator Mode
+                        aiText = parsed.ai_response;
+                        feedback = {
+                            sentiment_score: parsed.turn_analysis?.ai_aggression_intensity,
+                            director_feedback: parsed.director_feedback,
+                            turn_analysis: parsed.turn_analysis,
+                            tactical_options: parsed.tactical_options
                         };
                     } else {
                         aiText = parsed.roleplay_response;
@@ -338,12 +386,94 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         }
     }, [apiKey, model, provider, messages]);
 
+    // NEW: Generate Behavioral Forensic Report for Social Simulator mode
+    const generateForensicReport = useCallback(async (
+        missionContext: any,
+        selectedPersona: AlterEgo
+    ): Promise<BehavioralForensicReport | null> => {
+        if (!apiKey) return null;
+
+        setIsLoading(true);
+        try {
+            const history = messages.map((m, idx) => ({
+                turn: Math.floor(idx / 2) + 1,
+                role: m.role,
+                content: m.text,
+                turn_analysis: m.feedback?.turn_analysis
+            }));
+
+            const prompt = `
+            MISSION CONTEXT:
+            ${JSON.stringify(missionContext)}
+
+            USER'S SELECTED ALTER-EGO:
+            ${JSON.stringify(selectedPersona)}
+
+            CONVERSATION HISTORY WITH TURN ANALYSIS:
+            ${JSON.stringify(history)}
+            `;
+
+            let forensicReport: BehavioralForensicReport | null = null;
+
+            if (provider === 'gemini') {
+                const finalModel = model || 'models/gemini-1.5-flash';
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${finalModel}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT_BEHAVIORAL_FORENSICS }] },
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Forensic analysis failed");
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) forensicReport = JSON.parse(text);
+
+            } else if (provider === 'groq') {
+                const finalModel = model || 'llama3-8b-8192';
+                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        messages: [
+                            { role: 'system', content: SYSTEM_PROMPT_BEHAVIORAL_FORENSICS },
+                            { role: 'user', content: prompt }
+                        ],
+                        model: finalModel,
+                        response_format: { type: "json_object" }
+                    })
+                });
+
+                if (!response.ok) throw new Error("Forensic analysis failed");
+                const data = await response.json();
+                const text = data.choices?.[0]?.message?.content;
+                if (text) forensicReport = JSON.parse(text);
+            }
+
+            return forensicReport;
+
+        } catch (e) {
+            console.error("Forensic Report Error", e);
+            setError("Failed to generate behavioral forensic report.");
+            return null;
+        } finally {
+            setIsLoading(false);
+        }
+    }, [apiKey, model, provider, messages]);
+
     return {
         messages,
         sendMessage,
         isLoading,
         error,
         clearChat,
-        analyzeMission
+        analyzeMission,
+        generateForensicReport  // NEW
     };
 };

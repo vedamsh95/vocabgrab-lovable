@@ -6,9 +6,13 @@ import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
 import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, GraduationCap, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
+import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import HelpButton from '../Common/HelpButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
+import AlterEgoSelector from './AlterEgoSelector';
+import TacticalOptionsPanel from './TacticalOptionsPanel';
+import BehavioralForensicReportView from './BehavioralForensicReportView';
 
 
 interface ScenarioItem {
@@ -82,12 +86,17 @@ const RoleplayArena: React.FC = () => {
 
     const [input, setInput] = useState('');
 
-    // Stress Mode
-    const [roleplayMode, setRoleplayMode] = useState<'standard' | 'stress'>('standard');
+    // Stress Mode and Social Simulator
+    const [roleplayMode, setRoleplayMode] = useState<'standard' | 'stress' | 'social_sim'>('standard');
     const [stressContext, setStressContext] = useState<any>(null); // Full RoleplayMission
     const [missionReport, setMissionReport] = useState<MissionReport | null>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [showStressInfo, setShowStressInfo] = useState(false);
+
+    // Social Simulator State (NEW)
+    const [showPersonaSelector, setShowPersonaSelector] = useState(false);
+    const [selectedPersona, setSelectedPersona] = useState<AlterEgo | null>(null);
+    const [forensicReport, setForensicReport] = useState<BehavioralForensicReport | null>(null);
 
     // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
@@ -214,7 +223,7 @@ const RoleplayArena: React.FC = () => {
     const { speak, stop: stopTTS, isSpeaking, ttsProvider } = useTTS();
 
     // RESTORED HOOK
-    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission } = useRoleplay({
+    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport } = useRoleplay({
         apiKey: provider === 'groq' ? groqKey : geminiKey,
         model: selectedModel,
         provider
@@ -345,7 +354,8 @@ const RoleplayArena: React.FC = () => {
             targetLanguage,
             isInterruptMode,
             roleplayMode,
-            stressContext
+            stressContext,
+            selectedPersona || undefined  // Pass persona for social_sim mode
         );
         setInput('');
     };
@@ -391,9 +401,17 @@ const RoleplayArena: React.FC = () => {
             };
         }
 
-        const report = await analyzeMission(context);
-        if (report) {
-            setMissionReport(report);
+        // Use forensic report for social_sim mode, legacy report otherwise
+        if (roleplayMode === 'social_sim' && selectedPersona) {
+            const forensic = await generateForensicReport(context, selectedPersona);
+            if (forensic) {
+                setForensicReport(forensic);
+            }
+        } else {
+            const report = await analyzeMission(context);
+            if (report) {
+                setMissionReport(report);
+            }
         }
         setIsAnalyzing(false);
     };
@@ -700,6 +718,33 @@ const RoleplayArena: React.FC = () => {
                         <GraduationCap size={18} />
                     </button>
 
+                    {/* Social Simulator Mode Toggle (NEW) */}
+                    <button
+                        onClick={() => {
+                            if (roleplayMode === 'social_sim') {
+                                setRoleplayMode('standard');
+                                setSelectedPersona(null);
+                            } else {
+                                setShowPersonaSelector(true);
+                            }
+                        }}
+                        className={clsx(
+                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
+                            roleplayMode === 'social_sim' ? "bg-purple-500/20 text-purple-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                        )}
+                        title="Social Simulator Mode"
+                    >
+                        <Brain size={18} />
+                    </button>
+
+                    {/* Persona Badge (when in social_sim mode) */}
+                    {roleplayMode === 'social_sim' && selectedPersona && (
+                        <div className="ml-2 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-500/30">
+                            <span className="text-sm">{selectedPersona.icon}</span>
+                            <span className="text-xs text-purple-300 font-medium">{selectedPersona.name}</span>
+                        </div>
+                    )}
+
                     {/* Stress Mode Toggle */}
                     <button
                         onClick={() => {
@@ -910,7 +955,61 @@ const RoleplayArena: React.FC = () => {
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                    {roleplayMode === 'stress' ? (
+                    {roleplayMode === 'social_sim' ? (
+                        // SOCIAL SIMULATOR MODE - Tactical Options
+                        <div className="space-y-6">
+                            {/* Persona Sync Meter */}
+                            <div className="space-y-2">
+                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                    <User size={14} /> Persona Sync
+                                </h3>
+                                <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                                    <motion.div
+                                        className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
+                                        initial={{ width: 0 }}
+                                        animate={{ width: `${latestFeedback?.turn_analysis?.persona_sync_score || 100}%` }}
+                                        transition={{ duration: 0.5 }}
+                                    />
+                                </div>
+                                <div className="text-center font-mono text-xs text-slate-500">
+                                    {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
+                                </div>
+                            </div>
+
+                            {/* Tactical Options Panel */}
+                            <TacticalOptionsPanel
+                                options={latestFeedback?.tactical_options || []}
+                                onSelectOption={(option) => setInput(option.suggested_message)}
+                                isVisible={!!latestFeedback?.tactical_options?.length}
+                            />
+
+                            {/* Director Feedback */}
+                            {latestFeedback?.director_feedback && (
+                                <div className="p-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-xs text-yellow-200">
+                                    <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
+                                </div>
+                            )}
+
+                            {/* End Mission Button */}
+                            <div className="pt-6 border-t border-white/10">
+                                <button
+                                    onClick={handleEndMission}
+                                    disabled={isAnalyzing || messages.length < 2}
+                                    className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isAnalyzing ? (
+                                        <>
+                                            <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Award size={14} /> Generate Forensic Report
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    ) : roleplayMode === 'stress' ? (
                         // STRESS MODE HUD
                         <div className="space-y-6">
                             {/* Sentiment Gauge */}
@@ -1335,6 +1434,35 @@ const RoleplayArena: React.FC = () => {
                             </div>
                         </motion.div>
                     </div>
+                )}
+            </AnimatePresence>
+
+            {/* AlterEgo Selector Modal (NEW) */}
+            <AnimatePresence>
+                {showPersonaSelector && (
+                    <AlterEgoSelector
+                        targetLanguage={targetLanguage}
+                        onSelect={(persona) => {
+                            setSelectedPersona(persona);
+                            setRoleplayMode('social_sim');
+                            setShowPersonaSelector(false);
+                        }}
+                        onCancel={() => setShowPersonaSelector(false)}
+                    />
+                )}
+            </AnimatePresence>
+
+            {/* Behavioral Forensic Report Modal (NEW) */}
+            <AnimatePresence>
+                {forensicReport && (
+                    <BehavioralForensicReportView
+                        report={forensicReport}
+                        onClose={() => setForensicReport(null)}
+                        onRetry={() => {
+                            setForensicReport(null);
+                            clearChat();
+                        }}
+                    />
                 )}
             </AnimatePresence>
         </div >
