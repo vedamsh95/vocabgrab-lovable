@@ -1,0 +1,164 @@
+// TacticalOptionsPanel - Shows 3 tactical response options after each AI turn
+// One option per ego type: Diplomat, Crusader, Local
+
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { clsx } from 'clsx';
+import { Shield, Sword, Home, ArrowRight, AlertTriangle, CheckCircle, Zap } from 'lucide-react';
+import type { TacticalOption, IntensityLevel, RiskLevel } from '../../types/behavioral_forensics';
+
+interface Props {
+    options: TacticalOption[];
+    onSelectOption: (option: TacticalOption) => void;
+    isVisible: boolean;
+}
+
+const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisible }) => {
+    if (!isVisible || options.length === 0) return null;
+
+    const getEgoIcon = (egoType: string) => {
+        switch (egoType) {
+            case 'diplomat': return Shield;
+            case 'crusader': return Sword;
+            case 'local': return Home;
+            default: return Zap;
+        }
+    };
+
+    const getEgoColors = (egoType: string) => {
+        switch (egoType) {
+            case 'diplomat': return {
+                bg: 'bg-blue-500/10',
+                border: 'border-blue-500/30',
+                hoverBorder: 'hover:border-blue-400/60',
+                text: 'text-blue-400',
+                accent: 'bg-blue-500/20'
+            };
+            case 'crusader': return {
+                bg: 'bg-red-500/10',
+                border: 'border-red-500/30',
+                hoverBorder: 'hover:border-red-400/60',
+                text: 'text-red-400',
+                accent: 'bg-red-500/20'
+            };
+            case 'local': return {
+                bg: 'bg-emerald-500/10',
+                border: 'border-emerald-500/30',
+                hoverBorder: 'hover:border-emerald-400/60',
+                text: 'text-emerald-400',
+                accent: 'bg-emerald-500/20'
+            };
+            default: return {
+                bg: 'bg-purple-500/10',
+                border: 'border-purple-500/30',
+                hoverBorder: 'hover:border-purple-400/60',
+                text: 'text-purple-400',
+                accent: 'bg-purple-500/20'
+            };
+        }
+    };
+
+    const getIntensityBadge = (level: IntensityLevel) => {
+        switch (level) {
+            case 'low': return { label: 'Low', color: 'bg-blue-500/20 text-blue-300' };
+            case 'medium': return { label: 'Med', color: 'bg-yellow-500/20 text-yellow-300' };
+            case 'high': return { label: 'High', color: 'bg-red-500/20 text-red-300' };
+        }
+    };
+
+    const getRiskBadge = (level: RiskLevel) => {
+        switch (level) {
+            case 'safe': return { label: 'Safe', icon: CheckCircle, color: 'text-emerald-400' };
+            case 'medium': return { label: 'Risky', icon: AlertTriangle, color: 'text-yellow-400' };
+            case 'risky': return { label: 'Danger', icon: AlertTriangle, color: 'text-red-400' };
+        }
+    };
+
+    return (
+        <div className="space-y-3">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <Zap size={14} className="text-purple-400" />
+                Tactical Options
+            </h3>
+
+            <AnimatePresence mode="wait">
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="space-y-2"
+                >
+                    {options.map((option, index) => {
+                        const Icon = getEgoIcon(option.ego_type);
+                        const colors = getEgoColors(option.ego_type);
+                        const intensity = getIntensityBadge(option.intensity_level);
+                        const risk = getRiskBadge(option.risk_level);
+                        const RiskIcon = risk.icon;
+
+                        return (
+                            <motion.button
+                                key={option.ego_type}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.1 }}
+                                onClick={() => onSelectOption(option)}
+                                className={clsx(
+                                    "w-full group p-3 rounded-xl border text-left transition-all duration-200",
+                                    colors.bg,
+                                    colors.border,
+                                    colors.hoverBorder,
+                                    "hover:shadow-lg hover:scale-[1.01]"
+                                )}
+                            >
+                                {/* Header */}
+                                <div className="flex items-center justify-between mb-2">
+                                    <div className="flex items-center gap-2">
+                                        <div className={clsx("p-1.5 rounded-lg", colors.accent)}>
+                                            <Icon size={14} className={colors.text} />
+                                        </div>
+                                        <span className={clsx("font-bold text-sm", colors.text)}>
+                                            {option.label}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <span className={clsx("text-[10px] px-1.5 py-0.5 rounded-full font-bold", intensity.color)}>
+                                            {intensity.label}
+                                        </span>
+                                        <RiskIcon size={12} className={risk.color} />
+                                    </div>
+                                </div>
+
+                                {/* Suggested Message */}
+                                <div className="p-2 rounded-lg bg-black/30 mb-2">
+                                    <p className="text-sm text-white/90 font-medium italic">
+                                        "{option.suggested_message}"
+                                    </p>
+                                </div>
+
+                                {/* Description & Expected Reaction */}
+                                <p className="text-[11px] text-slate-400 mb-1">
+                                    {option.description}
+                                </p>
+                                {option.expected_ai_reaction && (
+                                    <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                                        <ArrowRight size={10} />
+                                        {option.expected_ai_reaction}
+                                    </p>
+                                )}
+
+                                {/* Use Button Indicator */}
+                                <div className="mt-2 flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <span className="text-[10px] uppercase tracking-wider font-bold text-white/50">
+                                        Click to use →
+                                    </span>
+                                </div>
+                            </motion.button>
+                        );
+                    })}
+                </motion.div>
+            </AnimatePresence>
+        </div>
+    );
+};
+
+export default TacticalOptionsPanel;
