@@ -112,7 +112,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             whileHover={{ scale: 1.1 }}
                             whileDrag={{ scale: 1.2 }}
                             whileTap={{ scale: 0.95 }}
-                            onClick={() => setIsDockExpanded(true)}
+                            onTap={() => setIsDockExpanded(true)}
                             className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-emerald-500/20 border border-emerald-500/30 bg-slate-900/90 hover:bg-slate-800"
                         >
                             <Menu className="w-6 h-6 text-emerald-400" />
