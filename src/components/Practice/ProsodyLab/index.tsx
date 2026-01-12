@@ -1,6 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Mic, Activity, StopCircle, Volume2, AlertCircle, Play, Settings2, BarChart3, X } from 'lucide-react';
+import { clsx } from 'clsx';
 import { AudioStatus, type FeedbackResult, type PracticePhrase, type WordMetric, type Language, type Difficulty, type Topic, type SpeakingPace, type AppSettings } from './types';
 import { GeminiService } from '../../../services/geminiService';
 import { GroqService } from '../../../services/groqService';
