@@ -98,6 +98,9 @@ const RoleplayArena: React.FC = () => {
     const [selectedPersona, setSelectedPersona] = useState<AlterEgo | null>(null);
     const [forensicReport, setForensicReport] = useState<BehavioralForensicReport | null>(null);
 
+    // Mobile Navigation State
+    const [activeMobileTab, setActiveMobileTab] = useState<'settings' | 'chat' | 'lessons'>('chat');
+
     // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
@@ -417,9 +420,44 @@ const RoleplayArena: React.FC = () => {
     };
 
     return (
-        <div className="h-[calc(100vh-140px)] flex gap-6 p-6 max-w-[1600px] mx-auto overflow-hidden">
+        <div className="h-[calc(100vh-140px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 xl:p-6 max-w-[1600px] mx-auto overflow-hidden relative">
+
+            {/* MOBILE NAVIGATION HEADER */}
+            <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-white/5 border border-white/10 rounded-2xl mb-2 shrink-0">
+                <button
+                    onClick={() => setActiveMobileTab('settings')}
+                    className={clsx(
+                        "flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                        activeMobileTab === 'settings' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                    )}
+                >
+                    <Settings size={16} /> <span className="hidden sm:inline">Settings</span>
+                </button>
+                <button
+                    onClick={() => setActiveMobileTab('chat')}
+                    className={clsx(
+                        "flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                        activeMobileTab === 'chat' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                    )}
+                >
+                    <MessageSquare size={16} /> <span className="hidden sm:inline">Chat</span>
+                </button>
+                <button
+                    onClick={() => setActiveMobileTab('lessons')}
+                    className={clsx(
+                        "flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                        activeMobileTab === 'lessons' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                    )}
+                >
+                    <BookOpen size={16} /> <span className="hidden sm:inline">Lessons</span>
+                </button>
+            </div>
+
             {/* Left Sidebar: Settings */}
-            <div className="w-72 flex flex-col gap-6 shrink-0 overflow-y-auto hidden xl:flex">
+            <div className={clsx(
+                "w-full xl:w-72 flex flex-col gap-6 shrink-0 overflow-y-auto transition-all duration-300",
+                activeMobileTab === 'settings' ? "flex h-full" : "hidden xl:flex"
+            )}>
 
                 {/* Provider Selector */}
                 <div className="glass-panel p-1 rounded-xl border border-white/10 flex">
@@ -720,9 +758,10 @@ const RoleplayArena: React.FC = () => {
 
             </div>
 
-            {/* Center: Chat Area */}
+            {/* Main Workspace (Middle) */}
             <div className={clsx(
-                "flex-1 flex flex-col glass-panel rounded-3xl border overflow-hidden relative min-w-[350px] transition-all duration-500",
+                "flex-1 flex flex-col glass-panel rounded-3xl border overflow-hidden relative min-w-0 xl:min-w-[350px] transition-all duration-500",
+                activeMobileTab === 'chat' ? "flex h-full" : "hidden xl:flex",
                 roleplayMode === 'stress' && latestFeedback?.sentiment_score !== undefined
                     ? latestFeedback.sentiment_score < -2
                         ? "border-red-500/50 shadow-[0_0_50px_rgba(239,68,68,0.2)]"
@@ -992,7 +1031,10 @@ const RoleplayArena: React.FC = () => {
             </div>
 
             {/* Right Sidebar: Lesson Panel or Mission Control */}
-            <div className="w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20">
+            <div className={clsx(
+                "w-full xl:w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20 transition-all duration-300",
+                activeMobileTab === 'lessons' ? "flex h-full overflow-y-auto" : "hidden xl:flex"
+            )}>
                 <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
                     {roleplayMode === 'stress' ? <Activity size={18} className="text-red-400" /> : <BookOpen size={18} className="text-emerald-400" />}
                     <h2 className="font-bold text-white text-sm uppercase tracking-wider">
@@ -1304,214 +1346,222 @@ const RoleplayArena: React.FC = () => {
                     )}
                 </AnimatePresence>
 
-            </div>
+            </div >
             {/* Mission Report Modal */}
             <AnimatePresence>
-                {missionReport && (
-                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            className="w-full max-w-2xl bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
-                        >
-                            {/* Header */}
-                            <div className={clsx(
-                                "p-6 flex items-center justify-between border-b border-white/5",
-                                missionReport.outcome === 'success' ? "bg-emerald-500/10" : "bg-red-500/10"
-                            )}>
-                                <div className="flex items-center gap-3">
-                                    <div className={clsx(
-                                        "p-3 rounded-full",
-                                        missionReport.outcome === 'success' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "bg-red-500 text-white shadow-lg shadow-red-500/20"
-                                    )}>
-                                        {missionReport.outcome === 'success' ? <Award size={32} /> : <Activity size={32} />}
-                                    </div>
-                                    <div>
-                                        <h2 className={clsx(
-                                            "text-2xl font-black uppercase tracking-wider",
-                                            missionReport.outcome === 'success' ? "text-emerald-400" : "text-red-400"
+                {
+                    missionReport && (
+                        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                className="w-full max-w-2xl bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                            >
+                                {/* Header */}
+                                <div className={clsx(
+                                    "p-6 flex items-center justify-between border-b border-white/5",
+                                    missionReport.outcome === 'success' ? "bg-emerald-500/10" : "bg-red-500/10"
+                                )}>
+                                    <div className="flex items-center gap-3">
+                                        <div className={clsx(
+                                            "p-3 rounded-full",
+                                            missionReport.outcome === 'success' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "bg-red-500 text-white shadow-lg shadow-red-500/20"
                                         )}>
-                                            {missionReport.outcome === 'success' ? "Mission Success" : "Mission Failed"}
-                                        </h2>
-                                        <div className="text-sm text-slate-400 font-mono">
-                                            Final Score: <span className="text-white font-bold">{missionReport.final_score}/100</span>
+                                            {missionReport.outcome === 'success' ? <Award size={32} /> : <Activity size={32} />}
+                                        </div>
+                                        <div>
+                                            <h2 className={clsx(
+                                                "text-2xl font-black uppercase tracking-wider",
+                                                missionReport.outcome === 'success' ? "text-emerald-400" : "text-red-400"
+                                            )}>
+                                                {missionReport.outcome === 'success' ? "Mission Success" : "Mission Failed"}
+                                            </h2>
+                                            <div className="text-sm text-slate-400 font-mono">
+                                                Final Score: <span className="text-white font-bold">{missionReport.final_score}/100</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onClick={() => setMissionReport(null)} className="text-slate-500 hover:text-white transition-colors">
+                                        <X size={24} />
+                                    </button>
+                                </div>
+
+                                {/* Content */}
+                                <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                                    {/* Director's Note */}
+                                    <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                                            <Mic size={14} /> Director's Debrief
+                                        </h3>
+                                        <p className="text-slate-200 leading-relaxed italic">
+                                            "{missionReport.director_notes}"
+                                        </p>
+                                    </div>
+
+                                    {/* Key Moment */}
+                                    <div>
+                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                            <Target size={14} /> Critical Moment Analysis
+                                        </h3>
+                                        <p className="text-sm text-slate-300 leading-relaxed">
+                                            {missionReport.key_moment_analysis}
+                                        </p>
+                                    </div>
+
+                                    {/* Strengths & Weaknesses Grid */}
+                                    <div className="grid grid-cols-2 gap-6">
+                                        <div>
+                                            <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                                <Sparkles size={14} /> Strengths
+                                            </h3>
+                                            <ul className="space-y-2">
+                                                {missionReport.strengths.map((s, i) => (
+                                                    <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                                                        <span className="text-emerald-500 mt-1">•</span> {s}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h3 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                                <Brain size={14} /> Needs Work
+                                            </h3>
+                                            <ul className="space-y-2">
+                                                {missionReport.weaknesses.map((w, i) => (
+                                                    <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                                                        <span className="text-red-500 mt-1">•</span> {w}
+                                                    </li>
+                                                ))}
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>
-                                <button onClick={() => setMissionReport(null)} className="text-slate-500 hover:text-white transition-colors">
-                                    <X size={24} />
-                                </button>
-                            </div>
 
-                            {/* Content */}
-                            <div className="flex-1 overflow-y-auto p-6 space-y-8">
-                                {/* Director's Note */}
-                                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
-                                        <Mic size={14} /> Director's Debrief
-                                    </h3>
-                                    <p className="text-slate-200 leading-relaxed italic">
-                                        "{missionReport.director_notes}"
-                                    </p>
+                                {/* Footer Actions */}
+                                <div className="p-6 border-t border-white/5 bg-black/20 flex gap-3">
+                                    <button
+                                        onClick={() => { setMissionReport(null); /* Could reset chat here */ }}
+                                        className="flex-1 py-3 rounded-xl font-bold bg-white/10 text-white hover:bg-white/20 transition-colors"
+                                    >
+                                        Dismiss
+                                    </button>
+                                    <button
+                                        onClick={() => { setMissionReport(null); clearChat(); }}
+                                        className="flex-1 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                                    >
+                                        Replay Mission
+                                    </button>
                                 </div>
-
-                                {/* Key Moment */}
-                                <div>
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                        <Target size={14} /> Critical Moment Analysis
-                                    </h3>
-                                    <p className="text-sm text-slate-300 leading-relaxed">
-                                        {missionReport.key_moment_analysis}
-                                    </p>
-                                </div>
-
-                                {/* Strengths & Weaknesses Grid */}
-                                <div className="grid grid-cols-2 gap-6">
-                                    <div>
-                                        <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                            <Sparkles size={14} /> Strengths
-                                        </h3>
-                                        <ul className="space-y-2">
-                                            {missionReport.strengths.map((s, i) => (
-                                                <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                                                    <span className="text-emerald-500 mt-1">•</span> {s}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                    <div>
-                                        <h3 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                            <Brain size={14} /> Needs Work
-                                        </h3>
-                                        <ul className="space-y-2">
-                                            {missionReport.weaknesses.map((w, i) => (
-                                                <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                                                    <span className="text-red-500 mt-1">•</span> {w}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Footer Actions */}
-                            <div className="p-6 border-t border-white/5 bg-black/20 flex gap-3">
-                                <button
-                                    onClick={() => { setMissionReport(null); /* Could reset chat here */ }}
-                                    className="flex-1 py-3 rounded-xl font-bold bg-white/10 text-white hover:bg-white/20 transition-colors"
-                                >
-                                    Dismiss
-                                </button>
-                                <button
-                                    onClick={() => { setMissionReport(null); clearChat(); }}
-                                    className="flex-1 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
-                                >
-                                    Replay Mission
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
+                            </motion.div>
+                        </div>
+                    )
+                }
+            </AnimatePresence >
 
             {/* Custom Scenario Modal */}
             <AnimatePresence>
-                {showCustomModal && (
-                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="w-full max-w-lg bg-[#0f111a] border border-white/10 rounded-3xl p-6 shadow-2xl relative"
-                        >
-                            <button
-                                onClick={() => setShowCustomModal(false)}
-                                className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+                {
+                    showCustomModal && (
+                        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.95 }}
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-full max-w-lg bg-[#0f111a] border border-white/10 rounded-3xl p-6 shadow-2xl relative"
                             >
-                                <X size={20} />
-                            </button>
+                                <button
+                                    onClick={() => setShowCustomModal(false)}
+                                    className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+                                >
+                                    <X size={20} />
+                                </button>
 
-                            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
-                                <Edit2 className="text-emerald-400" />
-                                {scenariosList.find(s => s.id === 'custom' && !s.isPlaceholder) ? 'Edit Scenario' : 'Create Custom Scenario'}
-                            </h2>
+                                <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                                    <Edit2 className="text-emerald-400" />
+                                    {scenariosList.find(s => s.id === 'custom' && !s.isPlaceholder) ? 'Edit Scenario' : 'Create Custom Scenario'}
+                                </h2>
 
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                                        Scenario Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={customForm.name}
-                                        onChange={(e) => setCustomForm(prev => ({ ...prev, name: e.target.value }))}
-                                        placeholder="e.g. Buying a Train Ticket"
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
-                                    />
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                            Scenario Name
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={customForm.name}
+                                            onChange={(e) => setCustomForm(prev => ({ ...prev, name: e.target.value }))}
+                                            placeholder="e.g. Buying a Train Ticket"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                            Context / Prompt
+                                        </label>
+                                        <textarea
+                                            value={customForm.context}
+                                            onChange={(e) => setCustomForm(prev => ({ ...prev, context: e.target.value }))}
+                                            placeholder="Describe the situation, your goal, and who the AI should play..."
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white h-32 resize-none focus:outline-none focus:border-emerald-500/50 transition-colors"
+                                        />
+                                    </div>
+
+                                    <div className="flex gap-3 pt-4">
+                                        <button
+                                            onClick={() => setShowCustomModal(false)}
+                                            className="flex-1 px-4 py-3 rounded-xl font-bold text-slate-400 hover:bg-white/5 transition-colors"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            onClick={handleSaveCustomScenario}
+                                            className="flex-1 px-4 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                                        >
+                                            Save & Start
+                                        </button>
+                                    </div>
                                 </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                                        Context / Prompt
-                                    </label>
-                                    <textarea
-                                        value={customForm.context}
-                                        onChange={(e) => setCustomForm(prev => ({ ...prev, context: e.target.value }))}
-                                        placeholder="Describe the situation, your goal, and who the AI should play..."
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white h-32 resize-none focus:outline-none focus:border-emerald-500/50 transition-colors"
-                                    />
-                                </div>
-
-                                <div className="flex gap-3 pt-4">
-                                    <button
-                                        onClick={() => setShowCustomModal(false)}
-                                        className="flex-1 px-4 py-3 rounded-xl font-bold text-slate-400 hover:bg-white/5 transition-colors"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        onClick={handleSaveCustomScenario}
-                                        className="flex-1 px-4 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
-                                    >
-                                        Save & Start
-                                    </button>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
+                            </motion.div>
+                        </div>
+                    )
+                }
+            </AnimatePresence >
 
             {/* AlterEgo Selector Modal (NEW) */}
             <AnimatePresence>
-                {showPersonaSelector && (
-                    <AlterEgoSelector
-                        targetLanguage={targetLanguage}
-                        onSelect={(persona) => {
-                            setSelectedPersona(persona);
-                            setRoleplayMode('social_sim');
-                            setShowPersonaSelector(false);
-                        }}
-                        onCancel={() => setShowPersonaSelector(false)}
-                    />
-                )}
-            </AnimatePresence>
+                {
+                    showPersonaSelector && (
+                        <AlterEgoSelector
+                            targetLanguage={targetLanguage}
+                            onSelect={(persona) => {
+                                setSelectedPersona(persona);
+                                setRoleplayMode('social_sim');
+                                setShowPersonaSelector(false);
+                            }}
+                            onCancel={() => setShowPersonaSelector(false)}
+                        />
+                    )
+                }
+            </AnimatePresence >
 
             {/* Behavioral Forensic Report Modal (NEW) */}
             <AnimatePresence>
-                {forensicReport && (
-                    <BehavioralForensicReportView
-                        report={forensicReport}
-                        onClose={() => setForensicReport(null)}
-                        onRetry={() => {
-                            setForensicReport(null);
-                            clearChat();
-                        }}
-                    />
-                )}
-            </AnimatePresence>
+                {
+                    forensicReport && (
+                        <BehavioralForensicReportView
+                            report={forensicReport}
+                            onClose={() => setForensicReport(null)}
+                            onRetry={() => {
+                                setForensicReport(null);
+                                clearChat();
+                            }}
+                        />
+                    )
+                }
+            </AnimatePresence >
         </div >
     );
 };
