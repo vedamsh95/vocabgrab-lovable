@@ -405,10 +405,10 @@ const ProsodyLab: React.FC = () => {
             </div>
 
             {/* LEFT PANEL: Settings & Config (Desktop Fixed, Mobile Absolute/Hidden) */}
-            <aside className={`
-                fixed inset-0 z-30 xl:static xl:flex xl:w-72 xl:flex-col xl:gap-6 xl:shrink-0 bg-slate-950/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out
-                ${mobileTab === 'config' ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}
-            `}>
+            <aside className={clsx(
+                "fixed inset-0 z-30 xl:static xl:flex xl:w-72 xl:flex-col xl:gap-6 xl:shrink-0 bg-slate-950/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
+                mobileTab === 'config' ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
+            )}>
                 <div className="xl:hidden flex items-center justify-between mb-6">
                     <h2 className="text-xl font-bold text-white">Configuration</h2>
                     <button onClick={() => setMobileTab('studio')} className="p-2 text-slate-400 hover:text-white">
@@ -570,10 +570,10 @@ const ProsodyLab: React.FC = () => {
             </main>
 
             {/* RIGHT PANEL: Analysis & Feedback (Desktop Fixed, Mobile Absolute/Hidden) */}
-            <aside className={`
-                fixed inset-0 z-30 xl:static xl:flex xl:w-80 xl:flex-col xl:gap-6 xl:shrink-0 bg-slate-950/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out
-                ${mobileTab === 'analysis' ? 'translate-x-0' : 'translate-x-full xl:translate-x-0'}
-            `}>
+            <aside className={clsx(
+                "fixed inset-0 z-30 xl:static xl:flex xl:w-80 xl:flex-col xl:gap-6 xl:shrink-0 bg-slate-950/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
+                mobileTab === 'analysis' ? "translate-x-0" : "translate-x-full xl:translate-x-0"
+            )}>
                 <div className="xl:hidden flex items-center justify-between mb-6">
                     <h2 className="text-xl font-bold text-white">Results & Feedback</h2>
                     <button onClick={() => setMobileTab('studio')} className="p-2 text-slate-400 hover:text-white">

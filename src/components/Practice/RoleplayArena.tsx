@@ -312,12 +312,14 @@ const RoleplayArena: React.FC = () => {
     }, [scenarioId, activeScenario.defaultRegister, clearChat]);
 
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        if (messages.length > 0) {
+            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
 
-        // Auto-play TTS for AI messages if enabled
-        const lastMsg = messages[messages.length - 1];
-        if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
-            speak(lastMsg.text, targetLanguage);
+            // Auto-play TTS for AI messages if enabled
+            const lastMsg = messages[messages.length - 1];
+            if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
+                speak(lastMsg.text, targetLanguage);
+            }
         }
     }, [messages, autoPlay, isLoading]);
 
