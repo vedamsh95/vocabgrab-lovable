@@ -417,7 +417,7 @@ const RoleplayArena: React.FC = () => {
     };
 
     return (
-        <div className="h-full flex gap-6 p-6 max-w-[1600px] mx-auto overflow-hidden">
+        <div className="h-[calc(100vh-140px)] flex gap-6 p-6 max-w-[1600px] mx-auto overflow-hidden">
             {/* Left Sidebar: Settings */}
             <div className="w-72 flex flex-col gap-6 shrink-0 overflow-y-auto hidden xl:flex">
 
@@ -841,7 +841,7 @@ const RoleplayArena: React.FC = () => {
                 </div>
 
                 {/* Messages */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
                     {messages.length === 0 && (
                         <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-50">
                             <MessageSquare size={48} className="mb-4" />
@@ -1308,7 +1308,7 @@ const RoleplayArena: React.FC = () => {
             {/* Mission Report Modal */}
             <AnimatePresence>
                 {missionReport && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md">
+                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -1418,7 +1418,7 @@ const RoleplayArena: React.FC = () => {
             {/* Custom Scenario Modal */}
             <AnimatePresence>
                 {showCustomModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm">
+                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}

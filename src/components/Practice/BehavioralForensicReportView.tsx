@@ -71,7 +71,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
     );
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-lg">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -216,7 +216,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                                             <p><span className="text-red-400 font-bold">❌ Issue:</span> <span className="text-slate-300">{item.behavioral_flaw}</span></p>
                                             <p><span className="text-yellow-400 font-bold">🎯 Why:</span> <span className="text-slate-300">{item.cultural_mismatch}</span></p>
                                             {item.internal_thought && (
-                                                <p><span className="text-pink-400 font-bold">💭 Thought:</span> <span className="text-slate-300 italic">"{item.internal_thought}"</span></p>
+                                                <p><span className="text-pink-400 font-bold">💭 AI Internal Thought:</span> <span className="text-slate-300 italic">"{item.internal_thought}"</span></p>
                                             )}
                                             <p><span className="text-emerald-400 font-bold">✅ Better:</span> <span className="text-slate-300">{item.logic_repair}</span></p>
                                             {item.better_option_message && (
