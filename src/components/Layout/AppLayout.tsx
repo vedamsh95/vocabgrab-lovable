@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, Home, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { BookOpen, Layers, Home, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, Sparkles, ChevronDown, Menu } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { loadDictionary } from '../../lib/dictionary';
@@ -44,6 +44,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const location = useLocation();
     // Only apply strict full-screen layout for the main feed, not the importer
     const isBloomMode = location.pathname === '/bloom';
+    const [isDockExpanded, setIsDockExpanded] = React.useState(true);
 
     React.useEffect(() => {
         loadDictionary();
@@ -67,20 +68,54 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
             {/* Floating Dock */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
-                <div className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw] no-scrollbar">
-                    <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
-                    <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname === '/study'} />
-                    <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
-                    <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname === '/cheat-codes'} />
-                    <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/blueprints'} />
-                    <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname === '/roleplay'} />
-                    <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
-                    <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
-                    <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
-                    <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
-                    <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
-                    <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
-                </div>
+                <AnimatePresence mode="wait">
+                    {isDockExpanded ? (
+                        <motion.div
+                            key="full-dock"
+                            initial={{ y: 100, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: 100, opacity: 0 }}
+                            className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw] no-scrollbar"
+                        >
+                            <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
+                            <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname === '/study'} />
+                            <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
+                            <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname === '/cheat-codes'} />
+                            <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/blueprints'} />
+                            <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname === '/roleplay'} />
+                            <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
+                            <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
+                            <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
+                            <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
+                            <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
+                            <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
+
+                            {/* Hide Button */}
+                            <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
+                            <button
+                                onClick={() => setIsDockExpanded(false)}
+                                className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-slate-500 hover:text-white transition-colors"
+                            >
+                                <div className="p-2 rounded-2xl bg-white/5 hover:bg-white/10 transition-all">
+                                    <ChevronDown className="w-6 h-6" />
+                                </div>
+                            </button>
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            key="minimized-dock"
+                            initial={{ scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0, opacity: 0 }}
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => setIsDockExpanded(true)}
+                            className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-emerald-500/20 border border-emerald-500/30 bg-slate-900/90 hover:bg-slate-800"
+                        >
+                            <Menu className="w-6 h-6 text-emerald-400" />
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </div>
     );
