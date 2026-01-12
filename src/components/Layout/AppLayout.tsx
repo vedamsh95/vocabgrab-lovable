@@ -45,6 +45,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     // Only apply strict full-screen layout for the main feed, not the importer
     const isBloomMode = location.pathname === '/bloom';
     const [isDockExpanded, setIsDockExpanded] = React.useState(true);
+    const isDraggingRef = React.useRef(false);
 
     React.useEffect(() => {
         loadDictionary();
@@ -106,13 +107,22 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             key="minimized-dock"
                             drag
                             dragMomentum={false}
+                            onDragStart={() => { isDraggingRef.current = true; }}
+                            onDragEnd={() => {
+                                // Reset after a short delay to allow tap to check the flag
+                                setTimeout(() => { isDraggingRef.current = false; }, 50);
+                            }}
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0, opacity: 0 }}
                             whileHover={{ scale: 1.1 }}
                             whileDrag={{ scale: 1.2 }}
                             whileTap={{ scale: 0.95 }}
-                            onTap={() => setIsDockExpanded(true)}
+                            onTap={() => {
+                                if (!isDraggingRef.current) {
+                                    setIsDockExpanded(true);
+                                }
+                            }}
                             className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-emerald-500/20 border border-emerald-500/30 bg-slate-900/90 hover:bg-slate-800"
                         >
                             <Menu className="w-6 h-6 text-emerald-400" />
