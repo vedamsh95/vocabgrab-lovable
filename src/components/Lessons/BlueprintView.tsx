@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, AlertTriangle, MessageCircle, MapPin, Zap, ArrowLeft, LayoutGrid, MessageSquare, Sparkles } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, ArrowLeft, LayoutGrid, MessageSquare, Sparkles, Shield } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
+import type { BlueprintLesson } from '../../types/schema';
 import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
@@ -230,7 +230,6 @@ const BlueprintView: React.FC = () => {
 };
 
 const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string }> = ({ lesson, index, targetLanguage }) => {
-    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'activation'>('immersion');
 
     // Reset tab when lesson changes
@@ -300,7 +299,7 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
             <div className="min-h-[400px]">
                 {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />}
                 {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />}
-                {activeTab === 'activation' && <Phase3Activation lesson={lesson} navigate={navigate} />}
+                {activeTab === 'activation' && <Phase3Activation lesson={lesson} />}
             </div>
         </div>
     );
@@ -685,7 +684,7 @@ const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwr
 
 
 
-const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any, targetLanguage?: string }> = ({ lesson, navigate, targetLanguage }) => {
+const Phase3Activation: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
     // Data check
     const scenario = lesson.roleplayScenario;
     const hasScenario = !!scenario;
@@ -734,54 +733,5 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any, targe
 };
 
 
-const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
-    const [selected, setSelected] = useState<number | null>(null);
-    const isCorrect = selected === question?.correctIndex;
-
-    if (!question || !question.options || !Array.isArray(question.options)) {
-        return null;
-    }
-
-    return (
-        <div className="bg-white/5 p-6 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
-            <p className="font-medium text-white mb-6 text-lg">{question.question}</p>
-            <div className="space-y-3">
-                {question.options.map((opt: string, i: number) => {
-                    let stateClass = "bg-black/20 border-transparent text-slate-300 hover:bg-white/10";
-                    if (selected !== null) {
-                        if (i === question.correctIndex) stateClass = "bg-emerald-500/20 border-emerald-500/50 text-emerald-300";
-                        else if (selected === i) stateClass = "bg-red-500/20 border-red-500/50 text-red-300";
-                        else stateClass = "bg-black/20 text-slate-600 opacity-50";
-                    }
-
-                    return (
-                        <button
-                            key={i}
-                            onClick={() => setSelected(i)}
-                            disabled={selected !== null}
-                            className={clsx(
-                                "w-full text-left p-4 rounded-xl text-sm transition-all border font-medium flex justify-between items-center group",
-                                stateClass
-                            )}
-                        >
-                            {opt}
-                            {selected !== null && i === question.correctIndex && <CheckCircle size={16} />}
-                            {selected !== null && selected === i && i !== question.correctIndex && <AlertTriangle size={16} />}
-                        </button>
-                    );
-                })}
-            </div>
-            {selected !== null && (
-                <div className={clsx(
-                    "mt-6 text-sm p-4 rounded-xl border animate-in fade-in slide-in-from-top-2",
-                    isCorrect ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300" : "bg-red-500/10 border-red-500/20 text-red-300"
-                )}>
-                    <strong className="block mb-1 opacity-80 uppercase text-xs tracking-wider">{isCorrect ? 'Correct Analysis' : 'Correction Needed'}</strong>
-                    {question.explanation}
-                </div>
-            )}
-        </div>
-    );
-};
 
 export default BlueprintView;
