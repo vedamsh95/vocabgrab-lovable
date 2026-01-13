@@ -1,4 +1,3 @@
-```
 import React, { useState, useEffect } from 'react';
 import {
     Target,
@@ -164,8 +163,8 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                             disabled={!!currentTurn.selected_option_id}
                                             className={clsx(
                                                 "relative p-5 rounded-xl text-left border transition-all duration-300 flex flex-col h-full group",
-                                                isSelected 
-                                                    ? `bg - ${ color } -900 / 20 border - ${ color } -400 ring - 1 ring - ${ color } -400`
+                                                isSelected
+                                                    ? `bg-${color}-900/20 border-${color}-400 ring-1 ring-${color}-400`
                                                     : "bg-[#151722] border-white/10 hover:border-white/30 hover:-translate-y-1 hover:shadow-xl"
                                             )}
                                         >
@@ -173,11 +172,11 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                             <div className="flex justify-between items-start mb-3">
                                                 <span className={clsx(
                                                     "text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded",
-                                                    `bg - ${ color } -500 / 10 text - ${ color } -400 border border - ${ color } -500 / 20`
+                                                    `bg-${color}-500/10 text-${color}-400 border border-${color}-500/20`
                                                 )}>
                                                     {option.category}
                                                 </span>
-                                                {isSelected && <CheckCircle className={`text - ${ color } -400`} size={18} />}
+                                                {isSelected && <CheckCircle className={`text-${color}-400`} size={18} />}
                                             </div>
 
                                             <h5 className="font-bold text-white mb-1 group-hover:text-emerald-300 transition-colors">
