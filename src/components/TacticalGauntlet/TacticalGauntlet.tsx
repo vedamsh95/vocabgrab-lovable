@@ -14,13 +14,16 @@ import { GAUNTLET_PHASES, type GauntletPhaseType, type StrategicCategory } from 
 import { clsx } from 'clsx';
 import TTSButton from '../Common/TTSButton';
 
+import type { TacticalGauntletData } from '../../types/schema';
+
 interface TacticalGauntletProps {
     scenario: any;
     targetLanguage: string;
+    gauntletData?: TacticalGauntletData;
 }
 
-const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLanguage }) => {
-    const { state, startGauntlet, handleOptionSelect, scrubToPhase } = useTacticalGauntlet(scenario, targetLanguage);
+const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLanguage, gauntletData }) => {
+    const { state, startGauntlet, handleOptionSelect, scrubToPhase } = useTacticalGauntlet(scenario, targetLanguage, gauntletData);
     const [xRayEnabled, setXRayEnabled] = useState(false);
 
     // Auto-start if inactive

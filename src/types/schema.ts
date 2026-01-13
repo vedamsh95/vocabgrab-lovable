@@ -262,6 +262,30 @@ export interface RoleplayMission {
     }[];
 }
 
+// ==========================================
+// TACTICAL GAUNTLET (OFFLINE PHASES)
+// ==========================================
+
+export interface TacticalGauntletPhase {
+    phase_index: number;
+    name: string; // e.g. "The Hook"
+    ai_dialogue: string; // The opening line for this phase
+    tactical_options: {
+        label: string;
+        text: string;
+        is_best?: boolean;
+        consequence: string;
+        x_ray: string; // Renamed from logic_x_ray to match user's UI desire ("Logic X-Ray")
+        score_impact?: number;
+    }[];
+}
+
+export interface TacticalGauntletData {
+    gauntlet_id: string;
+    title: string;
+    phases: TacticalGauntletPhase[];
+}
+
 export interface BlueprintLesson {
     title: string;
     duration: string;
@@ -272,6 +296,9 @@ export interface BlueprintLesson {
 
     // Phase 2: Deconstruction
     deconstruction?: Deconstruction;
+
+    // Phase 3: Tactical Gauntlet (New Offline Schema)
+    tacticalGauntlet?: TacticalGauntletData;
 
     // Legacy / Flat Accessors (maintained for compatibility where possible)
     dialogue?: DialogueLine[];

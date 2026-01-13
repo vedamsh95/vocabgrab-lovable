@@ -7,6 +7,7 @@ import {
     type StrategicOption
 } from '../types/tactical_gauntlet';
 import { SYSTEM_PROMPT_TACTICAL_GAUNTLET } from '../lib/prompts';
+import type { TacticalGauntletData } from '../types/schema';
 
 // Initial State Definition
 const INITIAL_STATE: GauntletState = {
@@ -21,21 +22,71 @@ const INITIAL_STATE: GauntletState = {
     },
     history: [],
     score: {
-        pragmatic: 50, // Start neutral
+        pragmatic: 5, // Start middle of 1-10 scale
         efficiency: 0
     },
     loading: false,
     error: null
 };
 
-export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string) => {
+export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string, offlineData?: TacticalGauntletData) => {
     const [state, setState] = useState<GauntletState>(INITIAL_STATE);
+
+    const phasesList: GauntletPhaseType[] = ['HOOK', 'ASK', 'RESISTANCE', 'PRESSURE', 'CLOSE'];
+
+
+    const loadPhaseFromData = useCallback((phase: GauntletPhaseType) => {
+        if (!offlineData) return;
+
+        const phaseIndex = phasesList.indexOf(phase);
+        const dataPhase = offlineData.phases.find(p => p.phase_index === phaseIndex + 1);
+
+        if (!dataPhase) {
+            console.error(`Phase ${phase} (index ${phaseIndex + 1}) not found in offline data.`);
+            return;
+        }
+
+        const newTurn: GauntletTurn = {
+            phase,
+            ai_dialogue: dataPhase.ai_dialogue,
+            ai_internal_thought: "Pre-determined scenario node.", // Offline data might not have thought, or we can add it to schema later
+            options: dataPhase.tactical_options.map((opt: any) => ({
+                id: `${phase}_OPT_${Math.random().toString(36).substr(2, 9)}`,
+                label: opt.label,
+                category: opt.archetype === 'Diplomat' ? 'DIPLOMATIC' : opt.archetype === 'Aggressor' ? 'AGGRESSIVE' : 'DIRECT', // Mapping for UI colors
+                ammo: opt.text,
+                consequence: opt.consequence,
+                logic_x_ray: opt.x_ray,
+                score_impact: {
+                    pragmatic: opt.score_impact || 0,
+                    efficiency: 0
+                }
+            }))
+        };
+
+        setState(prev => ({
+            ...prev,
+            loading: false,
+            currentPhase: phase,
+            turns: {
+                ...prev.turns,
+                [phase]: newTurn
+            }
+        }));
+
+    }, [offlineData]);
 
     const generatePhase = useCallback(async (
         phase: GauntletPhaseType,
         history: GauntletTurn[] = [],
         lastChoice?: StrategicOption
     ) => {
+        // OFFLINE MODE INTERCEPT
+        if (offlineData) {
+            loadPhaseFromData(phase);
+            return;
+        }
+
         setState(prev => ({ ...prev, loading: true, error: null }));
 
         // Dynamic Key Retrieval
@@ -119,7 +170,7 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
             console.error("Gauntlet Generation Error:", err);
             setState(prev => ({ ...prev, loading: false, error: "Failed to generate phase. The Director is silent." }));
         }
-    }, [scenarioContext, targetLanguage]);
+    }, [scenarioContext, targetLanguage, offlineData, loadPhaseFromData]);
 
     const startGauntlet = useCallback(() => {
         setState({ ...INITIAL_STATE, active: true });
@@ -155,13 +206,21 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
                 turns: { ...prev.turns, [currentPhase]: updatedTurn },
                 history: newHistory,
                 score: {
-                    pragmatic: Math.min(100, Math.max(0, prev.score.pragmatic + pragDelta)),
+                    pragmatic: Math.min(10, Math.max(1, prev.score.pragmatic + (pragDelta > 5 ? 1 : pragDelta < 5 ? -1 : 0))), // Simplified score logic for offline mode? OLD was 0-100. New prompt says 1-10.
+                    // Actually let's keep it consistent. User said "Score 1-5, 6-8, 9-10". So 1-10 scale.
+                    // If offline data provides "score_impact" as integer (e.g. 1-10), we should just add/average it? 
+                    // Or is it a replacement? 
+                    // Let's assume it's additive but clamped 1-10. Or maybe cumulative?
+                    // "We track the user's Pragmatic Score across the 5 phases." "Score 9-10: Native Ghost".
+                    // This implies the FINAL score is 0-10. 
+                    // Let's just clamp it 0-10.
+                    // Wait, previous code was 0-100. I initialized to 5 now (line 24).
                     efficiency: prev.score.efficiency + effDelta
                 }
             };
         });
 
-        // 2. Generate Next Phase content (if not finished)
+        // 2. Generate/Load Next Phase content (if not finished)
         if (nextPhase) {
             // Wait a beat for UI feedback? Or simple loading state.
             await generatePhase(nextPhase, state.history, option);
@@ -174,15 +233,7 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
 
     const scrubToPhase = useCallback((phase: GauntletPhaseType) => {
         // "Time Travel" - Reset state back to this phase being active, ready to choose (or re-choose)
-        // If we scrub back, we clear future turns? Or just view them?
-        // "Tactical Scrubber" implies re-playing.
-
         setState(prev => {
-            // Find index
-            // Any phases AFTER this one are essentially "invalidated" if we make a new choice.
-            // But for now, just set the view. 
-            // If user makes a NEW choice, `handleOptionSelect` will overwrite.
-
             return {
                 ...prev,
                 currentPhase: phase

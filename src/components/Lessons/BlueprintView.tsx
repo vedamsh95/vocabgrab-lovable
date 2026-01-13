@@ -714,6 +714,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, targetLanguage?: str
                         <TacticalGauntlet
                             scenario={scenario}
                             targetLanguage={targetLanguage || "Target Language"}
+                            gauntletData={lesson.tacticalGauntlet}
                         />
                     </div>
                 </div>
