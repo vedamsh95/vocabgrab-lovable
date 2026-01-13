@@ -36,7 +36,10 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
 
 
     const loadPhaseFromData = useCallback((phase: GauntletPhaseType) => {
-        if (!offlineData) return;
+        if (!offlineData || !offlineData.phases) {
+            console.error("Offline data is missing 'phases'.", offlineData);
+            return;
+        }
 
         const phaseIndex = phasesList.indexOf(phase);
         const dataPhase = offlineData.phases.find(p => p.phase_index === phaseIndex + 1);
