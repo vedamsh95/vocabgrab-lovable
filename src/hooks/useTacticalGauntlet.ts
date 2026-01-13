@@ -8,9 +8,7 @@ import {
 } from '../types/tactical_gauntlet';
 import { SYSTEM_PROMPT_TACTICAL_GAUNTLET } from '../lib/prompts';
 
-// Initialize API Key
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-
+// Initial State Definition
 const INITIAL_STATE: GauntletState = {
     active: false,
     currentPhase: 'HOOK',
@@ -40,9 +38,12 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
     ) => {
         setState(prev => ({ ...prev, loading: true, error: null }));
 
-        if (!API_KEY) {
-            console.error("VITE_GEMINI_API_KEY is missing!");
-            setState(prev => ({ ...prev, loading: false, error: "Configuration Error: Missing API Key" }));
+        // Dynamic Key Retrieval
+        const apiKey = import.meta.env.VITE_GEMINI_API_KEY || localStorage.getItem('gemini_api_key') || '';
+
+        if (!apiKey) {
+            console.error("API Key missing. Checked VITE_GEMINI_API_KEY and localStorage 'gemini_api_key'.");
+            setState(prev => ({ ...prev, loading: false, error: "Missing API Key. Please add it in Settings." }));
             return;
         }
 
@@ -62,7 +63,7 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
                 ${lastChoice ? JSON.stringify(lastChoice) : "None (Start of interaction)"}
             `;
 
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${API_KEY}`, {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${apiKey}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
