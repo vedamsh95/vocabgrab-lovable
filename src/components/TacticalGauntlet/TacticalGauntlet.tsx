@@ -68,7 +68,8 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
             <div className="flex-1 p-6 md:p-10 relative">
 
                 {/* Background Grid/Effect */}
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 pointer-events-none" />
+                {/* Replaced external image with CSS radial gradient for noise-like texture/CSP compliance */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#0f111a] via-[#1a1d2b] to-[#0f111a] opacity-80 pointer-events-none" />
                 <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-4xl mx-auto relative z-10 space-y-12">

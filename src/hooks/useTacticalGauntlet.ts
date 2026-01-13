@@ -40,6 +40,12 @@ export const useTacticalGauntlet = (scenarioContext: any, targetLanguage: string
     ) => {
         setState(prev => ({ ...prev, loading: true, error: null }));
 
+        if (!API_KEY) {
+            console.error("VITE_GEMINI_API_KEY is missing!");
+            setState(prev => ({ ...prev, loading: false, error: "Configuration Error: Missing API Key" }));
+            return;
+        }
+
         try {
             const prompt = `
                 CURRENT TASK:
