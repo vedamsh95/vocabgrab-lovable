@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers, Edit2, Sparkles } from 'lucide-react';
+import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers, Edit2, Sparkles, Share2 } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet, updateStudySet } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +8,7 @@ import { clsx } from 'clsx';
 import HelpButton from '../Common/HelpButton';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import { InfographicModal } from '../Infographics/InfographicModal';
 
 const Library: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'sets' | 'collections'>('sets');
@@ -25,6 +26,9 @@ const Library: React.FC = () => {
     const [filterLang, setFilterLang] = useState<string>('all');
     const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
     const [showWhyExport, setShowWhyExport] = useState(false);
+
+    // Smart Sheet State
+    const [exportingSet, setExportingSet] = useState<StudySet | null>(null);
 
     // File Input Ref
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -486,6 +490,16 @@ const Library: React.FC = () => {
                                                     >
                                                         <Trash2 size={12} />
                                                     </button>
+                                                    <button
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setExportingSet(set);
+                                                        }}
+                                                        className="p-1.5 rounded-md hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-400 transition-colors"
+                                                        title="Create Smart Sheet"
+                                                    >
+                                                        <Share2 size={12} />
+                                                    </button>
                                                 </div>
                                             </motion.div>
                                         ))}
@@ -686,7 +700,22 @@ const Library: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
-        </PageLayout>
+
+            {/* Infographic Modal */}
+            {exportingSet && (
+                <InfographicModal
+                    isOpen={!!exportingSet}
+                    onClose={() => setExportingSet(null)}
+                    librarySet={{
+                        title: exportingSet.title,
+                        items: exportingSet.vocabulary.map(v => ({
+                            term: v.word,
+                            definition: v.translation
+                        }))
+                    }}
+                />
+            )}
+        </PageLayout >
     );
 };
 

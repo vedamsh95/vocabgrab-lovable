@@ -3,6 +3,8 @@
 
 import type { AIGenerationLog } from '../types/schema';
 
+export type AIModule = 'prosody_lab' | 'bloom_scroll' | 'roleplay_arena' | 'library';
+
 const STORAGE_KEY = 'lang_app_ai_analytics';
 
 /**

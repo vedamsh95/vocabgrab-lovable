@@ -282,4 +282,99 @@ export class GeminiService implements AIService {
     }
 
 
+    async generateInfographicContent(
+        items: { term: string; definition: string; }[],
+        title: string
+    ): Promise<any> {
+        // Rate Limit Check
+        const { allowed, waitTimeMs } = checkRateLimit('gemini_generation', RATE_LIMIT_RPM, RATE_LIMIT_WINDOW);
+        if (!allowed) {
+            const waitSeconds = Math.ceil(waitTimeMs / 1000);
+            throw new Error(`Rate limit exceeded. Please wait ${waitSeconds}s.`);
+        }
+
+        try {
+            const itemsList = items.map(i => `${i.term}: ${i.definition}`).join('\n');
+            const prompt = `
+            Act as an expert graphic designer and educator.
+            I have a vocabulary list titled "${title}".
+            
+            Task: Transform this list into a structured "Visual Cheat Sheet" JSON for an infographic.
+            
+            Content to Process:
+            ${itemsList}
+            
+            Requirements:
+            1. **Theme**: Choose a color theme (blue, purple, emerald, amber) based on the content vibe.
+            2. **Subtitle**: A catchy 3-5 word subtitle.
+            3. **Pro Tip**: A short, high-value learning tip related to this topic (max 15 words).
+            4. **Highlights**: Select the top 4-6 most important or interesting items to feature.
+            5. **Icon**: Suggest a Lucide icon name (e.g., 'Brain', 'Zap', 'Globe') for the header.
+            6. **Structure**: Keep definitions concise (max 6 words).
+            
+            Output JSON Schema:
+            {
+                "theme": "string",
+                "subtitle": "string",
+                "icon": "string",
+                "proTip": "string",
+                "mainList": [
+                    { "term": "string", "definition": "string", "tag": "string" }
+                ],
+                "footerQuote": "string"
+            }
+            `;
+
+            const response = await this.ai.models.generateContent({
+                model: "gemini-2.5-flash",
+                contents: prompt,
+                config: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: Type.OBJECT,
+                        properties: {
+                            theme: { type: Type.STRING },
+                            subtitle: { type: Type.STRING },
+                            icon: { type: Type.STRING },
+                            proTip: { type: Type.STRING },
+                            mainList: {
+                                type: Type.ARRAY,
+                                items: {
+                                    type: Type.OBJECT,
+                                    properties: {
+                                        term: { type: Type.STRING },
+                                        definition: { type: Type.STRING },
+                                        tag: { type: Type.STRING }
+                                    }
+                                }
+                            },
+                            footerQuote: { type: Type.STRING }
+                        }
+                    }
+                }
+            });
+
+            const text = response.text;
+            if (!text) throw new Error("No infographic content generated");
+
+            // Log usage
+            if (response.usageMetadata) {
+                const cost = calculateCost('gemini-2.5-flash', response.usageMetadata.promptTokenCount || 0, response.usageMetadata.candidatesTokenCount || 0);
+                logAIGeneration({
+                    module: 'library',
+                    action: 'generate_infographic',
+                    model: 'gemini-2.5-flash',
+                    promptTokens: response.usageMetadata.promptTokenCount || 0,
+                    candidatesTokens: response.usageMetadata.candidatesTokenCount || 0,
+                    totalTokens: response.usageMetadata.totalTokenCount || 0,
+                    estimatedCostUSD: cost
+                });
+            }
+
+            return JSON.parse(text);
+        } catch (error) {
+            console.error("Infographic Gen Error:", error);
+            throw error;
+        }
+    }
 }
