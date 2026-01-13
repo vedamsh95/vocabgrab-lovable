@@ -311,7 +311,9 @@ export class GeminiService implements AIService {
             4. **Highlights**: Select the top 4-6 most important or interesting items to feature.
             5. **Icon**: Suggest a Lucide icon name (e.g., 'Brain', 'Zap', 'Globe') for the header.
             6. **Structure**: Keep definitions concise (max 6 words).
-            
+            7. **Details**: For each item, provide:
+                - 'exampleSentence': A short, natural sentence using the term (italicized).
+                - 'contextNotes': A brief note on nuance, formality, or origin (max 5 words).
             Output JSON Schema:
             {
                 "theme": "string",
@@ -319,7 +321,13 @@ export class GeminiService implements AIService {
                 "icon": "string",
                 "proTip": "string",
                 "mainList": [
-                    { "term": "string", "definition": "string", "tag": "string" }
+                    { 
+                        "term": "string", 
+                        "definition": "string", 
+                        "tag": "string",
+                        "exampleSentence": "string",
+                        "contextNotes": "string"
+                    }
                 ],
                 "footerQuote": "string"
             }
@@ -344,7 +352,9 @@ export class GeminiService implements AIService {
                                     properties: {
                                         term: { type: Type.STRING },
                                         definition: { type: Type.STRING },
-                                        tag: { type: Type.STRING }
+                                        tag: { type: Type.STRING },
+                                        exampleSentence: { type: Type.STRING },
+                                        contextNotes: { type: Type.STRING }
                                     }
                                 }
                             },

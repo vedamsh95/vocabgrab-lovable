@@ -92,7 +92,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                             {data.isAiGenerated ? 'AI Cheat Sheet' : 'Vocabulary Set'}
                         </span>
                     </div>
-                    <h1 className="text-7xl font-black mb-4 leading-tight">
+                    <h1 className="text-4xl font-black mb-4 leading-tight">
                         {data.title}
                     </h1>
                     <p className="text-3xl text-slate-400 font-medium max-w-2xl">
@@ -135,8 +135,8 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                 )}
 
                 {/* Main List */}
-                <div className={`grid ${layoutMode === 'detailed' ? 'grid-cols-1 gap-6' : 'grid-cols-1 gap-4'}`}>
-                    {data.mainList.slice(0, layoutMode === 'detailed' ? 4 : (data.isAiGenerated ? 5 : 8)).map((item, idx) => (
+                <div className={`grid ${layoutMode === 'detailed' ? 'grid-cols-1 gap-4' : 'grid-cols-1 gap-2'}`}>
+                    {data.mainList.slice(0, layoutMode === 'detailed' ? 5 : 10).map((item, idx) => (
                         <div
                             key={idx}
                             className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-8' : 'items-center justify-between p-6'} rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors relative group`}

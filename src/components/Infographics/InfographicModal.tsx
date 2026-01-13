@@ -29,7 +29,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
     const { generateInfographicContent } = useGemini();
 
     // Pagination Logic
-    const itemsPerPage = layoutMode === 'detailed' ? 4 : 8;
+    const itemsPerPage = layoutMode === 'detailed' ? 5 : 10;
     // For AI generated data, we take the mainList directly from aiData. For local, we map from librarySet items.
     // However, if we're in AI mode, Gemini returns a condensed list (usually 5-8 items).
     // If local mode, we have potentially 20+.
@@ -84,7 +84,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
             setMode('ai');
         } catch (error) {
             console.error("Failed to generate AI infographic", error);
-            // Fallback or toast error?
+            alert("AI Generation Failed. Please try again or check your connection.");
         } finally {
             setIsGenerating(false);
         }
