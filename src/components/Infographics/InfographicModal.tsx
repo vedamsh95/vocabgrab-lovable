@@ -1,7 +1,6 @@
-
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Download, Share2, Grid, List, ChevronLeft, ChevronRight, FileText, Smartphone, Instagram } from 'lucide-react';
+import { X, Download, Share2, Grid, List, ChevronLeft, ChevronRight, FileText, Smartphone, ArrowDownToLine, Hash } from 'lucide-react';
 import { SmartSheetRenderer } from './SmartSheetRenderer';
 import type { InfographicData } from './SmartSheetRenderer';
 import { downloadSmartSheet } from '../../lib/infographicUtils';
@@ -18,9 +17,12 @@ interface InfographicModalProps {
 
 export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onClose, librarySet }) => {
     const [layoutMode, setLayoutMode] = useState<'compact' | 'detailed'>('compact');
-    const [format, setFormat] = useState<'ig' | 'poster' | 'a4'>('ig');
+    const [format, setFormat] = useState<'ig' | 'poster' | 'tall'>('ig');
     const [currentPage, setCurrentPage] = useState(1);
     const [activeTheme, setActiveTheme] = useState<'emerald' | 'purple' | 'blue' | 'amber'>('emerald');
+    const [continuousNumbering, setContinuousNumbering] = useState(false);
+
+    const rendererRef = useRef<HTMLDivElement>(null);
 
     // Reset page when switching layout
     const handleLayoutSwitch = (newLayout: 'compact' | 'detailed') => {
@@ -28,17 +30,16 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
         setCurrentPage(1);
     };
 
-    const handleFormatSwitch = (newFormat: 'ig' | 'poster' | 'a4') => {
+    const handleFormatSwitch = (newFormat: 'ig' | 'poster' | 'tall') => {
         setFormat(newFormat);
         setCurrentPage(1);
     };
-    const rendererRef = useRef<HTMLDivElement>(null);
 
     // Pagination Logic
     const config = {
         ig: { compact: 8, detailed: 4 },
-        poster: { compact: 12, detailed: 5 },
-        a4: { compact: 20, detailed: 8 }
+        poster: { compact: 10, detailed: 5 },
+        tall: { compact: 20, detailed: 10 }
     };
     const itemsPerPage = config[format][layoutMode];
 
@@ -53,6 +54,9 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
     const totalPages = Math.ceil(allItems.length / itemsPerPage);
     const slicedItems = allItems.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
+    // Calculate start number for current page
+    const startNumber = continuousNumbering ? ((currentPage - 1) * itemsPerPage) + 1 : 1;
+
     const currentData: InfographicData = {
         theme: activeTheme,
         title: librarySet.title,
@@ -60,11 +64,6 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
         mainList: slicedItems,
         footerQuote: "Knowledge is power. Share it."
     };
-
-
-
-
-
 
     return (
         <AnimatePresence>
@@ -94,34 +93,58 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                     <button
                                         onClick={() => handleFormatSwitch('ig')}
                                         className={clsx(
-                                            "flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] font-bold transition-all",
+                                            "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
                                             format === 'ig' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
                                         )}
                                     >
-                                        <Instagram size={14} /> IG (4:5)
+                                        <Smartphone size={14} /> IG Story
                                     </button>
                                     <button
                                         onClick={() => handleFormatSwitch('poster')}
                                         className={clsx(
-                                            "flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] font-bold transition-all",
+                                            "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
                                             format === 'poster' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
                                         )}
                                     >
-                                        <Smartphone size={14} /> Poster
+                                        <FileText size={14} /> Poster
                                     </button>
                                     <button
-                                        onClick={() => handleFormatSwitch('a4')}
+                                        onClick={() => handleFormatSwitch('tall')}
                                         className={clsx(
-                                            "flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] font-bold transition-all",
-                                            format === 'a4' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                            "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
+                                            format === 'tall' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
                                         )}
                                     >
-                                        <FileText size={14} /> A4
+                                        <ArrowDownToLine size={14} /> Tall
                                     </button>
                                 </div>
                             </div>
 
-                            {/* Theme Selector */}
+                            {/* Options */}
+                            <div className="space-y-2">
+                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Options</label>
+                                <button
+                                    onClick={() => setContinuousNumbering(!continuousNumbering)}
+                                    className={clsx(
+                                        "w-full flex items-center justify-between px-4 py-3 rounded-xl border transition-all",
+                                        continuousNumbering
+                                            ? "bg-emerald-500/10 border-emerald-500/50 text-emerald-400"
+                                            : "bg-black/20 border-white/5 text-slate-400 hover:border-white/10"
+                                    )}
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <Hash size={16} />
+                                        <span className="text-sm font-medium">Continuous Numbering</span>
+                                    </div>
+                                    <div className={`w-8 h-4 rounded-full relative transition-colors ${continuousNumbering ? 'bg-emerald-500' : 'bg-slate-600'}`}>
+                                        <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full shadow-sm transition-all ${continuousNumbering ? 'left-4.5' : 'left-0.5'}`}
+                                            style={{ left: continuousNumbering ? '18px' : '2px' }}
+                                        />
+                                    </div>
+                                </button>
+                            </div>
+
+                            {/* Layout Selector */}
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Layout</label>
                                 <div className="grid grid-cols-2 gap-2 bg-black/20 p-1 rounded-xl">
@@ -189,6 +212,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                     data={currentData}
                                     layoutMode={layoutMode}
                                     size={format}
+                                    startNumber={startNumber}
                                 />
                             </div>
 
@@ -214,7 +238,6 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                     </button>
                                 </div>
                             )}
-
 
                         </div>
                     </motion.div>

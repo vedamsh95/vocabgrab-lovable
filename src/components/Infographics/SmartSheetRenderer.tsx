@@ -23,7 +23,8 @@ export interface InfographicData {
 interface SmartSheetRendererProps {
     data: InfographicData;
     layoutMode: 'compact' | 'detailed';
-    size: 'ig' | 'poster' | 'a4';
+    size: 'ig' | 'poster' | 'tall';
+    startNumber?: number;
 }
 
 const IconMap: Record<string, any> = {
@@ -36,7 +37,7 @@ const IconMap: Record<string, any> = {
     'Lightbulb': Lightbulb,
 };
 
-export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererProps>(({ data, layoutMode, size }, ref) => {
+export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererProps>(({ data, layoutMode, size, startNumber = 1 }, ref) => {
 
     // Container Dimensions
     const containerClasses = clsx(
@@ -44,12 +45,12 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
         {
             'w-[1080px] h-[1350px]': size === 'ig',        // 4:5
             'w-[1080px] h-[1620px]': size === 'poster',    // 2:3
-            'w-[1080px] h-[1527px]': size === 'a4'         // 1:1.414 (A4 Ratio)
+            'w-[1080px] h-[2400px]': size === 'tall'       // ~1:2.2 (High Density)
         }
     );
 
     // Grid Spacing
-    const gridGap = size === 'a4' ? 'gap-1' : (layoutMode === 'detailed' ? 'gap-3' : 'gap-2');
+    const gridGap = size === 'tall' ? 'gap-1' : (layoutMode === 'detailed' ? 'gap-3' : 'gap-2');
 
     // Theme Config
     const themes = {
@@ -138,10 +139,9 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                             {layoutMode === 'detailed' && (
                                 <div className={`absolute left-0 top-8 bottom-8 w-1.5 rounded-r-lg ${t.panel.replace('bg-', 'bg-gradient-to-b from-transparent via-')}${t.accent.replace('text-', '')} to-transparent opacity-60`} />
                             )}
-
                             <div className={`flex items-start gap-6 w-full ${layoutMode === 'detailed' ? '' : 'items-center'}`}>
                                 <span className={`text-2xl font-mono opacity-30 w-8 flex-shrink-0 pt-1`}>
-                                    {(idx + 1).toString().padStart(2, '0')}
+                                    {(idx + startNumber).toString().padStart(2, '0')}
                                 </span>
                                 <div className="flex-1">
                                     <div className="flex items-baseline justify-between gap-4">
