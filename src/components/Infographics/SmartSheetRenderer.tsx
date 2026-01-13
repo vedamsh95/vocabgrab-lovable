@@ -14,6 +14,8 @@ export interface InfographicData {
         term: string;
         definition: string;
         tag?: string; // e.g., 'Noun', 'Verb', or AI generated category
+        exampleSentence?: string;
+        contextNotes?: string;
     }[];
     footerQuote?: string;
     isAiGenerated: boolean;
@@ -21,6 +23,7 @@ export interface InfographicData {
 
 interface SmartSheetRendererProps {
     data: InfographicData;
+    layoutMode: 'compact' | 'detailed';
 }
 
 const IconMap: Record<string, any> = {
@@ -33,7 +36,7 @@ const IconMap: Record<string, any> = {
     'Lightbulb': Lightbulb,
 };
 
-export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererProps>(({ data }, ref) => {
+export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererProps>(({ data, layoutMode }, ref) => {
 
     // Theme Config
     const themes = {
@@ -132,33 +135,70 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                 )}
 
                 {/* Main List */}
-                <div className="grid grid-cols-1 gap-4">
-                    {data.mainList.slice(0, data.isAiGenerated ? 5 : 8).map((item, idx) => (
+                <div className={`grid ${layoutMode === 'detailed' ? 'grid-cols-1 gap-6' : 'grid-cols-1 gap-4'}`}>
+                    {data.mainList.slice(0, layoutMode === 'detailed' ? 4 : (data.isAiGenerated ? 5 : 8)).map((item, idx) => (
                         <div
                             key={idx}
-                            className="flex items-center justify-between p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors"
+                            className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-8' : 'items-center justify-between p-6'} rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors relative group`}
                         >
-                            <div className="flex items-center gap-6">
-                                <span className={`text-2xl font-mono opacity-30 w-8`}>
+                            {/* Decorative side bar for detailed mode */}
+                            {layoutMode === 'detailed' && (
+                                <div className={`absolute left-0 top-8 bottom-8 w-1.5 rounded-r-lg ${t.panel.replace('bg-', 'bg-gradient-to-b from-transparent via-')}${t.accent.replace('text-', '')} to-transparent opacity-60`} />
+                            )}
+
+                            <div className={`flex items-start gap-6 w-full ${layoutMode === 'detailed' ? '' : 'items-center'}`}>
+                                <span className={`text-2xl font-mono opacity-30 w-8 flex-shrink-0 pt-1`}>
                                     {(idx + 1).toString().padStart(2, '0')}
                                 </span>
-                                <div>
-                                    <div className="text-4xl font-bold text-white mb-1">
-                                        {item.term}
+                                <div className="flex-1">
+                                    <div className="flex items-baseline justify-between gap-4">
+                                        <div className="text-4xl font-bold text-white mb-1">
+                                            {item.term}
+                                        </div>
+                                        {/* In compact mode, def is on the right. In detailed, it's here or below? Let's put definition next to word in detailed for flow */}
+                                        {layoutMode === 'detailed' && (
+                                            <div className="text-3xl text-slate-300 font-medium text-right">
+                                                {item.definition}
+                                            </div>
+                                        )}
                                     </div>
+
                                     {item.tag && (
-                                        <div className={`text-lg font-bold uppercase tracking-wider opacity-60 ${t.accent}`}>
+                                        <div className={`text-lg font-bold uppercase tracking-wider opacity-60 ${t.accent} mb-2`}>
                                             {item.tag}
+                                        </div>
+                                    )}
+
+                                    {/* Detailed Mode Extras */}
+                                    {layoutMode === 'detailed' && (
+                                        <div className="mt-4 space-y-3 w-full">
+                                            {item.contextNotes && (
+                                                <div className="flex items-start gap-2 text-lg text-slate-400">
+                                                    <span className={`text-xs uppercase font-bold tracking-widest px-2 py-1 rounded bg-white/5 ${t.accent} mt-1`}>Context</span>
+                                                    <span className="leading-relaxed">{item.contextNotes}</span>
+                                                </div>
+                                            )}
+                                            {item.exampleSentence && (
+                                                <div className="p-4 rounded-xl bg-black/20 border border-white/5 italic text-2xl text-slate-200 leading-relaxed">
+                                                    "{item.exampleSentence}"
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>
                             </div>
-                            <div className="text-3xl text-slate-300 font-medium text-right max-w-[40%]">
-                                {item.definition}
-                            </div>
+
+                            {/* Compact Mode Definition (Right aligned) */}
+                            {layoutMode === 'compact' && (
+                                <div className="text-3xl text-slate-300 font-medium text-right max-w-[40%]">
+                                    {item.definition}
+                                </div>
+                            )}
                         </div>
                     ))}
-                    {!data.isAiGenerated && data.mainList.length > 8 && (
+
+                    {/* Overflow warning for compact mode only (Detailed handles pagination upstream) */}
+                    {layoutMode === 'compact' && !data.isAiGenerated && data.mainList.length > 8 && (
                         <div className="text-center text-3xl text-slate-500 font-medium italic mt-4">
                             + {data.mainList.length - 8} more terms...
                         </div>

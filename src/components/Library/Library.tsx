@@ -710,7 +710,9 @@ const Library: React.FC = () => {
                         title: exportingSet.title,
                         items: exportingSet.vocabulary.map(v => ({
                             term: v.word,
-                            definition: v.translation
+                            definition: v.translation,
+                            exampleSentence: v.exampleSentence,
+                            contextNotes: v.contextNotes
                         }))
                     }}
                 />
