@@ -1,6 +1,6 @@
 
 import { toPng } from 'html-to-image';
-import { RefObject } from 'react';
+import type { RefObject } from 'react';
 
 export const downloadSmartSheet = async (ref: RefObject<HTMLElement>, fileName: string) => {
     if (!ref.current) return;

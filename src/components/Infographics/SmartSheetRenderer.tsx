@@ -1,7 +1,7 @@
 
-import React, { forwardRef } from 'react';
-import { Share2, Zap, Brain, Globe, Sparkles, BookOpen, Crown, Lightbulb } from 'lucide-react';
-import { clsx } from 'clsx';
+import { forwardRef } from 'react';
+import { Zap, Brain, Globe, Sparkles, BookOpen, Crown, Lightbulb } from 'lucide-react';
+
 
 // Define the structure of the data expected by the renderer
 export interface InfographicData {

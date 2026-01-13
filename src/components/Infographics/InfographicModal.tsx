@@ -1,8 +1,9 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Download, Layers, Share2, Palette, RefreshCw } from 'lucide-react';
-import { SmartSheetRenderer, InfographicData } from './SmartSheetRenderer';
+import { X, Sparkles, Download, Layers, Share2, RefreshCw } from 'lucide-react';
+import { SmartSheetRenderer } from './SmartSheetRenderer';
+import type { InfographicData } from './SmartSheetRenderer';
 import { downloadSmartSheet } from '../../lib/infographicUtils';
 import { useGemini } from '../../hooks/useGemini';
 import { clsx } from 'clsx';

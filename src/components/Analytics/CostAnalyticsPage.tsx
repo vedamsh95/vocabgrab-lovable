@@ -17,7 +17,8 @@ import {
     Calculator,
     Calendar,
     Activity,
-    PieChart
+    PieChart,
+    Layers
 } from 'lucide-react';
 import { getAnalyticsLogs, getAnalyticsSummary, clearAnalyticsLogs, getAverageTokensPerAction } from '../../lib/analyticsStorage';
 import { getPricing, updatePricing, resetPricing, calculateCost, type ModelPricing } from '../../lib/pricingUtils';
@@ -27,7 +28,8 @@ const MODULE_LABELS: Record<AIModule, { label: string; icon: React.ReactNode; co
     ai_generator: { label: 'AI Generator', icon: <Sparkles size={16} />, color: 'from-purple-500 to-indigo-600' },
     prosody_lab: { label: 'Prosody Lab', icon: <Mic size={16} />, color: 'from-emerald-500 to-teal-600' },
     roleplay_arena: { label: 'Roleplay Arena', icon: <MessageSquare size={16} />, color: 'from-amber-500 to-orange-600' },
-    reading: { label: 'Reading', icon: <BarChart3 size={16} />, color: 'from-blue-500 to-cyan-600' }
+    reading: { label: 'Reading', icon: <BarChart3 size={16} />, color: 'from-blue-500 to-cyan-600' },
+    library: { label: 'Library', icon: <Layers size={16} />, color: 'from-pink-500 to-rose-600' }
 };
 
 // Default token estimates per action (fallback if no historical data)

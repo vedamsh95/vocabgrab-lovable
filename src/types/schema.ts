@@ -447,7 +447,7 @@ export interface CheatCodeLesson {
 }
 
 // AI Cost Analytics
-export type AIModule = 'ai_generator' | 'prosody_lab' | 'roleplay_arena' | 'reading';
+export type AIModule = 'ai_generator' | 'prosody_lab' | 'roleplay_arena' | 'reading' | 'library';
 
 export interface AIGenerationLog {
     id: string;
