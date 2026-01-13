@@ -304,11 +304,11 @@ export interface BlueprintLesson {
     dialogue?: DialogueLine[];
     vocabulary: LessonVocabulary[];
 
-    grammarPoints: BlueprintGrammarPoint[];
+    grammarPoints?: BlueprintGrammarPoint[];
     culturalInsight?: string;
     practicalTask?: string; // Legacy support
     roleplayScenario?: RoleplayMission; // Updated from legacy structure
-    quiz: LessonQuiz[];
+    quiz?: LessonQuiz[];
 }
 
 export interface AppState {

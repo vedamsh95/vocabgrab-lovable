@@ -209,18 +209,6 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
             }
           },
 
-          "grammarPoints": {
-             "prompt_instruction": "Choose 3-5 major grammar concepts to focus on for 'Academic' review.",
-             "points": [
-                {
-                    "concept": "Grammar Topic",
-                    "explanation": "Deep dive...",
-                    "structure": "Pattern",
-                    "commonMistakes": "Trap to avoid",
-                    "examples": ["Ex 1", "Ex 2", "Ex 3", "Ex 4", "Ex 5"]
-                }
-             ]
-          },
 
           "roleplayScenario": {
              "prompt_instruction": "Create a 'Stress Test' Mission. The goal is to survive a social conflict. Define the AI Persona with specific triggers.",
@@ -243,13 +231,6 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                     { "metric": "Pragmatic Accuracy", "requirement": "Target Requirement" }
                 ]
              }
-          },
-
-          "quiz": {
-             "prompt_instruction": "Create 3 situational judgment questions. Not just 'what does X mean?', but 'Why did he say X instead of Y?'",
-             "questions": [
-                { "question": "Scenario...", "options": ["A", "B", "C"], "correctIndex": 0, "explanation": "Deep reasoning." }
-             ]
           },
 
           "tacticalGauntlet": {

@@ -288,8 +288,8 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                         active={activeTab === 'activation'}
                         onClick={() => setActiveTab('activation')}
                         icon={<Brain size={18} />}
-                        label="Phase 3: Grammar Lab"
-                        subtitle="Rules & Quiz"
+                        label="Phase 3: The Gauntlet"
+                        subtitle="Tactical Application"
                         color="emerald"
                     />
                 </div>
