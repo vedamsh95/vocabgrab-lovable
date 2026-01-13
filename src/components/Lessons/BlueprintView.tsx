@@ -3,12 +3,13 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, HelpCircle, AlertTriangle, MessageCircle, MapPin, Zap, Layers, Star, ArrowLeft, LayoutGrid, Play, MessageSquare, Sparkles } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, AlertTriangle, MessageCircle, MapPin, Zap, ArrowLeft, LayoutGrid, MessageSquare, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson, LessonQuiz } from '../../types/schema';
 import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
+import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 
 
 interface LessonGroup {
@@ -684,114 +685,54 @@ const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwr
 
 
 
-const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any }> = ({ lesson, navigate }) => (
-    <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
-        <div className="flex items-center gap-3 text-emerald-400 mb-2">
-            <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
-            <span className="text-xl font-bold text-white">Grammar Lab</span>
-        </div>
+const Phase3Activation: React.FC<{ lesson: BlueprintLesson, navigate: any, targetLanguage?: string }> = ({ lesson, navigate, targetLanguage }) => {
+    // Data check
+    const scenario = lesson.roleplayScenario;
+    const hasScenario = !!scenario;
 
-        {/* Grammar Lab - Moved here as requested */}
-        <section className="space-y-6">
-            <h3 className="text-2xl font-bold text-white flex items-center gap-3">
-                <Layers className="text-emerald-400" /> Grammar Lab
-            </h3>
-            <div className="grid md:grid-cols-1 gap-6">
-                {(() => {
-                    const raw = lesson.grammarPoints;
-                    const list: any[] = Array.isArray(raw) ? raw : ((raw as any)?.points || []);
+    return (
+        <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
 
-                    return list.map((gp: any, i: number) => (
-                        <div key={i} className="bg-[#0f111a] border border-white/10 rounded-2xl p-6 md:p-8">
-                            <div className="flex flex-col md:flex-row gap-8">
-                                <div className="flex-1">
-                                    <h4 className="text-xl font-bold text-white mb-4">{gp.concept}</h4>
-                                    <p className="text-slate-300 leading-relaxed mb-6">{gp.explanation}</p>
-                                    <div className="bg-black/30 rounded-lg p-4 font-mono text-emerald-300 text-sm border border-white/5 inline-block mb-4">
-                                        {gp.structure}
-                                    </div>
-                                </div>
-                                <div className="md:w-80 bg-white/5 rounded-xl p-5 border border-white/5">
-                                    <div className="flex items-center gap-2 text-red-400 font-bold text-xs uppercase tracking-widest mb-3">
-                                        <AlertTriangle size={14} /> Common Mistake
-                                    </div>
-                                    <p className="text-slate-400 text-sm mb-6">{gp.commonMistakes}</p>
-
-                                    <div className="space-y-2">
-                                        {(Array.isArray(gp.examples) ? gp.examples : []).map((ex: string, j: number) => (
-                                            <div key={j} className="flex gap-3 text-sm">
-                                                <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                                                <span className="text-slate-300">{ex}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ));
-                })()}
+            {/* Header */}
+            <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-3 text-emerald-400">
+                    <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
+                    <span className="text-xl font-bold text-white">The Tactical Gauntlet</span>
+                </div>
+                {/* Legacy Mode Toggle removed for now, pushing the new feature */}
             </div>
-        </section>
 
-        {/* AI Roleplay Mission */}
-        {(lesson.roleplayScenario || lesson.practicalTask) && (
-            <div className="bg-gradient-to-r from-emerald-900/20 to-teal-900/20 border border-emerald-500/20 p-8 rounded-3xl relative overflow-hidden text-center group">
-                <MapPin size={120} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 text-emerald-500" />
+            {hasScenario ? (
+                <div className="space-y-6">
+                    <p className="text-slate-400 text-lg leading-relaxed max-w-3xl">
+                        Enter the arena. Navigate the 5 Phases of the conversation.
+                        Your goal is not just "correct grammar", but
+                        <span className="text-emerald-400 font-bold"> Social Victory</span>.
+                    </p>
 
-                {lesson.roleplayScenario ? (
-                    <div className="relative z-10 flex flex-col items-center">
-                        <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-6 text-emerald-400 group-hover:scale-110 transition-transform">
-                            <MessageSquare size={32} />
-                        </div>
-                        <h3 className="text-emerald-400 font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
-                            <Star size={16} /> AI Roleplay Challenge
-                        </h3>
-                        <h4 className="text-2xl font-bold text-white mb-4">
-                            {lesson.roleplayScenario.scenario_name || (lesson.roleplayScenario as any).name}
-                        </h4>
-                        <p className="text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
-                            {(lesson.roleplayScenario as any).context?.the_conflict || (lesson.roleplayScenario as any).context?.the_situation || (lesson.roleplayScenario as any).context}
-                        </p>
-                        <button
-                            onClick={() => navigate('/roleplay', { state: { roleplayMission: lesson.roleplayScenario } })}
-                            className="bg-emerald-500 hover:bg-emerald-400 text-white px-8 py-3 rounded-xl font-bold font-mono uppercase tracking-wider flex items-center gap-2 transition-all hover:scale-105 shadow-lg shadow-emerald-500/20"
-                        >
-                            <Play size={18} fill="currentColor" /> Enter the Arena
-                        </button>
+                    {/* The Gauntlet UI */}
+                    <div className="relative z-10">
+                        <TacticalGauntlet
+                            scenario={scenario}
+                            targetLanguage={targetLanguage || "Target Language"}
+                        />
                     </div>
-                ) : (
-                    // Legacy Fallback
-                    <>
-                        <h3 className="relative z-10 text-emerald-400 font-bold uppercase tracking-widest mb-2 flex items-center justify-center gap-2">
-                            <Star size={16} /> Real World Mission
-                        </h3>
-                        <p className="relative z-10 text-2xl font-bold text-white max-w-2xl mx-auto">
-                            {lesson.practicalTask}
-                        </p>
-                    </>
-                )}
-            </div>
-        )}
+                </div>
+            ) : (
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-12 text-center">
+                    <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-6 text-slate-500">
+                        <Shield size={32} />
+                    </div>
+                    <h3 className="text-xl font-bold text-white mb-2">No Tactical Scenario Available</h3>
+                    <p className="text-slate-400 max-w-md mx-auto">
+                        This blueprint is from the archives and hasn't been upgraded for the Tactical Gauntlet yet.
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+};
 
-        {/* Quiz */}
-        <section className="space-y-6">
-            <h3 className="text-2xl font-bold text-white flex items-center gap-3">
-                <HelpCircle className="text-emerald-400" /> Quick Check
-            </h3>
-            <div className="grid md:grid-cols-2 gap-4">
-                {(() => {
-                    const rawQuiz = lesson.quiz;
-                    // Handle potential wrapper objects (e.g. quiz.questions)
-                    const quizList: LessonQuiz[] = Array.isArray(rawQuiz) ? rawQuiz : ((rawQuiz as any)?.questions || []);
-
-                    return quizList.map((q: LessonQuiz, i: number) => (
-                        <QuizCard key={i} question={q} />
-                    ));
-                })()}
-            </div>
-        </section>
-    </div>
-);
 
 const QuizCard: React.FC<{ question: LessonQuiz }> = ({ question }) => {
     const [selected, setSelected] = useState<number | null>(null);
