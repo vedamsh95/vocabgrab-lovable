@@ -212,69 +212,65 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
 
           "roleplayScenario": {
              "prompt_instruction": "Create a 'Stress Test' Mission. The goal is to survive a social conflict. Define the AI Persona with specific triggers.",
-             "details": {
-                "mission_id": "URL_SAFE_ID",
-                "scenario_name": "The High-Stakes Name",
-                "difficulty": "Elite (Pragmatic Focus)",
-                "context": {
-                    "location": "Vivid setting description",
-                    "the_conflict": "The core problem (e.g. Someone accuses you of X)",
-                    "objective": "What counts as a win?"
-                },
-                "ai_persona": {
-                    "name": "Character Name",
-                    "disposition": "Personality quirks",
-                    "trigger_phrases": ["Aggressive Line 1", "Dismissive Line 2"]
-                },
-                "success_criteria": [
-                    { "metric": "Native Softening", "requirement": "Must use 'En fait'..." },
-                    { "metric": "Pragmatic Accuracy", "requirement": "Target Requirement" }
-                ]
-             }
+             "mission_id": "URL_SAFE_ID",
+             "scenario_name": "The High-Stakes Name",
+             "difficulty": "Elite (Pragmatic Focus)",
+             "context": {
+                "location": "Vivid setting description",
+                "the_conflict": "The core problem (e.g. Someone accuses you of X)",
+                "objective": "What counts as a win?"
+             },
+             "ai_persona": {
+                "name": "Character Name",
+                "disposition": "Personality quirks",
+                "trigger_phrases": ["Aggressive Line 1", "Dismissive Line 2"]
+             },
+             "success_criteria": [
+                { "metric": "Native Softening", "requirement": "Must use 'En fait'..." },
+                { "metric": "Pragmatic Accuracy", "requirement": "Target Requirement" }
+             ]
           },
 
           "tacticalGauntlet": {
              "prompt_instruction": "Generate a 5-Phase 'Tactical Gauntlet' (The Masterclass). Phases MUST be: 1. The Hook, 2. The Ask, 3. The Resistance, 4. The Pressure, 5. The Close. This is a linear timeline where the user sees 3 options at each node.",
-             "details": {
-                "gauntlet_id": "UNIQUE_ID",
-                "title": "The Masterclass Title",
-                "phases": [
-                    {
-                        "phase_index": 1,
-                        "name": "Phase Name (e.g. The Hook)",
-                        "ai_dialogue": "AI Opening Line in Target Language",
-                        "tactical_options": [
-                            {
-                                "label": "The Diplomat", 
-                                "text": "Target Language Phrase",
-                                "archetype": "Diplomat/Native Hack/Aggressor",
-                                "is_best": true,
-                                "consequence": "Immediate reaction in English",
-                                "x_ray": "Why? Logic X-Ray in English. Explain the social landmine.",
-                                "score_impact": 10
-                            },
-                            {
-                                "label": "The Aggressor", 
-                                "text": "Target Language Phrase",
-                                "archetype": "Aggressor",
-                                "is_best": false,
-                                "consequence": "Negative reaction",
-                                "x_ray": "Why it fails.",
-                                "score_impact": 1
-                            },
-                            {
-                                "label": "The Rookie", 
-                                "text": "Literal Translation",
-                                "archetype": "Rookie",
-                                "is_best": false,
-                                "consequence": "Confused reaction",
-                                "x_ray": "Grammatically correct but socially weird.",
-                                "score_impact": 4
-                            }
-                        ]
-                    }
-                ]
-             }
+             "gauntlet_id": "UNIQUE_ID",
+             "title": "The Masterclass Title",
+             "phases": [
+                 {
+                     "phase_index": 1,
+                     "name": "Phase Name (e.g. The Hook)",
+                     "ai_dialogue": "AI Opening Line in Target Language",
+                     "tactical_options": [
+                         {
+                             "label": "The Diplomat", 
+                             "text": "Target Language Phrase",
+                             "archetype": "Diplomat/Native Hack/Aggressor",
+                             "is_best": true,
+                             "consequence": "Immediate reaction in English",
+                             "x_ray": "Why? Logic X-Ray in English. Explain the social landmine.",
+                             "score_impact": 10
+                         },
+                         {
+                             "label": "The Aggressor", 
+                             "text": "Target Language Phrase",
+                             "archetype": "Aggressor",
+                             "is_best": false,
+                             "consequence": "Negative reaction",
+                             "x_ray": "Why it fails.",
+                             "score_impact": 1
+                         },
+                         {
+                             "label": "The Rookie", 
+                             "text": "Literal Translation",
+                             "archetype": "Rookie",
+                             "is_best": false,
+                             "consequence": "Confused reaction",
+                             "x_ray": "Grammatically correct but socially weird.",
+                             "score_impact": 4
+                         }
+                     ]
+                 }
+             ]
           }
         }
       ]
