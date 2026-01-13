@@ -1,5 +1,6 @@
 
 import { forwardRef } from 'react';
+import { clsx } from 'clsx';
 import { Zap, Brain, Globe, Sparkles, BookOpen, Crown, Lightbulb } from 'lucide-react';
 
 
@@ -24,6 +25,7 @@ export interface InfographicData {
 interface SmartSheetRendererProps {
     data: InfographicData;
     layoutMode: 'compact' | 'detailed';
+    size: 'ig' | 'poster' | 'a4';
 }
 
 const IconMap: Record<string, any> = {
@@ -36,7 +38,20 @@ const IconMap: Record<string, any> = {
     'Lightbulb': Lightbulb,
 };
 
-export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererProps>(({ data, layoutMode }, ref) => {
+export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererProps>(({ data, layoutMode, size }, ref) => {
+
+    // Container Dimensions
+    const containerClasses = clsx(
+        "relative overflow-hidden flex flex-col font-sans text-white mx-auto transition-all duration-300 shadow-2xl",
+        {
+            'w-[1080px] h-[1350px]': size === 'ig',        // 4:5
+            'w-[1080px] h-[1620px]': size === 'poster',    // 2:3
+            'w-[1080px] h-[1527px]': size === 'a4'         // 1:1.414 (A4 Ratio)
+        }
+    );
+
+    // Grid Spacing
+    const gridGap = size === 'a4' ? 'gap-1' : (layoutMode === 'detailed' ? 'gap-4' : 'gap-2');
 
     // Theme Config
     const themes = {
@@ -76,7 +91,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
     return (
         <div
             ref={ref}
-            className={`w-[1080px] h-[1350px] relative overflow-hidden flex flex-col font-sans text-white ${t.bg}`}
+            className={`${containerClasses} ${t.bg}`}
             style={{ fontFamily: "'Inter', sans-serif" }} // Ensure font compatibility
         >
             {/* Background Decoration */}
@@ -135,8 +150,8 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                 )}
 
                 {/* Main List */}
-                <div className={`grid ${layoutMode === 'detailed' ? 'grid-cols-1 gap-4' : 'grid-cols-1 gap-2'}`}>
-                    {data.mainList.slice(0, layoutMode === 'detailed' ? 5 : 10).map((item, idx) => (
+                <div className={`grid ${layoutMode === 'detailed' ? 'grid-cols-1' : 'grid-cols-1'} ${gridGap}`}>
+                    {data.mainList.map((item, idx) => (
                         <div
                             key={idx}
                             className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-8' : 'items-center justify-between p-6'} rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors relative group`}

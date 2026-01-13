@@ -2,10 +2,12 @@
 import { useMemo } from 'react';
 import { GeminiService } from '../services/geminiService';
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || ''; // Ensure this env var exists
+
 
 export const useGemini = () => {
-    const service = useMemo(() => new GeminiService(API_KEY), []);
+    // Re-read on every hook call to catch updates if user just saved it
+    const apiKey = useMemo(() => import.meta.env.VITE_GEMINI_API_KEY || localStorage.getItem('gemini_api_key') || '', []);
+    const service = useMemo(() => new GeminiService(apiKey), [apiKey]);
 
     return {
         generateInfographicContent: service.generateInfographicContent.bind(service)

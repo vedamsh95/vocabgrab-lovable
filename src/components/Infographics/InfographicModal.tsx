@@ -1,7 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Download, Layers, Share2, RefreshCw, Grid, List, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Sparkles, Download, Layers, Share2, RefreshCw, Grid, List, ChevronLeft, ChevronRight, FileText, Smartphone, Instagram } from 'lucide-react';
 import { SmartSheetRenderer } from './SmartSheetRenderer';
 import type { InfographicData } from './SmartSheetRenderer';
 import { downloadSmartSheet } from '../../lib/infographicUtils';
@@ -20,6 +20,7 @@ interface InfographicModalProps {
 export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onClose, librarySet }) => {
     const [mode, setMode] = useState<'local' | 'ai'>('local');
     const [layoutMode, setLayoutMode] = useState<'compact' | 'detailed'>('compact');
+    const [format, setFormat] = useState<'ig' | 'poster' | 'a4'>('ig');
     const [currentPage, setCurrentPage] = useState(1);
     const [activeTheme, setActiveTheme] = useState<'emerald' | 'purple' | 'blue' | 'amber'>('emerald');
     const [aiData, setAiData] = useState<InfographicData | null>(null);
@@ -29,7 +30,12 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
     const { generateInfographicContent } = useGemini();
 
     // Pagination Logic
-    const itemsPerPage = layoutMode === 'detailed' ? 5 : 10;
+    const config = {
+        ig: { compact: 8, detailed: 4 },
+        poster: { compact: 12, detailed: 5 },
+        a4: { compact: 20, detailed: 8 }
+    };
+    const itemsPerPage = config[format][layoutMode];
     // For AI generated data, we take the mainList directly from aiData. For local, we map from librarySet items.
     // However, if we're in AI mode, Gemini returns a condensed list (usually 5-8 items).
     // If local mode, we have potentially 20+.
@@ -69,6 +75,11 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
     // Reset page when switching layout
     const handleLayoutSwitch = (newLayout: 'compact' | 'detailed') => {
         setLayoutMode(newLayout);
+        setCurrentPage(1);
+    };
+
+    const handleFormatSwitch = (newFormat: 'ig' | 'poster' | 'a4') => {
+        setFormat(newFormat);
         setCurrentPage(1);
     };
 
@@ -137,6 +148,40 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                         )}
                                     >
                                         <Sparkles size={14} /> AI Remix
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Format Selector */}
+                            <div className="space-y-2">
+                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Format</label>
+                                <div className="grid grid-cols-3 gap-2 bg-black/20 p-1 rounded-xl">
+                                    <button
+                                        onClick={() => handleFormatSwitch('ig')}
+                                        className={clsx(
+                                            "flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] font-bold transition-all",
+                                            format === 'ig' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                        )}
+                                    >
+                                        <Instagram size={14} /> IG (4:5)
+                                    </button>
+                                    <button
+                                        onClick={() => handleFormatSwitch('poster')}
+                                        className={clsx(
+                                            "flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] font-bold transition-all",
+                                            format === 'poster' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                        )}
+                                    >
+                                        <Smartphone size={14} /> Poster
+                                    </button>
+                                    <button
+                                        onClick={() => handleFormatSwitch('a4')}
+                                        className={clsx(
+                                            "flex flex-col items-center justify-center gap-1 py-2 rounded-lg text-[10px] font-bold transition-all",
+                                            format === 'a4' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                        )}
+                                    >
+                                        <FileText size={14} /> A4
                                     </button>
                                 </div>
                             </div>
@@ -220,6 +265,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                     ref={rendererRef}
                                     data={currentData}
                                     layoutMode={layoutMode}
+                                    size={format}
                                 />
                             </div>
 
