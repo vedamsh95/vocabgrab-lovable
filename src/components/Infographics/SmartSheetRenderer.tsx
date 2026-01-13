@@ -9,17 +9,15 @@ export interface InfographicData {
     theme: 'blue' | 'purple' | 'emerald' | 'amber';
     title: string;
     subtitle: string;
-    icon?: string; // Lucide icon name
-    proTip?: string;
+    icon?: string;
     mainList: {
         term: string;
         definition: string;
-        tag?: string; // e.g., 'Noun', 'Verb', or AI generated category
+        tag?: string;
         exampleSentence?: string;
         contextNotes?: string;
     }[];
     footerQuote?: string;
-    isAiGenerated: boolean;
 }
 
 interface SmartSheetRendererProps {
@@ -51,7 +49,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
     );
 
     // Grid Spacing
-    const gridGap = size === 'a4' ? 'gap-1' : (layoutMode === 'detailed' ? 'gap-4' : 'gap-2');
+    const gridGap = size === 'a4' ? 'gap-1' : (layoutMode === 'detailed' ? 'gap-3' : 'gap-2');
 
     // Theme Config
     const themes = {
@@ -101,16 +99,16 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
             {/* HEADER */}
             <div className="p-16 pb-8 flex items-start justify-between relative z-10">
                 <div>
-                    <div className={`inline-flex items-center gap-3 px-4 py-2 rounded-full border ${t.border} ${t.panel} mb-6`}>
-                        <HeaderIcon className={`w-6 h-6 ${t.accent}`} />
-                        <span className={`text-xl font-bold uppercase tracking-widest ${t.accent}`}>
-                            {data.isAiGenerated ? 'AI Cheat Sheet' : 'Vocabulary Set'}
+                    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border ${t.border} ${t.panel} mb-4`}>
+                        <HeaderIcon className={`w-4 h-4 ${t.accent}`} />
+                        <span className={`text-sm font-bold uppercase tracking-widest ${t.accent}`}>
+                            Vocabulary Set
                         </span>
                     </div>
-                    <h1 className="text-4xl font-black mb-4 leading-tight">
+                    <h1 className="text-4xl font-black mb-2 leading-tight">
                         {data.title}
                     </h1>
-                    <p className="text-3xl text-slate-400 font-medium max-w-2xl">
+                    <p className="text-xl text-slate-400 font-medium max-w-2xl">
                         {data.subtitle}
                     </p>
                 </div>
@@ -127,34 +125,14 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
             </div>
 
             {/* CONTENT AREA */}
-            <div className="flex-1 px-16 py-8 flex flex-col gap-8 relative z-10 overflow-hidden">
-
-                {/* Pro Tip Box (AI Mode Only) */}
-                {data.proTip && (
-                    <div className={`p-8 rounded-3xl border ${t.border} bg-white/5 backdrop-blur-sm relative overflow-hidden group`}>
-                        <div className={`absolute left-0 top-0 bottom-0 w-2 ${t.bg.replace('bg-', 'bg-gradient-to-b from-transparent via-')}${t.accent.replace('text-', '')} to-transparent opacity-50`} />
-                        <div className="flex gap-6 items-start">
-                            <div className={`p-4 rounded-2xl ${t.panel} ${t.accent}`}>
-                                <Lightbulb size={40} strokeWidth={2.5} />
-                            </div>
-                            <div>
-                                <h3 className={`text-2xl font-bold uppercase tracking-wider mb-2 ${t.accent}`}>
-                                    Pro Tip
-                                </h3>
-                                <p className="text-3xl font-medium leading-normal text-slate-100">
-                                    {data.proTip}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                )}
+            <div className={`flex-1 flex flex-col gap-4 relative z-10 overflow-hidden px-10 py-6`}>
 
                 {/* Main List */}
                 <div className={`grid ${layoutMode === 'detailed' ? 'grid-cols-1' : 'grid-cols-1'} ${gridGap}`}>
                     {data.mainList.map((item, idx) => (
                         <div
                             key={idx}
-                            className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-8' : 'items-center justify-between p-6'} rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors relative group`}
+                            className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-6' : 'items-center justify-between p-5'} rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors relative group`}
                         >
                             {/* Decorative side bar for detailed mode */}
                             {layoutMode === 'detailed' && (
@@ -213,7 +191,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                     ))}
 
                     {/* Overflow warning for compact mode only (Detailed handles pagination upstream) */}
-                    {layoutMode === 'compact' && !data.isAiGenerated && data.mainList.length > 8 && (
+                    {layoutMode === 'compact' && data.mainList.length > 8 && (
                         <div className="text-center text-3xl text-slate-500 font-medium italic mt-4">
                             + {data.mainList.length - 8} more terms...
                         </div>
