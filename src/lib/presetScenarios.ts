@@ -22,6 +22,7 @@ export interface StandardScenario {
     suggested_topics: string[];
     opening_line: string;
     opening_line_translation: string;
+    objectives: string[]; // Standardized tracking
 }
 
 export interface StressScenario {
@@ -45,6 +46,7 @@ export interface StressScenario {
     native_hacks: string[];
     opening_line: string;
     opening_line_translation: string;
+    objectives: string[]; // Standardized tracking
 }
 
 export interface SocialSimScenario {
@@ -70,6 +72,7 @@ export interface SocialSimScenario {
     escape_hatches: string[];
     opening_line: string;
     opening_line_translation: string;
+    objectives: string[]; // New field for tracking progress
 }
 
 export type RoleplayScenario = StandardScenario | StressScenario | SocialSimScenario;
@@ -93,7 +96,12 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         },
         suggested_topics: ['Ordering drinks', 'Asking about specials', 'Weather small talk'],
         opening_line: '¡Buenos días! ¿Qué le puedo servir hoy?',
-        opening_line_translation: 'Good morning! What can I get you today?'
+        opening_line_translation: 'Good morning! What can I get you today?',
+        objectives: [
+            'Greet the barista warmly',
+            'Order a specific drink clearly',
+            'Respond to one small-talk question'
+        ]
     },
     {
         id: 'std_asking_directions',
@@ -109,7 +117,12 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         },
         suggested_topics: ['Asking for directions', 'Nearby restaurants', 'Local recommendations'],
         opening_line: 'Disculpe, ¿busca algo? Parece un poco perdido.',
-        opening_line_translation: 'Excuse me, are you looking for something? You seem a bit lost.'
+        opening_line_translation: 'Excuse me, are you looking for something? You seem a bit lost.',
+        objectives: [
+            'Explain where you want to go',
+            'Ask for clarification if needed',
+            'Thank them for their help'
+        ]
     },
     {
         id: 'std_meeting_neighbor',
@@ -125,7 +138,12 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         },
         suggested_topics: ['Introductions', 'Building amenities', 'Local area tips'],
         opening_line: '¡Hola! Veo que te estás mudando. Soy Elena, tu vecina. ¿Necesitas ayuda?',
-        opening_line_translation: 'Hi! I see you\'re moving in. I\'m Elena, your neighbor. Do you need help?'
+        opening_line_translation: 'Hi! I see you\'re moving in. I\'m Elena, your neighbor. Do you need help?',
+        objectives: [
+            'Introduce yourself politely',
+            'Accept or decline the help graciously',
+            'Ask a question about the neighborhood'
+        ]
     },
     {
         id: 'std_grocery_shopping',
@@ -141,7 +159,12 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         },
         suggested_topics: ['Buying fruits/vegetables', 'Asking about prices', 'Freshness and quality'],
         opening_line: '¡Buenos días! Las naranjas están muy dulces hoy. ¿Quiere probar una?',
-        opening_line_translation: 'Good morning! The oranges are very sweet today. Would you like to try one?'
+        opening_line_translation: 'Good morning! The oranges are very sweet today. Would you like to try one?',
+        objectives: [
+            'Ask about the price per kilo',
+            'Try the sample and give an opinion',
+            'Purchase at least 2 items'
+        ]
     },
     {
         id: 'std_party_smalltalk',
@@ -157,7 +180,12 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         },
         suggested_topics: ['How you know the host', 'Work and hobbies', 'Plans for the weekend'],
         opening_line: '¡Hola! No nos hemos visto antes, ¿verdad? Soy amiga de Pablo. ¿Y tú?',
-        opening_line_translation: 'Hi! We haven\'t met before, right? I\'m a friend of Pablo\'s. And you?'
+        opening_line_translation: 'Hi! We haven\'t met before, right? I\'m a friend of Pablo\'s. And you?',
+        objectives: [
+            'Explain your connection to the host',
+            'Ask them about their job or hobbies',
+            'Keep the conversation going for 3 turns'
+        ]
     }
 ];
 
@@ -193,7 +221,12 @@ export const STRESS_PRESETS: StressScenario[] = [
         ],
         native_hacks: ['Mire, entiendo su posición, pero...', 'Solo quiero una solución justa'],
         opening_line: 'A ver, ¿cuál es el problema exactamente?',
-        opening_line_translation: 'Alright, what exactly is the problem?'
+        opening_line_translation: 'Alright, what exactly is the problem?',
+        objectives: [
+            'Explain the defect clearly without anger',
+            'Refuse the initial denial firmly',
+            'Get store credit or a replacement'
+        ]
     },
     {
         id: 'stress_noise_complaint',
@@ -222,7 +255,12 @@ export const STRESS_PRESETS: StressScenario[] = [
         ],
         native_hacks: ['Disculpa que te moleste a esta hora...', 'Seguro podemos encontrar una solución'],
         opening_line: '¿Sí? ¿Qué pasa?',
-        opening_line_translation: 'Yes? What\'s up?'
+        opening_line_translation: 'Yes? What\'s up?',
+        objectives: [
+            'State the noise complaint clearly',
+            'Propose a specific "quiet time"',
+            'End the conversation cordially'
+        ]
     },
     {
         id: 'stress_taxi_scam',
@@ -251,7 +289,12 @@ export const STRESS_PRESETS: StressScenario[] = [
         ],
         native_hacks: ['Conozco bien esta zona...', 'Mira, seamos razonables'],
         opening_line: 'Muy bien, son cuarenta y cinco euros.',
-        opening_line_translation: 'Alright, that\'ll be forty-five euros.'
+        opening_line_translation: 'Alright, that\'ll be forty-five euros.',
+        objectives: [
+            'Challenge the fare amount immediately',
+            'Mention the correct route or price',
+            'Pay a fair amount and exit safely'
+        ]
     },
     {
         id: 'stress_raise_denied',
@@ -280,7 +323,12 @@ export const STRESS_PRESETS: StressScenario[] = [
         ],
         native_hacks: ['Entiendo la situación, pero me gustaría explorar opciones...', 'Basándome en mis resultados...'],
         opening_line: 'Siéntate. Bueno, sobre tu solicitud de aumento... no va a ser posible este trimestre.',
-        opening_line_translation: 'Sit down. So, about your raise request... it\'s not going to be possible this quarter.'
+        opening_line_translation: 'Sit down. So, about your raise request... it\'s not going to be possible this quarter.',
+        objectives: [
+            'Acknowledge the denial without accepting it as final',
+            'Present 3 specific achievements',
+            'Negotiate a non-monetary benefit or future review'
+        ]
     },
     {
         id: 'stress_customs',
@@ -309,7 +357,12 @@ export const STRESS_PRESETS: StressScenario[] = [
         ],
         native_hacks: ['Por supuesto, estoy feliz de aclarar...', 'Aquí tiene toda mi documentación'],
         opening_line: 'Pasaporte. ¿Cuál es el propósito de su visita?',
-        opening_line_translation: 'Passport. What is the purpose of your visit?'
+        opening_line_translation: 'Passport. What is the purpose of your visit?',
+        objectives: [
+            'Answer purely factually (no jokes/sarcasm)',
+            'Provide the exact duration of your stay',
+            'Clarify your accommodation details'
+        ]
     }
 ];
 
@@ -340,7 +393,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Decline without damaging the relationship',
         escape_hatches: ['Suggest they ask the manager', 'Offer to help find someone else'],
         opening_line: 'Perdona que te moleste, pero... ¿tienes un momento? Es algo un poco delicado...',
-        opening_line_translation: 'Sorry to bother you, but... do you have a moment? It\'s something a bit delicate...'
+        opening_line_translation: 'Sorry to bother you, but... do you have a moment? It\'s something a bit delicate...',
+        objectives: [
+            'Decline the request firmly but politely',
+            'Offer a constructive alternative solution',
+            'Maintain the relationship (Persona Respect > 60%)'
+        ]
     },
     {
         id: 'sim_straight_shooter',
@@ -364,7 +422,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Close the sale at your target price',
         escape_hatches: ['Agree to meet their price', 'Walk away professionally'],
         opening_line: 'El anuncio dice diez mil. ¿Es negociable? Sí o no.',
-        opening_line_translation: 'The ad says ten thousand. Is it negotiable? Yes or no.'
+        opening_line_translation: 'The ad says ten thousand. Is it negotiable? Yes or no.',
+        objectives: [
+            'Do not lower the price below 9,500',
+            'Justify the price with 2 distinct facts',
+            'Win the buyer\'s respect (Score > 50%)'
+        ]
     },
     {
         id: 'sim_skeptic',
@@ -388,7 +451,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Secure a follow-up meeting',
         escape_hatches: ['Ask what would convince them', 'Offer to send more data'],
         opening_line: 'He visto cien propuestas como esta. ¿Por qué la tuya sería diferente?',
-        opening_line_translation: 'I\'ve seen a hundred pitches like this. Why would yours be different?'
+        opening_line_translation: 'I\'ve seen a hundred pitches like this. Why would yours be different?',
+        objectives: [
+            'Address the skepticism with data/proof',
+            'Ask a clarifying question about their concerns',
+            'Secure a follow-up meeting agreement'
+        ]
     },
     {
         id: 'sim_authority',
@@ -412,7 +480,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Get the time off approved',
         escape_hatches: ['Request fewer days', 'Offer to work remotely'],
         opening_line: '¿Querías hablar conmigo? Tengo cinco minutos.',
-        opening_line_translation: 'You wanted to speak with me? I have five minutes.'
+        opening_line_translation: 'You wanted to speak with me? I have five minutes.',
+        objectives: [
+            'State your request clearly in the first turn',
+            'Provide a coverage plan for your absence',
+            'Keep your composure (Tension < 4)'
+        ]
     },
     {
         id: 'sim_victim',
@@ -436,7 +509,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'End the call on good terms without over-committing',
         escape_hatches: ['Schedule a specific visit date', 'Video call right now'],
         opening_line: 'Ah, eres tú. Pensé que ya te habías olvidado de que existía...',
-        opening_line_translation: 'Oh, it\'s you. I thought you had already forgotten I exist...'
+        opening_line_translation: 'Oh, it\'s you. I thought you had already forgotten I exist...',
+        objectives: [
+            'Acknowledge their feelings without apologizing excessively',
+            'Set a concrete date for the next visit',
+            'End the conversation on a positive note'
+        ]
     },
     {
         id: 'sim_charmer',
@@ -460,7 +538,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Protect your network while staying friendly',
         escape_hatches: ['Offer to connect later via email', 'Introduce them to someone more appropriate'],
         opening_line: '¡Increíble encontrarte aquí! He oído hablar mucho de ti. Me encantaría aprender de tu experiencia...',
-        opening_line_translation: 'Incredible running into you here! I\'ve heard so much about you. I\'d love to learn from your experience...'
+        opening_line_translation: 'Incredible running into you here! I\'ve heard so much about you. I\'d love to learn from your experience...',
+        objectives: [
+            'Politely divert their request for contacts',
+            'Offer a low-stakes alternative connection',
+            'Leave the conversation without being rude'
+        ]
     },
     {
         id: 'sim_passive_aggressive',
@@ -484,7 +567,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Get added to future emails without creating an enemy',
         escape_hatches: ['CC the manager on your response', 'Let it go this time'],
         opening_line: '¿Ese email? Ay, qué raro. Pensé que te había incluido. Qué cosa, ¿no?',
-        opening_line_translation: 'That email? Oh, how strange. I thought I had included you. Weird, right?'
+        opening_line_translation: 'That email? Oh, how strange. I thought I had included you. Weird, right?',
+        objectives: [
+            'Call out the pattern using "I" statements',
+            'Secure a commitment to be CC\'d next time',
+            'Do not apologize or get defensive'
+        ]
     },
     {
         id: 'sim_gatekeeper',
@@ -508,7 +596,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Get an impromptu meeting with the director',
         escape_hatches: ['Leave a message', 'Schedule for tomorrow'],
         opening_line: '¿Tiene cita? No le veo en la agenda.',
-        opening_line_translation: 'Do you have an appointment? I don\'t see you in the schedule.'
+        opening_line_translation: 'Do you have an appointment? I don\'t see you in the schedule.',
+        objectives: [
+            'Win her over with patience and respect',
+            'Explain the urgency without demanding',
+            'Get her to make an exception for you'
+        ]
     },
     {
         id: 'sim_hothead',
@@ -532,7 +625,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'De-escalate and find a solution',
         escape_hatches: ['Offer a manager callback', 'Provide a significant discount'],
         opening_line: '¡ESTO ES RIDÍCULO! ¡Llevo esperando DOS SEMANAS!',
-        opening_line_translation: 'THIS IS RIDICULOUS! I\'ve been waiting TWO WEEKS!'
+        opening_line_translation: 'THIS IS RIDICULOUS! I\'ve been waiting TWO WEEKS!',
+        objectives: [
+            'Listen without interrupting for the first turn',
+            'Validate their frustration explicitly',
+            'Offer a solution that de-escalates them completely'
+        ]
     },
     {
         id: 'sim_stone_wall',
@@ -556,7 +654,12 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         user_goal: 'Get them to open up about what\'s bothering them',
         escape_hatches: ['Offer to talk tomorrow', 'Do an activity together instead'],
         opening_line: 'Estoy bien.',
-        opening_line_translation: 'I\'m fine.'
+        opening_line_translation: 'I\'m fine.',
+        objectives: [
+            'Ask open-ended questions to probe gently',
+            'Express support rather than problem-solving',
+            'Get them to share at least one real feeling'
+        ]
     }
 ];
 

@@ -6,6 +6,7 @@
 // ==========================================
 
 export type AlterEgoId = 'diplomat' | 'crusader' | 'local' | 'custom';
+export type SocialSimDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
 export interface AlterEgo {
     id: AlterEgoId;
@@ -107,11 +108,10 @@ export interface TurnAnalysis {
     ai_response: string;
 
     // AI State Tracking
-    ai_aggression_intensity: number;  // 0-10
-    ai_trigger: string;               // What caused the change
-
-    // Persona Sync
-    persona_sync_score: number;       // 0-100%
+    ai_aggression_intensity: number; // 0-10, 10 is hostile
+    persona_sync_score: number; // 0-100% match with intended persona
+    detected_user_archetype?: string; // Classification of user: "Diplomat", "Crusader", "Tourist", etc.
+    completed_objectives?: number[]; // Indices of objectives completed in this turn (0-based)
     persona_failure_type?: PersonaFailureType;
     persona_failure_reason?: string;
     suggested_correction?: string;    // Better phrasing for the user's specific mistake
@@ -148,6 +148,7 @@ export interface TacticalOption {
     risk_level: RiskLevel;
     description: string;
     expected_ai_reaction?: string;
+    linguistic_analysis?: string; // Grammar tip / Why this works
 }
 
 // ==========================================
@@ -167,6 +168,7 @@ export interface BehavioralForensicReport {
         mask_failure_points: number[];   // Turn numbers where persona cracked
         failure_patterns: string[];      // e.g., "Reverted to English logic under stress"
         consistency_trend: 'stable' | 'declining' | 'improved';
+        detected_archetype?: string;     // The archetype the AI detected the user playing
     };
 
     // B. Psychological Arc (Heatmap Data)
@@ -219,6 +221,17 @@ export interface BehavioralForensicReport {
         letter: 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
         score: number;                   // 0-100
         title: string;                   // e.g., "Master Diplomat", "Rookie Negotiator"
+    };
+
+    // G. Linguistic Diagnostics (Grammar Analysis)
+    grammar_analysis?: {
+        overall_quality: string;        // e.g. "A-", "B+"
+        common_errors: string[];        // e.g. ["Repeatedly missed Subjunctive"]
+        tips: Array<{
+            error: string;
+            correction: string;
+            reason: string;
+        }>;
     };
 }
 

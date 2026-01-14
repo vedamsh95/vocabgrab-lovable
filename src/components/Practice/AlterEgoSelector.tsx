@@ -10,15 +10,16 @@ import {
     getLocalPersonaForLanguage,
     createCustomPersona,
 } from '../../types/behavioral_forensics';
-import type { AlterEgo, CustomPersonaInput } from '../../types/behavioral_forensics';
+import type { AlterEgo, CustomPersonaInput, SocialSimDifficulty } from '../../types/behavioral_forensics';
 
 interface Props {
     targetLanguage: string;
-    onSelect: (persona: AlterEgo) => void;
+    onSelect: (persona: AlterEgo, difficulty: SocialSimDifficulty) => void;
     onCancel?: () => void;
 }
 
 const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel }) => {
+    const [difficulty, setDifficulty] = useState<SocialSimDifficulty>('Intermediate');
     const [showCustomForm, setShowCustomForm] = useState(false);
     const [customInput, setCustomInput] = useState<CustomPersonaInput>({
         name: '',
@@ -39,13 +40,13 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
     const personas = [diplomat, crusader, local];
 
     const handleSelectPersona = (persona: AlterEgo) => {
-        onSelect(persona);
+        onSelect(persona, difficulty);
     };
 
     const handleCreateCustom = () => {
         if (!customInput.name || !customInput.description) return;
         const custom = createCustomPersona(customInput);
-        onSelect(custom);
+        onSelect(custom, difficulty);
     };
 
     const emojiOptions = ['🎭', '🦊', '🐺', '🎩', '👤', '🌟', '⚡', '🔥', '💎', '🎯'];
@@ -78,6 +79,26 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
                                 <X size={20} />
                             </button>
                         )}
+                    </div>
+                </div>
+
+                {/* Difficulty Selector */}
+                <div className="px-6 pt-6 pb-2">
+                    <div className="flex items-center justify-center bg-white/5 p-1 rounded-xl">
+                        {(['Beginner', 'Intermediate', 'Advanced'] as SocialSimDifficulty[]).map((level) => (
+                            <button
+                                key={level}
+                                onClick={() => setDifficulty(level)}
+                                className={clsx(
+                                    "flex-1 py-2 rounded-lg text-sm font-bold transition-all",
+                                    difficulty === level
+                                        ? "bg-purple-500 text-white shadow-lg"
+                                        : "text-slate-400 hover:text-white hover:bg-white/5"
+                                )}
+                            >
+                                {level}
+                            </button>
+                        ))}
                     </div>
                 </div>
 

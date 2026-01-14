@@ -4,9 +4,9 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, MessageSquare, ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Bot, AlertCircle, MessageSquare } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
-import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
+import type { AlterEgo, BehavioralForensicReport, SocialSimDifficulty } from '../../types/behavioral_forensics';
 import { AnimatedMessage } from './AnimatedMessage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -103,6 +103,7 @@ const RoleplayArena: React.FC = () => {
     // Social Simulator State (NEW)
     const [showPersonaSelector, setShowPersonaSelector] = useState(false);
     const [selectedPersona, setSelectedPersona] = useState<AlterEgo | null>(null);
+    const [socialDifficulty, setSocialDifficulty] = useState<SocialSimDifficulty>('Intermediate');
     const [forensicReport, setForensicReport] = useState<BehavioralForensicReport | null>(null);
 
     // Mobile Navigation State
@@ -187,7 +188,7 @@ const RoleplayArena: React.FC = () => {
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
 
     // RESTORED HOOK
-    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport } = useRoleplay({
+    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport, completedObjectives } = useRoleplay({
         apiKey: provider === 'groq' ? groqKey : geminiKey,
         model: selectedModel,
         provider
@@ -302,13 +303,14 @@ const RoleplayArena: React.FC = () => {
         if (!input.trim() || isLoading) return;
         sendMessage(
             input,
-            activeScenario.name,
+            selectedPreset || activeScenario.name,
             register,
             targetLanguage,
             false,
             roleplayMode,
             stressContext,
-            selectedPersona || undefined  // Pass persona for social_sim mode
+            selectedPersona || undefined,
+            socialDifficulty
         ).catch(err => console.error("Failed to send message:", err));
         setInput('');
     };
@@ -490,6 +492,17 @@ const RoleplayArena: React.FC = () => {
                     stressContext={stressContext}
                     latestFeedback={latestFeedback}
                     messageCount={messages.length}
+                    completedObjectives={completedObjectives}
+                    onToggleVoice={() => {
+                        setAutoPlay(!autoPlay);
+                        if (isSpeaking) stopTTS();
+                    }}
+                    isVoiceEnabled={autoPlay}
+                    onReset={() => {
+                        setMissionStarted(false);
+                        clearChat();
+                    }}
+                    onOpenSettings={() => setShowSettingsDrawer(true)}
                 />
             </div>
 
@@ -517,60 +530,9 @@ const RoleplayArena: React.FC = () => {
                 "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500",
                 activeMobileTab === 'chat' ? "flex h-full" : "hidden xl:flex"
             )}>
-                {/* Header - Minimalist */}
-                <div className="absolute top-0 left-0 right-0 z-10 p-4 flex items-center justify-between bg-gradient-to-b from-[#0f111a] to-transparent">
-                    <div className="flex items-center gap-3">
-                        <button
-                            onClick={() => {
-                                setMissionStarted(false);
-                                clearChat();
-                            }}
-                            className="p-2 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"
-                        >
-                            <ArrowLeft size={20} />
-                        </button>
-                        <div>
-                            <h2 className="font-bold text-white leading-tight flex items-center gap-2">
-                                {activeScenario.name}
-                                <span className={clsx(
-                                    "px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider border",
-                                    roleplayMode === 'stress' ? "bg-red-500/20 text-red-400 border-red-500/30" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                                )}>
-                                    {roleplayMode === 'social_sim' ? 'Social Sim' : roleplayMode}
-                                </span>
-                            </h2>
-                            <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
-                                {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                        <button
-                            onClick={() => {
-                                setAutoPlay(!autoPlay);
-                                if (isSpeaking) stopTTS();
-                            }}
-                            className={clsx(
-                                "p-2 rounded-full transition-all duration-300",
-                                autoPlay ? "bg-emerald-500/20 text-emerald-400" : "text-slate-500 hover:text-white hover:bg-white/10"
-                            )}
-                            title={autoPlay ? "Voice Mode: ON" : "Voice Mode: OFF"}
-                        >
-                            {autoPlay ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                        </button>
-                        <button
-                            onClick={() => setShowSettingsDrawer(true)}
-                            className="p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-full transition-colors"
-                        >
-                            <Settings size={18} />
-                        </button>
-                        <button
-                            onClick={clearChat}
-                            className="p-2 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"
-                        >
-                            <RefreshCw size={18} />
-                        </button>
-                    </div>
+                {/* Header - Removed as per request (Controls moved to sidebar) */}
+                <div className="absolute top-0 left-0 right-0 z-10 p-2 pointer-events-none">
+                    {/* Transparent spacer if needed or completely empty */}
                 </div>
 
                 {/* Messages */}
@@ -886,7 +848,7 @@ const RoleplayArena: React.FC = () => {
                                     {/* Pragmatic Analysis */}
                                     <div className="space-y-2">
                                         <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                                            <Settings size={14} /> Tone Analysis
+                                            <Sparkles size={14} /> Tone Analysis
                                         </h3>
                                         <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
                                             {latestFeedback.pragmatic_analysis}
@@ -1123,8 +1085,9 @@ const RoleplayArena: React.FC = () => {
                     showPersonaSelector && (
                         <AlterEgoSelector
                             targetLanguage={targetLanguage}
-                            onSelect={(persona) => {
+                            onSelect={(persona, difficulty) => {
                                 setSelectedPersona(persona);
+                                setSocialDifficulty(difficulty);
                                 setRoleplayMode('social_sim');
                                 setShowPersonaSelector(false);
                             }}

@@ -106,6 +106,11 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                                 <div className="flex items-center gap-1">
                                     <User size={10} className="text-purple-400" />
                                     <span>{report.persona_sync.selected_ego.icon} {report.persona_sync.selected_ego.name}</span>
+                                    {report.persona_sync.detected_archetype && (
+                                        <span className="text-slate-500">
+                                            (Detected: <span className="text-white font-bold">{report.persona_sync.detected_archetype}</span>)
+                                        </span>
+                                    )}
                                 </div>
                                 <span className="text-slate-600">•</span>
                                 <span>{report.psychological_arc.turns.length} turns</span>
@@ -232,6 +237,51 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                         </div>
                     )}
 
+                    {/* Grammar Analysis (NEW) */}
+                    {report.grammar_analysis && (
+                        <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+                            <div className="flex items-center gap-2 mb-3">
+                                <BookOpen size={16} className="text-blue-400" />
+                                <span className="text-sm font-bold text-blue-300">Linguistic Diagnostics</span>
+                                <span className="text-xs text-blue-400/60 ml-auto">Grade: {report.grammar_analysis.overall_quality}</span>
+                            </div>
+
+                            {/* Common Errors */}
+                            {report.grammar_analysis.common_errors?.length > 0 && (
+                                <div className="mb-3">
+                                    <p className="text-xs font-bold text-slate-400 uppercase mb-1">Pattern Failures:</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {report.grammar_analysis.common_errors.map((err, i) => (
+                                            <span key={i} className="text-xs px-2 py-1 bg-blue-500/20 text-blue-200 rounded-md border border-blue-500/30">
+                                                {err}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Specific Tips */}
+                            {report.grammar_analysis.tips?.length > 0 && (
+                                <div className="space-y-2">
+                                    <p className="text-xs font-bold text-slate-400 uppercase">Corrections:</p>
+                                    {report.grammar_analysis.tips.map((tip, i) => (
+                                        <div key={i} className="p-2 rounded bg-black/20 text-xs">
+                                            <div className="flex items-start gap-2">
+                                                <XCircle size={12} className="text-red-400 mt-0.5" />
+                                                <span className="text-slate-400 line-through decoration-red-500/50">{tip.error}</span>
+                                            </div>
+                                            <div className="flex items-start gap-2 mt-1">
+                                                <CheckCircle size={12} className="text-emerald-400 mt-0.5" />
+                                                <span className="text-emerald-300 font-medium">{tip.correction}</span>
+                                            </div>
+                                            <p className="mt-1 ml-5 text-[10px] text-slate-500 italic">{tip.reason}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Communication Patterns */}
                     {report.persona_sync.failure_patterns.length > 0 && (
                         <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
@@ -316,8 +366,8 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                         </button>
                     )}
                 </div>
-            </motion.div>
-        </div>
+            </motion.div >
+        </div >
     );
 };
 

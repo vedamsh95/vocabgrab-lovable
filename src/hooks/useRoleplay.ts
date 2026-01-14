@@ -12,7 +12,8 @@ import type {
     AlterEgo,
     TurnAnalysis,
     TacticalOption,
-    BehavioralForensicReport
+    BehavioralForensicReport,
+    SocialSimDifficulty
 } from '../types/behavioral_forensics';
 
 export interface Feedback {
@@ -60,16 +61,18 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
     const [messages, setMessages] = useState<Message[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [completedObjectives, setCompletedObjectives] = useState<number[]>([]); // Track completed objectives indices
 
     const sendMessage = useCallback(async (
         text: string,
-        scenario: string,
+        scenario: string | any, // Allow object for objectives extraction
         registerLevel: number,
         targetLanguage: string,
         interruptMode: boolean = false,
         mode: 'standard' | 'stress' | 'social_sim' = 'standard',
         stressContext?: any, // Optional extra data for stress mode (persona, etc)
-        userPersona?: AlterEgo // NEW: User's selected alter-ego for social_sim mode
+        userPersona?: AlterEgo, // NEW: User's selected alter-ego for social_sim mode
+        difficulty: SocialSimDifficulty = 'Intermediate' // NEW: Adaptive Difficulty
     ) => {
         if (!apiKey) {
             setError("API Key is missing");
@@ -104,6 +107,23 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 const userEgo = userPersona || { name: "Unknown", description: "No persona selected" };
                 const nativeHackExample = stressContext?.native_hacks?.[0] || "Use local slang";
 
+                // Extract objectives for prompt
+                let objectivesList = "[]";
+                if (typeof scenario === 'object' && 'objectives' in scenario) {
+                    objectivesList = JSON.stringify(scenario.objectives);
+                }
+
+
+                // Generate Difficulty Instruction
+                let difficultyInstruction = "";
+                if (difficulty === 'Beginner') {
+                    difficultyInstruction = "DIFFICULTY: BEGINNER. The user is learning. Be tolerant of grammar errors. Do NOT spike tension unless rudeness is explicit. Focus on clarity over nuance.";
+                } else if (difficulty === 'Advanced') {
+                    difficultyInstruction = "DIFFICULTY: ADVANCED. The user claims mastery. Be CRITICAL. Logic flaws, textbook phrasing, or slight tone slips should trigger tension spikes. Expect native fluency.";
+                } else {
+                    difficultyInstruction = "DIFFICULTY: INTERMEDIATE. Standard social rules apply. Reward good hacks, punish clear rudeness.";
+                }
+
                 systemInstruction = SYSTEM_PROMPT_SOCIAL_SIMULATOR
                     .replace(/\${persona_name}/g, aiPersona.name)
                     .replace(/\${persona_disposition}/g, aiPersona.disposition)
@@ -111,7 +131,9 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     .replace(/\${user_persona_name}/g, userEgo.name)
                     .replace(/\${user_persona_desc}/g, userEgo.description)
                     .replace(/\${target_language}/g, targetLanguage)
-                    .replace(/\${native_hack_example}/g, nativeHackExample);
+                    .replace(/\${native_hack_example}/g, nativeHackExample)
+                    .replace(/\${difficulty_instruction}/g, difficultyInstruction)
+                    .replace(/\${objectives_list}/g, objectivesList);
             } else {
                 // Standard Mode
                 const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
@@ -285,6 +307,12 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                             turn_analysis: parsed.turn_analysis,
                             tactical_options: parsed.tactical_options
                         };
+
+                        // Update completed objectives state
+                        if (parsed.turn_analysis?.completed_objectives && Array.isArray(parsed.turn_analysis.completed_objectives)) {
+                            const newIndices = parsed.turn_analysis.completed_objectives;
+                            setCompletedObjectives(prev => Array.from(new Set([...prev, ...newIndices])));
+                        }
                     } else {
                         aiText = parsed.roleplay_response;
                         feedback = parsed.feedback;
@@ -341,6 +369,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
     const clearChat = useCallback(() => {
         setMessages([]);
         setError(null);
+        setCompletedObjectives([]);
     }, []);
 
     const analyzeMission = useCallback(async (missionContext: any): Promise<MissionReport | null> => {
@@ -542,6 +571,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         error,
         clearChat,
         analyzeMission,
-        generateForensicReport  // NEW
+        generateForensicReport,  // NEW
+        completedObjectives      // NEW: Expose for UI
     };
 };

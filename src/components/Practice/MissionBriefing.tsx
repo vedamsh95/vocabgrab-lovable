@@ -234,13 +234,6 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                 </div>
                             </div>
                         </div>
-
-                        {/* Opening Line Preview */}
-                        <div className="p-4 bg-black/20 rounded-xl border border-white/5">
-                            <div className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Opening Line</div>
-                            <p className="text-lg text-white font-medium italic">"{selectedScenario.opening_line}"</p>
-                            <p className="text-sm text-slate-500 mt-1">{selectedScenario.opening_line_translation}</p>
-                        </div>
                     </div>
                 )}
 

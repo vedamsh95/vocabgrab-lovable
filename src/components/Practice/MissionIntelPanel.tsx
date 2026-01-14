@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { clsx } from 'clsx';
-import { Target, User, Lightbulb, Activity, Circle, AlertTriangle, Brain } from 'lucide-react';
+import { Target, User, Activity, Circle, AlertTriangle, Brain, Settings, Volume2, VolumeX, RefreshCw, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
@@ -11,19 +11,25 @@ interface MissionIntelPanelProps {
     scenario: RoleplayScenario | null;
     mode: 'standard' | 'stress' | 'social_sim';
     stressContext?: any;
-    latestFeedback?: {
-        sentiment_score?: number;
-        persona_sync_score?: number;
-    };
+    latestFeedback?: any;
     messageCount: number;
+    completedObjectives?: number[];
+    onToggleVoice: () => void;
+    isVoiceEnabled: boolean;
+    onReset: () => void;
+    onOpenSettings: () => void;
 }
 
 const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
     scenario,
     mode,
-    // stressContext - may be used for additional stress mode features
     latestFeedback,
-    messageCount
+    messageCount,
+    completedObjectives = [],
+    onToggleVoice,
+    isVoiceEnabled,
+    onReset,
+    onOpenSettings
 }) => {
     if (!scenario) {
         return (
@@ -68,18 +74,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
         return objectives;
     };
 
-    // Get native hacks
-    const getNativeHacks = () => {
-        if ('native_hacks' in scenario && Array.isArray(scenario.native_hacks)) {
-            return scenario.native_hacks;
-        }
-        // Default hacks based on mode
-        return [
-            { phrase: "Es que...", effect: "Softens any request" },
-            { phrase: "Mira, la verdad es que...", effect: "Shows understanding" },
-            { phrase: "Si me permite...", effect: "Polite interruption" }
-        ];
-    };
+
 
     // Get archetype for social sim
     const getArchetype = () => {
@@ -100,8 +95,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
         return Math.min(100, messageCount * 5);
     };
 
-    const objectives = getObjectives();
-    const nativeHacks = getNativeHacks();
+    const objectives = 'objectives' in scenario ? (scenario.objectives || []) : getObjectives();
     const archetype = getArchetype();
     const tensionLevel = getTensionLevel();
 
@@ -132,36 +126,77 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                 </div>
             </div>
 
-            {/* Objectives */}
+            {/* Mission Controls */}
+            <div className="glass-panel p-3 rounded-2xl border border-white/10 flex flex-col gap-2">
+                <button
+                    onClick={onOpenSettings}
+                    className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all"
+                >
+                    <Settings size={14} /> Change Settings
+                </button>
+                <div className="flex gap-2">
+                    <button
+                        onClick={onToggleVoice}
+                        className={clsx(
+                            "flex-1 py-2 rounded-lg flex items-center justify-center gap-2 transition-all border",
+                            isVoiceEnabled
+                                ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                                : "bg-white/5 text-slate-500 border-white/5 hover:bg-white/10 hover:text-slate-300"
+                        )}
+                        title={isVoiceEnabled ? "Voice Mode ON" : "Voice Mode OFF"}
+                    >
+                        {isVoiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                        <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline">Voice</span>
+                    </button>
+                    <button
+                        onClick={onReset}
+                        className="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center gap-2 text-slate-400 hover:text-white transition-all"
+                        title="Reset Mission"
+                    >
+                        <RefreshCw size={16} />
+                        <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            {/* Objectives - Checklist Style */}
             <div className="glass-panel p-4 rounded-2xl border border-white/10">
                 <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <Target size={12} /> Objectives
+                    <Target size={12} /> Mission Objectives
                 </h3>
                 <div className="space-y-2">
-                    {objectives.map((obj, idx) => (
-                        <div
-                            key={idx}
-                            className={clsx(
-                                "flex items-start gap-2 p-2 rounded-lg",
-                                obj.type === 'primary' && "bg-emerald-500/10 border border-emerald-500/20",
-                                obj.type === 'secondary' && "bg-white/5 border border-white/5",
-                                obj.type === 'hidden' && "bg-purple-500/10 border border-purple-500/20"
-                            )}
-                        >
-                            <Circle size={14} className={clsx(
-                                "shrink-0 mt-0.5",
-                                obj.type === 'primary' && "text-emerald-400",
-                                obj.type === 'secondary' && "text-slate-500",
-                                obj.type === 'hidden' && "text-purple-400"
-                            )} />
-                            <div>
-                                <p className="text-sm text-white leading-tight">{obj.text}</p>
-                                {obj.type === 'hidden' && (
-                                    <span className="text-[10px] text-purple-400">Hidden Objective</span>
+                    {objectives.map((objText: any, idx: number) => {
+                        const isCompleted = completedObjectives.includes(idx);
+                        const text = typeof objText === 'string' ? objText : objText.text;
+
+                        return (
+                            <div
+                                key={idx}
+                                className={clsx(
+                                    "flex items-start gap-3 p-3 rounded-lg border transition-all duration-300",
+                                    isCompleted
+                                        ? "bg-emerald-500/10 border-emerald-500/20"
+                                        : "bg-white/5 border-white/5"
                                 )}
+                            >
+                                <div className={clsx(
+                                    "mt-0.5 rounded-full p-0.5 transition-colors",
+                                    isCompleted ? "bg-emerald-500/20 text-emerald-400" : "text-slate-600 bg-black/20"
+                                )}>
+                                    {isCompleted ? <Check size={12} strokeWidth={3} /> : <Circle size={12} strokeWidth={2} />}
+                                </div>
+                                <div>
+                                    <p className={clsx(
+                                        "text-sm leading-tight transition-colors",
+                                        isCompleted ? "text-emerald-100 line-through opacity-70" : "text-white"
+                                    )}>{text}</p>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
+                    {objectives.length === 0 && (
+                        <p className="text-xs text-slate-500 italic">No specific objectives tracked.</p>
+                    )}
                 </div>
             </div>
 
@@ -247,24 +282,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                 </div>
             </div>
 
-            {/* Native Hacks */}
-            <div className="glass-panel p-4 rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent">
-                <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <Lightbulb size={12} /> Native Hacks
-                </h3>
-                <div className="space-y-2">
-                    {nativeHacks.slice(0, 4).map((hack: any, idx: number) => (
-                        <div key={idx} className="p-2 rounded-lg bg-black/20 border border-amber-500/10">
-                            <p className="text-sm text-amber-300 font-medium">
-                                "{typeof hack === 'string' ? hack : hack.phrase}"
-                            </p>
-                            {typeof hack === 'object' && hack.effect && (
-                                <p className="text-[10px] text-amber-500/70 mt-1">{hack.effect}</p>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            </div>
+
 
             {/* Persona Sync (if available) */}
             {latestFeedback?.persona_sync_score !== undefined && (
