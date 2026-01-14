@@ -362,9 +362,10 @@ const RoleplayArena: React.FC = () => {
     };
 
     // Handle mission start from briefing
-    const handleStartMission = (scenario: RoleplayScenario, mode: RoleplayMode) => {
+    const handleStartMission = (scenario: RoleplayScenario, mode: RoleplayMode, difficulty?: SocialSimDifficulty) => {
         setSelectedPreset(scenario);
         setRoleplayMode(mode);
+        if (difficulty) setSocialDifficulty(difficulty);
 
         // Set up scenario based on type
         if (mode === 'stress' && 'context' in scenario && typeof scenario.context === 'object') {
@@ -401,6 +402,17 @@ const RoleplayArena: React.FC = () => {
 
         clearChat();
         setMissionStarted(true);
+    };
+
+    const handleBack = () => {
+        setMissionStarted(false);
+        clearChat();
+    };
+
+    const handleRestart = () => {
+        clearChat();
+        setCompletedObjectives([]); // Reset objectives
+        // Keep same scenario/settings
     };
 
     // Show Mission Briefing if not started
@@ -498,11 +510,9 @@ const RoleplayArena: React.FC = () => {
                         if (isSpeaking) stopTTS();
                     }}
                     isVoiceEnabled={autoPlay}
-                    onReset={() => {
-                        setMissionStarted(false);
-                        clearChat();
-                    }}
+                    onReset={handleRestart}
                     onOpenSettings={() => setShowSettingsDrawer(true)}
+                    onBack={handleBack}
                 />
             </div>
 

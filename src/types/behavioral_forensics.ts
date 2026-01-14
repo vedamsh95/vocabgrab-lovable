@@ -6,7 +6,7 @@
 // ==========================================
 
 export type AlterEgoId = 'diplomat' | 'crusader' | 'local' | 'custom';
-export type SocialSimDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
+export type SocialSimDifficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Elite';
 
 export interface AlterEgo {
     id: AlterEgoId;

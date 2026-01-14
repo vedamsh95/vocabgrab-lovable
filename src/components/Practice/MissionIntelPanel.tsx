@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { clsx } from 'clsx';
-import { Target, User, Activity, Circle, AlertTriangle, Brain, Settings, Volume2, VolumeX, RefreshCw, Check } from 'lucide-react';
+import { Target, User, Activity, Circle, AlertTriangle, Brain, Settings, Volume2, VolumeX, RefreshCw, Check, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
@@ -18,6 +18,7 @@ interface MissionIntelPanelProps {
     isVoiceEnabled: boolean;
     onReset: () => void;
     onOpenSettings: () => void;
+    onBack?: () => void;
 }
 
 const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
@@ -29,7 +30,8 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
     onToggleVoice,
     isVoiceEnabled,
     onReset,
-    onOpenSettings
+    onOpenSettings,
+    onBack
 }) => {
     if (!scenario) {
         return (
@@ -86,6 +88,11 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
 
     // Calculate tension level (0-100)
     const getTensionLevel = () => {
+        // Social Sim Mode: Use explicit aggression intensity (0-10)
+        if (mode === 'social_sim' && latestFeedback?.turn_analysis?.ai_aggression_intensity !== undefined) {
+            return Math.min(100, Math.max(0, latestFeedback.turn_analysis.ai_aggression_intensity * 10));
+        }
+
         if (latestFeedback?.sentiment_score !== undefined) {
             // Convert sentiment (-5 to 5) to tension (0-100)
             // Negative sentiment = high tension
@@ -128,12 +135,22 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
 
             {/* Mission Controls */}
             <div className="glass-panel p-3 rounded-2xl border border-white/10 flex flex-col gap-2">
-                <button
-                    onClick={onOpenSettings}
-                    className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all"
-                >
-                    <Settings size={14} /> Change Settings
-                </button>
+                {/* Back & Settings Row */}
+                <div className="flex gap-2">
+                    <button
+                        onClick={onBack}
+                        className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all"
+                        title="Back to Scenarios"
+                    >
+                        <ArrowLeft size={18} />
+                    </button>
+                    <button
+                        onClick={onOpenSettings}
+                        className="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all"
+                    >
+                        <Settings size={14} /> Settings
+                    </button>
+                </div>
                 <div className="flex gap-2">
                     <button
                         onClick={onToggleVoice}

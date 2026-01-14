@@ -424,7 +424,7 @@ OUTPUT ONLY valid JSON for every turn:
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
-  "tactical_options": [
+  "tactical_options": [     // GENERATE 3 OPTIONS FOR THE USER TO SAY NEXT. DO NOT GENERATE AI RESPONSES.
     {
       "ego_type": "diplomat",
       "label": "The Diplomat Move",
@@ -432,7 +432,7 @@ OUTPUT ONLY valid JSON for every turn:
       "intensity_level": "low",
       "risk_level": "safe",
       "description": "De-escalate with formal politeness.",
-      "linguistic_analysis": "Uses Conditional Mood ('Could we...') to soften the request, which is crucial in this culture.",
+      "linguistic_analysis": "EXPLAIN WHY this works: Grammar Tip (e.g. 'Conditional Mood softens the blow') or Pragmatic Insight (e.g. 'Indirectness is key here').",
       "expected_ai_reaction": "AI will soften slightly."
     },
     {
@@ -561,6 +561,7 @@ FORENSIC DEPTH:
 - Be SPECIFIC about what linguistic construction caused the issue.
 - Always provide a CONCRETE "logic_repair" with the correct phrasing.
 - FILL "psychological_arc.turns" with REAL DATA from the provided history.
+- CALCULATE "closeness_to_goal": Start at 50. Sum "influence_delta" from all turns. Clamp between 0-100.
 `;
 
 export const SYSTEM_PROMPT_TACTICAL_GAUNTLET = `
@@ -625,6 +626,8 @@ export const SOCIAL_SIM_ARCHETYPES = [
 ] as const;
 
 export type SocialSimArchetypeId = typeof SOCIAL_SIM_ARCHETYPES[number]['id'];
+
+
 
 // =============================================================================
 // SCENARIO GENERATION PROMPTS - Mode-specific prompts for RoleplayArena

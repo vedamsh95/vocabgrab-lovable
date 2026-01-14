@@ -6,11 +6,12 @@ import { Sparkles, Play, Settings, Edit2 } from 'lucide-react';
 import ModeSelector, { type RoleplayMode } from './ModeSelector';
 import { getPresetsByMode, type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
+import { type SocialSimDifficulty } from '../../types/behavioral_forensics';
 
 interface MissionBriefingProps {
     targetLanguage: string;
     nativeLanguage: string;
-    onStartMission: (scenario: RoleplayScenario, mode: RoleplayMode) => void;
+    onStartMission: (scenario: RoleplayScenario, mode: RoleplayMode, difficulty?: SocialSimDifficulty) => void;
     onOpenSettings: () => void;
     onOpenGenerate: (mode: RoleplayMode) => void;
 }
@@ -25,6 +26,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
     const [selectedMode, setSelectedMode] = useState<RoleplayMode>('standard');
     const [selectedScenario, setSelectedScenario] = useState<RoleplayScenario | null>(null);
     const [scenarioSource, setScenarioSource] = useState<'presets' | 'generate' | 'custom'>('presets');
+    const [difficulty, setDifficulty] = useState<SocialSimDifficulty>('Intermediate');
 
     // Get presets for current mode
     const presets = useMemo(() => getPresetsByMode(selectedMode), [selectedMode]);
@@ -38,7 +40,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
 
     const handleStart = () => {
         if (selectedScenario) {
-            onStartMission(selectedScenario, selectedMode);
+            onStartMission(selectedScenario, selectedMode, difficulty);
         }
     };
 
@@ -74,6 +76,26 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
 
                 {/* Mode Selector */}
                 <ModeSelector selectedMode={selectedMode} onModeChange={setSelectedMode} />
+
+                {/* VISUAL DIFFICULTY SELECTOR */}
+                <div className="mb-6">
+                    <div className="flex bg-white/5 p-1 rounded-xl inline-flex border border-white/10">
+                        {(['Beginner', 'Intermediate', 'Advanced', 'Elite'] as SocialSimDifficulty[]).map((level) => (
+                            <button
+                                key={level}
+                                onClick={() => setDifficulty(level)}
+                                className={clsx(
+                                    "px-4 py-2 rounded-lg text-sm font-bold transition-all",
+                                    difficulty === level
+                                        ? "bg-white/10 text-white shadow-lg"
+                                        : "text-slate-400 hover:text-white"
+                                )}
+                            >
+                                {level}
+                            </button>
+                        ))}
+                    </div>
+                </div>
 
                 {/* Scenario Source Tabs */}
                 <div className="flex gap-2 mb-6 p-1 bg-white/5 rounded-xl border border-white/10 inline-flex">
@@ -187,14 +209,15 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                     </div>
                 )}
 
-                {/* Custom Scenario Placeholder */}
-                {scenarioSource === 'custom' && (
-                    <div className="p-12 rounded-2xl border border-dashed border-white/20 bg-white/5 text-center mb-8">
-                        <Edit2 size={48} className="mx-auto mb-4 text-slate-500" />
-                        <h3 className="text-xl font-bold text-white mb-2">Custom Scenario</h3>
-                        <p className="text-slate-400 mb-6">Create your own scenario with custom persona and context</p>
-                        <button className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl font-bold text-white transition-all">
-                            Coming Soon
+                {/* Start Button Area (Fixed at bottom or floating) */}
+                {selectedScenario && (
+                    <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-50">
+                        <button
+                            onClick={handleStart}
+                            className="w-full py-4 rounded-2xl font-black text-lg bg-emerald-500 hover:bg-emerald-400 text-black shadow-2xl shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3"
+                        >
+                            <Play fill="currentColor" />
+                            START MISSION
                         </button>
                     </div>
                 )}

@@ -124,14 +124,22 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                     </h3>
                     <button
                         onClick={() => setIsRevealed(!isRevealed)}
-                        className="text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-white transition-colors"
+                        className={clsx(
+                            "w-9 h-5 rounded-full relative transition-colors duration-300 focus:outline-none",
+                            isRevealed ? "bg-purple-500" : "bg-white/10"
+                        )}
+                        title={isRevealed ? "Hide Options" : "Show Options"}
                     >
-                        {isRevealed ? "Hide Options" : "Reveal Options"}
+                        <motion.div
+                            className="w-3 h-3 rounded-full bg-white absolute top-1 shadow-sm"
+                            animate={{ left: isRevealed ? 20 : 4 }}
+                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                        />
                     </button>
                 </div>
 
                 <AnimatePresence mode="wait">
-                    {isRevealed ? (
+                    {isRevealed && (
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
@@ -198,9 +206,11 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
 
                                         {/* Linguistic Analysis (NEW) */}
                                         {option.linguistic_analysis && (
-                                            <div className="mt-2 text-[10px] text-indigo-300 bg-indigo-500/10 p-1.5 rounded border border-indigo-500/20 italic">
-                                                <span className="font-bold not-italic mr-1">💡 Analysis:</span>
-                                                {option.linguistic_analysis}
+                                            <div className="mt-2 flex gap-2 items-start opacity-75">
+                                                <Zap size={10} className="text-indigo-300 mt-0.5 shrink-0" />
+                                                <p className="text-[10px] text-indigo-200/80 italic leading-snug">
+                                                    {option.linguistic_analysis}
+                                                </p>
                                             </div>
                                         )}
 
@@ -213,31 +223,6 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                                     </motion.button>
                                 );
                             })}
-                        </motion.div>
-                    ) : (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="relative rounded-xl overflow-hidden border border-white/5 bg-white/5 h-32 flex items-center justify-center group cursor-pointer"
-                            onClick={() => setIsRevealed(true)}
-                        >
-                            {/* Frosted Glass Overlay */}
-                            <div className="absolute inset-0 bg-white/5 backdrop-blur-md" />
-
-                            {/* Content Hint (Blurred) */}
-                            <div className="absolute inset-0 p-4 space-y-2 opacity-30 select-none pointer-events-none">
-                                <div className="h-4 bg-white/20 rounded w-3/4" />
-                                <div className="h-4 bg-white/10 rounded w-1/2" />
-                            </div>
-
-                            {/* Reveal Button */}
-                            <div className="relative z-10 flex flex-col items-center gap-2 group-hover:scale-105 transition-transform">
-                                <div className="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
-                                    <Zap size={20} className="text-white fill-current" />
-                                </div>
-                                <span className="text-xs font-bold text-white tracking-wider uppercase">Reveal Options</span>
-                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
