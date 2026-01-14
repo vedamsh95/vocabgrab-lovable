@@ -34,7 +34,7 @@ const MODULE_LABELS: Record<AIModule, { label: string; icon: React.ReactNode; co
 
 // Default token estimates per action (fallback if no historical data)
 const DEFAULT_TOKENS: Record<string, { input: number; output: number; label: string; icon: string }> = {
-    generate_blueprint: { input: 800, output: 3000, label: 'Blueprints', icon: '📋' },
+    generate_blueprints: { input: 800, output: 3000, label: 'Blueprints', icon: '📋' },
     generate_vocab: { input: 500, output: 1500, label: 'Vocab Cards', icon: '📚' },
     generate_cheat_codes: { input: 600, output: 2000, label: 'Cheat Codes', icon: '🧠' },
     roleplay_chat: { input: 400, output: 600, label: 'Roleplay Msgs', icon: '💬' },
@@ -42,7 +42,7 @@ const DEFAULT_TOKENS: Record<string, { input: number; output: number; label: str
     stress_chat: { input: 500, output: 700, label: 'Stress Mode', icon: '⚡' },
     forensic_report: { input: 1200, output: 3500, label: 'Forensic Reports', icon: '📊' },
     analyze_pronunciation: { input: 300, output: 500, label: 'Pronunciation', icon: '🎤' },
-    reading_tts: { input: 200, output: 400, label: 'Reading TTS', icon: '📖' },
+    generate_reading: { input: 600, output: 2500, label: 'Generate Reading', icon: '📖' },
 };
 
 const CostAnalyticsPage: React.FC = () => {
@@ -59,7 +59,7 @@ const CostAnalyticsPage: React.FC = () => {
     // Multi-Action Usage Forecaster state
     const [forecastModel, setForecastModel] = useState('gemini-2.5-flash');
     const [forecast, setForecast] = useState({
-        generate_blueprint: 0,
+        generate_blueprints: 0,
         generate_vocab: 0,
         generate_cheat_codes: 0,
         roleplay_chat: 50,
@@ -67,7 +67,7 @@ const CostAnalyticsPage: React.FC = () => {
         stress_chat: 10,
         forensic_report: 5,
         analyze_pronunciation: 10,
-        reading_tts: 0,
+        generate_reading: 0,
     });
 
     // Token overrides for custom predictions (user can edit these)
