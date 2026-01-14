@@ -134,6 +134,8 @@ const RoleplayArena: React.FC = () => {
     useEffect(() => {
         if (location.state?.roleplayMission) {
             const mission = location.state.roleplayMission;
+            // Reset chat to avoid "first sentence" duplication
+            clearChat();
             setRoleplayMode('stress');
             setStressContext(mission);
 

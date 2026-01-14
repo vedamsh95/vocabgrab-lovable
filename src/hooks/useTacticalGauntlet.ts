@@ -45,7 +45,11 @@ export const useTacticalGauntlet = (
 
         const phaseIndex: number = phasesList.indexOf(phase);
         // Find phase by name/index map
-        const phaseData = offlineData.phases.find((p: { phase_index: number }) => p.phase_index === phaseIndex);
+        // The Prompt asks for phase_index: 1 for Hook, but indexOf returns 0.
+        // We check for both 0-based and 1-based to be safe.
+        const phaseData = offlineData.phases.find((p: { phase_index: number }) =>
+            p.phase_index === phaseIndex || p.phase_index === phaseIndex + 1
+        );
 
         if (!phaseData) {
             console.error(`Phase ${phase} (index ${phaseIndex}) not found in offline data.`);
@@ -75,6 +79,7 @@ export const useTacticalGauntlet = (
 
         setState(prev => ({
             ...prev,
+            active: true, // Ensure Gauntlet is active
             loading: false,
             currentPhase: phase,
             turns: {
