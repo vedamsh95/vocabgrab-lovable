@@ -232,7 +232,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
 
           "tacticalGauntlet": {
-             "prompt_instruction": "Generate a 5-Phase 'Tactical Gauntlet' (The Masterclass). Phases MUST be: 1. The Hook, 2. The Ask, 3. The Resistance, 4. The Pressure, 5. The Close. This is a linear timeline where the user sees 3 options at each node.",
+             "prompt_instruction": "Generate a 5-Phase 'Tactical Gauntlet' (The Masterclass). Phases MUST be: 1. The Hook, 2. The Ask, 3. The Resistance, 4. The Pressure, 5. The Close. This is a linear timeline where the user sees 3 options at each node. IMPORTANT: 'archetype' and 'label' should be dynamic and fit the specific situation (e.g., 'The Persuader', 'The Bulldozer', 'The Ghost'), do not stick to just 'Diplomat/Aggressor'. SCORING: score_impact must be 2 (Perfect/Native), 1 (Passable), or 0 (Fail/Awkward). Total max score is 10.",
              "gauntlet_id": "UNIQUE_ID",
              "title": "The Masterclass Title",
              "phases": [
@@ -240,33 +240,37 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                      "phase_index": 1,
                      "name": "Phase Name (e.g. The Hook)",
                      "ai_dialogue": "AI Opening Line in Target Language",
+                     "ai_dialogue_translation": "Native Language translation",
                      "tactical_options": [
                          {
-                             "label": "The Diplomat", 
+                             "label": "The Smooth Operator", 
                              "text": "Target Language Phrase",
-                             "archetype": "Diplomat/Native Hack/Aggressor",
+                             "translation": "Native Language translation",
+                             "archetype": "Dynamic Archetype Name",
                              "is_best": true,
-                             "consequence": "Immediate reaction in English",
-                             "x_ray": "Why? Logic X-Ray in English. Explain the social landmine.",
-                             "score_impact": 10
+                             "consequence": "Immediate reaction in Native Language",
+                             "x_ray": "Why? Logic X-Ray in Native Language. Explain the social landmine.",
+                             "score_impact": { "pragmatic": 2 }
                          },
                          {
-                             "label": "The Aggressor", 
+                             "label": "The Bulldozer", 
                              "text": "Target Language Phrase",
-                             "archetype": "Aggressor",
+                             "translation": "Native Language translation",
+                             "archetype": "Dynamic Archetype Name",
                              "is_best": false,
                              "consequence": "Negative reaction",
                              "x_ray": "Why it fails.",
-                             "score_impact": 1
+                             "score_impact": 0
                          },
                          {
-                             "label": "The Rookie", 
+                             "label": "The Tourist", 
                              "text": "Literal Translation",
-                             "archetype": "Rookie",
+                             "translation": "Native Language translation",
+                             "archetype": "Dynamic Archetype Name",
                              "is_best": false,
                              "consequence": "Confused reaction",
                              "x_ray": "Grammatically correct but socially weird.",
-                             "score_impact": 4
+                             "score_impact": 1
                          }
                      ]
                  }
@@ -558,25 +562,26 @@ OUTPUT (JSON ONLY):
 You must generate the content for the *CURRENT* phase (or the next logical phase).
 For each phase, you generate:
 1. \`ai_dialogue\`: What the Persona says in the Target Language.
-2. \`ai_internal_thought\`: One short English sentence revealing their hidden motive/feeling.
-3. \`options\`: EXACTLY 3 Strategic Options for the user to choose from for *their* next turn.
+2. \`ai_dialogue_translation\`: Native Language translation of what the Persona said.
+3. \`ai_internal_thought\`: One short Native Language sentence revealing their hidden motive/feeling.
+4. \`options\`: EXACTLY 3 Strategic Options for the user to choose from for *their* next turn.
 
 Each Option must have:
 - \`id\`: Unique ID.
-- \`label\`: English tactical name (e.g. "The Empathetic Pivot", "The Direct Challenge").
+- \`label\`: A catchy, behavior-based Native Language tactical name (e.g. "The Empathetic Pivot", "The Direct Challenge").
 - \`category\`: One of [AGGRESSIVE, DIPLOMATIC, DIRECT, EVASIVE, ANALYTICAL].
 - \`ammo\`: The Target Language line the user would say.
-- \`consequence\`: (English) Likely result. e.g. "He will lower his guard."
-- \`logic_x_ray\`: (English) "Director's Cut" analysis. Why does this work/fail socially?
+- \`translation\`: Native Language translation of the "ammo".
+- \`consequence\`: (Native Language) Likely result. e.g. "He will lower his guard."
+- \`x_ray\`: (Native Language) "Director's Cut" analysis. Why does this work/fail socially?
 - \`score_impact\`:
     - \`pragmatic\`: -10 to +10 (Social impact)
     - \`efficiency\`: 0 to 10 (Speed to goal)
 
 CRITICAL RULES:
-- COMMENTARY (label, consequence, x-ray) MUST BE IN ENGLISH.
+- COMMENTARY (label, consequence, x_ray, translations) MUST BE IN NATIVE LANGUAGE.
 - DIALOGUE (ai_dialogue, ammo) MUST BE IN THE TARGET LANGUAGE.
 - The "ammo" options should be distinct in tone and strategy.
 - If the user made a bad choice previously, the "RESISTANCE" or "PRESSURE" phase should reflect that difficulty.
 - Ensure the content is strictly related to the SCENARIO provided. Use details from the immersion/deconstruction if available.
 `;
-

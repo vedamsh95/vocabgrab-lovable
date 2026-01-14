@@ -13,9 +13,9 @@ interface GauntletHUDProps {
 }
 
 const GauntletHUD: React.FC<GauntletHUDProps> = ({ currentPhase, score, loading }) => {
-    // Determine color based on pragmatic score
-    const scoreColor = score.pragmatic > 75 ? 'text-emerald-400' :
-        score.pragmatic > 40 ? 'text-yellow-400' : 'text-red-400';
+    // Determine color based on pragmatic score (0-10)
+    const scoreColor = score.pragmatic >= 8 ? 'text-emerald-400' :
+        score.pragmatic >= 5 ? 'text-yellow-400' : 'text-red-400';
 
     const pulseColor = loading ? 'text-purple-400 animate-pulse' : 'text-slate-500';
 
@@ -60,8 +60,8 @@ const GauntletHUD: React.FC<GauntletHUDProps> = ({ currentPhase, score, loading 
                     <div className="text-right">
                         <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-0.5">Vibe / Trust</div>
                         <div className={clsx("text-xl font-mono font-bold flex items-center justify-end gap-2", scoreColor)}>
-                            {score.pragmatic}%
-                            {score.pragmatic > 50 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                            {score.pragmatic}/10
+                            {score.pragmatic >= 5 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
                         </div>
                     </div>
 

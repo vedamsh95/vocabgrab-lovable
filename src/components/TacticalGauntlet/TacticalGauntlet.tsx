@@ -6,7 +6,9 @@ import {
     EyeOff,
     CheckCircle,
     AlertTriangle,
-    SkipBack
+    SkipBack,
+    ArrowRight,
+    Trophy
 } from 'lucide-react';
 import { useTacticalGauntlet } from '../../hooks/useTacticalGauntlet';
 import GauntletHUD from './GauntletHUD';
@@ -14,17 +16,18 @@ import { GAUNTLET_PHASES, type GauntletPhaseType, type StrategicCategory } from 
 import { clsx } from 'clsx';
 import TTSButton from '../Common/TTSButton';
 
-import type { TacticalGauntletData } from '../../types/schema';
+import type { TacticalGauntletData, RoleplayMission } from '../../types/schema';
 
 interface TacticalGauntletProps {
-    scenario: any;
+    scenario: RoleplayMission;
     targetLanguage: string;
+    nativeLanguage?: string;
     gauntletData?: TacticalGauntletData;
 }
 
-const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLanguage, gauntletData }) => {
-    const { state, startGauntlet, handleOptionSelect, scrubToPhase } = useTacticalGauntlet(scenario, targetLanguage, gauntletData);
-    const [xRayEnabled, setXRayEnabled] = useState(false);
+const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLanguage, nativeLanguage = "English", gauntletData }) => {
+    const { state, startGauntlet, handleOptionSelect, advanceToNextPhase, scrubToPhase } = useTacticalGauntlet(scenario, targetLanguage, nativeLanguage, gauntletData);
+    const [finishing, setFinishing] = useState(false); // Local state to show scorecard
 
     // Auto-start if inactive
     useEffect(() => {
@@ -57,6 +60,67 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                 <button onClick={startGauntlet} className="px-6 py-2 bg-red-600 rounded-lg text-white font-bold">
                     Retry Gauntlet
                 </button>
+            </div>
+        );
+    }
+
+    if (finishing) {
+        // VIBE SCORECARD VIEW
+        const score = state.score.pragmatic;
+        let vibeLabel = "";
+        let vibeDesc = "";
+        let vibeColor = "";
+
+        if (score >= 9) {
+            vibeLabel = "The Native Ghost";
+            vibeDesc = "You moved through the conversation like a local. The AI didn't even realize you weren't one of them.";
+            vibeColor = "text-purple-400 border-purple-500/50 bg-purple-500/10";
+        } else if (score >= 6) {
+            vibeLabel = "The Fluent Actor";
+            vibeDesc = "Smooth. You handled the pressure and used the right hacks. A solid performance.";
+            vibeColor = "text-emerald-400 border-emerald-500/50 bg-emerald-500/10";
+        } else {
+            vibeLabel = "The Textbook Tourist";
+            vibeDesc = "Technically correct, but socially stiff. You got the words right, but missed the music.";
+            vibeColor = "text-blue-400 border-blue-500/50 bg-blue-500/10";
+        }
+
+        return (
+            <div className="bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl min-h-[600px] flex flex-col items-center justify-center p-8 text-center animate-in zoom-in duration-500">
+                <div className="mb-6 relative">
+                    <div className="absolute inset-0 bg-white/20 blur-3xl rounded-full" />
+                    <Trophy size={80} className="text-yellow-400 relative z-10" />
+                </div>
+
+                <h2 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-4">Gauntlet Complete</h2>
+                <h1 className="text-4xl md:text-6xl font-black text-white mb-6">
+                    {score}<span className="text-slate-600 text-2xl">/10</span>
+                </h1>
+
+                <div className={clsx("px-8 py-4 rounded-2xl border mb-6 max-w-md", vibeColor)}>
+                    <div className="text-sm font-bold uppercase tracking-wider opacity-70 mb-1">Vibe Verification</div>
+                    <div className="text-2xl font-bold">{vibeLabel}</div>
+                </div>
+
+                <p className="text-slate-400 text-lg max-w-lg leading-relaxed mb-12">
+                    {vibeDesc}
+                </p>
+
+                <div className="flex gap-4">
+                    <button
+                        onClick={() => { setFinishing(false); startGauntlet(); }}
+                        className="px-6 py-3 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-all border border-white/5"
+                    >
+                        Try Again
+                    </button>
+                    <button
+                        // No action for now, maybe navigate away
+                        onClick={() => setFinishing(false)}
+                        className="px-6 py-3 bg-white text-black font-bold rounded-xl hover:bg-emerald-400 hover:text-black transition-all"
+                    >
+                        Return to Blueprint
+                    </button>
+                </div>
             </div>
         );
     }
@@ -107,12 +171,20 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                     <h3 className="text-2xl md:text-3xl font-medium text-white leading-relaxed font-serif">
                                         "{currentTurn?.ai_dialogue}"
                                     </h3>
+
+                                    {/* AI Translation (Reveal Mode) */}
+                                    {state.turnComplete && currentTurn?.ai_dialogue_translation && (
+                                        <p className="mt-2 text-indigo-300/80 italic text-lg font-serif">
+                                            "{currentTurn.ai_dialogue_translation}"
+                                        </p>
+                                    )}
+
                                     <div className="mt-4 flex justify-end">
                                         <TTSButton text={currentTurn?.ai_dialogue || ""} language={targetLanguage} />
                                     </div>
 
                                     {/* Subtext Reveal */}
-                                    {xRayEnabled && currentTurn?.ai_internal_thought && (
+                                    {state.turnComplete && currentTurn?.ai_internal_thought && (
                                         <div className="mt-6 pt-4 border-t border-white/10 animate-in fade-in slide-in-from-top-2">
                                             <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">
                                                 <Brain size={12} /> Subtext Analysis
@@ -134,19 +206,23 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                 <Target size={16} /> Tactical Options
                             </h4>
 
-                            {/* X-Ray Toggle */}
-                            <button
-                                onClick={() => setXRayEnabled(!xRayEnabled)}
-                                className={clsx(
-                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border",
-                                    xRayEnabled
-                                        ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)]"
-                                        : "bg-white/5 text-slate-400 border-white/10 hover:bg-white/10"
+                            {/* Turn Indicator / X-Ray Status */}
+                            <div className={clsx(
+                                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border",
+                                state.turnComplete
+                                    ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)] animate-pulse"
+                                    : "bg-white/5 text-slate-500 border-white/10"
+                            )}>
+                                {state.turnComplete ? (
+                                    <>
+                                        <Eye size={14} /> Analysis Active
+                                    </>
+                                ) : (
+                                    <>
+                                        <EyeOff size={14} /> Selecting...
+                                    </>
                                 )}
-                            >
-                                {xRayEnabled ? <Eye size={14} /> : <EyeOff size={14} />}
-                                {xRayEnabled ? "X-Ray Active" : "X-Ray Off"}
-                            </button>
+                            </div>
                         </div>
 
                         <div className="grid md:grid-cols-3 gap-4">
@@ -157,51 +233,77 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                 ))
                             ) : (
                                 currentTurn?.options?.map((option) => {
-                                    const color = getCategoryColor(option.category);
                                     const isSelected = currentTurn.selected_option_id === option.id;
+                                    const showDetails = state.turnComplete;
+
+                                    const color = showDetails ? getCategoryColor(option.category) : 'slate';
 
                                     return (
                                         <button
                                             key={option.id}
-                                            onClick={() => handleOptionSelect(option)}
-                                            disabled={!!currentTurn.selected_option_id}
+                                            onClick={() => !state.turnComplete && handleOptionSelect(option)}
+                                            disabled={!!state.turnComplete && !isSelected}
                                             className={clsx(
                                                 "relative p-5 rounded-xl text-left border transition-all duration-300 flex flex-col h-full group",
-                                                isSelected
+                                                isSelected || (showDetails && isSelected)
                                                     ? `bg-${color}-900/20 border-${color}-400 ring-1 ring-${color}-400`
-                                                    : "bg-[#151722] border-white/10 hover:border-white/30 hover:-translate-y-1 hover:shadow-xl"
+                                                    : !showDetails
+                                                        ? "bg-[#151722] border-white/10 hover:border-white/30 hover:-translate-y-1 hover:shadow-xl hover:bg-white/5"
+                                                        : "bg-[#0a0c14] border-white/5 opacity-50 grayscale"
                                             )}
                                         >
-                                            {/* Header */}
                                             <div className="flex justify-between items-start mb-3">
-                                                <span className={clsx(
-                                                    "text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded",
-                                                    `bg-${color}-500/10 text-${color}-400 border border-${color}-500/20`
-                                                )}>
-                                                    {option.category}
-                                                </span>
+                                                {showDetails ? (
+                                                    <span className={clsx(
+                                                        "text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded animate-in zoom-in duration-300",
+                                                        `bg-${color}-500/10 text-${color}-400 border border-${color}-500/20`
+                                                    )}>
+                                                        {option.category}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded bg-white/5 text-slate-500 border border-white/10">
+                                                        ???
+                                                    </span>
+                                                )}
+
                                                 {isSelected && <CheckCircle className={`text-${color}-400`} size={18} />}
                                             </div>
 
-                                            <h5 className="font-bold text-white mb-1 group-hover:text-emerald-300 transition-colors">
-                                                {option.label}
-                                            </h5>
+                                            {showDetails ? (
+                                                <h5 className="font-bold text-white mb-1 animate-in fade-in slide-in-from-bottom-2">
+                                                    {option.label}
+                                                </h5>
+                                            ) : (
+                                                <h5 className="font-bold text-slate-500 mb-1 blur-[2px] select-none group-hover:blur-sm transition-all">
+                                                    Hidden Archetype
+                                                </h5>
+                                            )}
 
-                                            <p className="text-slate-300 text-sm italic mb-4 flex-1">
-                                                "{option.ammo}"
-                                            </p>
+                                            <div className="mb-4 flex-1">
+                                                <p className={clsx("text-sm italic", showDetails ? "text-slate-300" : "text-white font-medium text-lg")}>
+                                                    "{option.ammo}"
+                                                </p>
+                                                {/* Option Translation (Reveal Mode) */}
+                                                {showDetails && option.translation && (
+                                                    <p className="mt-1 text-xs text-slate-500 italic border-l-2 border-slate-700 pl-2">
+                                                        {option.translation}
+                                                    </p>
+                                                )}
+                                            </div>
 
-                                            {/* X-Ray Content (Only if enabled OR selected) */}
-                                            {(xRayEnabled || isSelected) && (
-                                                <div className="pt-3 border-t border-white/10 mt-auto text-xs space-y-2 animate-in fade-in">
+                                            {showDetails && isSelected && (
+                                                <div className="pt-3 border-t border-white/10 mt-auto text-xs space-y-2 animate-in fade-in zoom-in duration-500">
                                                     <div className="text-slate-500">
                                                         <span className="font-bold text-slate-400">Logic:</span> {option.logic_x_ray}
                                                     </div>
                                                     <div className={clsx(
-                                                        "font-mono font-bold",
-                                                        (option.score_impact?.pragmatic || 0) > 0 ? "text-emerald-400" : "text-red-400"
+                                                        "font-mono font-bold flex justify-between items-center",
+                                                        (option.score_impact?.pragmatic || 0) > 1 ? "text-emerald-400" : (option.score_impact?.pragmatic || 0) === 1 ? "text-yellow-400" : "text-red-400"
                                                     )}>
-                                                        Impact: {(option.score_impact?.pragmatic || 0) > 0 ? "+" : ""}{option.score_impact?.pragmatic || 0}
+                                                        <span>Impact:</span>
+                                                        <span className="text-lg">
+                                                            {(option.score_impact?.pragmatic || 0) > 0 ? "+" : ""}{option.score_impact?.pragmatic || 0}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             )}
@@ -210,6 +312,25 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                 })
                             )}
                         </div>
+
+                        {/* NEXT PHASE BUTTON (Only shown when turn is complete) */}
+                        {state.turnComplete && (
+                            <div className="flex justify-end pt-4 animate-in slide-in-from-bottom-4 fade-in duration-500">
+                                <button
+                                    onClick={() => {
+                                        if (state.currentPhase === 'CLOSE') {
+                                            setFinishing(true);
+                                        } else {
+                                            advanceToNextPhase();
+                                        }
+                                    }}
+                                    className="px-8 py-3 bg-white text-black font-bold rounded-xl hover:bg-emerald-400 transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:shadow-[0_0_30px_rgba(52,211,153,0.5)] transform hover:scale-105"
+                                >
+                                    {state.currentPhase === 'CLOSE' ? "View Scorecard" : "Next Phase"}
+                                    <ArrowRight size={20} />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

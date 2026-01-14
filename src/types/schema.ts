@@ -270,9 +270,11 @@ export interface TacticalGauntletPhase {
     phase_index: number;
     name: string; // e.g. "The Hook"
     ai_dialogue: string; // The opening line for this phase
+    ai_dialogue_translation: string; // TE-layer: Native translation
     tactical_options: {
         label: string;
         text: string;
+        translation: string; // Native language translation of the text
         is_best?: boolean;
         consequence: string;
         x_ray: string; // Renamed from logic_x_ray to match user's UI desire ("Logic X-Ray")

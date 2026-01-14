@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, ArrowLeft, LayoutGrid, MessageSquare, Sparkles, Shield } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, ArrowLeft, LayoutGrid, MessageSquare, Sparkles, Shield, Flag, Swords } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson } from '../../types/schema';
 import Logo from '../Common/Logo';
@@ -230,7 +230,7 @@ const BlueprintView: React.FC = () => {
 };
 
 const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string }> = ({ lesson, index, targetLanguage }) => {
-    const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'activation'>('immersion');
+    const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'>('immersion');
 
     // Reset tab when lesson changes
     React.useEffect(() => {
@@ -285,12 +285,20 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                         color="purple"
                     />
                     <TabButton
-                        active={activeTab === 'activation'}
-                        onClick={() => setActiveTab('activation')}
-                        icon={<Brain size={18} />}
-                        label="Phase 3: The Gauntlet"
-                        subtitle="Tactical Application"
+                        active={activeTab === 'stress_mode'}
+                        onClick={() => setActiveTab('stress_mode')}
+                        icon={<Swords size={18} />}
+                        label="Phase 3: Stress Mode"
+                        subtitle="The Gauntlet"
                         color="emerald"
+                    />
+                    <TabButton
+                        active={activeTab === 'mission_brief'}
+                        onClick={() => setActiveTab('mission_brief')}
+                        icon={<Flag size={18} />}
+                        label="Phase 4: Mission Brief"
+                        subtitle="Roleplay Logic"
+                        color="orange"
                     />
                 </div>
             </div>
@@ -299,7 +307,8 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
             <div className="min-h-[400px]">
                 {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />}
                 {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />}
-                {activeTab === 'activation' && <Phase3Activation lesson={lesson} />}
+                {activeTab === 'stress_mode' && <Phase3StressMode lesson={lesson} />}
+                {activeTab === 'mission_brief' && <Phase4Mission lesson={lesson} />}
             </div>
         </div>
     );
@@ -311,35 +320,35 @@ const TabButton: React.FC<{
     icon: React.ReactNode;
     label: string;
     subtitle: string;
-    color: 'blue' | 'purple' | 'emerald';
+    color: 'blue' | 'purple' | 'emerald' | 'orange';
 }> = ({ active, onClick, icon, label, subtitle, color }) => {
 
     // Color map for active states
-    const colors = {
-        blue: "text-blue-400 border-blue-500/50 bg-blue-500/10",
+    blue: "text-blue-400 border-blue-500/50 bg-blue-500/10",
         purple: "text-purple-400 border-purple-500/50 bg-purple-500/10",
-        emerald: "text-emerald-400 border-emerald-500/50 bg-emerald-500/10"
-    };
+            emerald: "text-emerald-400 border-emerald-500/50 bg-emerald-500/10",
+                orange: "text-orange-400 border-orange-500/50 bg-orange-500/10"
+};
 
-    const activeClass = active ? colors[color] : "text-slate-400 border-transparent hover:text-white hover:bg-white/5";
+const activeClass = active ? colors[color] : "text-slate-400 border-transparent hover:text-white hover:bg-white/5";
 
-    return (
-        <button
-            onClick={onClick}
-            className={clsx(
-                "flex items-center gap-3 py-2 px-4 rounded-lg border transition-all shrink-0 text-left group",
-                activeClass
-            )}
-        >
-            <div className={clsx("p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
-                {icon}
-            </div>
-            <div>
-                <div className="font-bold text-sm">{label}</div>
-                <div className="text-[10px] opacity-60 uppercase tracking-wider font-bold">{subtitle}</div>
-            </div>
-        </button>
-    );
+return (
+    <button
+        onClick={onClick}
+        className={clsx(
+            "flex items-center gap-3 py-2 px-4 rounded-lg border transition-all shrink-0 text-left group",
+            activeClass
+        )}
+    >
+        <div className={clsx("p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
+            {icon}
+        </div>
+        <div>
+            <div className="font-bold text-sm">{label}</div>
+            <div className="text-[10px] opacity-60 uppercase tracking-wider font-bold">{subtitle}</div>
+        </div>
+    </button>
+);
 }
 
 // ------------------- PHASE COMPONENTS -------------------
@@ -684,7 +693,7 @@ const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwr
 
 
 
-const Phase3Activation: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
+const Phase3StressMode: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
     // Data check
     const scenario = lesson.roleplayScenario;
     const hasScenario = !!scenario;
@@ -698,7 +707,6 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, targetLanguage?: str
                     <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
                     <span className="text-xl font-bold text-white">The Tactical Gauntlet</span>
                 </div>
-                {/* Legacy Mode Toggle removed for now, pushing the new feature */}
             </div>
 
             {hasScenario ? (
@@ -714,6 +722,7 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, targetLanguage?: str
                         <TacticalGauntlet
                             scenario={scenario}
                             targetLanguage={targetLanguage || "Target Language"}
+                            nativeLanguage="English" // Explicitly setting default, hook will default if unused
                             gauntletData={lesson.tacticalGauntlet}
                         />
                     </div>
@@ -729,6 +738,113 @@ const Phase3Activation: React.FC<{ lesson: BlueprintLesson, targetLanguage?: str
                     </p>
                 </div>
             )}
+        </div>
+    );
+};
+
+const Phase4Mission: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => {
+    const navigate = useNavigate();
+    const scenario = lesson.roleplayScenario;
+
+    if (!scenario) {
+        return (
+            <div className="p-12 text-center text-slate-500 border border-white/10 rounded-2xl bg-white/5">
+                <Flag size={48} className="mx-auto mb-4 opacity-50" />
+                <h3 className="text-lg font-bold text-white mb-2">Detailed Mission Brief Missing</h3>
+                <p>This mission handles strictly tactical engagement.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
+            <div className="flex items-center gap-3 text-orange-400 mb-2">
+                <span className="px-3 py-1 bg-orange-500/10 border border-orange-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 4</span>
+                <span className="text-xl font-bold text-white">Mission Brief</span>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+                {/* Mission Card */}
+                <div className="bg-gradient-to-br from-orange-900/20 to-slate-900/20 border border-orange-500/30 rounded-2xl p-8 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-6 opacity-10 text-orange-500"><Flag size={120} /></div>
+                    <div className="relative z-10">
+                        <div className="inline-block px-2 py-1 bg-orange-500/20 text-orange-300 text-[10px] font-bold uppercase tracking-widest rounded mb-4">
+                            {scenario.difficulty}
+                        </div>
+                        <h2 className="text-3xl font-black text-white mb-4">{scenario.scenario_name}</h2>
+
+                        <div className="space-y-4 mb-8">
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Location</h4>
+                                <p className="text-slate-200">{scenario.context.location}</p>
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">The Conflict</h4>
+                                <p className="text-slate-200 leading-relaxed">{scenario.context.the_conflict}</p>
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Objective</h4>
+                                <p className="text-emerald-400 font-bold text-lg">{scenario.context.objective}</p>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={() => navigate('/roleplay')}
+                            className="w-full py-4 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl shadow-lg shadow-orange-900/40 transition-all hover:scale-[1.02] flex items-center justify-center gap-3"
+                        >
+                            <Swords size={20} /> START ROLEPLAY ARENA
+                        </button>
+                        <p className="text-center text-xs text-slate-500 mt-3">
+                            Enters full-screen voice practice mode
+                        </p>
+                    </div>
+                </div>
+
+                {/* Persona Card */}
+                <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
+                    <div className="flex items-center gap-4 mb-6">
+                        <div className="w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-2xl font-bold text-slate-400">
+                            {scenario.ai_persona.name.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-bold text-white">{scenario.ai_persona.name}</h3>
+                            <p className="text-slate-400 italic">"{scenario.ai_persona.disposition}"</p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-6">
+                        <div>
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                <Zap size={12} className="text-yellow-500" /> Trigger Phrases
+                            </h4>
+                            <ul className="space-y-2">
+                                {scenario.ai_persona.trigger_phrases.map((phrase, i) => (
+                                    <li key={i} className="text-sm text-slate-300 bg-black/20 px-3 py-2 rounded-lg border border-white/5">
+                                        "{phrase}"
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                <CheckCircle size={12} className="text-emerald-500" /> Victory Conditions
+                            </h4>
+                            <ul className="space-y-3">
+                                {scenario.success_criteria.map((criteria, i) => (
+                                    <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                                        <div className="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                        <div>
+                                            <span className="font-bold text-emerald-400 block text-xs uppercase">{criteria.metric}</span>
+                                            {criteria.requirement}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };

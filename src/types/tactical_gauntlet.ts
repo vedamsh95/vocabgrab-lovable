@@ -16,6 +16,7 @@ export interface StrategicOption {
     label: string; // The "Button" text (e.g. "The Empathetic Pivot")
     category: StrategicCategory;
     ammo: string; // The actual line to say in Target Language
+    translation: string; // Native language translation
     consequence: string; // Likely result logic
     logic_x_ray: string; // The "Director's Cut" explanation of WHY this works/fails
     score_impact: {
@@ -27,6 +28,7 @@ export interface StrategicOption {
 export interface GauntletTurn {
     phase: GauntletPhaseType;
     ai_dialogue: string; // What the AI says at start of phase
+    ai_dialogue_translation: string; // Native language translation
     ai_internal_thought?: string; // What the AI is thinking (hidden usually)
     options: StrategicOption[];
     selected_option_id?: string;
@@ -44,4 +46,5 @@ export interface GauntletState {
     };
     loading: boolean;
     error: string | null;
+    turnComplete: boolean;
 }
