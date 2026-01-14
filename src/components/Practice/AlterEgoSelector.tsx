@@ -92,7 +92,7 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
                                 exit={{ opacity: 0 }}
                                 className="grid grid-cols-1 md:grid-cols-3 gap-4"
                             >
-                                {personas.map((persona, index) => (
+                                {personas.filter((p): p is AlterEgo => !!p).map((persona, index) => (
                                     <motion.button
                                         key={persona.id}
                                         initial={{ opacity: 0, y: 20 }}

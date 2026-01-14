@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
+import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, MessageSquare, ArrowLeft } from 'lucide-react';
+import { Settings, RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, MessageSquare, ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import { AnimatedMessage } from './AnimatedMessage';
@@ -178,6 +179,10 @@ const RoleplayArena: React.FC = () => {
     const [selectedModel, setSelectedModel] = useState('');
     const [isLoadingModels, setIsLoadingModels] = useState(false);
 
+    // Voice State (Restored)
+    const [autoPlay, setAutoPlay] = useState(false);
+    const { speak, stop: stopTTS, isSpeaking } = useTTS();
+
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
 
@@ -262,8 +267,14 @@ const RoleplayArena: React.FC = () => {
     useEffect(() => {
         if (messages.length > 0) {
             messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+
+            // Auto-play TTS for AI messages if enabled
+            const lastMsg = messages[messages.length - 1];
+            if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
+                speak(lastMsg.text, targetLanguage).catch(e => console.error("AutoPlay Error", e));
+            }
         }
-    }, [messages, isLoading]);
+    }, [messages, autoPlay, isLoading]);
 
     const handleToggleRecording = async () => {
         if (isRecording) {
@@ -298,7 +309,7 @@ const RoleplayArena: React.FC = () => {
             roleplayMode,
             stressContext,
             selectedPersona || undefined  // Pass persona for social_sim mode
-        );
+        ).catch(err => console.error("Failed to send message:", err));
         setInput('');
     };
 
@@ -534,6 +545,19 @@ const RoleplayArena: React.FC = () => {
                         </div>
                     </div>
                     <div className="flex items-center gap-1">
+                        <button
+                            onClick={() => {
+                                setAutoPlay(!autoPlay);
+                                if (isSpeaking) stopTTS();
+                            }}
+                            className={clsx(
+                                "p-2 rounded-full transition-all duration-300",
+                                autoPlay ? "bg-emerald-500/20 text-emerald-400" : "text-slate-500 hover:text-white hover:bg-white/10"
+                            )}
+                            title={autoPlay ? "Voice Mode: ON" : "Voice Mode: OFF"}
+                        >
+                            {autoPlay ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                        </button>
                         <button
                             onClick={() => setShowSettingsDrawer(true)}
                             className="p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-full transition-colors"
