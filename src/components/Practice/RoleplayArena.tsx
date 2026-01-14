@@ -298,7 +298,7 @@ const RoleplayArena: React.FC = () => {
                 }
             }
         } else {
-            await startRecording(audioInputDeviceId);
+            await startRecording();
         }
     };
 
