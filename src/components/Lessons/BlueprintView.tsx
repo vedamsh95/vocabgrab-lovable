@@ -790,7 +790,7 @@ const Phase4Mission: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => {
                         </div>
 
                         <button
-                            onClick={() => navigate('/roleplay')}
+                            onClick={() => navigate('/roleplay', { state: { roleplayMission: scenario } })}
                             className="w-full py-4 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl shadow-lg shadow-orange-900/40 transition-all hover:scale-[1.02] flex items-center justify-center gap-3"
                         >
                             <Swords size={20} /> START ROLEPLAY ARENA
