@@ -16,10 +16,9 @@ interface Message {
 
 interface AnimatedMessageProps {
     message: Message;
-    isLast: boolean;
 }
 
-export const AnimatedMessage: React.FC<AnimatedMessageProps> = ({ message, isLast }) => {
+export const AnimatedMessage: React.FC<AnimatedMessageProps> = ({ message }) => {
     const isUser = message.role === 'user';
 
     // Determine sentiment color

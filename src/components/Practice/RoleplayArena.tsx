@@ -4,7 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft } from 'lucide-react';
+import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, Cpu, MessageSquare, Info, ArrowLeft } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import { AnimatedMessage } from './AnimatedMessage';
@@ -184,7 +184,7 @@ const RoleplayArena: React.FC = () => {
 
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
-    const { speak, stop: stopTTS, isSpeaking, ttsProvider } = useTTS();
+    const { speak, stop: stopTTS, isSpeaking } = useTTS();
 
     // RESTORED HOOK
     const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport } = useRoleplay({
@@ -517,99 +517,52 @@ const RoleplayArena: React.FC = () => {
             />
 
             {/* Main Workspace (Middle) */}
+            {/* Main Workspace (Middle) - SLEEK REDESIGN */}
             <div className={clsx(
-                "flex-1 flex flex-col glass-panel rounded-3xl border overflow-hidden relative min-w-0 xl:min-w-[350px] transition-all duration-500",
-                activeMobileTab === 'chat' ? "flex h-full" : "hidden xl:flex",
-                roleplayMode === 'stress' && latestFeedback?.sentiment_score !== undefined
-                    ? latestFeedback.sentiment_score < -2
-                        ? "border-red-500/50 shadow-[0_0_50px_rgba(239,68,68,0.2)]"
-                        : latestFeedback.sentiment_score > 2
-                            ? "border-emerald-500/50 shadow-[0_0_50px_rgba(16,185,129,0.2)]"
-                            : "border-white/10"
-                    : "border-white/10"
+                "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500",
+                activeMobileTab === 'chat' ? "flex h-full" : "hidden xl:flex"
             )}>
-                {/* Header */}
-                <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
+                {/* Header - Minimalist */}
+                <div className="absolute top-0 left-0 right-0 z-10 p-4 flex items-center justify-between bg-gradient-to-b from-[#0f111a] to-transparent">
                     <div className="flex items-center gap-3">
-                        {/* Exit Button */}
                         <button
                             onClick={() => {
                                 setMissionStarted(false);
                                 clearChat();
                             }}
-                            className="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
-                            title="Back to Mission Select"
+                            className="p-2 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"
                         >
                             <ArrowLeft size={20} />
                         </button>
-                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                            <MessageSquare size={20} />
-                        </div>
                         <div>
-                            <h2 className="font-bold text-white">
-                                {selectedPreset?.scenario_name || activeScenario.name}
+                            <h2 className="font-bold text-white leading-tight flex items-center gap-2">
+                                {activeScenario.name}
+                                <span className={clsx(
+                                    "px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider border",
+                                    roleplayMode === 'stress' ? "bg-red-500/20 text-red-400 border-red-500/30" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                                )}>
+                                    {roleplayMode === 'social_sim' ? 'Social Sim' : roleplayMode}
+                                </span>
                             </h2>
-                            <p className="text-xs text-slate-400 flex items-center gap-1">
-                                {provider === 'gemini' ? <Cpu size={10} /> : <Zap size={10} />}
+                            <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
                                 {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        {/* Settings Button */}
+                    <div className="flex items-center gap-1">
                         <button
                             onClick={() => setShowSettingsDrawer(true)}
-                            className="p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-                            title="Settings"
+                            className="p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-full transition-colors"
                         >
                             <Settings size={18} />
                         </button>
-                        {/* Info Button for Stress Mode */}
-                        <button
-                            onClick={() => setShowStressInfo(true)}
-                            className="p-2 text-slate-500 hover:text-white transition-colors"
-                            title="What is Stress Mode?"
-                        >
-                            <Info size={18} />
-                        </button>
-                        <HelpButton feature="roleplay" />
                         <button
                             onClick={clearChat}
-                            className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
-                            title="Reset Chat"
+                            className="p-2 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-colors"
                         >
                             <RefreshCw size={18} />
                         </button>
                     </div>
-
-                    {/* Voice Mode Toggle */}
-                    <button
-                        onClick={() => {
-                            setAutoPlay(!autoPlay);
-                            if (isSpeaking) stopTTS();
-                        }}
-                        className={clsx(
-                            "ml-2 px-3 py-2 rounded-lg transition-colors flex items-center gap-2 text-xs font-bold",
-                            autoPlay ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "hover:bg-white/10 text-slate-400 hover:text-white border border-transparent"
-                        )}
-                        title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
-                    >
-                        {autoPlay ? <Volume2 size={16} /> : <Volume2 size={16} className="opacity-50" />}
-                        <span className="hidden sm:inline">{autoPlay ? 'Voice On' : 'Voice Off'}</span>
-                    </button>
-
-                    {/* Mode Badge */}
-                    <div className={clsx(
-                        "ml-2 px-3 py-2 rounded-lg flex items-center gap-2 text-xs font-bold uppercase tracking-wider border",
-                        roleplayMode === 'standard' && "bg-blue-500/10 text-blue-400 border-blue-500/30",
-                        roleplayMode === 'stress' && "bg-red-500/10 text-red-400 border-red-500/30 animate-pulse",
-                        roleplayMode === 'social_sim' && "bg-purple-500/10 text-purple-400 border-purple-500/30"
-                    )}>
-                        {roleplayMode === 'standard' && '😊 Standard'}
-                        {roleplayMode === 'stress' && '⚡ Stress'}
-                        {roleplayMode === 'social_sim' && '🧠 Social Sim'}
-                    </div>
-
                 </div>
 
                 {/* Messages */}
@@ -626,7 +579,6 @@ const RoleplayArena: React.FC = () => {
                             <AnimatedMessage
                                 key={idx}
                                 message={msg}
-                                isLast={idx === messages.length - 1}
                             />
                         ))}
                     </AnimatePresence>
