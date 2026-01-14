@@ -37,7 +37,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     return (
         <header className={twMerge(clsx(
             "sticky top-0 z-30 w-full",
-            "bg-[#0a0c14]/80 backdrop-blur-md border-b border-white/5",
+            "bg-bg-surface/80 backdrop-blur-md border-b border-border-subtle",
             className
         ))}>
             <div className="w-full h-16 md:h-20 flex items-center justify-between px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -49,7 +49,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                         backUrl ? (
                             <Link
                                 to={backUrl}
-                                className="p-2 -ml-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                                className="p-2 -ml-2 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
                                 title={backLabel || "Go Back"}
                             >
                                 <ArrowLeft size={20} />
@@ -57,7 +57,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                         ) : (
                             <button
                                 onClick={handleBack}
-                                className="p-2 -ml-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                                className="p-2 -ml-2 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
                                 title={backLabel || "Go Back"}
                             >
                                 <ArrowLeft size={20} />
@@ -69,11 +69,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
                     {/* Title Content */}
                     <div className="flex flex-col min-w-0">
-                        <h1 className="text-lg md:text-xl font-bold text-white truncate leading-tight">
+                        <h1 className="text-lg md:text-xl font-bold text-text-primary truncate leading-tight">
                             {title}
                         </h1>
                         {subtitle && (
-                            <div className="text-xs md:text-sm text-slate-400 truncate mt-0.5">
+                            <div className="text-xs md:text-sm text-text-muted truncate mt-0.5">
                                 {subtitle}
                             </div>
                         )}

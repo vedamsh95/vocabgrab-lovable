@@ -1,23 +1,122 @@
 @import "tailwindcss";
 
 @theme {
-    --color-background: #02040a;
+    /* ============================================
+       DESIGN SYSTEM - Color Tokens
+       ============================================ */
+
+    /* === BACKGROUND SURFACES === */
+    --color-bg-base: #02040a;
+    /* Deepest background */
+    --color-bg-surface: #0a0c14;
+    /* Card/panel background */
+    --color-bg-elevated: #0f1219;
+    /* Raised elements */
+    --color-bg-overlay: rgba(0, 0, 0, 0.8);
+    /* Modal overlays */
+
+    /* === TEXT === */
+    --color-text-primary: #ffffff;
+    /* Headings, important text */
+    --color-text-secondary: #cbd5e1;
+    /* Body text (slate-300) */
+    --color-text-muted: #64748b;
+    /* Placeholders, hints (slate-500) */
+    --color-text-disabled: #475569;
+    /* Disabled text (slate-600) */
+
+    /* === BRAND / PRIMARY (Emerald) === */
+    --color-primary: #10b981;
+    /* Emerald-500 - Main actions */
+    --color-primary-hover: #34d399;
+    /* Emerald-400 */
+    --color-primary-active: #059669;
+    /* Emerald-600 */
+    --color-primary-muted: rgba(16, 185, 129, 0.1);
+    /* Backgrounds */
+    --color-primary-border: rgba(16, 185, 129, 0.3);
+    /* Subtle borders */
+
+    /* === SECONDARY (Slate) === */
+    --color-secondary: #64748b;
+    /* Slate-500 - Less emphasis */
+    --color-secondary-hover: #94a3b8;
+    /* Slate-400 */
+    --color-secondary-muted: rgba(100, 116, 139, 0.1);
+
+    /* === ACCENT (Violet/Purple for special features) === */
+    --color-accent: #8b5cf6;
+    /* Violet-500 - Roleplay, special */
+    --color-accent-hover: #a78bfa;
+    /* Violet-400 */
+    --color-accent-muted: rgba(139, 92, 246, 0.1);
+    --color-accent-border: rgba(139, 92, 246, 0.3);
+
+    /* === SEMANTIC: STATUS === */
+    --color-success: #10b981;
+    /* Emerald-500 */
+    --color-success-muted: rgba(16, 185, 129, 0.1);
+    --color-success-border: rgba(16, 185, 129, 0.2);
+
+    --color-warning: #f59e0b;
+    /* Amber-500 */
+    --color-warning-muted: rgba(245, 158, 11, 0.1);
+    --color-warning-border: rgba(245, 158, 11, 0.2);
+
+    --color-error: #ef4444;
+    /* Red-500 */
+    --color-error-muted: rgba(239, 68, 68, 0.1);
+    --color-error-border: rgba(239, 68, 68, 0.2);
+
+    --color-info: #3b82f6;
+    /* Blue-500 */
+    --color-info-muted: rgba(59, 130, 246, 0.1);
+    --color-info-border: rgba(59, 130, 246, 0.2);
+
+    /* === SEMANTIC: DIFFICULTY === */
+    --color-difficulty-beginner: #22c55e;
+    /* Green-500 */
+    --color-difficulty-intermediate: #eab308;
+    /* Yellow-500 */
+    --color-difficulty-advanced: #f97316;
+    /* Orange-500 */
+    --color-difficulty-elite: #ef4444;
+    /* Red-500 */
+
+    /* === FEATURE-SPECIFIC ACCENTS === */
+    --color-roleplay: #8b5cf6;
+    /* Violet - Roleplay Arena */
+    --color-prosody: #06b6d4;
+    /* Cyan - Prosody Lab */
+    --color-reading: #ec4899;
+    /* Pink - Reading */
+    --color-cheatcode: #10b981;
+    /* Emerald - Cheat Codes */
+    --color-blueprint: #f97316;
+    /* Orange - Blueprints */
+    --color-bloom: #a855f7;
+    /* Purple - BloomScroll */
+
+    /* === BORDERS & DIVIDERS === */
+    --color-border-subtle: rgba(255, 255, 255, 0.05);
+    --color-border-default: rgba(255, 255, 255, 0.1);
+    --color-border-strong: rgba(255, 255, 255, 0.2);
+    --color-border-hover: rgba(255, 255, 255, 0.3);
+
+    /* === GLASS EFFECTS === */
     --color-glass: rgba(255, 255, 255, 0.05);
     --color-glass-border: rgba(255, 255, 255, 0.1);
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 
-    /* Semantic Colors */
-    --color-primary: #10b981;
-    /* Emerald-500 */
-    --color-secondary: #64748b;
-    /* Slate-500 */
-    --color-accent: #8b5cf6;
-    /* Violet-500 */
+    /* === LEGACY ALIASES (for gradual migration) === */
+    --color-background: var(--color-bg-base);
+
+    /* === TYPOGRAPHY === */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
     body {
-        @apply bg-background text-slate-300 antialiased selection:bg-emerald-500/30;
+        @apply bg-bg-base text-text-secondary antialiased selection:bg-primary/30;
     }
 
     h1,
@@ -26,10 +125,10 @@
     h4,
     h5,
     h6 {
-        @apply text-white font-bold tracking-tight;
+        @apply text-text-primary font-bold tracking-tight;
     }
 
-    /* Better Typography Defaults - Point 4 */
+    /* Better Typography Defaults */
     h1 {
         @apply text-4xl md:text-5xl lg:text-6xl;
     }
@@ -46,7 +145,6 @@
         @apply text-xl md:text-2xl;
     }
 
-    /* Prevent too small text usually */
     p,
     li,
     span,
@@ -54,13 +152,47 @@
         @apply text-sm md:text-base;
     }
 
-    /* Small text utility exception */
     small {
         @apply text-xs;
     }
 }
 
 @layer utilities {
+    /* ============================================
+       COMPONENT UTILITIES
+       ============================================ */
+
+    /* === BUTTONS === */
+    .btn-primary {
+        @apply bg-primary hover:bg-primary-hover active:bg-primary-active text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all active:scale-95 px-6 py-3 text-base;
+    }
+
+    .btn-secondary {
+        @apply bg-bg-elevated hover:bg-white/10 text-text-secondary hover:text-text-primary font-bold rounded-xl border border-border-default hover:border-border-strong transition-all active:scale-95 px-6 py-3 text-base;
+    }
+
+    .btn-accent {
+        @apply bg-accent hover:bg-accent-hover text-white font-bold rounded-xl shadow-lg shadow-accent/20 hover:shadow-accent/40 transition-all active:scale-95 px-6 py-3 text-base;
+    }
+
+    .btn-ghost {
+        @apply bg-transparent hover:bg-white/5 text-text-muted hover:text-text-primary font-medium rounded-xl transition-all px-4 py-2;
+    }
+
+    /* === CARDS === */
+    .card {
+        @apply bg-bg-surface border border-border-default rounded-2xl;
+    }
+
+    .card-elevated {
+        @apply bg-bg-elevated border border-border-default rounded-2xl shadow-xl;
+    }
+
+    .card-interactive {
+        @apply bg-bg-surface border border-border-default rounded-2xl transition-all duration-300 hover:bg-white/5 hover:border-border-strong hover:scale-[1.01];
+    }
+
+    /* === GLASS EFFECTS === */
     .glass-panel {
         @apply bg-glass backdrop-blur-xl border border-glass-border;
     }
@@ -69,15 +201,67 @@
         @apply bg-glass backdrop-blur-xl border border-glass-border rounded-3xl transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.01];
     }
 
+    /* === BADGES === */
+    .badge-success {
+        @apply bg-success-muted text-success border border-success-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-warning {
+        @apply bg-warning-muted text-warning border border-warning-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-error {
+        @apply bg-error-muted text-error border border-error-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-info {
+        @apply bg-info-muted text-info border border-info-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-primary {
+        @apply bg-primary-muted text-primary border border-primary-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-accent {
+        @apply bg-accent-muted text-accent border border-accent-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    /* === DIFFICULTY BADGES === */
+    .badge-beginner {
+        @apply bg-difficulty-beginner/10 text-difficulty-beginner border border-difficulty-beginner/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    .badge-intermediate {
+        @apply bg-difficulty-intermediate/10 text-difficulty-intermediate border border-difficulty-intermediate/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    .badge-advanced {
+        @apply bg-difficulty-advanced/10 text-difficulty-advanced border border-difficulty-advanced/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    .badge-elite {
+        @apply bg-difficulty-elite/10 text-difficulty-elite border border-difficulty-elite/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    /* === INPUTS === */
+    .input {
+        @apply bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all;
+    }
+
+    .input-error {
+        @apply border-error focus:border-error focus:ring-error/50;
+    }
+
+    /* === TEXT STYLES === */
     .text-gradient {
-        @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400 font-extrabold;
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-teal-400 font-extrabold;
     }
 
-    .btn-primary {
-        @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 transition-all active:scale-95 px-6 py-3 text-base;
+    .text-gradient-accent {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-pink-400 font-extrabold;
     }
 
-    /* Mobile-First Utilities - Point 5 */
+    /* === LAYOUT UTILITIES === */
     .mobile-hidden {
         @apply hidden md:block;
     }
@@ -94,12 +278,10 @@
     /* Hide scrollbar for IE, Edge and Firefox */
     .no-scrollbar {
         -ms-overflow-style: none;
-        /* IE and Edge */
         scrollbar-width: none;
-        /* Firefox */
     }
 
-    /* Animations & Transforms */
+    /* === ANIMATIONS & TRANSFORMS === */
     .perspective-1000 {
         perspective: 1000px;
     }
@@ -145,7 +327,7 @@
         }
     }
 
-    /* Custom Blended Scrollbar */
+    /* === SCROLLBAR === */
     ::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -157,12 +339,10 @@
 
     ::-webkit-scrollbar-thumb {
         background: #334155;
-        /* slate-700 */
         border-radius: 3px;
     }
 
     ::-webkit-scrollbar-thumb:hover {
         background: #475569;
-        /* slate-600 */
     }
 }
