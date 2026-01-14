@@ -60,8 +60,6 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {MODES.map((mode) => {
                     const isSelected = selectedMode === mode.id;
-                    const Icon = mode.icon;
-
                     return (
                         <button
                             key={mode.id}
