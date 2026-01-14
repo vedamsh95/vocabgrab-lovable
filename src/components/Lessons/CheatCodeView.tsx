@@ -6,6 +6,7 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 import SyntaxLab from '../Gamification/SyntaxLab';
 import ClickableSentence from '../Gamification/ClickableSentence';
@@ -281,34 +282,36 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                                <ClickableSentence
-                                                                    sentence={ex.sentence}
-                                                                    patternIndices={ex.pattern_indices}
-                                                                    isVerified={verifiedExamples.includes(i)}
-                                                                    onVerify={(success) => {
-                                                                        if (success) {
-                                                                            // MANDATORY MODAL: Always show interrogation
-                                                                            const currentInterrogation = lesson.pedagogy.inductive_discovery.examples[i].interrogation;
-                                                                            // Use data or fallback
-                                                                            const interrogationData = currentInterrogation || {
-                                                                                question: "Why does this pattern work in this context?",
-                                                                                options: [
-                                                                                    "It follows the grammatical rule we're learning",
-                                                                                    "It's a common exception to the rule",
-                                                                                    "It only works in informal speech"
-                                                                                ],
-                                                                                correctIndex: 0,
-                                                                                explanation: "This example demonstrates the core pattern."
-                                                                            };
-                                                                            setInterrogationTarget({
-                                                                                ...interrogationData,
-                                                                                context_sentence: ex.sentence,
-                                                                                index: i
-                                                                            });
-                                                                            setShowDirectorModal(true);
-                                                                        }
-                                                                    }}
-                                                                />
+                                                                <ErrorBoundary label="Pattern Exercise" compact>
+                                                                    <ClickableSentence
+                                                                        sentence={ex.sentence}
+                                                                        patternIndices={ex.pattern_indices}
+                                                                        isVerified={verifiedExamples.includes(i)}
+                                                                        onVerify={(success) => {
+                                                                            if (success) {
+                                                                                // MANDATORY MODAL: Always show interrogation
+                                                                                const currentInterrogation = lesson.pedagogy.inductive_discovery.examples[i].interrogation;
+                                                                                // Use data or fallback
+                                                                                const interrogationData = currentInterrogation || {
+                                                                                    question: "Why does this pattern work in this context?",
+                                                                                    options: [
+                                                                                        "It follows the grammatical rule we're learning",
+                                                                                        "It's a common exception to the rule",
+                                                                                        "It only works in informal speech"
+                                                                                    ],
+                                                                                    correctIndex: 0,
+                                                                                    explanation: "This example demonstrates the core pattern."
+                                                                                };
+                                                                                setInterrogationTarget({
+                                                                                    ...interrogationData,
+                                                                                    context_sentence: ex.sentence,
+                                                                                    index: i
+                                                                                });
+                                                                                setShowDirectorModal(true);
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                </ErrorBoundary>
                                                             </React.Fragment>
                                                         ) : (
                                                             /* Legacy Static Component */
@@ -459,18 +462,20 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                                     <span>STATUS: PENDING</span>
                                                                                 </div>
                                                                                 <div className="p-2">
-                                                                                    <SyntaxLab
-                                                                                        targetSentence={ex.target_sentence}
-                                                                                        blocks={(ex.blocks || []).map((b: any) => ({
-                                                                                            token: b.token,
-                                                                                            label: b.hint || b.label, // Use hint as label
-                                                                                            color: b.color || 'slate', // Default to grey/slate
-                                                                                            insight: b.hint
-                                                                                        }))}
-                                                                                        translation={ex.translation}
-                                                                                        architectNote={ex.explanation || `Applying: ${tool.name}`}
-                                                                                        targetLanguage={lesson.target_language}
-                                                                                    />
+                                                                                    <ErrorBoundary label="Syntax Exercise" compact>
+                                                                                        <SyntaxLab
+                                                                                            targetSentence={ex.target_sentence}
+                                                                                            blocks={(ex.blocks || []).map((b: any) => ({
+                                                                                                token: b.token,
+                                                                                                label: b.hint || b.label,
+                                                                                                color: b.color || 'slate',
+                                                                                                insight: b.hint
+                                                                                            }))}
+                                                                                            translation={ex.translation}
+                                                                                            architectNote={ex.explanation || `Applying: ${tool.name}`}
+                                                                                            targetLanguage={lesson.target_language}
+                                                                                        />
+                                                                                    </ErrorBoundary>
                                                                                 </div>
                                                                             </div>
                                                                         ))}
@@ -518,15 +523,16 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                             {lesson.pedagogy.contrastive_analysis.traps && lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
                                                 <div className="grid md:grid-cols-2 gap-6">
                                                     {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
-                                                        <LogicSwapSlider
-                                                            key={i}
-                                                            label={trap.label}
-                                                            trap={trap.trap}
-                                                            solution={trap.solution}
-                                                            explanation={trap.explanation}
-                                                            ghostSentence={trap.ghost_sentence}
-                                                            solutionTranslation={trap.solution_translation}
-                                                        />
+                                                        <ErrorBoundary key={i} label={`Logic Trap ${i + 1}`} compact>
+                                                            <LogicSwapSlider
+                                                                label={trap.label}
+                                                                trap={trap.trap}
+                                                                solution={trap.solution}
+                                                                explanation={trap.explanation}
+                                                                ghostSentence={trap.ghost_sentence}
+                                                                solutionTranslation={trap.solution_translation}
+                                                            />
+                                                        </ErrorBoundary>
                                                     ))}
                                                 </div>
                                             ) : (
@@ -555,14 +561,15 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                                     {lesson.pedagogy?.interactive_practice ? (
                                         lesson.pedagogy.interactive_practice.sprint_mode ? (
-                                            <DecryptionSprint
-                                                items={lesson.pedagogy.interactive_practice.items}
-                                                onComplete={(_score: number) => {
-                                                    // console.log("Sprint Complete", _score);
-                                                    // Maybe show a final summary modal or XP toast?
-                                                }}
-                                                timeLimit={lesson.pedagogy.interactive_practice.time_limit || 30}
-                                            />
+                                            <ErrorBoundary label="Decryption Sprint" showRetry>
+                                                <DecryptionSprint
+                                                    items={lesson.pedagogy.interactive_practice.items}
+                                                    onComplete={(_score: number) => {
+                                                        // console.log("Sprint Complete", _score);
+                                                    }}
+                                                    timeLimit={lesson.pedagogy.interactive_practice.time_limit || 30}
+                                                />
+                                            </ErrorBoundary>
                                         ) : (
                                             /* Legacy Check */
                                             <>

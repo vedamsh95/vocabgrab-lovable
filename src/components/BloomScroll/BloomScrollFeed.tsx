@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { Loader2, ChevronUp, ChevronDown, Flame, Zap, Target, RotateCcw, Upload, Clock, Plus, ArrowRight } from 'lucide-react';
 import { useBloomStore } from '../../store/useBloomStore';
 import BloomCardRenderer from './BloomCardRenderer';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Link } from 'react-router-dom';
 
 const BloomScrollFeed: React.FC = () => {
@@ -267,12 +268,14 @@ const BloomScrollFeed: React.FC = () => {
                     onClick={handleCardClick}
                 >
                     {currentCard && (
-                        <BloomCardRenderer
-                            card={currentCard}
-                            isRevealed={isRevealed}
-                            onReveal={() => setIsRevealed(true)}
-                            onAnswer={handleAnswer}
-                        />
+                        <ErrorBoundary label="Bloom Card" compact showRetry onRetry={() => setIsRevealed(false)}>
+                            <BloomCardRenderer
+                                card={currentCard}
+                                isRevealed={isRevealed}
+                                onReveal={() => setIsRevealed(true)}
+                                onAnswer={handleAnswer}
+                            />
+                        </ErrorBoundary>
                     )}
                 </div>
             </div>

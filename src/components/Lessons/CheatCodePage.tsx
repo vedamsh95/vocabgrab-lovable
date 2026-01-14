@@ -5,6 +5,7 @@ import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
 import { ArrowLeft, Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import Logo from '../Common/Logo';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 
 interface LessonGroup {
@@ -53,7 +54,11 @@ const CheatCodePage: React.FC = () => {
     }, [navigate]);
 
     if (activeLesson) {
-        return <CheatCodeView lesson={activeLesson} onClose={() => setActiveLesson(null)} />;
+        return (
+            <ErrorBoundary label="Cheat Code Viewer" showRetry onRetry={() => setActiveLesson(null)}>
+                <CheatCodeView lesson={activeLesson} onClose={() => setActiveLesson(null)} />
+            </ErrorBoundary>
+        );
     }
 
     if (groups.length === 0) {

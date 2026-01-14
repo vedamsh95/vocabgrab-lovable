@@ -9,6 +9,7 @@ import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 
 type Tab = 'lexicon' | 'flashcards' | 'practice';
 
@@ -87,9 +88,21 @@ const VocabularyStudio: React.FC = () => {
 
                 {/* Main Content Area */}
                 <div className="animate-in fade-in duration-500">
-                    {activeTab === 'lexicon' && <VocabTable embedded />}
-                    {activeTab === 'flashcards' && <FlashcardDeck embedded />}
-                    {activeTab === 'practice' && <PracticeArena embedded />}
+                    {activeTab === 'lexicon' && (
+                        <ErrorBoundary label="Vocabulary Table" showRetry>
+                            <VocabTable embedded />
+                        </ErrorBoundary>
+                    )}
+                    {activeTab === 'flashcards' && (
+                        <ErrorBoundary label="Flashcard Deck" showRetry>
+                            <FlashcardDeck embedded />
+                        </ErrorBoundary>
+                    )}
+                    {activeTab === 'practice' && (
+                        <ErrorBoundary label="Practice Arena" showRetry>
+                            <PracticeArena embedded />
+                        </ErrorBoundary>
+                    )}
                 </div>
             </div>
         </PageLayout>

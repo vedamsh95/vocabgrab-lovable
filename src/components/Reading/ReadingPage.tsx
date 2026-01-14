@@ -4,6 +4,7 @@ import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
 import { BookOpen, MessageCircle, Newspaper, ArrowLeft, LayoutGrid, Sparkles } from 'lucide-react';
 import Logo from '../Common/Logo';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 
 const ReadingPage: React.FC = () => {
@@ -58,7 +59,9 @@ const ReadingPage: React.FC = () => {
                         Back to Anthology
                     </button>
                 </div>
-                <ReadingLounge content={selectedSection} />
+                <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
+                    <ReadingLounge content={selectedSection} />
+                </ErrorBoundary>
             </div>
         );
     }

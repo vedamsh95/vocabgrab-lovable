@@ -18,6 +18,7 @@ import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
 import { AnimatePresence } from 'framer-motion';
+import { ErrorBoundary } from './components/Common/ErrorBoundary';
 
 function AppRoutes() {
   const location = useLocation();
@@ -31,24 +32,77 @@ function AppRoutes() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/library" element={<Library />} />
-        <Route path="/import" element={<JsonImporter />} />
+        <Route path="/dashboard" element={
+          <ErrorBoundary label="Dashboard">
+            <Dashboard />
+          </ErrorBoundary>
+        } />
+        <Route path="/library" element={
+          <ErrorBoundary label="Library">
+            <Library />
+          </ErrorBoundary>
+        } />
+        <Route path="/import" element={
+          <ErrorBoundary label="Import">
+            <JsonImporter />
+          </ErrorBoundary>
+        } />
 
-        <Route path="/study" element={<VocabularyStudio />} />
-        {/* Legacy Routes Redirect? Or just remove them. */}
+        <Route path="/study" element={
+          <ErrorBoundary label="Vocabulary Studio">
+            <VocabularyStudio />
+          </ErrorBoundary>
+        } />
+        {/* Legacy Routes Redirect */}
         <Route path="/vocab" element={<Navigate to="/study?tab=lexicon" replace />} />
         <Route path="/flashcards" element={<Navigate to="/study?tab=flashcards" replace />} />
         <Route path="/practice" element={<Navigate to="/study?tab=practice" replace />} />
-        <Route path="/reading" element={<ReadingPage />} />
-        <Route path="/cheat-codes" element={<CheatCodePage />} />
-        <Route path="/blueprints" element={<BlueprintView />} />
-        <Route path="/guide" element={<GuidePage />} />
-        <Route path="/roleplay" element={<RoleplayArena />} />
-        <Route path="/prosody" element={<ProsodyLab />} />
-        <Route path="/analytics" element={<CostAnalyticsPage />} />
-        <Route path="/bloom" element={<BloomScrollFeed />} />
-        <Route path="/bloom/import" element={<BloomPackImporter />} />
+
+        <Route path="/reading" element={
+          <ErrorBoundary label="Reading">
+            <ReadingPage />
+          </ErrorBoundary>
+        } />
+        <Route path="/cheat-codes" element={
+          <ErrorBoundary label="Cheat Codes">
+            <CheatCodePage />
+          </ErrorBoundary>
+        } />
+        <Route path="/blueprints" element={
+          <ErrorBoundary label="Blueprints">
+            <BlueprintView />
+          </ErrorBoundary>
+        } />
+        <Route path="/guide" element={
+          <ErrorBoundary label="Guide">
+            <GuidePage />
+          </ErrorBoundary>
+        } />
+        <Route path="/roleplay" element={
+          <ErrorBoundary label="Roleplay Arena">
+            <RoleplayArena />
+          </ErrorBoundary>
+        } />
+        <Route path="/prosody" element={
+          <ErrorBoundary label="Prosody Lab">
+            <ProsodyLab />
+          </ErrorBoundary>
+        } />
+        <Route path="/analytics" element={
+          <ErrorBoundary label="Analytics">
+            <CostAnalyticsPage />
+          </ErrorBoundary>
+        } />
+        <Route path="/bloom" element={
+          <ErrorBoundary label="BloomScroll">
+            <BloomScrollFeed />
+          </ErrorBoundary>
+        } />
+        <Route path="/bloom/import" element={
+          <ErrorBoundary label="BloomScroll Import">
+            <BloomPackImporter />
+          </ErrorBoundary>
+        } />
       </Routes>
     </AnimatePresence>
   );

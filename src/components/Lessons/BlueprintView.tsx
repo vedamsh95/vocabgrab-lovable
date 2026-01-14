@@ -9,6 +9,7 @@ import type { BlueprintLesson } from '../../types/schema';
 import Logo from '../Common/Logo';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 
 
@@ -303,12 +304,28 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                 </div>
             </div>
 
-            {/* Content Views */}
+            {/* Content Views - Each phase wrapped in ErrorBoundary */}
             <div className="min-h-[400px]">
-                {activeTab === 'immersion' && <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />}
-                {activeTab === 'deconstruction' && <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />}
-                {activeTab === 'stress_mode' && <Phase3StressMode lesson={lesson} />}
-                {activeTab === 'mission_brief' && <Phase4Mission lesson={lesson} />}
+                {activeTab === 'immersion' && (
+                    <ErrorBoundary label="Phase 1: Scenario" showRetry>
+                        <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />
+                    </ErrorBoundary>
+                )}
+                {activeTab === 'deconstruction' && (
+                    <ErrorBoundary label="Phase 2: Smart Vocab" showRetry>
+                        <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />
+                    </ErrorBoundary>
+                )}
+                {activeTab === 'stress_mode' && (
+                    <ErrorBoundary label="Phase 3: Stress Mode" showRetry>
+                        <Phase3StressMode lesson={lesson} />
+                    </ErrorBoundary>
+                )}
+                {activeTab === 'mission_brief' && (
+                    <ErrorBoundary label="Phase 4: Mission Brief" showRetry>
+                        <Phase4Mission lesson={lesson} />
+                    </ErrorBoundary>
+                )}
             </div>
         </div>
     );
@@ -720,12 +737,14 @@ const Phase3StressMode: React.FC<{ lesson: BlueprintLesson, targetLanguage?: str
 
                     {/* The Gauntlet UI */}
                     <div className="relative z-10">
-                        <TacticalGauntlet
-                            scenario={scenario}
-                            targetLanguage={targetLanguage || "Target Language"}
-                            nativeLanguage="English" // Explicitly setting default, hook will default if unused
-                            gauntletData={lesson.tacticalGauntlet}
-                        />
+                        <ErrorBoundary label="Tactical Gauntlet" showRetry>
+                            <TacticalGauntlet
+                                scenario={scenario}
+                                targetLanguage={targetLanguage || "Target Language"}
+                                nativeLanguage="English"
+                                gauntletData={lesson.tacticalGauntlet}
+                            />
+                        </ErrorBoundary>
                     </div>
                 </div>
             ) : (

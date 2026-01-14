@@ -17,6 +17,7 @@ import StatsSlider from './StatsSlider';
 import SetupGuideTile from './SetupGuideTile';
 import SmartFocusTile from './SmartFocusTile';
 import QuestBoard from '../Gamification/QuestBoard';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 
 // Library Highlight Component (Inline - Ported from Legacy)
 const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
@@ -208,7 +209,9 @@ const Dashboard: React.FC = () => {
                         </div>
 
                         {/* Smart Focus */}
-                        <SmartFocusTile activeSet={activeSet} allSets={sets} />
+                        <ErrorBoundary label="Smart Focus" compact>
+                            <SmartFocusTile activeSet={activeSet} allSets={sets} />
+                        </ErrorBoundary>
 
                         {/* Features Tiles */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -266,12 +269,18 @@ const Dashboard: React.FC = () => {
                         <SmartSearch />
 
                         <div className="space-y-6">
-                            <QuestBoard />
+                            <ErrorBoundary label="Quest Board" compact>
+                                <QuestBoard />
+                            </ErrorBoundary>
 
                             <div className="bg-[#0a0c14]/50 border border-white/5 rounded-3xl p-1">
-                                <StatsSlider />
+                                <ErrorBoundary label="Stats" compact>
+                                    <StatsSlider />
+                                </ErrorBoundary>
                             </div>
-                            <SetupGuideTile />
+                            <ErrorBoundary label="Setup Guide" compact>
+                                <SetupGuideTile />
+                            </ErrorBoundary>
                         </div>
                     </div>
                 </div>
