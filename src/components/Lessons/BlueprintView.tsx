@@ -324,31 +324,32 @@ const TabButton: React.FC<{
 }> = ({ active, onClick, icon, label, subtitle, color }) => {
 
     // Color map for active states
-    blue: "text-blue-400 border-blue-500/50 bg-blue-500/10",
+    const colors = {
+        blue: "text-blue-400 border-blue-500/50 bg-blue-500/10",
         purple: "text-purple-400 border-purple-500/50 bg-purple-500/10",
-            emerald: "text-emerald-400 border-emerald-500/50 bg-emerald-500/10",
-                orange: "text-orange-400 border-orange-500/50 bg-orange-500/10"
-};
+        emerald: "text-emerald-400 border-emerald-500/50 bg-emerald-500/10",
+        orange: "text-orange-400 border-orange-500/50 bg-orange-500/10"
+    };
 
-const activeClass = active ? colors[color] : "text-slate-400 border-transparent hover:text-white hover:bg-white/5";
+    const activeClass = active ? colors[color] : "text-slate-400 border-transparent hover:text-white hover:bg-white/5";
 
-return (
-    <button
-        onClick={onClick}
-        className={clsx(
-            "flex items-center gap-3 py-2 px-4 rounded-lg border transition-all shrink-0 text-left group",
-            activeClass
-        )}
-    >
-        <div className={clsx("p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
-            {icon}
-        </div>
-        <div>
-            <div className="font-bold text-sm">{label}</div>
-            <div className="text-[10px] opacity-60 uppercase tracking-wider font-bold">{subtitle}</div>
-        </div>
-    </button>
-);
+    return (
+        <button
+            onClick={onClick}
+            className={clsx(
+                "flex items-center gap-3 py-2 px-4 rounded-lg border transition-all shrink-0 text-left group",
+                activeClass
+            )}
+        >
+            <div className={clsx("p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
+                {icon}
+            </div>
+            <div>
+                <div className="font-bold text-sm">{label}</div>
+                <div className="text-[10px] opacity-60 uppercase tracking-wider font-bold">{subtitle}</div>
+            </div>
+        </button>
+    );
 }
 
 // ------------------- PHASE COMPONENTS -------------------
