@@ -238,14 +238,14 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
     }, [lesson]);
 
     return (
-        <div className="max-w-5xl mx-auto p-8 md:p-12 pb-32 animate-in fade-in duration-500">
+        <div className="max-w-5xl mx-auto p-4 md:p-8 lg:p-12 pb-32 animate-in fade-in duration-500">
             {/* Lesson Header */}
             <header className="mb-10">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-slate-400 mb-4">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     Chapter {index + 1}
                 </div>
-                <h1 className="text-4xl md:text-5xl font-black text-white mb-6 leading-tight tracking-tight">
+                <h1 className="text-2xl md:text-4xl lg:text-5xl font-black text-white mb-4 md:mb-6 leading-tight tracking-tight">
                     {lesson.title}
                 </h1>
 
@@ -266,8 +266,8 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
             </header>
 
             {/* Tabs Navigation */}
-            <div className="sticky top-0 z-50 bg-[#0a0c14]/80 backdrop-blur-xl border-y border-white/10 mb-10 -mx-8 md:-mx-12 px-8 md:px-12 pt-4">
-                <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide">
+            <div className="sticky top-0 z-50 bg-[#0a0c14]/80 backdrop-blur-xl border-y border-white/10 mb-6 md:mb-10 -mx-4 md:-mx-8 lg:-mx-12 px-4 md:px-8 lg:px-12 pt-3 md:pt-4">
+                <div className="flex gap-2 md:gap-6 overflow-x-auto pb-3 md:pb-4 scrollbar-hide">
                     <TabButton
                         active={activeTab === 'immersion'}
                         onClick={() => setActiveTab('immersion')}
@@ -337,16 +337,16 @@ const TabButton: React.FC<{
         <button
             onClick={onClick}
             className={clsx(
-                "flex items-center gap-3 py-2 px-4 rounded-lg border transition-all shrink-0 text-left group",
+                "flex items-center gap-2 md:gap-3 py-2 px-2.5 md:px-4 rounded-lg border transition-all shrink-0 text-left group",
                 activeClass
             )}
         >
-            <div className={clsx("p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
+            <div className={clsx("p-1.5 md:p-2 rounded-md transition-colors", active ? "bg-black/20" : "bg-white/5 group-hover:bg-white/10")}>
                 {icon}
             </div>
             <div>
-                <div className="font-bold text-sm">{label}</div>
-                <div className="text-[10px] opacity-60 uppercase tracking-wider font-bold">{subtitle}</div>
+                <div className="font-bold text-[11px] md:text-sm whitespace-nowrap">{label}</div>
+                <div className="text-[9px] md:text-[10px] opacity-60 uppercase tracking-wider font-bold hidden md:block">{subtitle}</div>
             </div>
         </button>
     );
@@ -401,16 +401,16 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
                         list.map((line: any, idx: number) => {
                             if (!line) return null;
                             return (
-                                <div key={idx} className="p-4 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-6 last:border-b-0 border-b border-white/5 group">
-                                    <div className="w-20 shrink-0 flex flex-col items-center pt-1">
-                                        <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
+                                <div key={idx} className="p-3 md:p-6 hover:bg-white/5 rounded-xl transition-colors flex gap-3 md:gap-6 last:border-b-0 border-b border-white/5 group">
+                                    <div className="w-14 md:w-20 shrink-0 flex flex-col items-center pt-1">
+                                        <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-bold text-xs md:text-sm mb-2 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
                                             {(line.speaker || '??').substring(0, 2).toUpperCase()}
                                         </div>
                                         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{line.speaker}</span>
                                     </div>
                                     <div className="flex-1 space-y-2">
                                         <div className="flex flex-col gap-2 items-start">
-                                            <p className="text-lg font-medium text-slate-200 leading-relaxed flex items-center gap-2">
+                                            <p className="text-base md:text-lg font-medium text-slate-200 leading-relaxed flex items-center gap-2">
                                                 {line.nativeText}
                                                 <TTSButton
                                                     text={line.nativeText}
@@ -764,7 +764,7 @@ const Phase4Mission: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => {
                 <span className="text-xl font-bold text-white">Mission Brief</span>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid gap-6 md:gap-8 md:grid-cols-2">
                 {/* Mission Card */}
                 <div className="bg-gradient-to-br from-orange-900/20 to-slate-900/20 border border-orange-500/30 rounded-2xl p-8 relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-6 opacity-10 text-orange-500"><Flag size={120} /></div>
@@ -804,7 +804,7 @@ const Phase4Mission: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => {
                 {/* Persona Card */}
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
                     <div className="flex items-center gap-4 mb-6">
-                        <div className="w-16 h-16 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-2xl font-bold text-slate-400">
+                        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-xl md:text-2xl font-bold text-slate-400">
                             {scenario.ai_persona.name.substring(0, 2).toUpperCase()}
                         </div>
                         <div>

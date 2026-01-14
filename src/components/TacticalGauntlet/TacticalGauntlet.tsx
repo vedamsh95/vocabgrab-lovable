@@ -126,7 +126,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
     }
 
     return (
-        <div className="bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl relative min-h-[600px] flex flex-col">
+        <div className="bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl relative min-h-[400px] md:min-h-[600px] flex flex-col">
 
             {/* 1. HUD */}
             <GauntletHUD currentPhase={state.currentPhase} score={state.score} loading={isLoading} />
@@ -168,7 +168,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                 </div>
                             ) : (
                                 <>
-                                    <h3 className="text-2xl md:text-3xl font-medium text-white leading-relaxed font-serif">
+                                    <h3 className="text-lg md:text-2xl lg:text-3xl font-medium text-white leading-relaxed font-serif">
                                         "{currentTurn?.ai_dialogue}"
                                     </h3>
 
@@ -225,7 +225,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                             </div>
                         </div>
 
-                        <div className="grid md:grid-cols-3 gap-4">
+                        <div className="grid gap-3 md:gap-4 md:grid-cols-3">
                             {isLoading && !currentTurn ? (
                                 // Skeleton Loaders
                                 [1, 2, 3].map(i => (
