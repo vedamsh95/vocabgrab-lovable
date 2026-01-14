@@ -4,7 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft } from 'lucide-react';
+import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import HelpButton from '../Common/HelpButton';
@@ -19,6 +19,7 @@ import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 import MissionBriefing from './MissionBriefing';
 import SettingsDrawer from './SettingsDrawer';
+import MissionIntelPanel from './MissionIntelPanel';
 
 
 interface ScenarioItem {
@@ -87,7 +88,7 @@ const RoleplayArena: React.FC = () => {
 
     // State
     const [scenariosList, setScenariosList] = useState<ScenarioItem[]>(SCENARIOS);
-    const [sttProvider, setSttProvider] = useState<'groq' | 'local'>('groq');
+    const [sttProvider] = useState<'groq' | 'local'>('groq');
 
 
     const [input, setInput] = useState('');
@@ -173,59 +174,6 @@ const RoleplayArena: React.FC = () => {
     }, [location.state]);
 
 
-    // Custom Scenario Editing
-    const [showCustomModal, setShowCustomModal] = useState(false);
-    const [customForm, setCustomForm] = useState({ name: '', context: '' });
-
-    const openCustomModal = (e?: React.MouseEvent) => {
-        e?.stopPropagation(); // Prevent selecting scenario if clicking edit
-
-        // Pre-fill if existing
-        const currentCustom = scenariosList.find(s => s.id === 'custom');
-        if (currentCustom && !currentCustom.isPlaceholder) {
-            setCustomForm({ name: currentCustom.name, context: currentCustom.description });
-        } else {
-            setCustomForm({ name: '', context: '' });
-        }
-        setShowCustomModal(true);
-    };
-
-    const handleSaveCustomScenario = () => {
-        if (!customForm.name || !customForm.context) return;
-
-        setScenariosList(prev => prev.map(s =>
-            s.id === 'custom'
-                ? {
-                    ...s,
-                    name: customForm.name,
-                    description: customForm.context,
-                    isPlaceholder: false
-                }
-                : s
-        ) as ScenarioItem[]);
-
-        setScenarioId('custom');
-        setShowCustomModal(false);
-        clearChat();
-    };
-
-    const handleResetCustomScenario = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        setScenariosList(prev => prev.map(s =>
-            s.id === 'custom'
-                ? {
-                    ...s,
-                    name: 'Custom Mission',
-                    description: 'Select a Blueprint or create your own.',
-                    isPlaceholder: true
-                }
-                : s
-        ) as ScenarioItem[]);
-        setCustomForm({ name: '', context: '' });
-        setShowCustomModal(false);
-    };
-
-
     // Model Selection
     const [geminiModels, setGeminiModels] = useState<any[]>([]);
     const [selectedModel, setSelectedModel] = useState('');
@@ -233,8 +181,8 @@ const RoleplayArena: React.FC = () => {
 
     // Voice State
     const [autoPlay, setAutoPlay] = useState(false);
-    const [audioInputDeviceId, setAudioInputDeviceId] = useState('');
-    const { isRecording, startRecording, stopRecording, devices: audioInputDevices } = useAudioRecorder();
+
+    const { isRecording, startRecording, stopRecording } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
     const { speak, stop: stopTTS, isSpeaking, ttsProvider } = useTTS();
 
@@ -284,19 +232,10 @@ const RoleplayArena: React.FC = () => {
         } catch (e) {
             console.error("Failed to fetch models", e);
         } finally {
-            setIsLoadingModels(false);
         }
     };
 
-    const handleKeyChange = (val: string) => {
-        if (provider === 'gemini') {
-            setGeminiKey(val);
-            localStorage.setItem('gemini_api_key', val);
-        } else {
-            setGroqKey(val);
-            localStorage.setItem('groq_api_key', val);
-        }
-    };
+
 
 
 
@@ -385,17 +324,7 @@ const RoleplayArena: React.FC = () => {
         }
     };
 
-    const getRegisterLabel = (val: number) => {
-        if (val < 30) return "Casual / Intimate";
-        if (val < 70) return "Neutral / Polite";
-        return "Formal / Professional";
-    };
 
-    const getRegisterColor = (val: number) => {
-        if (val < 30) return "text-purple-400";
-        if (val < 70) return "text-blue-400";
-        return "text-emerald-400";
-    };
 
     // Get the latest AI message with feedback
     const latestFeedback = messages.slice().reverse().find(m => m.role === 'model' && m.feedback)?.feedback;
@@ -532,7 +461,7 @@ const RoleplayArena: React.FC = () => {
                         activeMobileTab === 'settings' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
                     )}
                 >
-                    <Settings size={16} /> <span className="hidden sm:inline">Settings</span>
+                    <Target size={16} /> <span className="hidden sm:inline">Intel</span>
                 </button>
                 <button
                     onClick={() => setActiveMobileTab('chat')}
@@ -554,310 +483,37 @@ const RoleplayArena: React.FC = () => {
                 </button>
             </div>
 
-            {/* Left Sidebar: Settings */}
+            {/* Left Sidebar: Mission Intel */}
             <div className={clsx(
-                "w-full xl:w-72 flex flex-col gap-6 shrink-0 overflow-y-auto transition-all duration-300",
+                "w-full xl:w-80 flex flex-col shrink-0 overflow-hidden transition-all duration-300",
                 activeMobileTab === 'settings' ? "flex h-full" : "hidden xl:flex"
             )}>
-
-                {/* Provider Selector */}
-                <div className="glass-panel p-1 rounded-xl border border-white/10 flex">
-                    <button
-                        onClick={() => setProvider('gemini')}
-                        className={clsx(
-                            "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                            provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                        )}
-                    >
-                        <Cpu size={14} /> Gemini
-                    </button>
-                    <button
-                        onClick={() => setProvider('groq')}
-                        className={clsx(
-                            "flex-1 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                            provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
-                        )}
-                    >
-                        <Zap size={14} /> Groq
-                    </button>
-                </div>
-
-                {/* API Key Input */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10">
-                    <label className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2 block">
-                        {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
-                    </label>
-                    <input
-                        type="password"
-                        value={activeKey}
-                        onChange={(e) => handleKeyChange(e.target.value)}
-                        placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
-                        autoComplete="new-password"
-                    />
-                    {provider === 'groq' && !activeKey && (
-                        <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" className="text-[10px] text-orange-400 hover:underline mt-2 block text-right">
-                            Get Free Groq Key &rarr;
-                        </a>
-                    )}
-                </div>
-
-                {/* Language & Model Selector */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-4">
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Target Language</h3>
-                        <select
-                            value={targetLanguage}
-                            onChange={(e) => setTargetLanguage(e.target.value)}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                        >
-                            <option value="English" className="bg-slate-900">English</option>
-                            <option value="Spanish" className="bg-slate-900">Spanish</option>
-                            <option value="French" className="bg-slate-900">French</option>
-                            <option value="German" className="bg-slate-900">German</option>
-                            <option value="Japanese" className="bg-slate-900">Japanese</option>
-                            <option value="Chinese" className="bg-slate-900">Chinese</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                            {provider === 'gemini' ? <Cpu size={12} /> : <Zap size={12} />} AI Model
-                        </h3>
-                        {provider === 'gemini' && isLoadingModels ? (
-                            <div className="text-xs text-slate-500 animate-pulse">Loading models...</div>
-                        ) : (
-                            <select
-                                value={selectedModel}
-                                onChange={(e) => setSelectedModel(e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
-                            >
-                                {provider === 'gemini' ? (
-                                    geminiModels.length > 0 ? (
-                                        geminiModels.map(m => (
-                                            <option key={m.name} value={m.name} className="bg-slate-900">
-                                                {m.displayName || m.name.split('/').pop()}
-                                            </option>
-                                        ))
-                                    ) : (
-                                        <option value="models/gemini-1.5-flash" className="bg-slate-900">Gemini 1.5 Flash (Default)</option>
-                                    )
-                                ) : (
-                                    GROQ_MODELS.map(m => (
-                                        <option key={m.id} value={m.id} className="bg-slate-900">
-                                            {m.name}
-                                        </option>
-                                    ))
-                                )}
-                            </select>
-                        )}
-                    </div>
-                </div>
-
-                {/* Social Simulator Mode Card - MOVED UP */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10 space-y-3">
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-                        <Brain size={14} /> Social Mode
-                    </h3>
-
-                    {/* Mode Selector */}
-                    <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
-                        <button
-                            onClick={() => {
-                                setRoleplayMode('standard');
-                                setSelectedPersona(null);
-                            }}
-                            className={clsx(
-                                "flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors",
-                                roleplayMode === 'standard' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white"
-                            )}
-                        >
-                            Standard
-                        </button>
-                        <button
-                            onClick={() => setShowPersonaSelector(true)}
-                            className={clsx(
-                                "flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors",
-                                roleplayMode === 'social_sim' ? "bg-purple-500 text-white shadow" : "text-slate-400 hover:text-white"
-                            )}
-                        >
-                            Social Sim
-                        </button>
-                    </div>
-
-                    {/* Active Persona Display */}
-                    {roleplayMode === 'social_sim' && selectedPersona && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20"
-                        >
-                            <div className="flex items-center gap-2 mb-2">
-                                <span className="text-xl">{selectedPersona.icon}</span>
-                                <div className="flex-1">
-                                    <div className="text-sm font-bold text-white">{selectedPersona.name}</div>
-                                    <div className="text-[10px] text-purple-300/70">{selectedPersona.description}</div>
-                                </div>
-                            </div>
-                            <div className="flex gap-2 text-[10px]">
-                                <div className="flex-1 p-1.5 rounded-lg bg-black/20 text-center">
-                                    <span className="text-blue-400 font-bold">{selectedPersona.behavior_profile.politeness_level}</span>
-                                    <span className="text-slate-500">/10 Polite</span>
-                                </div>
-                                <div className="flex-1 p-1.5 rounded-lg bg-black/20 text-center">
-                                    <span className="text-red-400 font-bold">{selectedPersona.behavior_profile.directness}</span>
-                                    <span className="text-slate-500">/10 Direct</span>
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => setShowPersonaSelector(true)}
-                                className="mt-2 w-full py-1.5 text-xs text-purple-300 hover:text-white hover:bg-purple-500/20 rounded-lg transition-colors"
-                            >
-                                Change Persona
-                            </button>
-                        </motion.div>
-                    )}
-
-                    {roleplayMode !== 'social_sim' && (
-                        <p className="text-[10px] text-slate-500 leading-relaxed">
-                            Get AI coaching on your social influence: persona tracking, tactical options, and behavioral forensics report.
-                        </p>
-                    )}
-                </div>
-
-                {/* Scenario Selector */}
-                <div className="glass-panel p-4 rounded-2xl border border-white/10">
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
-                        <Settings size={14} /> Scenario
-                    </h3>
-                    <div className="grid grid-cols-1 gap-2">
-                        {scenariosList.map(s => (
-                            <button
-                                key={s.id}
-                                onClick={() => setScenarioId(s.id)}
-                                className={clsx(
-                                    "group relative p-3 rounded-xl flex items-center gap-3 transition-all text-left",
-                                    scenarioId === s.id
-                                        ? "bg-emerald-500/20 border border-emerald-500/50 text-white"
-                                        : "bg-white/5 border border-transparent hover:bg-white/10 text-slate-400"
-                                )}
-                            >
-                                <div className={clsx("p-2 rounded-lg", scenarioId === s.id ? "bg-emerald-500/20 text-emerald-400" : "bg-black/20 text-slate-500")}>
-                                    <s.icon size={18} />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="font-medium text-sm flex items-center justify-between">
-                                        {s.name}
-                                        {/* Edit Controls for Custom */}
-                                        {s.id === 'custom' && (
-                                            <div className="flex gap-1">
-                                                <div
-                                                    role="button"
-                                                    onClick={openCustomModal}
-                                                    className="p-1 rounded hover:bg-white/20 text-slate-400 hover:text-white transition-colors"
-                                                    title="Edit Scenario"
-                                                >
-                                                    <Edit2 size={12} />
-                                                </div>
-                                                {!(s as any).isPlaceholder && (
-                                                    <div
-                                                        role="button"
-                                                        onClick={handleResetCustomScenario}
-                                                        className="p-1 rounded hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
-                                                        title="Reset"
-                                                    >
-                                                        <X size={12} />
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="text-[10px] opacity-60 line-clamp-1">{s.description}</div>
-                                </div>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Register Slider */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-                        <Settings size={60} />
-                    </div>
-
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-6">Register (Tone)</h3>
-
-                    <div className="mb-6 text-center">
-                        <div className={clsx("text-xl font-bold mb-1 transition-colors", getRegisterColor(register))}>
-                            {getRegisterLabel(register)}
-                        </div>
-                        <div className="text-xs text-slate-500 font-mono">Level: {register}/100</div>
-                    </div>
-
-                    <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={register}
-                        onChange={(e) => setRegister(parseInt(e.target.value, 10))}
-                        className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500 mb-4"
-                    />
-
-                    <div className="flex justify-between text-[10px] text-slate-500 uppercase font-bold tracking-wider">
-                        <span>Casual</span>
-                        <span>Formal</span>
-                    </div>
-                </div>
-
-
-
-                {/* Microphone Selector */}
-                <div>
-                    <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <Mic size={12} /> Microphone
-                    </h3>
-                    <select
-                        value={audioInputDeviceId}
-                        onChange={(e) => setAudioInputDeviceId(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500/50"
-                    >
-                        <option value="" className="bg-slate-900">Default Microphone</option>
-                        {audioInputDevices.map(device => (
-                            <option key={device.deviceId} value={device.deviceId} className="bg-slate-900">
-                                {device.label || `Microphone ${device.deviceId.slice(0, 5)}...`}
-                            </option>
-                        ))}
-                    </select>
-
-
-                    {/* Speech Provider Selector */}
-                    <div>
-                        <h3 className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                            <Activity size={12} /> Speech Provider
-                        </h3>
-                        <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
-                            <button
-                                onClick={() => setSttProvider('groq')}
-                                className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'groq' ? "bg-emerald-500 text-white shadow" : "text-slate-400 hover:text-white")}
-                            >
-                                Groq Cloud
-                            </button>
-                            <button
-                                onClick={() => setSttProvider('local')}
-                                className={clsx("flex-1 py-1.5 rounded-md text-xs font-bold uppercase transition-colors", sttProvider === 'local' ? "bg-blue-500 text-white shadow" : "text-slate-400 hover:text-white")}
-                            >
-                                Local Device
-                            </button>
-                        </div>
-                        {sttProvider === 'local' && (
-                            <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
-                                Runs in browser (Free). First use requires ~40MB download. Less accurate than Groq.
-                            </p>
-                        )}
-                    </div>
-                </div>
-
+                <MissionIntelPanel
+                    scenario={selectedPreset}
+                    mode={roleplayMode}
+                    stressContext={stressContext}
+                    latestFeedback={latestFeedback}
+                    messageCount={messages.length}
+                />
             </div>
+
+            {/* SettingsDrawer for API keys and model selection */}
+            <SettingsDrawer
+                isOpen={showSettingsDrawer}
+                onClose={() => setShowSettingsDrawer(false)}
+                targetLanguage={targetLanguage}
+                onTargetLanguageChange={setTargetLanguage}
+                provider={provider}
+                onProviderChange={setProvider}
+                geminiKey={geminiKey}
+                groqKey={groqKey}
+                onGeminiKeyChange={setGeminiKey}
+                onGroqKeyChange={setGroqKey}
+                selectedModel={selectedModel}
+                onModelChange={setSelectedModel}
+                geminiModels={geminiModels}
+                isLoadingModels={isLoadingModels}
+            />
 
             {/* Main Workspace (Middle) */}
             <div className={clsx(
@@ -899,6 +555,14 @@ const RoleplayArena: React.FC = () => {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
+                        {/* Settings Button */}
+                        <button
+                            onClick={() => setShowSettingsDrawer(true)}
+                            className="p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                            title="Settings"
+                        >
+                            <Settings size={18} />
+                        </button>
                         {/* Info Button for Stress Mode */}
                         <button
                             onClick={() => setShowStressInfo(true)}
@@ -1528,75 +1192,7 @@ const RoleplayArena: React.FC = () => {
             </AnimatePresence >
 
             {/* Custom Scenario Modal */}
-            <AnimatePresence>
-                {
-                    showCustomModal && (
-                        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.95 }}
-                                onClick={(e) => e.stopPropagation()}
-                                className="w-full max-w-lg bg-[#0f111a] border border-white/10 rounded-3xl p-6 shadow-2xl relative"
-                            >
-                                <button
-                                    onClick={() => setShowCustomModal(false)}
-                                    className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
-                                >
-                                    <X size={20} />
-                                </button>
 
-                                <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-3">
-                                    <Edit2 className="text-emerald-400" />
-                                    {scenariosList.find(s => s.id === 'custom' && !s.isPlaceholder) ? 'Edit Scenario' : 'Create Custom Scenario'}
-                                </h2>
-
-                                <div className="space-y-4">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                                            Scenario Name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            value={customForm.name}
-                                            onChange={(e) => setCustomForm(prev => ({ ...prev, name: e.target.value }))}
-                                            placeholder="e.g. Buying a Train Ticket"
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                                            Context / Prompt
-                                        </label>
-                                        <textarea
-                                            value={customForm.context}
-                                            onChange={(e) => setCustomForm(prev => ({ ...prev, context: e.target.value }))}
-                                            placeholder="Describe the situation, your goal, and who the AI should play..."
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white h-32 resize-none focus:outline-none focus:border-emerald-500/50 transition-colors"
-                                        />
-                                    </div>
-
-                                    <div className="flex gap-3 pt-4">
-                                        <button
-                                            onClick={() => setShowCustomModal(false)}
-                                            className="flex-1 px-4 py-3 rounded-xl font-bold text-slate-400 hover:bg-white/5 transition-colors"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            onClick={handleSaveCustomScenario}
-                                            className="flex-1 px-4 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
-                                        >
-                                            Save & Start
-                                        </button>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
-                    )
-                }
-            </AnimatePresence >
 
             {/* AlterEgo Selector Modal (NEW) */}
             <AnimatePresence>
