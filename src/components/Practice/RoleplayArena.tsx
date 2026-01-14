@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
-import HelpButton from '../Common/HelpButton';
+import { AnimatedMessage } from './AnimatedMessage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import AlterEgoSelector from './AlterEgoSelector';
@@ -622,46 +622,12 @@ const RoleplayArena: React.FC = () => {
                     )}
 
                     <AnimatePresence initial={false}>
-                        {messages.map((msg) => (
-                            <motion.div
-                                key={msg.id}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className={clsx(
-                                    "flex gap-4 max-w-[90%]",
-                                    msg.role === 'user' ? "ml-auto flex-row-reverse" : "mr-auto"
-                                )}
-                            >
-                                <div className={clsx(
-                                    "w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                                    msg.role === 'user' ? "bg-purple-500/20 text-purple-400" : "bg-emerald-500/20 text-emerald-400"
-                                )}>
-                                    {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
-                                </div>
-
-                                <div className="space-y-2">
-                                    <div className={clsx(
-                                        "p-4 rounded-2xl text-sm leading-relaxed",
-                                        msg.role === 'user'
-                                            ? "bg-purple-500/10 border border-purple-500/20 text-purple-100 rounded-tr-none"
-                                            : "bg-white/5 border border-white/10 text-slate-200 rounded-tl-none"
-                                    )}>
-                                        {msg.text}
-                                    </div>
-
-                                    {/* Director Feedback Toast */}
-                                    {msg.role === 'model' && msg.feedback?.director_feedback && (
-                                        <motion.div
-                                            initial={{ opacity: 0, height: 0 }}
-                                            animate={{ opacity: 1, height: 'auto' }}
-                                            className="text-xs text-amber-400 italic flex items-center gap-2 bg-amber-500/5 p-2 rounded-lg border border-amber-500/10"
-                                        >
-                                            <Activity size={10} />
-                                            Director: "{msg.feedback.director_feedback}"
-                                        </motion.div>
-                                    )}
-                                </div>
-                            </motion.div>
+                        {messages.map((msg, idx) => (
+                            <AnimatedMessage
+                                key={idx}
+                                message={msg}
+                                isLast={idx === messages.length - 1}
+                            />
                         ))}
                     </AnimatePresence>
 
@@ -695,72 +661,68 @@ const RoleplayArena: React.FC = () => {
                 </div>
 
                 {/* Input Area */}
-                <div className="p-4 bg-black/20 border-t border-white/5">
-                    <div className="flex gap-3">
+                {/* Floating Input Area - SLEEK REDESIGN */}
+                <div className="p-4 pt-0 relative z-20">
+                    <motion.div
+                        layout
+                        className={clsx(
+                            "rounded-full bg-black/40 backdrop-blur-xl border border-white/10 p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300",
+                            (isRecording || input.trim()) ? "shadow-emerald-500/10 border-emerald-500/20" : ""
+                        )}
+                    >
                         <input
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder={`Say something in ${targetLanguage}...`}
-                            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                            className="flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm md:text-base selection:bg-emerald-500/30"
                             disabled={isLoading || isRecording || isTranscribing}
                         />
 
-                        <button
-                            onClick={handleToggleRecording}
-                            className={clsx(
-                                "p-3 rounded-xl transition-all flex items-center justify-center",
-                                isRecording
-                                    ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-500/20"
-                                    : "bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
-                            )}
-                            title={isRecording ? "Stop Recording" : "Speak"}
-                            disabled={isLoading || isTranscribing}
-                        >
-                            {isTranscribing ? (
-                                <div className="flex items-center justify-center">
-                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                </div>
-                            ) : (isRecording ? <StopCircle size={20} /> : <Mic size={20} />)}
-                        </button>
+                        {/* Controls Group */}
+                        <div className="flex items-center gap-1 bg-white/5 rounded-full p-1 border border-white/5">
+                            <button
+                                onClick={handleToggleRecording}
+                                className={clsx(
+                                    "w-9 h-9 rounded-full transition-all flex items-center justify-center relative overflow-hidden",
+                                    isRecording
+                                        ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
+                                        : "hover:bg-white/10 text-slate-400 hover:text-white"
+                                )}
+                                title={isRecording ? "Stop Recording" : "Speak"}
+                                disabled={isLoading || isTranscribing}
+                            >
+                                {isTranscribing ? (
+                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                ) : (isRecording ? <div className="w-3 h-3 bg-white rounded-sm animate-pulse" /> : <Mic size={18} />)}
+                            </button>
 
-                        <button
-                            onClick={handleSend}
-                            disabled={isLoading || !input.trim() || isTranscribing}
-                            className={clsx(
-                                "p-3 rounded-xl transition-all flex items-center justify-center",
-                                isLoading || !input.trim()
-                                    ? "bg-white/5 text-slate-500 cursor-not-allowed"
-                                    : "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
-                            )}
-                        >
-                            <Send size={20} />
-                        </button>
-                    </div>
-                    {isTranscribing && sttProgress && (
-                        <div className="mt-2 text-xs text-slate-400 text-center animate-pulse">
-                            {sttProgress.status === 'progress'
-                                ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
-                                : sttProgress.status}
+                            <button
+                                onClick={handleSend}
+                                disabled={isLoading || !input.trim() || isTranscribing}
+                                className={clsx(
+                                    "w-9 h-9 rounded-full transition-all flex items-center justify-center",
+                                    isLoading || !input.trim()
+                                        ? "text-slate-600 cursor-not-allowed"
+                                        : "bg-emerald-500 text-white hover:bg-emerald-400 shadow-lg shadow-emerald-500/30"
+                                )}
+                            >
+                                <Send size={18} />
+                            </button>
                         </div>
-                    )}
-
-                    {/* TTS Status Indicator */}
-                    {isSpeaking && ttsProvider && (
-                        <div className="mt-2 flex justify-center">
-                            <div className={clsx(
-                                "text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded-full flex items-center gap-2",
-                                ttsProvider === 'kokoro'
-                                    ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-emerald-500/10 shadow-lg"
-                                    : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
-                            )}>
-                                <Volume2 size={10} />
-                                {ttsProvider === 'kokoro' ? 'Kokoro AI Voice' : 'System Voice'}
-                            </div>
-                        </div>
-                    )}
+                    </motion.div>
                 </div>
+                {isTranscribing && sttProgress && (
+                    <div className="mt-2 text-xs text-slate-400 text-center animate-pulse">
+                        {sttProgress.status === 'progress'
+                            ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
+                            : sttProgress.status}
+                    </div>
+                )}
+
+
+
             </div>
 
             {/* Right Sidebar: Lesson Panel or Mission Control */}
