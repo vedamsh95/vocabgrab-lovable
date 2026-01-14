@@ -18,6 +18,7 @@ import GenerateScenarioModal from './GenerateScenarioModal';
 import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 import MissionBriefing from './MissionBriefing';
+import SettingsDrawer from './SettingsDrawer';
 
 
 interface ScenarioItem {
@@ -110,6 +111,7 @@ const RoleplayArena: React.FC = () => {
     const [missionStarted, setMissionStarted] = useState(false);
     const [showGenerateModal, setShowGenerateModal] = useState(false);
     const [selectedPreset, setSelectedPreset] = useState<RoleplayScenario | null>(null);
+    const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
 
     // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
@@ -482,7 +484,7 @@ const RoleplayArena: React.FC = () => {
                     targetLanguage={targetLanguage}
                     nativeLanguage="English"
                     onStartMission={handleStartMission}
-                    onOpenSettings={() => { /* Settings drawer - TODO */ }}
+                    onOpenSettings={() => setShowSettingsDrawer(true)}
                     onOpenGenerate={(mode) => {
                         setRoleplayMode(mode);
                         setShowGenerateModal(true);
@@ -497,6 +499,22 @@ const RoleplayArena: React.FC = () => {
                     onScenarioReady={(scenario) => {
                         handleStartMission(scenario as RoleplayScenario, roleplayMode);
                     }}
+                />
+                <SettingsDrawer
+                    isOpen={showSettingsDrawer}
+                    onClose={() => setShowSettingsDrawer(false)}
+                    targetLanguage={targetLanguage}
+                    onTargetLanguageChange={setTargetLanguage}
+                    provider={provider}
+                    onProviderChange={setProvider}
+                    geminiKey={geminiKey}
+                    groqKey={groqKey}
+                    onGeminiKeyChange={setGeminiKey}
+                    onGroqKeyChange={setGroqKey}
+                    selectedModel={selectedModel}
+                    onModelChange={setSelectedModel}
+                    geminiModels={geminiModels}
+                    isLoadingModels={isLoadingModels}
                 />
             </>
         );
