@@ -4,7 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, GraduationCap, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info } from 'lucide-react';
+import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft, Play } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import HelpButton from '../Common/HelpButton';
@@ -13,6 +13,10 @@ import { clsx } from 'clsx';
 import AlterEgoSelector from './AlterEgoSelector';
 import TacticalOptionsPanel from './TacticalOptionsPanel';
 import BehavioralForensicReportView from './BehavioralForensicReportView';
+import ModeSelector, { type RoleplayMode } from './ModeSelector';
+import GenerateScenarioModal from './GenerateScenarioModal';
+import { getPresetsByMode, type RoleplayScenario, type StandardScenario, type StressScenario, type SocialSimScenario } from '../../lib/presetScenarios';
+import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 
 
 interface ScenarioItem {
@@ -101,6 +105,13 @@ const RoleplayArena: React.FC = () => {
     // Mobile Navigation State
     const [activeMobileTab, setActiveMobileTab] = useState<'settings' | 'chat' | 'lessons'>('chat');
 
+    // NEW: Mission Briefing Flow
+    const [missionStarted, setMissionStarted] = useState(false);
+    const [showGenerateModal, setShowGenerateModal] = useState(false);
+    const [selectedPreset, setSelectedPreset] = useState<RoleplayScenario | null>(null);
+    const [scenarioSource, setScenarioSource] = useState<'presets' | 'generate' | 'custom'>('presets');
+    const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
+
     // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
     const [geminiKey, setGeminiKey] = useState('');
@@ -108,7 +119,6 @@ const RoleplayArena: React.FC = () => {
     const [scenarioId, setScenarioId] = useState('interview');
     const [register, setRegister] = useState(90);
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
-    const [isInterruptMode, setIsInterruptMode] = useState(false);
 
     // Initial check for custom scenario
     useEffect(() => {
@@ -342,7 +352,7 @@ const RoleplayArena: React.FC = () => {
                     setInput(result.text);
                     // Optional: Auto-send if in "Voice Mode" (Conversational feel)
                     if (autoPlay) {
-                        sendMessage(result.text, activeScenario.name, register, targetLanguage, isInterruptMode);
+                        sendMessage(result.text, activeScenario.name, register, targetLanguage, false);
                         setInput('');
                     }
                 }
@@ -359,7 +369,7 @@ const RoleplayArena: React.FC = () => {
             activeScenario.name,
             register,
             targetLanguage,
-            isInterruptMode,
+            false,
             roleplayMode,
             stressContext,
             selectedPersona || undefined  // Pass persona for social_sim mode
@@ -814,72 +824,26 @@ const RoleplayArena: React.FC = () => {
                             if (isSpeaking) stopTTS();
                         }}
                         className={clsx(
-                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                            autoPlay ? "bg-emerald-500/20 text-emerald-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
+                            "ml-2 px-3 py-2 rounded-lg transition-colors flex items-center gap-2 text-xs font-bold",
+                            autoPlay ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "hover:bg-white/10 text-slate-400 hover:text-white border border-transparent"
                         )}
                         title={autoPlay ? "Voice Mode ON" : "Voice Mode OFF"}
                     >
-                        {autoPlay ? <Volume2 size={18} /> : <Volume2 size={18} className="opacity-50" />}
+                        {autoPlay ? <Volume2 size={16} /> : <Volume2 size={16} className="opacity-50" />}
+                        <span className="hidden sm:inline">{autoPlay ? 'Voice On' : 'Voice Off'}</span>
                     </button>
 
-                    {/* Teacher Mode Toggle */}
-                    <button
-                        onClick={() => setIsInterruptMode(!isInterruptMode)}
-                        className={clsx(
-                            "ml-2 p-2 rounded-lg transition-colors flex items-center gap-2",
-                            isInterruptMode ? "bg-amber-500/20 text-amber-400" : "hover:bg-white/10 text-slate-400 hover:text-white"
-                        )}
-                        title={isInterruptMode ? "Teacher Mode ON (Interrupts enabled)" : "Teacher Mode OFF"}
-                    >
-                        <GraduationCap size={18} />
-                    </button>
-
-                    {/* Stress Mode Toggle */}
-                    <button
-                        onClick={() => {
-                            if (roleplayMode === 'stress') {
-                                setRoleplayMode('standard');
-                            } else {
-                                setRoleplayMode('stress');
-                                setShowStressInfo(true); // Auto-show info modal
-                                // Load standard stress profile if available
-                                const current = scenariosList.find(s => s.id === scenarioId);
-                                if (current && (current as any).stressProfile) {
-                                    const sp = (current as any).stressProfile;
-                                    setStressContext({
-                                        mission_id: current.id,
-                                        scenario_name: current.name,
-                                        difficulty: 'Hard',
-                                        context: sp.context,
-                                        ai_persona: sp.ai_persona,
-                                        success_criteria: ["Achieve objective"],
-                                        native_hacks: sp.native_hacks
-                                    });
-                                } else if (current) {
-                                    // Fallback for custom/other
-                                    setStressContext({
-                                        mission_id: current.id,
-                                        scenario_name: current.name,
-                                        difficulty: 'Hard',
-                                        context: { location: "Unknown", the_conflict: current.description, objective: "Survive" },
-                                        ai_persona: { name: "Antagonist", disposition: "Hostile", trigger_phrases: [] },
-                                        success_criteria: ["Survive"],
-                                        native_hacks: []
-                                    });
-                                }
-                            }
-                        }}
-                        className={clsx(
-                            "ml-2 px-4 py-2 rounded-lg transition-all flex items-center gap-2 font-bold uppercase tracking-wider text-xs",
-                            roleplayMode === 'stress'
-                                ? "bg-red-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] animate-pulse"
-                                : "hover:bg-white/10 text-slate-400 hover:text-white"
-                        )}
-                        title={roleplayMode === 'stress' ? "Disable Stress Mode" : "Enable Stress Mode"}
-                    >
-                        <Activity size={16} />
-                        {roleplayMode === 'stress' ? 'Stress Mode Active' : 'Enter Stress Mode'}
-                    </button>
+                    {/* Mode Badge */}
+                    <div className={clsx(
+                        "ml-2 px-3 py-2 rounded-lg flex items-center gap-2 text-xs font-bold uppercase tracking-wider border",
+                        roleplayMode === 'standard' && "bg-blue-500/10 text-blue-400 border-blue-500/30",
+                        roleplayMode === 'stress' && "bg-red-500/10 text-red-400 border-red-500/30 animate-pulse",
+                        roleplayMode === 'social_sim' && "bg-purple-500/10 text-purple-400 border-purple-500/30"
+                    )}>
+                        {roleplayMode === 'standard' && '😊 Standard'}
+                        {roleplayMode === 'stress' && '⚡ Stress'}
+                        {roleplayMode === 'social_sim' && '🧠 Social Sim'}
+                    </div>
 
                 </div>
 
