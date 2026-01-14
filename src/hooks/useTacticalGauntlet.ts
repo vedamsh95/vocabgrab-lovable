@@ -1,7 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { GauntletPhaseType, GauntletState, GauntletTurn, StrategicOption, GAUNTLET_PHASES } from '../types/tactical_gauntlet';
-import { RoleplayMission, TacticalGauntletData } from '../types/schema';
+import { GAUNTLET_PHASES } from '../types/tactical_gauntlet';
+import type { GauntletPhaseType, GauntletState, GauntletTurn, StrategicOption } from '../types/tactical_gauntlet';
+import type { RoleplayMission, TacticalGauntletData } from '../types/schema';
 import { SYSTEM_PROMPT_TACTICAL_GAUNTLET } from '../lib/prompts';
 
 // Initial State Definition
