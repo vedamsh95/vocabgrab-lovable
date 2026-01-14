@@ -232,6 +232,7 @@ const RoleplayArena: React.FC = () => {
         } catch (e) {
             console.error("Failed to fetch models", e);
         } finally {
+            setIsLoadingModels(false);
         }
     };
 
