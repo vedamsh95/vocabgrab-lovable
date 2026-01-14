@@ -68,6 +68,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         scenario: string | any, // Allow object for objectives extraction
         registerLevel: number,
         targetLanguage: string,
+        nativeLanguage: string,
         interruptMode: boolean = false,
         mode: 'standard' | 'stress' | 'social_sim' = 'standard',
         stressContext?: any, // Optional extra data for stress mode (persona, etc)
@@ -98,9 +99,11 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 const persona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
 
                 systemInstruction = SYSTEM_PROMPT_ROLEPLAY_STRESS
-                    .replace('${persona_name}', persona.name)
-                    .replace('${persona_disposition}', persona.disposition)
-                    .replace('${scenario_context}', typeof scenario === 'string' ? scenario : JSON.stringify(scenario));
+                    .replace(/\${persona_name}/g, persona.name)
+                    .replace(/\${persona_disposition}/g, persona.disposition)
+                    .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
+                    .replace(/\${target_language}/g, targetLanguage)
+                    .replace(/\${native_language}/g, nativeLanguage);
             } else if (mode === 'social_sim') {
                 // Social Simulator Mode: User has a persona, AI tracks behavior
                 const aiPersona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
@@ -163,6 +166,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     .replace(/\${user_persona_name}/g, userEgo.name)
                     .replace(/\${user_persona_desc}/g, userEgo.description)
                     .replace(/\${target_language}/g, targetLanguage)
+                    .replace(/\${native_language}/g, nativeLanguage)
                     .replace(/\${native_hack_example}/g, nativeHackExample)
                     .replace(/\${difficulty_instruction}/g, difficultyInstruction)
                     .replace(/\${objectives_list}/g, objectivesList);
@@ -196,9 +200,9 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     "roleplay_response": "Your character's reply in ${targetLanguage}",
                     "feedback": {
                         "grammar_correction": "Corrected sentence in ${targetLanguage} or null if perfect",
-                        "explanation": "Brief explanation of the error or suggestion in English",
+                        "explanation": "Brief explanation of the error or suggestion in ${nativeLanguage}",
                         "better_ways_to_say": ["Alternative 1", "Alternative 2"],
-                        "pragmatic_analysis": "Brief comment on tone/appropriateness in English"
+                        "pragmatic_analysis": "Brief comment on tone/appropriateness in ${nativeLanguage}"
                     }
                 }
                 5. Do NOT act as an AI assistant in the 'roleplay_response' UNLESS correcting an error in Interrupt Mode.
@@ -404,7 +408,11 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
         setCompletedObjectives([]);
     }, []);
 
-    const analyzeMission = useCallback(async (missionContext: any): Promise<MissionReport | null> => {
+    const analyzeMission = useCallback(async (
+        missionContext: any,
+        targetLanguage: string,
+        nativeLanguage: string
+    ): Promise<MissionReport | null> => {
         if (!apiKey) return null;
 
         setIsLoading(true);
@@ -423,6 +431,10 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
             ${JSON.stringify(history)}
             `;
 
+            const systemInstruction = SYSTEM_PROMPT_ROLEPLAY_ANALYSIS
+                .replace(/\${target_language}/g, targetLanguage)
+                .replace(/\${native_language}/g, nativeLanguage);
+
             let analysisJson: MissionReport | null = null;
 
             if (provider === 'gemini') {
@@ -432,7 +444,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT_ROLEPLAY_ANALYSIS }] },
+                        systemInstruction: { parts: [{ text: systemInstruction }] },
                         generationConfig: { responseMimeType: "application/json" }
                     })
                 });
@@ -452,7 +464,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     },
                     body: JSON.stringify({
                         messages: [
-                            { role: 'system', content: SYSTEM_PROMPT_ROLEPLAY_ANALYSIS },
+                            { role: 'system', content: systemInstruction },
                             { role: 'user', content: prompt }
                         ],
                         model: finalModel,
@@ -480,7 +492,9 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
     // NEW: Generate Behavioral Forensic Report for Social Simulator mode
     const generateForensicReport = useCallback(async (
         missionContext: any,
-        selectedPersona: AlterEgo
+        selectedPersona: AlterEgo,
+        targetLanguage: string,
+        nativeLanguage: string
     ): Promise<BehavioralForensicReport | null> => {
         if (!apiKey) return null;
 
@@ -504,6 +518,10 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
             ${JSON.stringify(history)}
             `;
 
+            const systemInstruction = SYSTEM_PROMPT_BEHAVIORAL_FORENSICS
+                .replace(/\${target_language}/g, targetLanguage)
+                .replace(/\${native_language}/g, nativeLanguage);
+
             let forensicReport: BehavioralForensicReport | null = null;
 
             if (provider === 'gemini') {
@@ -513,7 +531,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT_BEHAVIORAL_FORENSICS }] },
+                        systemInstruction: { parts: [{ text: systemInstruction }] },
                         generationConfig: { responseMimeType: "application/json" }
                     })
                 });
@@ -552,7 +570,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     },
                     body: JSON.stringify({
                         messages: [
-                            { role: 'system', content: SYSTEM_PROMPT_BEHAVIORAL_FORENSICS },
+                            { role: 'system', content: systemInstruction },
                             { role: 'user', content: prompt }
                         ],
                         model: finalModel,

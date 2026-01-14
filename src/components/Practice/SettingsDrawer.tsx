@@ -4,6 +4,7 @@ import React from 'react';
 import { clsx } from 'clsx';
 import { X, Cpu, Zap, Globe, Key, Brain } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SUPPORTED_LANGUAGES, SUPPORTED_NATIVE_LANGUAGES } from '../../lib/prompts';
 
 interface SettingsDrawerProps {
     isOpen: boolean;
@@ -11,6 +12,8 @@ interface SettingsDrawerProps {
     // Language
     targetLanguage: string;
     onTargetLanguageChange: (lang: string) => void;
+    nativeLanguage: string;
+    onNativeLanguageChange: (lang: string) => void;
     // Provider
     provider: 'gemini' | 'groq';
     onProviderChange: (provider: 'gemini' | 'groq') => void;
@@ -26,14 +29,7 @@ interface SettingsDrawerProps {
     isLoadingModels: boolean;
 }
 
-const LANGUAGES = [
-    { id: 'Spanish', flag: '🇪🇸' },
-    { id: 'French', flag: '🇫🇷' },
-    { id: 'German', flag: '🇩🇪' },
-    { id: 'Japanese', flag: '🇯🇵' },
-    { id: 'Chinese', flag: '🇨🇳' },
-    { id: 'English', flag: '🇬🇧' },
-];
+
 
 const GROQ_MODELS = [
     { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
@@ -46,6 +42,8 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
     onClose,
     targetLanguage,
     onTargetLanguageChange,
+    nativeLanguage,
+    onNativeLanguageChange,
     provider,
     onProviderChange,
     geminiKey,
@@ -103,24 +101,48 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                 <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
                                     <Globe size={14} /> Target Language
                                 </h3>
-                                <div className="grid grid-cols-3 gap-3">
-                                    {LANGUAGES.map((lang) => (
+                                <div className="grid grid-cols-2 gap-3">
+                                    {SUPPORTED_LANGUAGES.map((lang) => (
                                         <button
-                                            key={lang.id}
-                                            onClick={() => onTargetLanguageChange(lang.id)}
+                                            key={lang.value}
+                                            onClick={() => onTargetLanguageChange(lang.value)}
                                             className={clsx(
-                                                "p-3 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
-                                                targetLanguage === lang.id
+                                                "p-3 rounded-xl border-2 transition-all flex items-center gap-3",
+                                                targetLanguage === lang.value
                                                     ? "border-emerald-500/50 bg-emerald-500/10 text-white"
                                                     : "border-white/10 bg-white/5 text-slate-400 hover:border-white/30"
                                             )}
                                         >
                                             <span className="text-2xl">{lang.flag}</span>
-                                            <span className="text-xs font-bold">{lang.id}</span>
+                                            <span className="text-xs font-bold text-left">{lang.label}</span>
                                         </button>
                                     ))}
                                 </div>
                             </section>
+
+                            {/* Native Language */}
+                            <section>
+                                <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                    <Globe size={14} /> Native Language
+                                </h3>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {SUPPORTED_NATIVE_LANGUAGES.map((lang) => (
+                                        <button
+                                            key={lang.value}
+                                            onClick={() => onNativeLanguageChange(lang.value)}
+                                            className={clsx(
+                                                "p-3 rounded-xl border-2 transition-all flex items-center gap-3",
+                                                nativeLanguage === lang.value
+                                                    ? "border-emerald-500/50 bg-emerald-500/10 text-white"
+                                                    : "border-white/10 bg-white/5 text-slate-400 hover:border-white/30"
+                                            )}
+                                        >
+                                            <span className="text-xs font-bold w-full text-left">{lang.label}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+
 
                             {/* AI Provider */}
                             <section>
@@ -243,8 +265,12 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                 <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3">Current Configuration</h4>
                                 <div className="space-y-2 text-sm">
                                     <div className="flex justify-between">
-                                        <span className="text-slate-400">Language</span>
+                                        <span className="text-slate-400">Target</span>
                                         <span className="text-white font-bold">{targetLanguage}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-slate-400">Native</span>
+                                        <span className="text-white font-bold">{nativeLanguage}</span>
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-slate-400">Provider</span>
@@ -261,8 +287,9 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                         </div>
                     </motion.div>
                 </>
-            )}
-        </AnimatePresence>
+            )
+            }
+        </AnimatePresence >
     );
 };
 

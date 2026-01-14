@@ -5,6 +5,7 @@ import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
 import { RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Bot, AlertCircle, MessageSquare } from 'lucide-react';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport, SocialSimDifficulty } from '../../types/behavioral_forensics';
 import { AnimatedMessage } from './AnimatedMessage';
@@ -122,6 +123,7 @@ const RoleplayArena: React.FC = () => {
     const [scenarioId, setScenarioId] = useState('interview');
     const [register, setRegister] = useState(90);
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
+    const [nativeLanguage, setNativeLanguage] = useState('English');
 
     // Initial check for custom scenario
     useEffect(() => {
@@ -306,6 +308,7 @@ const RoleplayArena: React.FC = () => {
             selectedPreset || activeScenario.name,
             register,
             targetLanguage,
+            nativeLanguage,
             false,
             roleplayMode,
             stressContext,
@@ -348,12 +351,12 @@ const RoleplayArena: React.FC = () => {
 
         // Use forensic report for social_sim mode, legacy report otherwise
         if (roleplayMode === 'social_sim' && selectedPersona) {
-            const forensic = await generateForensicReport(context, selectedPersona);
+            const forensic = await generateForensicReport(context, selectedPersona, targetLanguage, nativeLanguage);
             if (forensic) {
                 setForensicReport(forensic);
             }
         } else {
-            const report = await analyzeMission(context);
+            const report = await analyzeMission(context, targetLanguage, nativeLanguage);
             if (report) {
                 setMissionReport(report);
             }
@@ -421,20 +424,22 @@ const RoleplayArena: React.FC = () => {
             <>
                 <MissionBriefing
                     targetLanguage={targetLanguage}
-                    nativeLanguage="English"
+                    nativeLanguage={nativeLanguage}
+                    onLanguageChange={setTargetLanguage}
+                    onNativeLanguageChange={setNativeLanguage}
                     onStartMission={handleStartMission}
                     onOpenSettings={() => setShowSettingsDrawer(true)}
                     onOpenGenerate={(mode) => {
                         setRoleplayMode(mode);
                         setShowGenerateModal(true);
                     }}
-                />
+                />,
                 <GenerateScenarioModal
                     isOpen={showGenerateModal}
                     onClose={() => setShowGenerateModal(false)}
                     mode={roleplayMode}
                     targetLanguage={targetLanguage}
-                    nativeLanguage="English"
+                    nativeLanguage={nativeLanguage}
                     onScenarioReady={(scenario) => {
                         handleStartMission(scenario as RoleplayScenario, roleplayMode);
                     }}
@@ -444,6 +449,8 @@ const RoleplayArena: React.FC = () => {
                     onClose={() => setShowSettingsDrawer(false)}
                     targetLanguage={targetLanguage}
                     onTargetLanguageChange={setTargetLanguage}
+                    nativeLanguage={nativeLanguage}
+                    onNativeLanguageChange={setNativeLanguage}
                     provider={provider}
                     onProviderChange={setProvider}
                     geminiKey={geminiKey}
@@ -498,22 +505,24 @@ const RoleplayArena: React.FC = () => {
                 "w-full xl:w-80 flex flex-col shrink-0 overflow-hidden transition-all duration-300",
                 activeMobileTab === 'settings' ? "flex h-full" : "hidden xl:flex"
             )}>
-                <MissionIntelPanel
-                    scenario={selectedPreset}
-                    mode={roleplayMode}
-                    stressContext={stressContext}
-                    latestFeedback={latestFeedback}
-                    messageCount={messages.length}
-                    completedObjectives={completedObjectives}
-                    onToggleVoice={() => {
-                        setAutoPlay(!autoPlay);
-                        if (isSpeaking) stopTTS();
-                    }}
-                    isVoiceEnabled={autoPlay}
-                    onReset={handleRestart}
-                    onOpenSettings={() => setShowSettingsDrawer(true)}
-                    onBack={handleBack}
-                />
+                <ErrorBoundary label="Mission Intel">
+                    <MissionIntelPanel
+                        scenario={selectedPreset}
+                        mode={roleplayMode}
+                        stressContext={stressContext}
+                        latestFeedback={latestFeedback}
+                        messageCount={messages.length}
+                        completedObjectives={completedObjectives}
+                        onToggleVoice={() => {
+                            setAutoPlay(!autoPlay);
+                            if (isSpeaking) stopTTS();
+                        }}
+                        isVoiceEnabled={autoPlay}
+                        onReset={handleRestart}
+                        onOpenSettings={() => setShowSettingsDrawer(true)}
+                        onBack={handleBack}
+                    />
+                </ErrorBoundary>
             </div>
 
             {/* SettingsDrawer for API keys and model selection */}
@@ -522,6 +531,8 @@ const RoleplayArena: React.FC = () => {
                 onClose={() => setShowSettingsDrawer(false)}
                 targetLanguage={targetLanguage}
                 onTargetLanguageChange={setTargetLanguage}
+                nativeLanguage={nativeLanguage}
+                onNativeLanguageChange={setNativeLanguage}
                 provider={provider}
                 onProviderChange={setProvider}
                 geminiKey={geminiKey}
@@ -692,12 +703,14 @@ const RoleplayArena: React.FC = () => {
                             </div>
 
                             {/* Tactical Options Panel */}
-                            <TacticalOptionsPanel
-                                options={latestFeedback?.tactical_options || []}
-                                onSelectOption={(option) => setInput(option.suggested_message)}
-                                isVisible={!!latestFeedback?.tactical_options?.length}
-                                turnAnalysis={latestFeedback?.turn_analysis}
-                            />
+                            <ErrorBoundary label="Tactical Options">
+                                <TacticalOptionsPanel
+                                    options={latestFeedback?.tactical_options || []}
+                                    onSelectOption={(option) => setInput(option.suggested_message)}
+                                    isVisible={!!latestFeedback?.tactical_options?.length}
+                                    turnAnalysis={latestFeedback?.turn_analysis}
+                                />
+                            </ErrorBoundary>
 
                             {/* Director Feedback */}
                             {latestFeedback?.director_feedback && (
