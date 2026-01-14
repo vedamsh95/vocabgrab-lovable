@@ -115,14 +115,46 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
 
 
                 // Generate Difficulty Instruction
-                let difficultyInstruction = "";
-                if (difficulty === 'Beginner') {
-                    difficultyInstruction = "DIFFICULTY: BEGINNER. The user is learning. Be tolerant of grammar errors. Do NOT spike tension unless rudeness is explicit. Focus on clarity over nuance.";
-                } else if (difficulty === 'Advanced') {
-                    difficultyInstruction = "DIFFICULTY: ADVANCED. The user claims mastery. Be CRITICAL. Logic flaws, textbook phrasing, or slight tone slips should trigger tension spikes. Expect native fluency.";
-                } else {
-                    difficultyInstruction = "DIFFICULTY: INTERMEDIATE. Standard social rules apply. Reward good hacks, punish clear rudeness.";
-                }
+                const getDifficultyInstruction = (level: SocialSimDifficulty): string => {
+                    switch (level) {
+                        case 'Beginner':
+                            return `DIFFICULTY: BEGINNER.
+CRITICAL INSTRUCTION: You are a helpful, patient training partner.
+- Speak slowly and clearly.
+- Use simple vocabulary and high-frequency phrases.
+- If the user makes a mistake, gently correct them or ignore it if the meaning is clear.
+- Your goal is to build the user's confidence.
+- Be slightly more polite than the persona usually would be.`;
+                        case 'Intermediate':
+                            return `DIFFICULTY: INTERMEDIATE.
+CRITICAL INSTRUCTION: You are a realistic conversation partner.
+- Speak at a normal conversational speed.
+- Use standard vocabulary and some common idioms.
+- React naturally to social errors but do not be overly punitive.
+- Maintain the persona's baseline politeness and patience.
+- Do not offer unsolicited help unless the user is stuck.`;
+                        case 'Advanced':
+                            return `DIFFICULTY: ADVANCED.
+CRITICAL INSTRUCTION: You are a strict, demanding native speaker.
+- Speak primarily in the target language with no simplifications.
+- Use complex grammar, slang, and rapid-fire speech.
+- Be impatient with hesitation or social errors.
+- If the user violates a cultural norm, react negatively immediately.
+- Your goal is to stress-test the user's fluency.`;
+                        case 'Elite':
+                            return `DIFFICULTY: ELITE (NIGHTMARE MODE).
+CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
+- You WANT the user to fail. Look for any excuse to be offended or misunderstood.
+- Use thick dialect, obscure slang, or mumbling (represented by text style).
+- Interrupt the user. Twist their words. Be uncooperative.
+- Only a PERFECT social maneuver will win your respect.
+- Influence penalties are doubled. recover from low influence is nearly impossible.`;
+                        default:
+                            return `DIFFICULTY: INTERMEDIATE. Balance realism and playability.`;
+                    }
+                };
+
+                const difficultyInstruction = getDifficultyInstruction(difficulty);
 
                 systemInstruction = SYSTEM_PROMPT_SOCIAL_SIMULATOR
                     .replace(/\${persona_name}/g, aiPersona.name)
@@ -571,7 +603,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
         error,
         clearChat,
         analyzeMission,
-        generateForensicReport,  // NEW
-        completedObjectives      // NEW: Expose for UI
+        generateForensicReport,
+        completedObjectives,
+        setCompletedObjectives
     };
 };

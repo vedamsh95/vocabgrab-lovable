@@ -188,7 +188,7 @@ const RoleplayArena: React.FC = () => {
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
 
     // RESTORED HOOK
-    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport, completedObjectives } = useRoleplay({
+    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport, completedObjectives, setCompletedObjectives } = useRoleplay({
         apiKey: provider === 'groq' ? groqKey : geminiKey,
         model: selectedModel,
         provider

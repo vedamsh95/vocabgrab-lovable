@@ -204,11 +204,11 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                                             </p>
                                         )}
 
-                                        {/* Linguistic Analysis (NEW) */}
                                         {option.linguistic_analysis && (
                                             <div className="mt-2 flex gap-2 items-start opacity-75">
                                                 <Zap size={10} className="text-indigo-300 mt-0.5 shrink-0" />
                                                 <p className="text-[10px] text-indigo-200/80 italic leading-snug">
+                                                    <span className="font-bold not-italic text-indigo-300 mr-1">Grammar Insight:</span>
                                                     {option.linguistic_analysis}
                                                 </p>
                                             </div>

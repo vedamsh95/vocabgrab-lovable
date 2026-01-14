@@ -424,7 +424,8 @@ OUTPUT ONLY valid JSON for every turn:
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
-  "tactical_options": [     // GENERATE 3 OPTIONS FOR THE USER TO SAY NEXT. DO NOT GENERATE AI RESPONSES.
+  "tactical_options": [     // GENERATE 3 OPTIONS FOR THE USER TO SAY NEXT.
+    // ANALYSIS INSTRUCTION: properties 'linguistic_analysis' MUST explain the GRAMMAR or SYNTAX used (Tense, Mood, Particle, Register) that makes this option effective.
     {
       "ego_type": "diplomat",
       "label": "The Diplomat Move",
@@ -432,7 +433,7 @@ OUTPUT ONLY valid JSON for every turn:
       "intensity_level": "low",
       "risk_level": "safe",
       "description": "De-escalate with formal politeness.",
-      "linguistic_analysis": "EXPLAIN WHY this works: Grammar Tip (e.g. 'Conditional Mood softens the blow') or Pragmatic Insight (e.g. 'Indirectness is key here').",
+      "linguistic_analysis": "GRAMMAR: Using the Conditional Mood ('Would it be possible...') softens the request and lowers the register's aggression.",
       "expected_ai_reaction": "AI will soften slightly."
     },
     {
@@ -442,7 +443,7 @@ OUTPUT ONLY valid JSON for every turn:
       "intensity_level": "high",
       "risk_level": "risky",
       "description": "Assert dominance. High reward if it works.",
-      "linguistic_analysis": "Uses Direct Imperative and 'Unacceptable', signaling high status but risking alienation.",
+      "linguistic_analysis": "GRAMMAR: The Imperative form ('I need', 'Speak') creates a hierarchy mismatch. This assertiveness breaks the polite register.",
       "expected_ai_reaction": "AI will either back down or escalate."
     },
     {
