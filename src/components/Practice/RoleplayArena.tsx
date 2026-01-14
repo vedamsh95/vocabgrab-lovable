@@ -4,7 +4,7 @@ import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft, Play } from 'lucide-react';
+import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Edit2, RefreshCw, Bot, AlertCircle, Cpu, StopCircle, MessageSquare, Info, ArrowLeft } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import HelpButton from '../Common/HelpButton';
@@ -13,10 +13,11 @@ import { clsx } from 'clsx';
 import AlterEgoSelector from './AlterEgoSelector';
 import TacticalOptionsPanel from './TacticalOptionsPanel';
 import BehavioralForensicReportView from './BehavioralForensicReportView';
-import ModeSelector, { type RoleplayMode } from './ModeSelector';
+import { type RoleplayMode } from './ModeSelector';
 import GenerateScenarioModal from './GenerateScenarioModal';
-import { getPresetsByMode, type RoleplayScenario, type StandardScenario, type StressScenario, type SocialSimScenario } from '../../lib/presetScenarios';
+import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
+import MissionBriefing from './MissionBriefing';
 
 
 interface ScenarioItem {
@@ -109,8 +110,6 @@ const RoleplayArena: React.FC = () => {
     const [missionStarted, setMissionStarted] = useState(false);
     const [showGenerateModal, setShowGenerateModal] = useState(false);
     const [selectedPreset, setSelectedPreset] = useState<RoleplayScenario | null>(null);
-    const [scenarioSource, setScenarioSource] = useState<'presets' | 'generate' | 'custom'>('presets');
-    const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
 
     // RESTORED STATE
     const [provider, setProvider] = useState<AIProvider>('gemini');
@@ -432,6 +431,76 @@ const RoleplayArena: React.FC = () => {
         }
         setIsAnalyzing(false);
     };
+
+    // Handle mission start from briefing
+    const handleStartMission = (scenario: RoleplayScenario, mode: RoleplayMode) => {
+        setSelectedPreset(scenario);
+        setRoleplayMode(mode);
+
+        // Set up scenario based on type
+        if (mode === 'stress' && 'context' in scenario && typeof scenario.context === 'object') {
+            setStressContext({
+                mission_id: scenario.id,
+                scenario_name: scenario.scenario_name,
+                difficulty: 'difficulty' in scenario ? scenario.difficulty : 'Hard',
+                context: scenario.context,
+                ai_persona: scenario.ai_persona,
+                success_criteria: 'success_criteria' in scenario ? scenario.success_criteria : [],
+                native_hacks: 'native_hacks' in scenario ? scenario.native_hacks : []
+            });
+        }
+
+        if (mode === 'social_sim' && 'archetype' in scenario) {
+            const archetype = SOCIAL_SIM_ARCHETYPES.find(a => a.id === scenario.archetype);
+            if (archetype) {
+                setSelectedPersona({
+                    id: 'custom' as const, // Use 'custom' since archetypes are custom personas
+                    name: archetype.name,
+                    icon: archetype.icon,
+                    description: archetype.description,
+                    behavior_profile: {
+                        politeness_level: 5,
+                        directness: 5,
+                        uses_native_hacks: true,
+                        example_phrases: []
+                    },
+                    is_custom: true,
+                    custom_instructions: `You are playing the "${archetype.name}" archetype: ${archetype.description}`
+                });
+            }
+        }
+
+        clearChat();
+        setMissionStarted(true);
+    };
+
+    // Show Mission Briefing if not started
+    if (!missionStarted) {
+        return (
+            <>
+                <MissionBriefing
+                    targetLanguage={targetLanguage}
+                    nativeLanguage="English"
+                    onStartMission={handleStartMission}
+                    onOpenSettings={() => { /* Settings drawer - TODO */ }}
+                    onOpenGenerate={(mode) => {
+                        setRoleplayMode(mode);
+                        setShowGenerateModal(true);
+                    }}
+                />
+                <GenerateScenarioModal
+                    isOpen={showGenerateModal}
+                    onClose={() => setShowGenerateModal(false)}
+                    mode={roleplayMode}
+                    targetLanguage={targetLanguage}
+                    nativeLanguage="English"
+                    onScenarioReady={(scenario) => {
+                        handleStartMission(scenario as RoleplayScenario, roleplayMode);
+                    }}
+                />
+            </>
+        );
+    }
 
     return (
         <div className="h-[calc(100vh-140px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 xl:p-6 max-w-[1600px] mx-auto overflow-hidden relative">
@@ -787,11 +856,24 @@ const RoleplayArena: React.FC = () => {
                 {/* Header */}
                 <div className="p-4 border-b border-white/5 flex items-center justify-between bg-black/20">
                     <div className="flex items-center gap-3">
+                        {/* Exit Button */}
+                        <button
+                            onClick={() => {
+                                setMissionStarted(false);
+                                clearChat();
+                            }}
+                            className="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                            title="Back to Mission Select"
+                        >
+                            <ArrowLeft size={20} />
+                        </button>
                         <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                            <activeScenario.icon size={20} />
+                            <MessageSquare size={20} />
                         </div>
                         <div>
-                            <h2 className="font-bold text-white">{activeScenario.name}</h2>
+                            <h2 className="font-bold text-white">
+                                {selectedPreset?.scenario_name || activeScenario.name}
+                            </h2>
                             <p className="text-xs text-slate-400 flex items-center gap-1">
                                 {provider === 'gemini' ? <Cpu size={10} /> : <Zap size={10} />}
                                 {provider === 'gemini' ? 'Gemini' : 'Groq'} • {selectedModel.split('/').pop()}
