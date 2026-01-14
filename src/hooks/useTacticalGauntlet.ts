@@ -70,7 +70,7 @@ export const useTacticalGauntlet = (
                 consequence: opt.consequence,
                 logic_x_ray: opt.x_ray,
                 score_impact: {
-                    pragmatic: opt.score_impact || 0,
+                    pragmatic: typeof opt.score_impact === 'object' ? (opt.score_impact?.pragmatic || 0) : (opt.score_impact || 0),
                     efficiency: 0
                 }
             })),
