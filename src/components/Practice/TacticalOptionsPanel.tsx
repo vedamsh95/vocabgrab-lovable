@@ -71,6 +71,7 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
             case 'low': return { label: 'Low', color: 'bg-blue-500/20 text-blue-300' };
             case 'medium': return { label: 'Med', color: 'bg-yellow-500/20 text-yellow-300' };
             case 'high': return { label: 'High', color: 'bg-red-500/20 text-red-300' };
+            default: return { label: 'Low', color: 'bg-blue-500/20 text-blue-300' };
         }
     };
 
@@ -79,6 +80,7 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
             case 'safe': return { label: 'Safe', icon: CheckCircle, color: 'text-emerald-400' };
             case 'medium': return { label: 'Risky', icon: AlertTriangle, color: 'text-yellow-400' };
             case 'risky': return { label: 'Danger', icon: AlertTriangle, color: 'text-red-400' };
+            default: return { label: 'Safe', icon: CheckCircle, color: 'text-emerald-400' };
         }
     };
 
@@ -150,7 +152,7 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                                 const Icon = getEgoIcon(option.ego_type);
                                 const colors = getEgoColors(option.ego_type);
                                 const intensity = getIntensityBadge(option.intensity_level);
-                                const risk = getRiskBadge(option.risk_level);
+                                const risk = getRiskBadge(option.risk_level) || { label: 'Unknown', icon: AlertTriangle, color: 'text-gray-400' };
                                 const RiskIcon = risk.icon;
 
                                 return (

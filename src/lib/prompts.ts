@@ -425,11 +425,14 @@ OUTPUT ONLY valid JSON for every turn:
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
   "tactical_options": [     // GENERATE 3 OPTIONS FOR THE USER TO SAY NEXT.
-    // ANALYSIS INSTRUCTION: properties 'linguistic_analysis' MUST explain the GRAMMAR or SYNTAX used (Tense, Mood, Particle, Register) that makes this option effective.
+    // CRITICAL:
+    // 1. Identify the USER'S ROLE in the scenario (e.g. if User is a Waiter, suggestion must be "May I take your order?", NOT "I want to order").
+    // 2. DETECT USER INTENT: Based on the \${user_persona_name}, what would they say?
+    // 3. ANALYSIS INSTRUCTION: 'linguistic_analysis' must explain HOW the grammar/syntax (Mood, Tense, Particles) functionally achieves the social goal.
     {
       "ego_type": "diplomat",
       "label": "The Diplomat Move",
-      "suggested_message": "Would it be possible to discuss this calmly?",
+      "suggested_message": "[Generative: A polite, indirect phrase relevant to the User's specific role and goal]",
       "intensity_level": "low",
       "risk_level": "safe",
       "description": "De-escalate with formal politeness.",
@@ -439,8 +442,7 @@ OUTPUT ONLY valid JSON for every turn:
     {
       "ego_type": "crusader",
       "label": "The Power Play",
-      "suggested_message": "This is unacceptable. I need to speak with someone in charge.",
-      "intensity_level": "high",
+      "suggested_message": "[Generative: A firm, direct imperative phrase suitable for the User's position]",
       "risk_level": "risky",
       "description": "Assert dominance. High reward if it works.",
       "linguistic_analysis": "GRAMMAR: The Imperative form ('I need', 'Speak') creates a hierarchy mismatch. This assertiveness breaks the polite register.",
