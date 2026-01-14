@@ -2,9 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useAudioRecorder } from '../../hooks/useAudioRecorder';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
-import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Settings, RotateCcw, Volume2, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, Cpu, MessageSquare, Info, ArrowLeft } from 'lucide-react';
+import { Settings, RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, RefreshCw, Bot, AlertCircle, MessageSquare, ArrowLeft } from 'lucide-react';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport } from '../../types/behavioral_forensics';
 import { AnimatedMessage } from './AnimatedMessage';
@@ -179,12 +178,8 @@ const RoleplayArena: React.FC = () => {
     const [selectedModel, setSelectedModel] = useState('');
     const [isLoadingModels, setIsLoadingModels] = useState(false);
 
-    // Voice State
-    const [autoPlay, setAutoPlay] = useState(false);
-
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
-    const { speak, stop: stopTTS, isSpeaking } = useTTS();
 
     // RESTORED HOOK
     const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport } = useRoleplay({
@@ -267,14 +262,8 @@ const RoleplayArena: React.FC = () => {
     useEffect(() => {
         if (messages.length > 0) {
             messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-
-            // Auto-play TTS for AI messages if enabled
-            const lastMsg = messages[messages.length - 1];
-            if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
-                speak(lastMsg.text, targetLanguage);
-            }
         }
-    }, [messages, autoPlay, isLoading]);
+    }, [messages, isLoading]);
 
     const handleToggleRecording = async () => {
         if (isRecording) {
@@ -291,11 +280,6 @@ const RoleplayArena: React.FC = () => {
                 const result = await transcribe(blob, activeKey, langCode, sttProvider);
                 if (result.text) {
                     setInput(result.text);
-                    // Optional: Auto-send if in "Voice Mode" (Conversational feel)
-                    if (autoPlay) {
-                        sendMessage(result.text, activeScenario.name, register, targetLanguage, false);
-                        setInput('');
-                    }
                 }
             }
         } else {
