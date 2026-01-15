@@ -19,10 +19,10 @@ const MODES = [
         emoji: '😊',
         description: 'Relaxed conversation practice',
         detail: 'No pressure, just practice',
-        color: 'blue',
-        gradient: 'from-blue-500/20 to-cyan-500/10',
-        border: 'border-blue-500/50',
-        text: 'text-blue-400'
+        color: 'info',
+        gradient: 'from-info/20 to-prosody/10',
+        border: 'border-info/50',
+        text: 'text-info'
     },
     {
         id: 'stress' as const,
@@ -31,10 +31,10 @@ const MODES = [
         emoji: '⚡',
         description: 'High-stakes negotiation',
         detail: 'Conflict & pressure',
-        color: 'amber',
-        gradient: 'from-amber-500/20 to-orange-500/10',
-        border: 'border-amber-500/50',
-        text: 'text-amber-400'
+        color: 'warning',
+        gradient: 'from-warning/20 to-blueprint/10',
+        border: 'border-warning/50',
+        text: 'text-warning'
     },
     {
         id: 'social_sim' as const,
@@ -43,17 +43,17 @@ const MODES = [
         emoji: '🧠',
         description: 'Psychology & strategy',
         detail: 'Read the room',
-        color: 'purple',
-        gradient: 'from-purple-500/20 to-pink-500/10',
-        border: 'border-purple-500/50',
-        text: 'text-purple-400'
+        color: 'roleplay',
+        gradient: 'from-roleplay/20 to-reading/10',
+        border: 'border-roleplay/50',
+        text: 'text-roleplay'
     }
 ];
 
 const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange }) => {
     return (
         <div className="mb-8">
-            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-text-muted uppercase tracking-widest mb-4 flex items-center gap-2">
                 🎭 Choose Your Training Mode
             </h2>
 
@@ -68,16 +68,16 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                 "relative p-5 rounded-2xl border-2 transition-all duration-300 text-left group overflow-hidden",
                                 isSelected
                                     ? `bg-gradient-to-br ${mode.gradient} ${mode.border} shadow-lg scale-[1.02]`
-                                    : "bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10"
+                                    : "bg-bg-elevated border-border-default hover:border-border-strong hover:bg-white/10"
                             )}
                         >
                             {/* Background glow effect */}
                             {isSelected && (
                                 <div className={clsx(
                                     "absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-30",
-                                    mode.color === 'blue' && "bg-blue-500",
-                                    mode.color === 'amber' && "bg-amber-500",
-                                    mode.color === 'purple' && "bg-purple-500"
+                                    mode.color === 'info' && "bg-info",
+                                    mode.color === 'warning' && "bg-warning",
+                                    mode.color === 'roleplay' && "bg-roleplay"
                                 )} />
                             )}
 
@@ -87,8 +87,8 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                     <div className={clsx(
                                         "w-12 h-12 rounded-xl flex items-center justify-center text-2xl transition-all",
                                         isSelected
-                                            ? `bg-black/30 ${mode.text}`
-                                            : "bg-white/10 text-slate-400 group-hover:text-white"
+                                            ? `bg-bg-base/50 ${mode.text}`
+                                            : "bg-bg-elevated text-text-muted group-hover:text-text-primary"
                                     )}>
                                         {mode.emoji}
                                     </div>
@@ -97,7 +97,7 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                         <div className={clsx(
                                             "px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
                                             mode.text,
-                                            `bg-black/30`
+                                            `bg-bg-base/50`
                                         )}>
                                             Active
                                         </div>
@@ -107,7 +107,7 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                 {/* Title */}
                                 <h3 className={clsx(
                                     "text-lg font-bold mb-1 transition-colors",
-                                    isSelected ? "text-white" : "text-slate-300 group-hover:text-white"
+                                    isSelected ? "text-text-primary" : "text-text-secondary group-hover:text-text-primary"
                                 )}>
                                     {mode.name}
                                 </h3>
@@ -115,7 +115,7 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                 {/* Description */}
                                 <p className={clsx(
                                     "text-sm transition-colors",
-                                    isSelected ? mode.text : "text-slate-500"
+                                    isSelected ? mode.text : "text-text-muted"
                                 )}>
                                     {mode.description}
                                 </p>
@@ -125,8 +125,8 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                     <span className={clsx(
                                         "text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded border",
                                         isSelected
-                                            ? `${mode.text} border-current/30 bg-black/20`
-                                            : "text-slate-600 border-white/10"
+                                            ? `${mode.text} border-current/30 bg-bg-base/30`
+                                            : "text-text-disabled border-border-subtle"
                                     )}>
                                         {mode.detail}
                                     </span>

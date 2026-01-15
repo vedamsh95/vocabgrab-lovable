@@ -123,9 +123,9 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
         <div className="flex flex-col items-center">
             {gameState === 'idle' ? (
                 <div className="text-center p-10 glass-card max-w-md">
-                    <Trophy size={48} className="mx-auto text-yellow-500 mb-4" />
-                    <h2 className="text-2xl font-bold text-white mb-2">Speed Match</h2>
-                    <p className="text-slate-400 mb-6">Match 6 pairs of words before the time runs out!</p>
+                    <Trophy size={48} className="mx-auto text-warning mb-4" />
+                    <h2 className="text-2xl font-bold text-text-primary mb-2">Speed Match</h2>
+                    <p className="text-text-muted mb-6">Match 6 pairs of words before the time runs out!</p>
                     <button
                         onClick={initializeGame}
                         className="btn-primary px-8 py-3 text-lg w-full"
@@ -136,11 +136,11 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
             ) : (
                 <div className="w-full max-w-4xl">
                     <div className="flex justify-between items-center mb-6 px-4">
-                        <div className="flex items-center gap-2 text-xl font-bold text-white">
-                            <Timer className={clsx("w-6 h-6", timeLeft < 10 ? "text-red-500 animate-pulse" : "text-emerald-400")} />
+                        <div className="flex items-center gap-2 text-xl font-bold text-text-primary">
+                            <Timer className={clsx("w-6 h-6", timeLeft < 10 ? "text-error animate-pulse" : "text-primary")} />
                             <span className="font-mono">{timeLeft}s</span>
                         </div>
-                        <div className="text-xl font-bold text-yellow-400">
+                        <div className="text-xl font-bold text-warning">
                             Score: {score}
                         </div>
                     </div>
@@ -162,9 +162,9 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
                                         "aspect-[4/3] rounded-xl p-2 flex items-center justify-center text-center font-medium transition-all text-sm md:text-base",
                                         card.isFlipped || card.isMatched
                                             ? card.isMatched
-                                                ? "bg-emerald-500/20 text-emerald-400 border-2 border-emerald-500"
-                                                : "bg-white text-slate-900 border-2 border-white"
-                                            : "bg-white/5 text-transparent border-2 border-white/10 hover:bg-white/10"
+                                                ? "bg-primary-muted text-primary border-2 border-primary"
+                                                : "bg-white text-bg-base border-2 border-white"
+                                            : "bg-bg-elevated text-transparent border-2 border-border-default hover:bg-white/10"
                                     )}
                                 >
                                     {(card.isFlipped || card.isMatched) && card.text}
@@ -179,10 +179,10 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
                             animate={{ opacity: 1, y: 0 }}
                             className="mt-8 text-center glass-card p-8"
                         >
-                            <h2 className="text-3xl font-bold text-white mb-2">
+                            <h2 className="text-3xl font-bold text-text-primary mb-2">
                                 {gameState === 'won' ? '🎉 Level Complete!' : '⏰ Time\'s Up!'}
                             </h2>
-                            <p className="text-slate-400 mb-6">
+                            <p className="text-text-muted mb-6">
                                 {gameState === 'won'
                                     ? `You matched all pairs with ${timeLeft}s remaining!`
                                     : "Keep practicing to improve your speed!"}

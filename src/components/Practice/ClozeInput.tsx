@@ -68,9 +68,9 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
                         style={{ width: `${width}px` }}
                         className={clsx(
                             "bg-transparent border-b-2 outline-none text-center font-medium text-lg transition-all duration-300",
-                            status === 'idle' && "border-slate-600 text-white focus:border-emerald-500",
-                            status === 'correct' && "border-emerald-500 text-emerald-400 font-bold",
-                            status === 'incorrect' && "border-red-500 text-red-400"
+                            status === 'idle' && "border-border-default text-text-primary focus:border-primary",
+                            status === 'correct' && "border-success text-success font-bold",
+                            status === 'incorrect' && "border-error text-error"
                         )}
                         autoComplete="off"
                     />
@@ -86,14 +86,14 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
                         className="flex items-center gap-2"
                     >
                         {status === 'incorrect' && (
-                            <span className="text-sm text-emerald-400 font-medium bg-emerald-500/10 px-2 py-0.5 rounded whitespace-nowrap">
+                            <span className="text-sm text-primary font-medium bg-primary-muted px-2 py-0.5 rounded whitespace-nowrap">
                                 {answer}
                             </span>
                         )}
 
                         <button
                             onClick={handleReset}
-                            className="p-1 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                            className="p-1 rounded-full hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors"
                             title="Try Again"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
