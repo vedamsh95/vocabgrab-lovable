@@ -351,13 +351,13 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     };
 
     return (
-        <div className="h-full flex flex-col gap-6 p-6 max-w-7xl mx-auto w-full">
+        <div className="h-full flex flex-col gap-4 md:gap-6 p-4 md:p-6 max-w-7xl mx-auto w-full overflow-x-hidden">
 
-            {/* Header Area: Promo & API Key - Side by Side */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Header Area: Promo & API Key - Side by Side on desktop, only API Key on mobile */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
 
-                {/* Promo Tile */}
-                <div className="bg-bg-elevated p-8 rounded-3xl relative overflow-hidden border border-accent/30 flex flex-col justify-center min-h-[320px]">
+                {/* Promo Tile - HIDDEN on mobile to save space */}
+                <div className="hidden lg:flex bg-bg-elevated p-6 rounded-2xl relative overflow-hidden border border-accent/30 flex-col justify-center">
                     <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-transparent z-0" />
                     <div className="absolute top-0 right-0 p-8 opacity-20">
                         <Sparkles size={120} className="text-accent" />
@@ -368,14 +368,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             <Sparkles size={12} />
                             Powered by LLM's
                         </div>
-                        <h2 className="text-3xl font-bold text-text-primary mb-4">
-                            Generate Unlimited <br />Study Sets <span className="text-accent">For Free</span>
+                        <h2 className="text-xl md:text-3xl font-bold text-text-primary mb-3 md:mb-4">
+                            Generate Unlimited <span className="hidden md:inline"><br /></span>Study Sets <span className="text-accent">For Free</span>
                         </h2>
                         <p className="text-text-secondary mb-6 max-w-md">
                             Create custom vocabulary lists, stories, and grammar lessons instantly with your own keys.
                         </p>
 
-                        <div className="grid grid-cols-2 gap-y-2 gap-x-4">
+                        <div className="grid grid-cols-2 gap-y-1.5 md:gap-y-2 gap-x-4">
                             <div className="flex items-center gap-2 text-sm text-text-secondary">
                                 <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                                 Free Tier Available
@@ -397,7 +397,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 </div>
 
                 {/* API Key Section */}
-                <div className="bg-bg-surface p-6 rounded-3xl border border-border-default flex flex-col gap-6 justify-center min-h-[320px]">
+                <div className="bg-bg-surface p-4 md:p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col gap-4 md:gap-6 justify-center">
                     <div className="flex mb-2">
                         <div className="bg-bg-elevated p-1 rounded-lg border border-border-default flex gap-1">
                             <button
@@ -552,14 +552,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 )}
             </div>
 
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 min-h-0">
                 {/* Controls */}
-                <div className="bg-bg-surface rounded-2xl p-6 flex flex-col gap-6">
-                    {/* Mode Toggle */}
-                    <div className="grid grid-cols-2 gap-3">
+                <div className="bg-bg-surface rounded-2xl p-4 md:p-6 flex flex-col gap-4 md:gap-6">
+                    {/* Mode Toggle - Always 2x2 grid */}
+                    <div className="grid grid-cols-2 gap-2 md:gap-3">
                         <button
                             onClick={() => setMode('vocab')}
-                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'vocab'
+                            className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'vocab'
                                 ? 'bg-gradient-to-br from-primary/20 to-prosody/10 border-primary/50 text-text-primary shadow-lg'
                                 : 'bg-bg-surface border-border-default text-primary hover:bg-bg-elevated hover:border-primary/30'
                                 }`}
@@ -580,7 +580,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                         <button
                             onClick={() => setMode('reading')}
-                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'reading'
+                            className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'reading'
                                 ? 'bg-gradient-to-br from-info/20 to-reading/10 border-info/50 text-text-primary shadow-lg'
                                 : 'bg-bg-surface border-border-default text-info hover:bg-bg-elevated hover:border-info/30'
                                 }`}
@@ -601,7 +601,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                         <button
                             onClick={() => setMode('cheat_codes')}
-                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'cheat_codes'
+                            className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'cheat_codes'
                                 ? 'bg-gradient-to-br from-accent/20 to-warning/10 border-accent/50 text-text-primary shadow-lg'
                                 : 'bg-bg-surface border-border-default text-accent hover:bg-bg-elevated hover:border-accent/30'
                                 }`}
@@ -622,7 +622,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                         <button
                             onClick={() => setMode('blueprints')}
-                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'blueprints'
+                            className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'blueprints'
                                 ? 'bg-gradient-to-br from-blueprint/20 to-primary/10 border-blueprint/50 text-text-primary shadow-lg'
                                 : 'bg-bg-surface border-border-default text-blueprint hover:bg-bg-elevated hover:border-blueprint/30'
                                 }`}
@@ -695,7 +695,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label className="text-sm text-text-primary block mb-2">Your Native Language</label>
                             <div className="relative">

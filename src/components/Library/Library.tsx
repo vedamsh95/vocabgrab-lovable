@@ -259,7 +259,7 @@ const Library: React.FC = () => {
                             {/* Toolbar (Search/Filter/Actions) */}
                             <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-bg-elevated p-4 rounded-xl border border-border-default">
                                 {/* Left: Filter & Import */}
-                                <div className="flex items-center gap-3 w-full md:w-auto">
+                                <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                                     <Link to="/import" className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold transition-colors shadow-lg shadow-primary/20">
                                         <Plus size={18} />
                                         <span className="hidden sm:inline">New Set</span>
@@ -375,7 +375,7 @@ const Library: React.FC = () => {
                                 </div>
                             ) : (
                                 // GRID OF SETS
-                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                                     <AnimatePresence mode="popLayout">
                                         {displayedSets.map((set) => (
                                             <motion.div
@@ -525,7 +525,7 @@ const Library: React.FC = () => {
                                     </p>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                                     <AnimatePresence mode="popLayout">
                                         {displayedSets.map((set) => (
                                             <motion.div
