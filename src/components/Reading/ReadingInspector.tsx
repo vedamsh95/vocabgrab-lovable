@@ -45,18 +45,18 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 <BookOpen size={20} className="text-emerald-400" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-widest">Dictionary</h3>
-                                <p className="text-[10px] text-slate-500 font-mono">LIVE LOOKUP</p>
+                                <h3 className="text-sm font-bold text-text-primary uppercase tracking-widest">Dictionary</h3>
+                                <p className="text-[10px] text-text-muted font-mono">LIVE LOOKUP</p>
                             </div>
                         </div>
                         <button onClick={onCloseWord} className="p-2 hover:bg-bg-elevated rounded-full transition-colors group">
-                            <X size={18} className="text-slate-500 group-hover:text-white" />
+                            <X size={18} className="text-text-muted group-hover:text-text-primary" />
                         </button>
                     </div>
 
                     <div className="flex-1 space-y-8">
                         <div className="text-center space-y-4">
-                            <h2 className="text-5xl font-serif font-medium text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400 filter drop-shadow-lg">
+                            <h2 className="text-5xl font-serif font-medium text-transparent bg-clip-text bg-gradient-to-br from-text-primary to-text-secondary filter drop-shadow-sm">
                                 {selectedWord.word}
                             </h2>
 
@@ -70,7 +70,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                         </div>
 
                         <div className="space-y-4">
-                            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 text-center relative overflow-hidden group hover:border-emerald-500/30 transition-colors">
+                            <div className="p-6 rounded-2xl bg-bg-elevated border border-border-default text-center relative overflow-hidden group hover:border-primary/30 transition-colors">
                                 <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
                                     <Sparkles size={40} />
                                 </div>
@@ -93,11 +93,11 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                             </div>
 
                             {selectedWord.grammarTip && (
-                                <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
-                                    <div className="flex items-center gap-2 mb-2 text-indigo-400 text-xs font-bold uppercase tracking-wider">
+                                <div className="p-4 rounded-xl bg-info/10 border border-info/20">
+                                    <div className="flex items-center gap-2 mb-2 text-info text-xs font-bold uppercase tracking-wider">
                                         <Puzzle size={14} /> Usage Tip
                                     </div>
-                                    <p className="text-sm text-indigo-200/80 leading-relaxed">
+                                    <p className="text-sm text-text-secondary leading-relaxed">
                                         {selectedWord.grammarTip}
                                     </p>
                                 </div>
@@ -123,51 +123,51 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 <Info size={20} className="text-blue-400" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-slate-200 uppercase tracking-widest">Inspector</h3>
-                                <p className="text-[10px] text-slate-500 font-mono">SENTENCE DATA</p>
+                                <h3 className="text-sm font-bold text-text-primary uppercase tracking-widest">Inspector</h3>
+                                <p className="text-[10px] text-text-muted font-mono">SENTENCE DATA</p>
                             </div>
                         </div>
                         <button onClick={onCloseSentence} className="p-2 hover:bg-bg-elevated rounded-full transition-colors group">
-                            <X size={18} className="text-slate-500 group-hover:text-white" />
+                            <X size={18} className="text-text-muted group-hover:text-text-primary" />
                         </button>
                     </div>
 
                     <div className="space-y-6">
                         {/* Native Text */}
-                        <div className="p-5 rounded-2xl bg-white/5 border border-white/10 relative group">
-                            <Quote size={20} className="text-slate-600 absolute top-4 left-4" />
-                            <p className="text-lg font-medium text-white leading-relaxed pl-8">
+                        <div className="p-5 rounded-2xl bg-bg-elevated border border-border-default relative group">
+                            <Quote size={20} className="text-text-muted absolute top-4 left-4" />
+                            <p className="text-lg font-medium text-text-primary leading-relaxed pl-8">
                                 {selectedSentence.sentence}
                             </p>
                         </div>
 
                         {/* Translation Toggle */}
-                        <div className="bg-black/20 rounded-2xl p-1 border border-white/10 flex relative">
+                        <div className="bg-bg-elevated rounded-2xl p-1 border border-border-default flex relative">
                             <div
                                 className={clsx(
-                                    "absolute top-1 bottom-1 w-[calc(50%-4px)] bg-bg-elevated rounded-xl border border-border-default shadow-sm transition-all duration-300",
+                                    "absolute top-1 bottom-1 w-[calc(50%-4px)] bg-bg-surface rounded-xl border border-border-default shadow-sm transition-all duration-300",
                                     showLiteral ? "left-[calc(50%+2px)]" : "left-1"
                                 )}
                             />
                             <button
                                 onClick={() => setShowLiteral(false)}
-                                className={clsx("flex-1 py-3 text-xs font-bold uppercase tracking-wider relative z-10 transition-colors", !showLiteral ? "text-white" : "text-slate-500 hover:text-slate-300")}
+                                className={clsx("flex-1 py-3 text-xs font-bold uppercase tracking-wider relative z-10 transition-colors", !showLiteral ? "text-text-primary" : "text-text-muted hover:text-text-secondary")}
                             >
                                 Meaning
                             </button>
                             <button
                                 onClick={() => setShowLiteral(true)}
-                                className={clsx("flex-1 py-3 text-xs font-bold uppercase tracking-wider relative z-10 transition-colors", showLiteral ? "text-emerald-400" : "text-slate-500 hover:text-slate-300")}
+                                className={clsx("flex-1 py-3 text-xs font-bold uppercase tracking-wider relative z-10 transition-colors", showLiteral ? "text-primary" : "text-text-muted hover:text-text-secondary")}
                             >
                                 Literal
                             </button>
                         </div>
 
                         {/* Translation Display */}
-                        <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-900/50 border border-white/10 min-h-[100px] flex items-center justify-center text-center">
+                        <div className="p-6 rounded-2xl bg-bg-surface border border-border-default min-h-[100px] flex items-center justify-center text-center">
                             <p className={clsx(
                                 "text-lg transition-all duration-500",
-                                showLiteral ? "font-mono text-emerald-400 leading-relaxed" : "text-slate-300 font-light italic"
+                                showLiteral ? "font-mono text-primary leading-relaxed" : "text-text-secondary font-light italic"
                             )}>
                                 {showLiteral
                                     ? (selectedSentence.literalTranslation || "Literal translation unavailable.")
@@ -177,28 +177,28 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
 
                         {/* Smart Lesson / Construction Logic (Moved from Lab) */}
                         {selectedSentence.smartLesson && (
-                            <div className="relative overflow-hidden rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-indigo-500/10 to-indigo-900/10 p-5 group">
+                            <div className="relative overflow-hidden rounded-2xl border border-roleplay/20 bg-roleplay/5 p-5 group">
                                 <div className="absolute top-0 right-0 p-3 opacity-10">
                                     <Zap size={64} />
                                 </div>
 
                                 <div className="flex justify-between items-start mb-4 relative z-10">
-                                    <div className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-2">
+                                    <div className="text-[10px] font-bold text-roleplay uppercase tracking-widest flex items-center gap-2">
                                         Core Logic
                                     </div>
                                     {selectedSentence.smartLesson.situation && (
-                                        <span className="text-[9px] bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full border border-indigo-500/20 font-bold tracking-wide">
+                                        <span className="text-[9px] bg-roleplay/20 text-roleplay px-2 py-1 rounded-full border border-roleplay/20 font-bold tracking-wide">
                                             {selectedSentence.smartLesson.situation.toUpperCase()}
                                         </span>
                                     )}
                                 </div>
 
-                                <div className="text-lg font-mono text-white mb-3 font-medium tracking-tight relative z-10">
+                                <div className="text-lg font-mono text-text-primary mb-3 font-medium tracking-tight relative z-10">
                                     {selectedSentence.smartLesson.construction}
                                 </div>
 
-                                <div className="relative z-10 pl-3 border-l-2 border-indigo-500/30">
-                                    <p className="text-xs text-indigo-200/80 leading-relaxed font-medium">
+                                <div className="relative z-10 pl-3 border-l-2 border-roleplay/30">
+                                    <p className="text-xs text-text-secondary leading-relaxed font-medium">
                                         {selectedSentence.smartLesson.constructionNote}
                                     </p>
                                 </div>
@@ -208,7 +208,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                         {/* Grammar Tags (Moved from Lab) */}
                         {selectedSentence.grammarTags.length > 0 && (
                             <div className="space-y-2">
-                                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-widest pl-1 flex items-center gap-2">
+                                <div className="text-[10px] uppercase font-bold text-text-muted tracking-widest pl-1 flex items-center gap-2">
                                     <Tag size={12} /> Detected Patterns
                                 </div>
                                 <div className="flex flex-wrap gap-2">
@@ -224,8 +224,8 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                         {/* Formation Note (NEW) */}
                         {selectedSentence.formationNote && (
                             <div className="space-y-2">
-                                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-widest pl-1">Grammar Logic</div>
-                                <div className="p-4 rounded-xl bg-purple-500/5 border border-purple-500/10 text-purple-200/80 text-sm leading-relaxed">
+                                <div className="text-[10px] uppercase font-bold text-text-muted tracking-widest pl-1">Grammar Logic</div>
+                                <div className="p-4 rounded-xl bg-accent/5 border border-accent/10 text-text-secondary text-sm leading-relaxed">
                                     {selectedSentence.formationNote}
                                 </div>
                             </div>
@@ -234,8 +234,8 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                         {/* Nuance Note */}
                         {selectedSentence.nuanceNote && (
                             <div className="space-y-2">
-                                <div className="text-[10px] uppercase font-bold text-amber-500/80 tracking-widest pl-1">Director's Note</div>
-                                <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10 text-amber-100/80 text-sm leading-relaxed italic">
+                                <div className="text-[10px] uppercase font-bold text-warning/80 tracking-widest pl-1">Director's Note</div>
+                                <div className="p-4 rounded-xl bg-warning/5 border border-warning/10 text-text-secondary text-sm leading-relaxed italic">
                                     "{selectedSentence.nuanceNote}"
                                 </div>
                             </div>
@@ -252,11 +252,11 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                 className="hidden lg:flex w-full lg:w-[320px] h-full items-center justify-center bg-bg-surface rounded-2xl border-l border-border-default shrink-0"
             >
                 <div className="text-center p-8 max-w-[200px]">
-                    <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 rotate-12">
-                        <Info size={32} className="text-slate-600" />
+                    <div className="w-16 h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center mx-auto mb-6 rotate-12">
+                        <Info size={32} className="text-text-muted" />
                     </div>
-                    <h3 className="text-lg font-bold text-slate-400 mb-2">Inspector Ready</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">Select any word or sentence to inspect details.</p>
+                    <h3 className="text-lg font-bold text-text-muted mb-2">Inspector Ready</h3>
+                    <p className="text-sm text-text-secondary leading-relaxed">Select any word or sentence to inspect details.</p>
                 </div>
             </div>
         );

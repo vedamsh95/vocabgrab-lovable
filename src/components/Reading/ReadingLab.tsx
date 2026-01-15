@@ -26,10 +26,10 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
             exit={{ opacity: 0, x: 20 }}
             className="w-full xl:w-[450px] h-full flex flex-col bg-bg-surface backdrop-blur-xl border-l border-border-default shrink-0 overflow-y-auto shadow-2xl transition-all"
         >
-            <div className="p-6 border-b border-white/5 bg-white/5 flex flex-col gap-4">
+            <div className="p-6 border-b border-border-default bg-bg-elevated flex flex-col gap-4">
                 <div className="flex justify-between items-center">
-                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2 uppercase tracking-widest">
-                        <Microscope size={16} className="text-amber-400" />
+                    <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 uppercase tracking-widest">
+                        <Microscope size={16} className="text-warning" />
                         The Lab
                     </h3>
                 </div>
@@ -69,7 +69,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                     selectedSentence ? (
                         <div className="flex-1 flex flex-col">
                             <div className="flex items-center justify-between mb-4">
-                                <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-2">
                                     <Wrench size={12} /> Deconstruction
                                 </h4>
                             </div>
@@ -93,7 +93,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                             </div>
                         </div>
                     ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center text-slate-600 p-8 text-center opacity-50">
+                        <div className="flex-1 flex flex-col items-center justify-center text-text-muted p-8 text-center opacity-50">
                             <Wrench size={48} className="mb-4 opacity-20" />
                             <p>Select a sentence to analyze syntax.</p>
                         </div>

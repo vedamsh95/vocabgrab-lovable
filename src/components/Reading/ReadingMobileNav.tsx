@@ -15,7 +15,7 @@ export const ReadingMobileNav: React.FC<ReadingMobileNavProps> = ({
     hasSelection
 }) => {
     return (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0a0c14]/90 backdrop-blur-xl border-t border-white/10 pb-safe">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg-surface/90 backdrop-blur-xl border-t border-border-default pb-safe">
             <div className="flex justify-around items-center p-2">
                 <NavButton
                     icon={<BookOpen size={20} />}
@@ -61,20 +61,20 @@ const NavButton = ({
         onClick={onClick}
         className={clsx(
             "flex flex-col items-center gap-1 p-2 rounded-xl transition-all relative w-20",
-            isActive ? "text-emerald-400 bg-emerald-500/10" : "text-slate-500 hover:text-slate-300"
+            isActive ? "text-primary bg-primary/10" : "text-text-muted hover:text-text-primary"
         )}
     >
         <div className="relative">
             {icon}
             {badge && !isActive && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#0a0c14] animate-pulse" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary rounded-full border-2 border-bg-surface animate-pulse" />
             )}
         </div>
         <span className="text-[10px] font-bold uppercase tracking-wider">{label}</span>
         {isActive && (
             <motion.div
                 layoutId="nav-pill"
-                className="absolute inset-0 border border-emerald-500/20 rounded-xl"
+                className="absolute inset-0 border border-primary/20 rounded-xl"
                 transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
             />
         )}

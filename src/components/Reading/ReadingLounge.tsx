@@ -336,7 +336,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             onClick={() => setAutoPlay(!autoPlay)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                autoPlay ? "text-accent-light bg-accent/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
+                                autoPlay ? "text-accent-light bg-accent/20" : "text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover"
                             )}
                             title="Auto-TTS Mode"
                         >
@@ -352,7 +352,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             onClick={() => setXRayMode(!xRayMode)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                xRayMode ? "text-indigo-300 bg-indigo-500/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
+                                xRayMode ? "text-indigo-300 bg-indigo-500/20" : "text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover"
                             )}
                             title="X-Ray Grammer"
                         >
@@ -367,7 +367,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             onClick={() => setIsMissingInkMode(!isMissingInkMode)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                isMissingInkMode ? "text-warning-light bg-warning/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
+                                isMissingInkMode ? "text-warning-light bg-warning/20" : "text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover"
                             )}
                             title="Missing Ink"
                         >
@@ -387,7 +387,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             onClick={() => setFocusMode(!focusMode)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                focusMode ? "text-info-light bg-info/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
+                                focusMode ? "text-info-light bg-info/20" : "text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover"
                             )}
                             title="Focus Mode"
                         >
