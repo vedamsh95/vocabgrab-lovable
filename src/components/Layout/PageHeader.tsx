@@ -8,12 +8,11 @@ import Logo from '../Common/Logo';
 interface PageHeaderProps {
     title: string;
     subtitle?: string | React.ReactNode;
-    backUrl?: string; // If provided, shows a simple back button to this URL
+    backUrl?: string;
     backLabel?: string;
     actions?: React.ReactNode;
     className?: string;
-    useBackHistory?: boolean; // If true, back button pops history instead of Link
-    showLogo?: boolean;
+    useBackHistory?: boolean;
 }
 
 export const PageHeader: React.FC<PageHeaderProps> = ({
@@ -23,8 +22,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     backLabel,
     actions,
     className,
-    useBackHistory = false,
-    showLogo = false
+    useBackHistory = false
 }) => {
     const navigate = useNavigate();
 
@@ -37,55 +35,56 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     return (
         <header className={twMerge(clsx(
             "sticky top-0 z-30 w-full",
-            "bg-bg-surface/80 backdrop-blur-md border-b border-border-subtle",
+            "bg-transparent", // User requested transparent header for entire website
             className
         ))}>
-            <div className="w-full h-16 md:h-20 flex items-center justify-between px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-                {/* Left Section: Back / Logo / Title */}
-                <div className="flex items-center gap-4 md:gap-6 min-w-0">
+            <div className="w-full h-14 md:h-16 grid grid-cols-3 items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
-                    {/* Back Button Logic */}
+                {/* Left Section: Back Button + Title */}
+                <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                    {/* Back Button */}
                     {(backUrl || useBackHistory) && (
                         backUrl ? (
                             <Link
                                 to={backUrl}
-                                className="p-2 -ml-2 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
+                                className="p-1.5 -ml-1 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors shrink-0"
                                 title={backLabel || "Go Back"}
                             >
-                                <ArrowLeft size={20} />
+                                <ArrowLeft size={18} />
                             </Link>
                         ) : (
                             <button
                                 onClick={handleBack}
-                                className="p-2 -ml-2 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors"
+                                className="p-1.5 -ml-1 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors shrink-0"
                                 title={backLabel || "Go Back"}
                             >
-                                <ArrowLeft size={20} />
+                                <ArrowLeft size={18} />
                             </button>
                         )
                     )}
 
-                    {showLogo && <Logo size="small" showText={false} />}
-
-                    {/* Title Content */}
+                    {/* Title */}
                     <div className="flex flex-col min-w-0">
-                        <h1 className="text-lg md:text-xl font-bold text-text-primary truncate leading-tight">
+                        <h1 className="text-sm md:text-base font-bold text-text-primary truncate leading-tight">
                             {title}
                         </h1>
                         {subtitle && (
-                            <div className="text-xs md:text-sm text-text-muted truncate mt-0.5">
+                            <div className="text-[10px] md:text-xs text-text-muted truncate">
                                 {subtitle}
                             </div>
                         )}
                     </div>
                 </div>
 
+                {/* Center Section: Logo */}
+                <div className="flex items-center justify-center">
+                    <Logo size="small" showText={false} />
+                </div>
+
                 {/* Right Section: Actions */}
-                {actions && (
-                    <div className="flex items-center gap-2 md:gap-3 shrink-0 ml-4">
-                        {actions}
-                    </div>
-                )}
+                <div className="flex items-center justify-end gap-2 md:gap-3">
+                    {actions}
+                </div>
             </div>
         </header>
     );

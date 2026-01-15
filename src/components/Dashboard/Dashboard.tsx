@@ -4,12 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Upload, Sparkles, Activity, BookOpen, Clock, Play, Plus, ArrowRight, Zap, MessagesSquare } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
-
 import HelpButton from '../Common/HelpButton';
 import { secureRandom } from '../../utils/secureRandom';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
-
 // Components
 import AppDrawer from './AppDrawer';
 import SmartSearch from './SmartSearch';
@@ -18,7 +16,6 @@ import SetupGuideTile from './SetupGuideTile';
 import SmartFocusTile from './SmartFocusTile';
 import QuestBoard from '../Gamification/QuestBoard';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
-
 // Library Highlight Component
 const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
     const navigate = useNavigate();
@@ -26,13 +23,11 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
         setActiveSetId(id);
         navigate('/study?tab=practice');
     };
-
     const recentSets = [...sets].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 2);
     const lastUsedSets = [...sets]
         .filter(s => s.lastUsed)
         .sort((a, b) => new Date(b.lastUsed!).getTime() - new Date(a.lastUsed!).getTime())
         .slice(0, 2);
-
     const Item = ({ set, variant }: { set: StudySet, variant: 'recent' | 'added' }) => (
         <div
             onClick={() => handleSetClick(set.id)}
@@ -55,7 +50,6 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
             </div>
         </div>
     );
-
     return (
         <div className="bg-bg-surface/50 border border-border-subtle rounded-3xl p-6 flex flex-col h-full relative overflow-hidden">
             {/* Header */}
@@ -71,7 +65,6 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
                     <ArrowRight size={14} />
                 </button>
             </div>
-
             <div className="flex-1 space-y-6">
                 {/* Jump Back In */}
                 <div>
@@ -84,7 +77,6 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
                         <div className="text-text-disabled text-[10px] italic py-2">No recent activity.</div>
                     )}
                 </div>
-
                 {/* Recently Added */}
                 <div>
                     <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1 opacity-70">
@@ -97,7 +89,6 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
                     )}
                 </div>
             </div>
-
             {/* App Drawer Trigger */}
             <div className="mt-auto pt-4 border-t border-border-subtle">
                 <AppDrawer />
@@ -105,8 +96,6 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
         </div>
     );
 }
-
-
 // Floating Letters Component (Background)
 const FloatingLetters = () => {
     const characters = [
@@ -119,7 +108,6 @@ const FloatingLetters = () => {
         '☕', '🚀', '⭐', '📚', '✨'
     ];
     const colors = ['text-primary/5', 'text-info/5', 'text-accent/5', 'text-warning/5', 'text-reading/5'];
-
     const [positions] = useState(() =>
         Array.from({ length: 30 }).map(() => ({
             x: secureRandom() * 100,
@@ -130,7 +118,6 @@ const FloatingLetters = () => {
             delay: secureRandom() * 10
         }))
     );
-
     return (
         <div className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
             {positions.map((pos, i) => (
@@ -156,40 +143,31 @@ const FloatingLetters = () => {
         </div>
     );
 };
-
 const Dashboard: React.FC = () => {
     const navigate = useNavigate();
     const [sets, setSets] = useState<StudySet[]>([]);
     const [activeSet, setActiveSetState] = useState<StudySet | null>(null);
-
     const loadData = () => {
         setSets(getAllSets());
         setActiveSetState(getActiveSet());
     };
-
     useEffect(() => {
         loadData();
         const handleStorageUpdate = () => loadData();
         window.addEventListener('storage-update', handleStorageUpdate);
         return () => window.removeEventListener('storage-update', handleStorageUpdate);
     }, []);
-
     return (
         <PageLayout variant="full" className="relative overflow-hidden bg-bg-base text-text-secondary" noPadding>
             <FloatingLetters />
-
             {/* Standard Header */}
             <PageHeader
                 title="Dashboard"
-                showLogo
                 actions={<HelpButton feature="dashboard" />}
-                className="bg-transparent border-none backdrop-blur-sm"
             />
-
             {/* Main Max-Width Content Container */}
             <div className="w-full max-w-7xl mx-auto p-4 md:p-6 lg:p-8 relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
                     {/* CENTER COLUMN (Hero & Focus) */}
                     <div className="col-span-1 lg:col-span-6 flex flex-col gap-6 order-1 lg:order-2">
                         {/* Hero (Compact) */}
@@ -201,7 +179,6 @@ const Dashboard: React.FC = () => {
                                 Learn on <span className="text-gradient">Your Terms.</span>
                             </h1>
                             <p className="text-sm text-text-muted mb-6 max-w-md">No forced drills. Just pure mastery.</p>
-
                             <div className="flex gap-3">
                                 <button onClick={() => navigate('/import?mode=ai')} className="btn-primary px-4 py-2 text-sm">
                                     <Sparkles size={16} /> Generate Course
@@ -211,12 +188,10 @@ const Dashboard: React.FC = () => {
                                 </button>
                             </div>
                         </div>
-
                         {/* Smart Focus */}
                         <ErrorBoundary label="Smart Focus" compact>
                             <SmartFocusTile activeSet={activeSet} allSets={sets} />
                         </ErrorBoundary>
-
                         {/* Features Tiles */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Roleplay */}
@@ -232,7 +207,6 @@ const Dashboard: React.FC = () => {
                                     <ArrowRight size={14} />
                                 </div>
                             </div>
-
                             {/* Prosody */}
                             <div onClick={() => navigate('/prosody')} className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-primary/30">
                                 <div className="w-14 h-14 rounded-2xl bg-primary-muted flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0">
@@ -246,7 +220,6 @@ const Dashboard: React.FC = () => {
                                     <ArrowRight size={14} />
                                 </div>
                             </div>
-
                             {/* Practice */}
                             <div onClick={() => navigate('/study?tab=practice')} className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-warning/30">
                                 <div className="w-14 h-14 rounded-2xl bg-warning/10 flex items-center justify-center text-warning group-hover:scale-110 transition-transform shrink-0">
@@ -262,21 +235,17 @@ const Dashboard: React.FC = () => {
                             </div>
                         </div>
                     </div>
-
                     {/* LEFT COLUMN (Library) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
                         <LibraryHighlights sets={sets} />
                     </div>
-
                     {/* RIGHT COLUMN (Stats) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-3 lg:order-3">
                         <SmartSearch />
-
                         <div className="space-y-6">
                             <ErrorBoundary label="Quest Board" compact>
                                 <QuestBoard />
                             </ErrorBoundary>
-
                             <div className="bg-bg-surface/50 border border-border-subtle rounded-3xl p-1">
                                 <ErrorBoundary label="Stats" compact>
                                     <StatsSlider />
@@ -292,5 +261,4 @@ const Dashboard: React.FC = () => {
         </PageLayout>
     );
 };
-
 export default Dashboard;

@@ -9,16 +9,13 @@ import HelpButton from '../Common/HelpButton';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 import { InfographicModal } from '../Infographics/InfographicModal';
-
 const Library: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'sets' | 'collections'>('sets');
     const [showNameModal, setShowNameModal] = useState(false);
     const [newGroupName, setNewGroupName] = useState('');
-
     // Rename State
     const [renamingSetId, setRenamingSetId] = useState<string | null>(null);
     const [renamingTitle, setRenamingTitle] = useState('');
-
     const navigate = useNavigate();
     const [sets, setSets] = useState<StudySet[]>([]);
     const [activeSetId, setActiveSetIdState] = useState<string | null>(null);
@@ -26,31 +23,25 @@ const Library: React.FC = () => {
     const [filterLang, setFilterLang] = useState<string>('all');
     const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
     const [showWhyExport, setShowWhyExport] = useState(false);
-
     // Smart Sheet State
     const [exportingSet, setExportingSet] = useState<StudySet | null>(null);
-
     // File Input Ref
     const fileInputRef = useRef<HTMLInputElement>(null);
-
     const loadData = () => {
         setSets(getAllSets());
         const active = getActiveSet();
         setActiveSetIdState(active ? active.id : null);
     };
-
     useEffect(() => {
         loadData();
         const handleStorageUpdate = () => loadData();
         window.addEventListener('storage-update', handleStorageUpdate);
         return () => window.removeEventListener('storage-update', handleStorageUpdate);
     }, []);
-
     const handleActivate = (id: string) => {
         setActiveSetId(id);
         setActiveSetIdState(id);
     };
-
     const handleDelete = (e: React.MouseEvent, id: string) => {
         e.stopPropagation();
         if (window.confirm('Are you sure you want to delete this study set? This cannot be undone.')) {
@@ -63,7 +54,6 @@ const Library: React.FC = () => {
             }
         }
     };
-
     const toggleSelection = (e: React.MouseEvent, id: string) => {
         e.stopPropagation();
         const newSelected = new Set(selectedSets);
@@ -74,10 +64,8 @@ const Library: React.FC = () => {
         }
         setSelectedSets(newSelected);
     };
-
     const handleCreateGroup = () => {
         if (!newGroupName.trim()) return;
-
         const newParentSet: StudySet = {
             id: crypto.randomUUID(),
             title: newGroupName,
@@ -90,7 +78,6 @@ const Library: React.FC = () => {
             blueprints: [],
             grammarLessons: []
         };
-
         addStudySet(newParentSet);
         setSelectedSets(new Set());
         setNewGroupName('');
@@ -98,10 +85,8 @@ const Library: React.FC = () => {
         loadData();
         setActiveTab('collections'); // Switch to collections tab to show the new group
     };
-
     const handleRenameSubmit = () => {
         if (!renamingSetId || !renamingTitle.trim()) return;
-
         const setToUpdate = sets.find(s => s.id === renamingSetId);
         if (setToUpdate) {
             updateStudySet({
@@ -113,14 +98,11 @@ const Library: React.FC = () => {
             setRenamingTitle('');
         }
     };
-
     const handleExport = (exportAll: boolean) => {
         const setsToExport = exportAll
             ? sets
             : sets.filter(s => selectedSets.has(s.id));
-
         if (setsToExport.length === 0) return;
-
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(setsToExport, null, 2));
         const downloadAnchorNode = document.createElement('a');
         downloadAnchorNode.setAttribute("href", dataStr);
@@ -129,11 +111,9 @@ const Library: React.FC = () => {
         downloadAnchorNode.click();
         downloadAnchorNode.remove();
     };
-
     const handleRestore = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-
         const reader = new FileReader();
         reader.onload = (event) => {
             try {
@@ -159,11 +139,9 @@ const Library: React.FC = () => {
         };
         reader.readAsText(file);
     };
-
     // --- Sorting & Filtering Logic ---
     const getFilteredAndSortedSets = () => {
         let processed = [...sets];
-
         // 1. Tab Filter: Nested vs Regular
         if (activeTab === 'collections') {
             processed = processed.filter(s => s.childSetIds && s.childSetIds.length > 0);
@@ -171,12 +149,10 @@ const Library: React.FC = () => {
             // Study Sets tab shows ONLY atomic sets (not collections)
             processed = processed.filter(s => !s.childSetIds || s.childSetIds.length === 0);
         }
-
         // 2. Language Filter
         if (filterLang !== 'all') {
             processed = processed.filter(s => s.targetLanguage === filterLang);
         }
-
         // 3. Sort
         processed.sort((a, b) => {
             switch (sortBy) {
@@ -198,31 +174,21 @@ const Library: React.FC = () => {
                     return smartTimeB - smartTimeA;
             }
         });
-
         return processed;
     };
-
     const displayedSets = getFilteredAndSortedSets();
-
-
-
-
     return (
         <PageLayout variant="centered">
             <PageHeader
                 title="Library Manager"
                 subtitle="Organize your learning journey"
-                showLogo
                 actions={
                     <div className="flex items-center gap-3">
-
                         <HelpButton feature="library" />
                     </div>
                 }
             />
-
-            <div className="space-y-8">
-
+            <div className="space-y-8 mt-6">
                 {/* Tabs */}
                 <div className="flex items-center gap-4 border-b border-border-subtle pb-1">
                     <button
@@ -244,8 +210,6 @@ const Library: React.FC = () => {
                         <List size={16} /> Collections
                     </button>
                 </div>
-
-
                 {/* Tab Content */}
                 <AnimatePresence mode="wait">
                     {activeTab === 'sets' ? (
@@ -264,9 +228,7 @@ const Library: React.FC = () => {
                                         <Plus size={18} />
                                         <span className="hidden sm:inline">New Set</span>
                                     </Link>
-
                                     <div className="h-8 w-px bg-border-default mx-2" />
-
                                     <button
                                         onClick={() => setShowNameModal(true)}
                                         disabled={selectedSets.size === 0}
@@ -282,9 +244,7 @@ const Library: React.FC = () => {
                                         <span className="hidden sm:inline">Group Selected</span>
                                         {selectedSets.size > 0 && <span className="bg-white/20 px-1.5 rounded text-xs">{selectedSets.size}</span>}
                                     </button>
-
                                     <div className="h-8 w-px bg-border-default mx-2" />
-
                                     <select
                                         value={filterLang}
                                         onChange={(e) => setFilterLang(e.target.value)}
@@ -295,7 +255,6 @@ const Library: React.FC = () => {
                                             <option key={lang} value={lang}>{lang}</option>
                                         ))}
                                     </select>
-
                                     <select
                                         value={sortBy}
                                         onChange={(e) => setSortBy(e.target.value as any)}
@@ -307,7 +266,6 @@ const Library: React.FC = () => {
                                         <option value="difficulty">Difficulty</option>
                                     </select>
                                 </div>
-
                                 {/* Right: Bulk Actions */}
                                 {sets.length > 0 && (
                                     <div className="flex items-center gap-2 self-end md:self-auto">
@@ -335,7 +293,6 @@ const Library: React.FC = () => {
                                                 </button>
                                             </div>
                                         </div>
-
                                         {/* Hidden File Input */}
                                         <input
                                             type="file"
@@ -347,8 +304,6 @@ const Library: React.FC = () => {
                                     </div>
                                 )}
                             </div>
-
-
                             {/* EMPTY STATE */}
                             {sets.length === 0 ? (
                                 <div className="text-center py-20 px-6 border-2 border-dashed border-border-subtle rounded-3xl bg-bg-elevated/20">
@@ -397,7 +352,6 @@ const Library: React.FC = () => {
                                                         {selectedSets.has(set.id) ? <CheckSquare size={18} className="text-info" /> : <Square size={18} />}
                                                     </button>
                                                 </div>
-
                                                 <div className="flex justify-between items-start mb-3">
                                                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-teal-500/20 flex items-center justify-center text-primary text-xs font-bold">
                                                         {set.targetLanguage.substring(0, 2).toUpperCase()}
@@ -408,9 +362,7 @@ const Library: React.FC = () => {
                                                         </div>
                                                     )}
                                                 </div>
-
                                                 <h3 className="text-sm font-bold text-text-primary mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
-
                                                 {/* Metadata Tags */}
                                                 <div className="flex flex-wrap gap-1 mb-3">
                                                     {set.difficulty && (
@@ -444,7 +396,6 @@ const Library: React.FC = () => {
                                                         </span>
                                                     )}
                                                 </div>
-
                                                 <div className="mt-auto pt-3 border-t border-border-subtle flex items-center gap-2">
                                                     <button
                                                         onClick={(e) => {
@@ -547,9 +498,7 @@ const Library: React.FC = () => {
                                                         </div>
                                                     )}
                                                 </div>
-
                                                 <h3 className="text-sm font-bold text-text-primary mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
-
                                                 <div className="text-xs text-text-muted mb-4 flex items-center gap-2">
                                                     <span className="bg-bg-elevated px-2 py-1 rounded-md border border-border-subtle text-text-secondary">
                                                         {set.childSetIds?.length || 0} Sets
@@ -557,7 +506,6 @@ const Library: React.FC = () => {
                                                     <span className="text-text-muted">•</span>
                                                     <span>{set.targetLanguage}</span>
                                                 </div>
-
                                                 <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
                                                     <button
                                                         onClick={(e) => {
@@ -586,9 +534,7 @@ const Library: React.FC = () => {
                         </motion.div>
                     )}
                 </AnimatePresence>
-
             </div>
-
             {/* Collections Modal (Simple) */}
             {showNameModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-base/80 backdrop-blur-sm p-4">
@@ -612,7 +558,6 @@ const Library: React.FC = () => {
                     </div>
                 </div>
             )}
-
             {/* Rename Modal */}
             <AnimatePresence>
                 {renamingSetId && (
@@ -633,7 +578,6 @@ const Library: React.FC = () => {
                                     <p className="text-text-muted text-sm">Update the title of your study set.</p>
                                 </div>
                             </div>
-
                             <input
                                 autoFocus
                                 type="text"
@@ -643,7 +587,6 @@ const Library: React.FC = () => {
                                 onKeyDown={e => e.key === 'Enter' && handleRenameSubmit()}
                                 className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors mb-6"
                             />
-
                             <div className="flex justify-end gap-3">
                                 <button
                                     onClick={() => setRenamingSetId(null)}
@@ -663,7 +606,6 @@ const Library: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
-
             {/* Why Export Modal */}
             <AnimatePresence>
                 {showWhyExport && (
@@ -700,7 +642,6 @@ const Library: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
-
             {/* Infographic Modal */}
             {exportingSet && (
                 <InfographicModal
@@ -720,5 +661,4 @@ const Library: React.FC = () => {
         </PageLayout >
     );
 };
-
 export default Library;
