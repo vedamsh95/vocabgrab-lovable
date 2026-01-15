@@ -70,7 +70,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={handleClose} />
+            <div className="absolute inset-0 bg-bg-base/80 backdrop-blur-sm" onClick={handleClose} />
 
             {/* Modal */}
             <div className="relative bg-[#0f111a] border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
@@ -90,7 +90,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                             </p>
                         </div>
                     </div>
-                    <button onClick={handleClose} className="p-2 rounded-full hover:bg-white/10 transition-colors">
+                    <button onClick={handleClose} className="p-2 rounded-full hover:bg-bg-elevated transition-colors">
                         <X size={20} className="text-slate-400" />
                     </button>
                 </div>
@@ -107,7 +107,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                             value={theme}
                             onChange={(e) => setTheme(e.target.value)}
                             placeholder={mode === 'stress' ? 'e.g., returning a defective product' : 'e.g., ordering coffee, meeting a friend'}
-                            className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-white/30 focus:outline-none"
+                            className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
                         />
                     </div>
 
@@ -148,7 +148,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                                             "flex-1 py-2 px-3 rounded-xl text-sm font-bold transition-all border",
                                             difficulty === d
                                                 ? "bg-blue-500/20 border-blue-500/50 text-blue-400"
-                                                : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/10"
+                                                : "bg-bg-elevated border-border-default text-text-secondary hover:bg-bg-surface"
                                         )}
                                     >
                                         {d}
@@ -172,7 +172,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                                                 "p-3 rounded-xl text-left transition-all border",
                                                 archetype === a.id
                                                     ? "bg-purple-500/20 border-purple-500/50"
-                                                    : "bg-white/5 border-white/10 hover:bg-white/10"
+                                                    : "bg-bg-elevated border-border-default hover:bg-bg-surface"
                                             )}
                                         >
                                             <div className="flex items-center gap-2 mb-1">
@@ -195,7 +195,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                                 <select
                                     value={socialContext}
                                     onChange={(e) => setSocialContext(e.target.value)}
-                                    className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-white/30 focus:outline-none"
+                                    className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary focus:border-primary focus:outline-none"
                                 >
                                     <option value="workplace">Workplace</option>
                                     <option value="family">Family</option>
@@ -215,7 +215,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                         className={clsx(
                             "w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all",
                             loading
-                                ? "bg-white/10 text-slate-400 cursor-wait"
+                                ? "bg-bg-elevated text-text-muted cursor-wait"
                                 : config.color === 'blue' && "bg-blue-600 hover:bg-blue-500 text-white",
                             !loading && config.color === 'amber' && "bg-amber-600 hover:bg-amber-500 text-white",
                             !loading && config.color === 'purple' && "bg-purple-600 hover:bg-purple-500 text-white"
@@ -264,7 +264,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                                 <p className="text-slate-400 text-sm mb-3">{generatedScenario.social_context}</p>
                             )}
 
-                            <div className="flex items-center gap-3 mb-4 p-3 bg-black/30 rounded-xl">
+                            <div className="flex items-center gap-3 mb-4 p-3 bg-bg-elevated rounded-xl">
                                 <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold text-sm">
                                     {generatedScenario.ai_persona.name.substring(0, 2).toUpperCase()}
                                 </div>
@@ -282,7 +282,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                                 <button
                                     onClick={handleGenerate}
                                     disabled={loading}
-                                    className="flex-1 py-3 px-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all"
+                                    className="flex-1 py-3 px-4 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl font-bold flex items-center justify-center gap-2 transition-all border border-border-default"
                                 >
                                     <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
                                     Regenerate

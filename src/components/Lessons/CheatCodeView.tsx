@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
@@ -19,8 +20,8 @@ const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onCli
         className={clsx(
             "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
             active
-                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                : "text-slate-500 hover:text-white border-transparent bg-white/5"
+                ? "bg-primary/10 text-primary border-primary/20"
+                : "text-text-muted hover:text-text-primary border-transparent bg-bg-elevated"
         )}
     >
         {icon}
@@ -47,11 +48,11 @@ const SmartList = ({ text, color = "emerald", className = "" }: { text: string, 
     if (items.length <= 1) return <p className={className}>{text}</p>;
 
     // Map simple color names to tailwind classes
-    const bulletColor = color === 'red' ? 'bg-red-400' :
-        color === 'blue' ? 'bg-blue-400' :
+    const bulletColor = color === 'red' ? 'bg-error' :
+        color === 'blue' ? 'bg-info' :
             color === 'pink' ? 'bg-pink-400' :
-                color === 'purple' ? 'bg-purple-400' :
-                    color === 'emerald' ? 'bg-emerald-400' : 'bg-slate-400';
+                color === 'purple' ? 'bg-accent' :
+                    color === 'emerald' ? 'bg-primary' : 'bg-text-muted';
 
     return (
         <ul className={`space-y-2 ${className}`}>
@@ -73,8 +74,8 @@ const NavButton = ({ active, onClick, icon, label }: { active: boolean, onClick:
         className={clsx(
             "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium",
             active
-                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
-                : "text-slate-400 hover:text-white hover:bg-white/5"
+                ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
+                : "text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover"
         )}
     >
         {icon}
@@ -83,13 +84,13 @@ const NavButton = ({ active, onClick, icon, label }: { active: boolean, onClick:
 );
 
 const SectionHeader = ({ title, subtitle, icon }: { title: string, subtitle: string, icon: React.ReactNode }) => (
-    <div className="flex items-center gap-4 mb-8 border-b border-white/10 pb-6">
-        <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-emerald-500 border border-white/10">
+    <div className="flex items-center gap-4 mb-8 border-b border-border-subtle pb-6">
+        <div className="w-12 h-12 rounded-xl bg-bg-elevated flex items-center justify-center text-primary border border-border-subtle">
             {icon}
         </div>
         <div>
-            <h2 className="text-2xl font-bold text-white tracking-tight">{title}</h2>
-            <p className="text-slate-400 text-sm font-mono uppercase tracking-wider">{subtitle}</p>
+            <h2 className="text-2xl font-bold text-text-primary tracking-tight">{title}</h2>
+            <p className="text-text-muted text-sm font-mono uppercase tracking-wider">{subtitle}</p>
         </div>
     </div>
 );
@@ -140,21 +141,21 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
 
     return (
-        <div className="fixed inset-0 z-50 bg-[#0a0c14] text-slate-200 font-sans flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-bg-surface text-text-secondary font-sans flex flex-col overflow-hidden">
             {/* Top Bar / Terminal Header */}
-            <div className="p-4 border-b border-white/10 bg-black/40 flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
+            <div className="p-4 border-b border-border-default bg-bg-elevated flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
                 <div className="flex items-center gap-4">
-                    <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-lg transition-colors text-slate-400 hover:text-white">
+                    <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-lg transition-colors text-text-muted hover:text-text-primary">
                         ← Exit Protocol
                     </button>
                     <div>
                         <div className="flex items-center gap-2">
-                            <Terminal size={16} className="text-emerald-500" />
-                            <h1 className="font-mono text-emerald-400 text-sm tracking-wider uppercase">
+                            <Terminal size={16} className="text-primary" />
+                            <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
                                 {lesson.title || 'UNKNOWN_PROTOCOL'}
                             </h1>
                         </div>
-                        <div className="flex gap-4 text-[10px] text-slate-500 font-mono mt-1">
+                        <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
                             <span>ID: {lesson.topic_id || 'NULL'}</span>
                             <span>LANG: {lesson.target_language.toUpperCase()}</span>
                             <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
@@ -165,7 +166,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
                 {/* Mobile Navigation Tabs (Horizontal Scroll) */}
-                <div className="md:hidden w-full border-b border-white/10 bg-black/20 overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
+                <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
                     <MobileNavTab active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={14} />} label="Pain Point" />
                     <MobileNavTab active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={14} />} label="Patterns" />
                     <MobileNavTab active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={14} />} label="Toolbox" />
@@ -180,7 +181,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                 </div>
 
                 {/* Desktop Navigation Sidebar */}
-                <div className="w-64 border-r border-white/10 p-4 space-y-2 bg-black/20 overflow-y-auto hidden md:block shrink-0">
+                <div className="w-64 border-r border-border-default p-4 space-y-2 bg-bg-elevated overflow-y-auto hidden md:block shrink-0">
                     <NavButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={16} />} label="01. The Pain Point" />
                     <NavButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={16} />} label="02. Pattern Rec." />
                     <NavButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={16} />} label="03. The Toolbox" />
@@ -203,29 +204,29 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                     <SectionHeader title="THE PAIN POINT" subtitle="Scenario Analysis" icon={<PlayCircle />} />
 
                                     {lesson.pedagogy?.hook ? (
-                                        <div className="bg-white/5 border border-white/10 rounded-xl p-6 relative overflow-hidden">
-                                            <div className="absolute top-0 left-0 w-1 h-full bg-red-500/50" />
-                                            <p className="text-lg text-slate-300 mb-8 font-light italic leading-relaxed">
+                                        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-6 relative overflow-hidden">
+                                            <div className="absolute top-0 left-0 w-1 h-full bg-error/50" />
+                                            <p className="text-lg text-text-muted mb-8 font-light italic leading-relaxed">
                                                 "{lesson.pedagogy.hook.description}"
                                             </p>
 
                                             <div className="space-y-6">
                                                 {(lesson.pedagogy.hook.scenarios || []).map((scene: any, idx: number) => (
-                                                    <div key={idx} className="relative pl-6 border-l-2 border-white/10">
+                                                    <div key={idx} className="relative pl-6 border-l-2 border-border-subtle">
                                                         <div className="flex items-center gap-2 mb-1">
                                                             <span className={clsx(
                                                                 "font-mono text-xs px-2 py-0.5 rounded",
-                                                                (scene.actor || '').toLowerCase().includes('pro') ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
+                                                                (scene.actor || '').toLowerCase().includes('pro') ? "bg-primary/20 text-primary" : "bg-error/20 text-error"
                                                             )}>
                                                                 {(scene.actor || 'Actor').toUpperCase()}
                                                             </span>
                                                         </div>
-                                                        <div className="text-xl font-medium text-white mb-2 font-serif flex items-center gap-2">
+                                                        <div className="text-xl font-medium text-text-primary mb-2 font-serif flex items-center gap-2">
                                                             "{scene.line}"
                                                             <TTSButton text={scene.line} language={lesson.target_language} size="sm" />
                                                         </div>
-                                                        <div className="text-sm text-slate-400 italic mb-2">Reaction: {scene.reaction}</div>
-                                                        <div className="text-xs font-mono text-blue-400 bg-blue-500/10 p-2 rounded border border-blue-500/20">
+                                                        <div className="text-sm text-text-muted italic mb-2">Reaction: {scene.reaction}</div>
+                                                        <div className="text-xs font-mono text-info bg-info/10 p-2 rounded border border-info/20">
                                                             {'>'} ANALYTICS: {scene.analysis}
                                                         </div>
                                                     </div>
@@ -250,16 +251,16 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                     "transition-all duration-1000",
                                                     !isFullyDecrypted ? "blur-md opacity-50 select-none grayscale" : "blur-0 opacity-100"
                                                 )}>
-                                                    <p className="text-slate-400 text-lg leading-relaxed">{lesson.pedagogy.inductive_discovery.description}</p>
+                                                    <p className="text-text-muted text-lg leading-relaxed">{lesson.pedagogy.inductive_discovery.description}</p>
                                                 </div>
 
                                                 {/* Classified Overlay */}
                                                 {!isFullyDecrypted && hasPatternData && (
                                                     <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
-                                                        <div className="border-[3px] border-red-500/50 text-red-500/50 font-black text-4xl uppercase tracking-widest px-8 py-2 -rotate-12 select-none backdrop-blur-sm">
+                                                        <div className="border-[3px] border-error/50 text-error/50 font-black text-4xl uppercase tracking-widest px-8 py-2 -rotate-12 select-none backdrop-blur-sm">
                                                             Classified
                                                         </div>
-                                                        <div className="mt-4 bg-black/80 px-4 py-2 rounded-full border border-emerald-500/50 text-emerald-400 text-sm font-mono flex items-center gap-2 animate-pulse">
+                                                        <div className="mt-4 bg-bg-elevated px-4 py-2 rounded-full border border-primary/50 text-primary text-sm font-mono flex items-center gap-2 animate-pulse">
                                                             <Search size={14} />
                                                             <span>Mission: {lesson.pedagogy.inductive_discovery.pattern_hint || "Identify the Pattern to Decrypt"}</span>
                                                         </div>
@@ -275,9 +276,9 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             /* Interactive Component */
                                                             <React.Fragment>
                                                                 <div className="mb-2 flex justify-between items-end">
-                                                                    <span className="text-xs text-slate-500 font-mono uppercase">{ex.context}</span>
+                                                                    <span className="text-xs text-text-muted font-mono uppercase">{ex.context}</span>
                                                                     {verifiedExamples.includes(i) && (
-                                                                        <span className="text-xs text-emerald-400 font-mono animate-in fade-in slide-in-from-bottom-2">
+                                                                        <span className="text-xs text-primary font-mono animate-in fade-in slide-in-from-bottom-2">
                                                                             VERIFIED
                                                                         </span>
                                                                     )}
@@ -315,18 +316,18 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             </React.Fragment>
                                                         ) : (
                                                             /* Legacy Static Component */
-                                                            <div className="bg-black/40 border border-white/10 rounded-xl p-6 hover:border-emerald-500/50 transition-colors">
+                                                            <div className="bg-bg-elevated border border-border-subtle rounded-xl p-6 hover:border-primary/50 transition-colors">
                                                                 <div className="flex justify-between items-start mb-4">
-                                                                    <span className="text-xs text-slate-500 font-mono uppercase">{ex.context}</span>
-                                                                    <span className="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-1 rounded border border-emerald-500/20 font-mono">
+                                                                    <span className="text-xs text-text-muted font-mono uppercase">{ex.context}</span>
+                                                                    <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 font-mono">
                                                                         {ex.logic_tag}
                                                                     </span>
                                                                 </div>
-                                                                <div className="text-2xl text-white mb-2 font-light flex items-center gap-2">
+                                                                <div className="text-2xl text-text-primary mb-2 font-light flex items-center gap-2">
                                                                     {ex.sentence}
                                                                     <TTSButton text={ex.sentence} language={lesson.target_language} size="sm" />
                                                                 </div>
-                                                                <div className="text-slate-500 group-hover:text-slate-300 transition-colors">{ex.translation}</div>
+                                                                <div className="text-text-muted group-hover:text-text-secondary transition-colors">{ex.translation}</div>
                                                             </div>
                                                         )}
                                                     </div>
@@ -345,10 +346,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                                     {lesson.pedagogy?.the_toolbox ? (
                                         <div className="flex flex-col space-y-6">
-                                            <p className="text-slate-400">{lesson.pedagogy.the_toolbox.description}</p>
+                                            <p className="text-text-muted">{lesson.pedagogy.the_toolbox.description}</p>
 
                                             {/* --- TAB NAVIGATION --- */}
-                                            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar border-b border-white/10">
+                                            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar border-b border-border-default">
                                                 {[
                                                     lesson.pedagogy.the_toolbox.tool_1,
                                                     lesson.pedagogy.the_toolbox.tool_2,
@@ -363,8 +364,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             className={clsx(
                                                                 "px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all border",
                                                                 activeToolIndex === index
-                                                                    ? "bg-emerald-500 text-white border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                                                                    : "bg-white/5 text-slate-400 border-transparent hover:bg-white/10 hover:text-white"
+                                                                    ? "bg-primary text-white border-primary shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+                                                                    : "bg-bg-elevated text-text-muted border-border-default hover:bg-bg-surface hover:text-text-primary"
                                                             )}
                                                         >
                                                             {tool.name}
@@ -377,7 +378,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                             className={clsx(
                                                                                 "w-1 h-2 rounded-sm",
                                                                                 level <= (tool.frequency_level ?? 0)
-                                                                                    ? (activeToolIndex === index ? "bg-white" : "bg-emerald-500")
+                                                                                    ? (activeToolIndex === index ? "bg-white" : "bg-primary")
                                                                                     : "bg-white/10"
                                                                             )}
                                                                         />
@@ -405,21 +406,21 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             animate={{ opacity: 1, x: 0 }}
                                                             exit={{ opacity: 0, x: -20 }}
                                                             transition={{ duration: 0.3 }}
-                                                            className="bg-gradient-to-br from-white/5 to-transparent border border-white/10 rounded-2xl p-6 md:p-8 flex flex-col relative overflow-hidden shadow-2xl"
+                                                            className="bg-bg-elevated border border-border-default rounded-2xl p-6 md:p-8 flex flex-col relative overflow-hidden shadow-2xl"
                                                         >
                                                             {/* Header & Nav */}
                                                             <div className="mb-6 relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-4">
                                                                 <div>
-                                                                    <span className="text-xs font-mono text-emerald-500 mb-2 block tracking-widest">TOOL_0{i + 1} // FOCUS MODE</span>
-                                                                    <h3 className="text-3xl font-bold text-white mb-4 flex items-center gap-3">
+                                                                    <span className="text-xs font-mono text-primary mb-2 block tracking-widest">TOOL_0{i + 1} // FOCUS MODE</span>
+                                                                    <h3 className="text-3xl font-bold text-text-primary mb-4 flex items-center gap-3">
                                                                         {tool.name}
                                                                         {tool.frequency_label && (
-                                                                            <span className="text-xs px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-mono tracking-wide border border-emerald-500/30">
+                                                                            <span className="text-xs px-2 py-1 rounded bg-primary/20 text-primary font-mono tracking-wide border border-primary/30">
                                                                                 {tool.frequency_label}
                                                                             </span>
                                                                         )}
                                                                     </h3>
-                                                                    <div className="bg-black/50 rounded-xl p-4 font-mono text-emerald-400 text-base md:text-lg border border-emerald-500/20 shadow-inner">
+                                                                    <div className="bg-bg-surface rounded-xl p-4 font-mono text-primary text-base md:text-lg border border-primary/20 shadow-inner">
                                                                         {tool.structure_formula}
                                                                     </div>
                                                                 </div>
@@ -429,14 +430,14 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     <button
                                                                         disabled={i === 0}
                                                                         onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev - 1); }}
-                                                                        className="px-4 py-2 rounded-lg bg-white/5 text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed border border-white/10 hover:bg-white/10 text-xs font-bold uppercase transition-all flex items-center gap-2"
+                                                                        className="px-4 py-2 rounded-lg bg-bg-surface text-text-muted hover:text-text-primary disabled:opacity-30 disabled:cursor-not-allowed border border-border-default hover:bg-bg-elevated text-xs font-bold uppercase transition-all flex items-center gap-2"
                                                                     >
                                                                         ← PREV
                                                                     </button>
                                                                     <button
                                                                         disabled={i === 4 || !lesson.pedagogy.the_toolbox[`tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox]}
                                                                         onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev + 1); }}
-                                                                        className="px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 disabled:opacity-30 disabled:cursor-not-allowed border border-emerald-500/30 text-xs font-bold uppercase transition-all flex items-center gap-2"
+                                                                        className="px-4 py-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed border border-primary/30 text-xs font-bold uppercase transition-all flex items-center gap-2"
                                                                     >
                                                                         NEXT TOOL →
                                                                     </button>
@@ -445,19 +446,19 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                                                             <div className="space-y-8 flex-1 relative z-10">
                                                                 <div>
-                                                                    <div className="text-xs text-slate-500 uppercase font-bold mb-2">Operational Protocol</div>
-                                                                    <SmartList text={tool.usage_scenario} className="text-base text-slate-300 leading-relaxed" />
+                                                                    <div className="text-xs text-text-muted uppercase font-bold mb-2">Operational Protocol</div>
+                                                                    <SmartList text={tool.usage_scenario} className="text-base text-text-secondary leading-relaxed" />
                                                                 </div>
 
                                                                 {/* Interactive Examples (New v2) */}
                                                                 {tool.interactive_examples && tool.interactive_examples.length > 0 ? (
                                                                     <div className="mt-8 space-y-6">
-                                                                        <div className="flex items-center gap-3 text-emerald-500 uppercase font-bold text-xs tracking-wider border-b border-white/10 pb-2">
+                                                                        <div className="flex items-center gap-3 text-primary uppercase font-bold text-xs tracking-wider border-b border-white/10 pb-2">
                                                                             <Zap size={14} /> Live Field Test
                                                                         </div>
                                                                         {tool.interactive_examples.map((ex: any, idx: number) => (
-                                                                            <div key={idx} className="bg-black/40 rounded-2xl overflow-hidden border border-white/5 shadow-lg">
-                                                                                <div className="px-4 py-2 bg-white/5 text-[10px] text-slate-500 font-mono flex justify-between">
+                                                                            <div key={idx} className="bg-bg-surface rounded-2xl overflow-hidden border border-border-default shadow-lg">
+                                                                                <div className="px-4 py-2 bg-bg-elevated text-[10px] text-text-muted font-mono flex justify-between">
                                                                                     <span>SIMULATION_0{idx + 1}</span>
                                                                                     <span>STATUS: PENDING</span>
                                                                                 </div>
@@ -483,8 +484,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                 ) : (
                                                                     /* Legacy Static Example */
                                                                     <div>
-                                                                        <div className="text-xs text-slate-500 uppercase font-bold mb-1">Example</div>
-                                                                        <p className="text-sm text-slate-300 italic">"{tool.example}"</p>
+                                                                        <div className="text-xs text-text-muted uppercase font-bold mb-1">Example</div>
+                                                                        <p className="text-sm text-text-secondary italic">"{tool.example}"</p>
                                                                     </div>
                                                                 )}
                                                             </div>
@@ -511,10 +512,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                     {lesson.pedagogy?.contrastive_analysis ? (
                                         <div className="space-y-8">
                                             {/* Header Card */}
-                                            <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-8 text-center">
-                                                <Shield size={48} className="mx-auto text-red-500 mb-6" />
-                                                <h3 className="text-2xl font-bold text-white mb-4">Warning: English Logic Detected</h3>
-                                                <p className="text-lg text-slate-300 max-w-2xl mx-auto">
+                                            <div className="bg-error/5 border border-error/20 rounded-2xl p-8 text-center">
+                                                <Shield size={48} className="mx-auto text-error mb-6" />
+                                                <h3 className="text-2xl font-bold text-text-primary mb-4">Warning: English Logic Detected</h3>
+                                                <p className="text-lg text-text-muted max-w-2xl mx-auto">
                                                     {lesson.pedagogy.contrastive_analysis.description}
                                                 </p>
                                             </div>
@@ -538,13 +539,13 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                             ) : (
                                                 /* v1: Legacy Single Trap Fallback */
                                                 <div className="grid md:grid-cols-2 gap-8 text-left">
-                                                    <div className="bg-black/40 p-6 rounded-xl border border-red-500/30">
-                                                        <div className="text-red-400 font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
-                                                        <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
+                                                    <div className="bg-bg-elevated p-6 rounded-xl border border-error/30">
+                                                        <div className="text-error font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
+                                                        <p className="text-sm text-text-secondary">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
                                                     </div>
-                                                    <div className="bg-emerald-500/10 p-6 rounded-xl border border-emerald-500/30">
-                                                        <div className="text-emerald-400 font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
-                                                        <p className="text-sm text-slate-300">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
+                                                    <div className="bg-primary/10 p-6 rounded-xl border border-primary/30">
+                                                        <div className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
+                                                        <p className="text-sm text-text-secondary">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
                                                     </div>
                                                 </div>
                                             )}
@@ -574,11 +575,11 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                             /* Legacy Check */
                                             <>
                                                 <div className="text-center mb-8">
-                                                    <div className="inline-block p-2 bg-emerald-500/20 rounded-lg text-emerald-400 mb-4">
+                                                    <div className="inline-block p-2 bg-primary/20 rounded-lg text-primary mb-4">
                                                         <PlayCircle size={32} />
                                                     </div>
-                                                    <h3 className="text-xl font-bold text-white">{lesson.pedagogy.interactive_practice.instruction}</h3>
-                                                    <p className="text-slate-500 text-sm mt-2 font-mono">TYPE: {lesson.pedagogy.interactive_practice.type}</p>
+                                                    <h3 className="text-xl font-bold text-text-primary">{lesson.pedagogy.interactive_practice.instruction}</h3>
+                                                    <p className="text-text-muted text-sm mt-2 font-mono">TYPE: {lesson.pedagogy.interactive_practice.type}</p>
                                                 </div>
 
                                                 <div className="space-y-4">
@@ -587,15 +588,15 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                             <div className="text-lg text-white mb-4">{item.prompt}</div>
 
                                                             <div className="relative group">
-                                                                <div className="bg-black/50 p-4 rounded-lg border border-white/20 text-slate-500 text-center font-mono cursor-help select-none">
+                                                                <div className="bg-bg-surface p-4 rounded-lg border border-border-default text-text-disabled text-center font-mono cursor-help select-none">
                                                                     HOVER TO REVEAL KEY
                                                                 </div>
-                                                                <div className="absolute inset-0 bg-emerald-600 flex items-center justify-center rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-white font-bold shadow-lg">
+                                                                <div className="absolute inset-0 bg-primary flex items-center justify-center rounded-lg opacity-0 group-hover:opacity-100 transition-opacity text-white font-bold shadow-lg">
                                                                     {item.correct_answer}
                                                                 </div>
                                                             </div>
 
-                                                            <div className="mt-4 text-xs text-slate-400 pl-4 border-l border-slate-700">
+                                                            <div className="mt-4 text-xs text-text-muted pl-4 border-l border-border-default">
                                                                 LOGIC: {item.reasoning}
                                                             </div>
                                                         </div>
@@ -621,34 +622,34 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+                        className="fixed inset-0 z-[60] bg-bg-base/80 backdrop-blur-sm flex items-center justify-center p-4"
                     >
                         <motion.div
                             initial={{ scale: 0.9, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 0.9, y: 20 }}
-                            className="bg-[#0a0c14] border border-emerald-500/30 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden"
+                            className="bg-[#0a0c14] border border-primary/30 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden"
                         >
-                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-purple-500 to-emerald-500" />
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary" />
 
                             <div className="p-8">
                                 <div className="flex items-center gap-3 mb-6">
-                                    <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400 border border-emerald-500/20">
+                                    <div className="p-3 bg-primary/10 rounded-xl text-primary border border-primary/20">
                                         <Search size={24} />
                                     </div>
                                     <div>
                                         <h3 className="text-xl font-bold text-white uppercase tracking-wider">Director's Query</h3>
-                                        <p className="text-slate-400 text-sm">Analyze the pattern structure.</p>
+                                        <p className="text-text-muted text-sm">Analyze the pattern structure.</p>
                                     </div>
                                 </div>
 
                                 <div className="mb-8 p-4 bg-white/5 rounded-xl border border-white/10">
-                                    <p className="text-lg font-serif italic text-slate-200 text-center">
+                                    <p className="text-lg font-serif italic text-text-secondary text-center">
                                         "{interrogationTarget.context_sentence}"
                                     </p>
                                 </div>
 
-                                <h4 className="text-emerald-400 font-mono text-sm mb-4 uppercase tracking-widest text-center">
+                                <h4 className="text-primary font-mono text-sm mb-4 uppercase tracking-widest text-center">
                                     {interrogationTarget.question}
                                 </h4>
 
@@ -675,12 +676,12 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                     alert("Incorrect analysis. Try again.");
                                                 }
                                             }}
-                                            className="p-4 rounded-xl border border-white/10 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all text-left group"
+                                            className="p-4 rounded-xl border border-white/10 hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
                                         >
-                                            <span className="inline-block w-6 h-6 rounded-full border border-white/20 text-xs flex items-center justify-center mr-3 group-hover:border-emerald-500 group-hover:text-emerald-400 text-slate-500">
+                                            <span className="inline-block w-6 h-6 rounded-full border border-white/20 text-xs flex items-center justify-center mr-3 group-hover:border-primary group-hover:text-primary text-text-muted">
                                                 {String.fromCharCode(65 + idx)}
                                             </span>
-                                            <span className="text-slate-300 group-hover:text-white">{opt}</span>
+                                            <span className="text-text-secondary group-hover:text-text-primary">{opt}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -692,8 +693,5 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
         </div>
     );
 };
-
-
-
 
 export default CheatCodeView;

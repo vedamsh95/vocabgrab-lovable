@@ -35,7 +35,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
 }) => {
     if (!scenario) {
         return (
-            <div className="h-full flex items-center justify-center text-slate-500">
+            <div className="h-full flex items-center justify-center text-text-muted">
                 <div className="text-center">
                     <Brain size={32} className="mx-auto mb-2 opacity-50" />
                     <p className="text-sm">No mission selected</p>
@@ -112,7 +112,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
     return (
         <div className="h-full flex flex-col gap-4 overflow-y-auto custom-scrollbar p-1 pr-2">
             {/* Mission Header */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/10">
+            <div className="bg-bg-surface p-4 rounded-2xl border border-border-default">
                 <div className="flex items-center gap-2 mb-2">
                     <div className={clsx(
                         "p-2 rounded-lg",
@@ -125,8 +125,8 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                         {mode === 'social_sim' && '🧠'}
                     </div>
                     <div>
-                        <h2 className="font-bold text-white text-sm">{scenarioName}</h2>
-                        <p className="text-[10px] text-slate-500 uppercase tracking-wider">
+                        <h2 className="font-bold text-text-primary text-sm">{scenarioName}</h2>
+                        <p className="text-[10px] text-text-muted uppercase tracking-wider">
                             {mode.replace('_', ' ')} Mode
                         </p>
                     </div>
@@ -134,19 +134,19 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
             </div>
 
             {/* Mission Controls */}
-            <div className="glass-panel p-3 rounded-2xl border border-white/10 flex flex-col gap-2">
+            <div className="bg-bg-surface p-3 rounded-2xl border border-border-default flex flex-col gap-2">
                 {/* Back & Settings Row */}
                 <div className="flex gap-2">
                     <button
                         onClick={onBack}
-                        className="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all"
+                        className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-surface border border-border-default hover:border-border-strong flex items-center justify-center text-text-muted hover:text-text-primary transition-all"
                         title="Back to Scenarios"
                     >
                         <ArrowLeft size={18} />
                     </button>
                     <button
                         onClick={onOpenSettings}
-                        className="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white transition-all"
+                        className="flex-1 py-2 rounded-lg bg-bg-elevated hover:bg-bg-surface border border-border-default hover:border-border-strong flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary transition-all"
                     >
                         <Settings size={14} /> Settings
                     </button>
@@ -158,7 +158,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                             "flex-1 py-2 rounded-lg flex items-center justify-center gap-2 transition-all border",
                             isVoiceEnabled
                                 ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                                : "bg-white/5 text-slate-500 border-white/5 hover:bg-white/10 hover:text-slate-300"
+                                : "bg-bg-elevated text-text-muted border-border-default hover:bg-bg-surface hover:text-text-secondary"
                         )}
                         title={isVoiceEnabled ? "Voice Mode ON" : "Voice Mode OFF"}
                     >
@@ -167,7 +167,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                     </button>
                     <button
                         onClick={onReset}
-                        className="flex-1 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 flex items-center justify-center gap-2 text-slate-400 hover:text-white transition-all"
+                        className="flex-1 py-2 rounded-lg bg-bg-elevated hover:bg-bg-surface border border-border-default hover:border-border-strong flex items-center justify-center gap-2 text-text-muted hover:text-text-primary transition-all"
                         title="Reset Mission"
                     >
                         <RefreshCw size={16} />
@@ -192,34 +192,34 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                                 className={clsx(
                                     "flex items-start gap-3 p-3 rounded-lg border transition-all duration-300",
                                     isCompleted
-                                        ? "bg-emerald-500/10 border-emerald-500/20"
-                                        : "bg-white/5 border-white/5"
+                                        ? "bg-primary/10 border-primary/20"
+                                        : "bg-bg-elevated border-border-default"
                                 )}
                             >
                                 <div className={clsx(
                                     "mt-0.5 rounded-full p-0.5 transition-colors",
-                                    isCompleted ? "bg-emerald-500/20 text-emerald-400" : "text-slate-600 bg-black/20"
+                                    isCompleted ? "bg-primary/20 text-primary" : "text-text-disabled bg-bg-elevated"
                                 )}>
                                     {isCompleted ? <Check size={12} strokeWidth={3} /> : <Circle size={12} strokeWidth={2} />}
                                 </div>
                                 <div>
                                     <p className={clsx(
                                         "text-sm leading-tight transition-colors",
-                                        isCompleted ? "text-emerald-100 line-through opacity-70" : "text-white"
+                                        isCompleted ? "text-primary line-through opacity-70" : "text-text-primary"
                                     )}>{text}</p>
                                 </div>
                             </div>
                         );
                     })}
                     {objectives.length === 0 && (
-                        <p className="text-xs text-slate-500 italic">No specific objectives tracked.</p>
+                        <p className="text-xs text-text-muted italic">No specific objectives tracked.</p>
                     )}
                 </div>
             </div>
 
             {/* AI Persona */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/10">
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <div className="bg-bg-surface p-4 rounded-2xl border border-border-default">
+                <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-3 flex items-center gap-2">
                     <User size={12} /> AI Persona
                 </h3>
                 <div className={clsx(
@@ -229,12 +229,12 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                     mode === 'standard' && "bg-blue-500/5 border-blue-500/20"
                 )}>
                     <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center text-lg font-bold text-slate-400">
+                        <div className="w-10 h-10 rounded-full bg-bg-elevated border-2 border-border-default flex items-center justify-center text-lg font-bold text-text-muted">
                             {archetype?.icon || aiPersona.name.substring(0, 1).toUpperCase()}
                         </div>
                         <div>
-                            <div className="font-bold text-white">{aiPersona.name}</div>
-                            <div className="text-xs text-slate-400">
+                            <div className="font-bold text-text-primary">{aiPersona.name}</div>
+                            <div className="text-xs text-text-muted">
                                 {'disposition' in aiPersona && aiPersona.disposition}
                                 {'personality' in aiPersona && aiPersona.personality}
                                 {archetype && archetype.name}
@@ -244,8 +244,8 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
 
                     {/* Trigger phrases if available */}
                     {'trigger_phrases' in aiPersona && aiPersona.trigger_phrases.length > 0 && (
-                        <div className="space-y-1 mt-3 pt-3 border-t border-white/5">
-                            <p className="text-[10px] text-slate-500 uppercase tracking-wider">Triggers</p>
+                        <div className="space-y-1 mt-3 pt-3 border-t border-border-default">
+                            <p className="text-[10px] text-text-muted uppercase tracking-wider">Triggers</p>
                             {aiPersona.trigger_phrases.slice(0, 2).map((phrase: string, idx: number) => (
                                 <div key={idx} className="flex items-center gap-2 text-xs">
                                     <AlertTriangle size={10} className="text-red-400" />
@@ -256,20 +256,20 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                     )}
 
                     {/* Opening line hint */}
-                    <div className="mt-3 pt-3 border-t border-white/5">
-                        <p className="text-[10px] text-slate-500 uppercase tracking-wider mb-1">Will Start With</p>
-                        <p className="text-xs text-slate-400 italic line-clamp-2">"{openingLine}"</p>
+                    <div className="mt-3 pt-3 border-t border-border-default">
+                        <p className="text-[10px] text-text-muted uppercase tracking-wider mb-1">Will Start With</p>
+                        <p className="text-xs text-text-secondary italic line-clamp-2">"{openingLine}"</p>
                     </div>
                 </div>
             </div>
 
             {/* Tension Meter */}
-            <div className="glass-panel p-4 rounded-2xl border border-white/10">
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <div className="bg-bg-surface p-4 rounded-2xl border border-border-default">
+                <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-3 flex items-center gap-2">
                     <Activity size={12} /> Tension Level
                 </h3>
                 <div className="relative">
-                    <div className="h-3 bg-white/5 rounded-full overflow-hidden">
+                    <div className="h-3 bg-bg-elevated rounded-full overflow-hidden">
                         <motion.div
                             className={clsx(
                                 "h-full rounded-full",
@@ -294,7 +294,7 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
                             {tensionLevel >= 60 && tensionLevel < 80 && "Escalating"}
                             {tensionLevel >= 80 && "Critical"}
                         </span>
-                        <span className="text-xs text-slate-500">{tensionLevel}%</span>
+                        <span className="text-xs text-text-muted">{tensionLevel}%</span>
                     </div>
                 </div>
             </div>
@@ -303,12 +303,12 @@ const MissionIntelPanel: React.FC<MissionIntelPanelProps> = ({
 
             {/* Persona Sync (if available) */}
             {latestFeedback?.persona_sync_score !== undefined && (
-                <div className="glass-panel p-4 rounded-2xl border border-purple-500/20">
+                <div className="bg-bg-surface p-4 rounded-2xl border border-purple-500/20">
                     <h3 className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                         <Brain size={12} /> Persona Sync
                     </h3>
                     <div className="flex items-center gap-3">
-                        <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden">
                             <motion.div
                                 className="h-full bg-gradient-to-r from-purple-600 to-purple-400 rounded-full"
                                 initial={{ width: 0 }}

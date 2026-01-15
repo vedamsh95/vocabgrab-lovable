@@ -36,51 +36,51 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
     const getEgoColors = (egoType: string) => {
         switch (egoType) {
             case 'diplomat': return {
-                bg: 'bg-blue-500/10',
-                border: 'border-blue-500/30',
-                hoverBorder: 'hover:border-blue-400/60',
-                text: 'text-blue-400',
-                accent: 'bg-blue-500/20'
+                bg: 'bg-info/10',
+                border: 'border-info/30',
+                hoverBorder: 'hover:border-info/60',
+                text: 'text-info',
+                accent: 'bg-info/20'
             };
             case 'crusader': return {
-                bg: 'bg-red-500/10',
-                border: 'border-red-500/30',
-                hoverBorder: 'hover:border-red-400/60',
-                text: 'text-red-400',
-                accent: 'bg-red-500/20'
+                bg: 'bg-error/10',
+                border: 'border-error/30',
+                hoverBorder: 'hover:border-error/60',
+                text: 'text-error',
+                accent: 'bg-error/20'
             };
             case 'local': return {
-                bg: 'bg-emerald-500/10',
-                border: 'border-emerald-500/30',
-                hoverBorder: 'hover:border-emerald-400/60',
-                text: 'text-emerald-400',
-                accent: 'bg-emerald-500/20'
+                bg: 'bg-primary-muted',
+                border: 'border-primary-border',
+                hoverBorder: 'hover:border-primary/60',
+                text: 'text-primary',
+                accent: 'bg-primary/20'
             };
             default: return {
-                bg: 'bg-purple-500/10',
-                border: 'border-purple-500/30',
-                hoverBorder: 'hover:border-purple-400/60',
-                text: 'text-purple-400',
-                accent: 'bg-purple-500/20'
+                bg: 'bg-roleplay/10',
+                border: 'border-roleplay/30',
+                hoverBorder: 'hover:border-roleplay/60',
+                text: 'text-roleplay',
+                accent: 'bg-roleplay/20'
             };
         }
     };
 
     const getIntensityBadge = (level: IntensityLevel) => {
         switch (level) {
-            case 'low': return { label: 'Low', color: 'bg-blue-500/20 text-blue-300' };
-            case 'medium': return { label: 'Med', color: 'bg-yellow-500/20 text-yellow-300' };
-            case 'high': return { label: 'High', color: 'bg-red-500/20 text-red-300' };
-            default: return { label: 'Low', color: 'bg-blue-500/20 text-blue-300' };
+            case 'low': return { label: 'Low', color: 'bg-info/20 text-info' };
+            case 'medium': return { label: 'Med', color: 'bg-warning/20 text-warning' };
+            case 'high': return { label: 'High', color: 'bg-error/20 text-error' };
+            default: return { label: 'Low', color: 'bg-info/20 text-info' };
         }
     };
 
     const getRiskBadge = (level: RiskLevel) => {
         switch (level) {
-            case 'safe': return { label: 'Safe', icon: CheckCircle, color: 'text-emerald-400' };
-            case 'medium': return { label: 'Risky', icon: AlertTriangle, color: 'text-yellow-400' };
-            case 'risky': return { label: 'Danger', icon: AlertTriangle, color: 'text-red-400' };
-            default: return { label: 'Safe', icon: CheckCircle, color: 'text-emerald-400' };
+            case 'safe': return { label: 'Safe', icon: CheckCircle, color: 'text-success' };
+            case 'medium': return { label: 'Risky', icon: AlertTriangle, color: 'text-warning' };
+            case 'risky': return { label: 'Danger', icon: AlertTriangle, color: 'text-error' };
+            default: return { label: 'Safe', icon: CheckCircle, color: 'text-success' };
         }
     };
 
@@ -94,24 +94,24 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-3 rounded-xl bg-red-500/10 border border-red-500/30"
+                    className="p-3 rounded-xl bg-error-muted border border-error-border"
                 >
                     <div className="flex items-center gap-2 mb-1">
-                        <XCircle size={14} className="text-red-400" />
-                        <span className="text-xs font-bold text-red-300 uppercase tracking-wider">What Went Wrong</span>
+                        <XCircle size={14} className="text-error" />
+                        <span className="text-xs font-bold text-error uppercase tracking-wider">What Went Wrong</span>
                     </div>
-                    <p className="text-sm text-red-200/90">
+                    <p className="text-sm text-error/90">
                         {turnAnalysis.persona_failure_reason || `Lost ${Math.abs(turnAnalysis.influence_delta || 0)} influence points this turn.`}
                     </p>
                     {turnAnalysis.persona_failure_type && (
-                        <span className="mt-1 inline-block text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300">
+                        <span className="mt-1 inline-block text-[10px] px-2 py-0.5 rounded-full bg-error/20 text-error">
                             {turnAnalysis.persona_failure_type.replace('_', ' ')}
                         </span>
                     )}
                     {turnAnalysis.suggested_correction && (
-                        <div className="mt-2 pt-2 border-t border-red-500/20">
-                            <span className="text-[10px] uppercase font-bold text-red-300 block mb-0.5">Gold Standard Option:</span>
-                            <span className="text-xs text-white italic">"{turnAnalysis.suggested_correction}"</span>
+                        <div className="mt-2 pt-2 border-t border-error/20">
+                            <span className="text-[10px] uppercase font-bold text-error block mb-0.5">Gold Standard Option:</span>
+                            <span className="text-xs text-text-primary italic">"{turnAnalysis.suggested_correction}"</span>
                         </div>
                     )}
                 </motion.div>
@@ -120,15 +120,15 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
 
             <div className="relative">
                 <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                        <Zap size={14} className="text-purple-400" />
+                    <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                        <Zap size={14} className="text-roleplay" />
                         Tactical Options
                     </h3>
                     <button
                         onClick={() => setIsRevealed(!isRevealed)}
                         className={clsx(
                             "w-9 h-5 rounded-full relative transition-colors duration-300 focus:outline-none",
-                            isRevealed ? "bg-purple-500" : "bg-white/10"
+                            isRevealed ? "bg-roleplay" : "bg-bg-elevated"
                         )}
                         title={isRevealed ? "Hide Options" : "Show Options"}
                     >
@@ -152,7 +152,7 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                                 const Icon = getEgoIcon(option.ego_type);
                                 const colors = getEgoColors(option.ego_type);
                                 const intensity = getIntensityBadge(option.intensity_level);
-                                const risk = getRiskBadge(option.risk_level) || { label: 'Unknown', icon: AlertTriangle, color: 'text-gray-400' };
+                                const risk = getRiskBadge(option.risk_level) || { label: 'Unknown', icon: AlertTriangle, color: 'text-text-muted' };
                                 const RiskIcon = risk.icon;
 
                                 return (
@@ -189,18 +189,18 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                                         </div>
 
                                         {/* Suggested Message */}
-                                        <div className="p-2 rounded-lg bg-black/30 mb-2">
-                                            <p className="text-sm text-white/90 font-medium italic">
+                                        <div className="p-2 rounded-lg bg-bg-base/50 mb-2">
+                                            <p className="text-sm text-text-primary/90 font-medium italic">
                                                 "{option.suggested_message}"
                                             </p>
                                         </div>
 
                                         {/* Description & Expected Reaction */}
-                                        <p className="text-[11px] text-slate-400 mb-1">
+                                        <p className="text-[11px] text-text-muted mb-1">
                                             {option.description}
                                         </p>
                                         {option.expected_ai_reaction && (
-                                            <p className="text-[10px] text-slate-500 flex items-center gap-1">
+                                            <p className="text-[10px] text-text-disabled flex items-center gap-1">
                                                 <ArrowRight size={10} />
                                                 {option.expected_ai_reaction}
                                             </p>
@@ -208,9 +208,9 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
 
                                         {option.linguistic_analysis && (
                                             <div className="mt-2 flex gap-2 items-start opacity-75">
-                                                <Zap size={10} className="text-indigo-300 mt-0.5 shrink-0" />
-                                                <p className="text-[10px] text-indigo-200/80 italic leading-snug">
-                                                    <span className="font-bold not-italic text-indigo-300 mr-1">Grammar Insight:</span>
+                                                <Zap size={10} className="text-accent mt-0.5 shrink-0" />
+                                                <p className="text-[10px] text-accent/80 italic leading-snug">
+                                                    <span className="font-bold not-italic text-accent mr-1">Grammar Insight:</span>
                                                     {option.linguistic_analysis}
                                                 </p>
                                             </div>
@@ -218,7 +218,7 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
 
                                         {/* Use Button Indicator */}
                                         <div className="mt-2 flex justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <span className="text-[10px] uppercase tracking-wider font-bold text-white/50">
+                                            <span className="text-[10px] uppercase tracking-wider font-bold text-text-disabled">
                                                 Click to use →
                                             </span>
                                         </div>

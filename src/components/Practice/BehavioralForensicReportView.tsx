@@ -71,7 +71,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
     );
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -204,7 +204,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                             </div>
                             <div className="space-y-3">
                                 {report.forensic_analysis.slice(0, 3).map((item, i) => (
-                                    <div key={i} className="p-3 rounded-lg bg-black/20 border-l-2 border-red-500/50">
+                                    <div key={i} className="p-3 rounded-lg bg-bg-elevated border-l-2 border-red-500/50">
                                         <div className="flex items-center gap-2 mb-1">
                                             <span className="text-xs font-mono text-slate-500">Turn {item.turn_number}</span>
                                             <span className={clsx(
@@ -265,7 +265,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                                 <div className="space-y-2">
                                     <p className="text-xs font-bold text-slate-400 uppercase">Corrections:</p>
                                     {report.grammar_analysis.tips.map((tip, i) => (
-                                        <div key={i} className="p-2 rounded bg-black/20 text-xs">
+                                        <div key={i} className="p-2 rounded bg-bg-elevated text-xs">
                                             <div className="flex items-start gap-2">
                                                 <XCircle size={12} className="text-red-400 mt-0.5" />
                                                 <span className="text-slate-400 line-through decoration-red-500/50">{tip.error}</span>
@@ -309,7 +309,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                             </div>
                             <div className="space-y-2">
                                 {report.influence_index.filter(i => i.was_effective).slice(0, 3).map((item, i) => (
-                                    <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-black/20">
+                                    <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-bg-elevated">
                                         <span className="text-lg font-bold text-emerald-400">{item.impact_score}</span>
                                         <div className="flex-1">
                                             <span className="text-sm text-white font-medium">{item.cheat_code}</span>
@@ -329,7 +329,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                             <span className="text-sm font-bold text-white">Next Steps</span>
                         </div>
                         <p className="text-sm text-white/80 mb-3">{report.real_life_transfer.key_takeaway}</p>
-                        <div className="p-3 rounded-lg bg-black/20 flex items-center gap-3">
+                        <div className="p-3 rounded-lg bg-bg-elevated flex items-center gap-3">
                             <TrendingUp size={16} className="text-emerald-400 shrink-0" />
                             <div>
                                 <p className="text-sm text-white">{report.real_life_transfer.actionable_drill}</p>
@@ -349,7 +349,7 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 border-t border-white/5 bg-black/20 flex justify-between items-center">
+                <div className="p-4 border-t border-border-default bg-bg-elevated flex justify-between items-center">
                     <button
                         onClick={onClose}
                         className="px-5 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all font-medium"

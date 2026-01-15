@@ -32,14 +32,14 @@ const ProTipCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
             {/* Back - The tip */}
             <RevealWrapper isRevealed={isRevealed}>
                 <div className="mt-8 space-y-5 text-center">
-                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-purple-400/50 to-transparent mx-auto" />
-                    <div className="p-5 sm:p-6 bg-white/10 rounded-2xl max-w-md mx-auto border border-purple-400/20">
-                        <p className="text-lg sm:text-xl text-white/90 whitespace-pre-line leading-relaxed">
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-accent/50 to-transparent mx-auto" />
+                    <div className="p-5 sm:p-6 bg-bg-elevated rounded-2xl max-w-md mx-auto border border-accent/20">
+                        <p className="text-lg sm:text-xl text-text-primary whitespace-pre-line leading-relaxed">
                             {card.back.content}
                         </p>
                     </div>
                     {card.back.tip && (
-                        <p className="text-purple-300 text-base sm:text-lg font-medium">
+                        <p className="text-accent text-base sm:text-lg font-medium">
                             🧠 {card.back.tip}
                         </p>
                     )}

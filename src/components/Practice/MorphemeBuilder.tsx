@@ -140,7 +140,7 @@ const MorphemeBuilder: React.FC<MorphemeBuilderProps> = ({ word, translation, se
                     {hint && (
                         <button
                             onClick={() => setShowHint(!showHint)}
-                            className="p-3 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-yellow-400 transition-colors"
+                            className="p-3 rounded-lg bg-bg-elevated hover:bg-bg-surface text-text-muted hover:text-warning transition-colors"
                             title="Show Hint"
                         >
                             <Lightbulb size={20} />
@@ -148,7 +148,7 @@ const MorphemeBuilder: React.FC<MorphemeBuilderProps> = ({ word, translation, se
                     )}
                     <button
                         onClick={reset}
-                        className="p-3 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                        className="p-3 rounded-lg bg-bg-elevated hover:bg-bg-surface text-text-muted hover:text-text-primary transition-colors"
                         title="Reset"
                     >
                         <RefreshCw size={20} />
@@ -189,7 +189,7 @@ const MorphemeBuilder: React.FC<MorphemeBuilderProps> = ({ word, translation, se
                             </div>
                         </div>
 
-                        <div className="bg-black/20 rounded-xl p-4">
+                        <div className="bg-bg-elevated rounded-xl p-4">
                             <h5 className="text-xs font-bold text-slate-500 uppercase mb-3">Morphological Breakdown</h5>
                             <MorphologyViewer segments={segments.map(s => ({ ...s, segment: s.text, gloss: s.meaning }))} />
                         </div>

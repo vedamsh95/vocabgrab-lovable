@@ -7,34 +7,35 @@ import { Volume2, Check, X } from 'lucide-react';
 
 // ==========================================
 // DESIGN SYSTEM - Color Palette
+// Using semantic token-based gradients
 // ==========================================
 
 // Card type to gradient mapping for visual distinction
 export const CARD_GRADIENTS: Record<string, string> = {
-    quick_recall: 'from-emerald-900/90 via-emerald-800/70 to-teal-900/90',
-    fill_gap: 'from-blue-900/90 via-indigo-800/70 to-purple-900/90',
-    battle_words: 'from-orange-900/90 via-amber-800/70 to-yellow-900/90',
-    pro_tip: 'from-purple-900/90 via-violet-800/70 to-fuchsia-900/90',
-    false_friend: 'from-red-900/90 via-rose-800/70 to-pink-900/90',
-    spot_pattern: 'from-cyan-900/90 via-sky-800/70 to-blue-900/90',
-    dialogue_slice: 'from-indigo-900/90 via-blue-800/70 to-cyan-900/90',
-    culture_drop: 'from-amber-900/90 via-orange-800/70 to-rose-900/90',
-    word_surgery: 'from-teal-900/90 via-emerald-800/70 to-green-900/90',
-    say_it_right: 'from-pink-900/90 via-rose-800/70 to-red-900/90'
+    quick_recall: 'from-primary/80 via-primary/50 to-prosody/60',
+    fill_gap: 'from-info/80 via-accent/50 to-bloom/60',
+    battle_words: 'from-warning/80 via-warning/50 to-warning/40',
+    pro_tip: 'from-accent/80 via-bloom/50 to-reading/60',
+    false_friend: 'from-error/80 via-reading/50 to-error/40',
+    spot_pattern: 'from-prosody/80 via-info/60 to-info/40',
+    dialogue_slice: 'from-accent/80 via-info/50 to-prosody/60',
+    culture_drop: 'from-warning/80 via-blueprint/50 to-reading/60',
+    word_surgery: 'from-prosody/80 via-primary/50 to-success/60',
+    say_it_right: 'from-reading/80 via-error/50 to-error/40'
 };
 
 // Card type to accent color for highlights
 export const CARD_ACCENTS: Record<string, string> = {
-    quick_recall: 'emerald',
-    fill_gap: 'blue',
-    battle_words: 'amber',
-    pro_tip: 'purple',
-    false_friend: 'red',
-    spot_pattern: 'cyan',
-    dialogue_slice: 'indigo',
-    culture_drop: 'orange',
-    word_surgery: 'teal',
-    say_it_right: 'pink'
+    quick_recall: 'primary',
+    fill_gap: 'info',
+    battle_words: 'warning',
+    pro_tip: 'accent',
+    false_friend: 'error',
+    spot_pattern: 'prosody',
+    dialogue_slice: 'accent',
+    culture_drop: 'warning',
+    word_surgery: 'primary',
+    say_it_right: 'reading'
 };
 
 // ==========================================
@@ -75,20 +76,20 @@ export const CardBase: React.FC<CardBaseProps> = ({
         <div className={clsx(
             // Base styling
             "relative rounded-3xl overflow-hidden",
-            "bg-gradient-to-br border border-white/10",
+            "bg-gradient-to-br border border-border-default",
             "shadow-2xl shadow-black/60",
             // Responsive padding and full height to fit container
             "h-full flex flex-col p-3 sm:p-4",
             cardGradient
         )}>
             {/* Decorative glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-bg-base/50 via-transparent to-transparent pointer-events-none" />
 
             {/* Header - Compact */}
             <div className="relative flex items-center justify-between mb-2 flex-shrink-0">
                 <div className="flex items-center gap-2">
                     <span className="text-2xl drop-shadow-lg">{icon}</span>
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-white/80">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-text-primary/80">
                         {title}
                     </span>
                 </div>
@@ -97,7 +98,7 @@ export const CardBase: React.FC<CardBaseProps> = ({
                         onClick={handleAudio}
                         className="p-2 rounded-full bg-white/15 hover:bg-white/25 transition-all hover:scale-110 active:scale-95"
                     >
-                        <Volume2 size={20} className="text-white" />
+                        <Volume2 size={20} className="text-text-primary" />
                     </button>
                 )}
             </div>
@@ -140,9 +141,9 @@ export const TapToReveal: React.FC<{ onClick?: () => void }> = ({ onClick }) => 
         className={clsx(
             "mt-4 px-6 py-3 rounded-xl",
             "bg-white/15 hover:bg-white/25 backdrop-blur-sm",
-            "text-white text-base font-semibold",
+            "text-text-primary text-base font-semibold",
             "transition-all hover:scale-105 active:scale-95",
-            "border border-white/20",
+            "border border-border-default",
             "animate-pulse"
         )}
     >
@@ -186,9 +187,9 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
                 // States
                 isSelected
                     ? isCorrect
-                        ? "bg-emerald-500/30 border-emerald-400 text-emerald-200 scale-[1.02]"
-                        : "bg-red-500/30 border-red-400 text-red-200 shake-animation"
-                    : "bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/30 hover:scale-[1.01]",
+                        ? "bg-success/30 border-success text-success scale-[1.02]"
+                        : "bg-error/30 border-error text-error shake-animation"
+                    : "bg-white/10 border-border-default text-text-primary hover:bg-white/20 hover:border-border-strong hover:scale-[1.01]",
                 // Disabled
                 disabled && !isSelected && "opacity-50 cursor-not-allowed"
             )}
@@ -199,9 +200,9 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
                     "flex-shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold",
                     isSelected
                         ? isCorrect
-                            ? "bg-emerald-400 text-emerald-900"
-                            : "bg-red-400 text-red-900"
-                        : "bg-white/20 text-white"
+                            ? "bg-success text-bg-base"
+                            : "bg-error text-bg-base"
+                        : "bg-white/20 text-text-primary"
                 )}>
                     {letters[index]}
                 </span>
@@ -211,9 +212,9 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
             {isSelected && (
                 <span className="flex-shrink-0">
                     {isCorrect ? (
-                        <Check size={20} className="text-emerald-400" />
+                        <Check size={20} className="text-success" />
                     ) : (
-                        <X size={20} className="text-red-400" />
+                        <X size={20} className="text-error" />
                     )}
                 </span>
             )}
@@ -279,7 +280,7 @@ export const MainContent: React.FC<MainContentProps> = ({ children, size: manual
 
     return (
         <div className={clsx(
-            "text-center font-bold text-white leading-tight break-words max-w-full overflow-hidden line-clamp-5",
+            "text-center font-bold text-text-primary leading-tight break-words max-w-full overflow-hidden line-clamp-5",
             sizeClass
         )}>
             {children}
@@ -296,7 +297,7 @@ interface SubtextProps {
 }
 
 export const Subtext: React.FC<SubtextProps> = ({ children }) => (
-    <p className="text-sm sm:text-base text-white/60 text-center mt-2 font-medium">
+    <p className="text-sm sm:text-base text-text-primary/60 text-center mt-2 font-medium">
         {children}
     </p>
 );
@@ -315,14 +316,14 @@ export const AnswerReveal: React.FC<AnswerRevealProps> = ({ answer, tip, isCorre
     <div className="text-center space-y-3">
         <div className={clsx(
             "text-xl sm:text-2xl font-bold",
-            isCorrect === true && "text-emerald-300",
-            isCorrect === false && "text-red-300",
-            isCorrect === undefined && "text-white"
+            isCorrect === true && "text-success",
+            isCorrect === false && "text-error",
+            isCorrect === undefined && "text-text-primary"
         )}>
             {answer}
         </div>
         {tip && (
-            <div className="px-3 py-2 rounded-lg bg-white/10 text-white/70 text-sm max-w-md mx-auto">
+            <div className="px-3 py-2 rounded-lg bg-white/10 text-text-primary/70 text-sm max-w-md mx-auto">
                 💡 {tip}
             </div>
         )}

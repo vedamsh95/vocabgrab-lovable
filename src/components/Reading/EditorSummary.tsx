@@ -69,10 +69,10 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
     if (items.length === 0) return null;
 
     return (
-        <div className="bg-black/20 rounded-xl p-6 border border-white/5">
+        <div className="bg-bg-elevated rounded-xl p-6 border border-border-default">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Shuffle size={20} className="text-purple-400" />
+                <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                    <Shuffle size={20} className="text-accent" />
                     Editor's Logic
                 </h3>
                 <div className="flex gap-2">
@@ -83,35 +83,35 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
                             setIsCorrect(false);
                             setHasValidated(false);
                         }}
-                        className="p-2 hover:bg-white/10 rounded-lg text-slate-400"
+                        className="p-2 hover:bg-bg-elevated-hover rounded-lg text-text-muted"
                         title="Reshuffle"
                     >
                         <RefreshCw size={16} />
                     </button>
-                    {isCorrect && <span className="text-emerald-400 font-bold flex items-center gap-1"><Check size={16} /> Correct!</span>}
+                    {isCorrect && <span className="text-primary font-bold flex items-center gap-1"><Check size={16} /> Correct!</span>}
                 </div>
             </div>
 
-            <p className="text-sm text-slate-400 mb-4">
+            <p className="text-sm text-text-muted mb-4">
                 The narrative flow is broken. Drag and drop the sentences to restore the original <strong>Target Language</strong> order.
             </p>
 
             <Reorder.Group axis="y" values={items} onReorder={handleReorder} className="space-y-2">
                 {items.map((item, index) => {
                     // Determine status color
-                    let statusClass = "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"; // Default
+                    let statusClass = "bg-bg-elevated border-border-subtle text-text-secondary hover:bg-bg-elevated-hover"; // Default
                     let statusIcon = null;
 
                     if (isCorrect) {
-                        statusClass = "bg-emerald-500/20 border-emerald-500/30 text-emerald-100";
-                        statusIcon = <Check size={14} className="text-emerald-400 shrink-0 mt-1" />;
+                        statusClass = "bg-primary/20 border-primary/30 text-primary";
+                        statusIcon = <Check size={14} className="text-primary shrink-0 mt-1" />;
                     } else if (hasValidated) {
                         const isSlotCorrect = item.id === originalOrderIds[index];
                         if (isSlotCorrect) {
-                            statusClass = "bg-emerald-500/20 border-emerald-500/30 text-emerald-100";
-                            statusIcon = <Check size={14} className="text-emerald-400 shrink-0 mt-1" />;
+                            statusClass = "bg-primary/20 border-primary/30 text-primary";
+                            statusIcon = <Check size={14} className="text-primary shrink-0 mt-1" />;
                         } else {
-                            statusClass = "bg-red-500/10 border-red-500/20 text-red-200/80";
+                            statusClass = "bg-error/10 border-error/20 text-error";
                         }
                     }
 
@@ -122,7 +122,7 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
                                 statusClass
                             )}>
                                 <div className="flex items-start gap-3">
-                                    <div className="mt-1 text-white/20 font-mono text-xs select-none">::</div>
+                                    <div className="mt-1 text-text-disabled font-mono text-xs select-none">::</div>
                                     <div className="leading-relaxed flex-1">{item.text}</div>
                                     {statusIcon}
                                 </div>
@@ -134,14 +134,14 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
 
             {/* Assessment Message Area */}
             {hasValidated && !isCorrect && (
-                <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-center animate-in fade-in slide-in-from-top-2">
-                    <p className="text-sm text-red-300 font-medium">Some sentences are out of order. Keep trying!</p>
+                <div className="mt-4 p-3 bg-error/10 border border-error/20 rounded-lg text-center animate-in fade-in slide-in-from-top-2">
+                    <p className="text-sm text-error font-medium">Some sentences are out of order. Keep trying!</p>
                 </div>
             )}
 
             {isCorrect && (
-                <div className="mt-4 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-center animate-in fade-in slide-in-from-top-2">
-                    <p className="text-sm text-emerald-300 font-bold">Successfully reconstructed the text!</p>
+                <div className="mt-4 p-3 bg-primary/10 border border-primary/20 rounded-lg text-center animate-in fade-in slide-in-from-top-2">
+                    <p className="text-sm text-primary font-bold">Successfully reconstructed the text!</p>
                 </div>
             )}
 
@@ -151,8 +151,8 @@ export const EditorSummary: React.FC<EditorSummaryProps> = ({ content }) => {
                 className={clsx(
                     "w-full mt-6 py-3 rounded-xl font-bold transition-all",
                     isCorrect
-                        ? "bg-emerald-600/50 text-white/50 cursor-not-allowed" // Dimmed when done
-                        : "bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-500/20"
+                        ? "bg-primary/50 text-text-disabled cursor-not-allowed" // Dimmed when done
+                        : "bg-accent hover:bg-accent-hover text-white shadow-lg shadow-accent/20"
                 )}
             >
                 {isCorrect ? "Logic Restored" : "Verify Order"}

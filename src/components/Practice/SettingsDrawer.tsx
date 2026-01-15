@@ -66,7 +66,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
+                        className="fixed inset-0 bg-bg-overlay backdrop-blur-sm z-[100]"
                         onClick={onClose}
                     />
 
@@ -76,19 +76,19 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                         animate={{ x: 0 }}
                         exit={{ x: '100%' }}
                         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                        className="fixed right-0 top-0 h-full w-full max-w-md bg-[#0f111a] border-l border-white/10 shadow-2xl z-[101] overflow-y-auto"
+                        className="fixed right-0 top-0 h-full w-full max-w-md bg-bg-elevated border-l border-border-default shadow-2xl z-[101] overflow-y-auto"
                     >
                         {/* Header */}
-                        <div className="sticky top-0 bg-[#0f111a] border-b border-white/10 p-6 flex items-center justify-between z-10">
+                        <div className="sticky top-0 bg-bg-elevated border-b border-border-subtle p-6 flex items-center justify-between z-10">
                             <div className="flex items-center gap-3">
-                                <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                                <div className="p-2 rounded-lg bg-primary-muted text-primary">
                                     <Brain size={20} />
                                 </div>
-                                <h2 className="text-xl font-bold text-white">Settings</h2>
+                                <h2 className="text-xl font-bold text-text-primary">Settings</h2>
                             </div>
                             <button
                                 onClick={onClose}
-                                className="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                                className="p-2 rounded-lg hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-colors"
                             >
                                 <X size={20} />
                             </button>
@@ -98,7 +98,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                         <div className="p-6 space-y-8">
                             {/* Target Language */}
                             <section>
-                                <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
                                     <Globe size={14} /> Target Language
                                 </h3>
                                 <div className="grid grid-cols-2 gap-3">
@@ -109,8 +109,8 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                             className={clsx(
                                                 "p-3 rounded-xl border-2 transition-all flex items-center gap-3",
                                                 targetLanguage === lang.value
-                                                    ? "border-emerald-500/50 bg-emerald-500/10 text-white"
-                                                    : "border-white/10 bg-white/5 text-slate-400 hover:border-white/30"
+                                                    ? "border-primary/50 bg-primary-muted text-text-primary"
+                                                    : "border-border-default bg-bg-surface text-text-muted hover:border-border-strong"
                                             )}
                                         >
                                             <span className="text-2xl">{lang.flag}</span>
@@ -122,7 +122,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
                             {/* Native Language */}
                             <section>
-                                <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
                                     <Globe size={14} /> Native Language
                                 </h3>
                                 <div className="grid grid-cols-2 gap-3">
@@ -133,8 +133,8 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                             className={clsx(
                                                 "p-3 rounded-xl border-2 transition-all flex items-center gap-3",
                                                 nativeLanguage === lang.value
-                                                    ? "border-emerald-500/50 bg-emerald-500/10 text-white"
-                                                    : "border-white/10 bg-white/5 text-slate-400 hover:border-white/30"
+                                                    ? "border-primary/50 bg-primary-muted text-text-primary"
+                                                    : "border-border-default bg-bg-surface text-text-muted hover:border-border-strong"
                                             )}
                                         >
                                             <span className="text-xs font-bold w-full text-left">{lang.label}</span>
@@ -146,7 +146,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
                             {/* AI Provider */}
                             <section>
-                                <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
                                     <Cpu size={14} /> AI Provider
                                 </h3>
                                 <div className="flex gap-3">
@@ -155,37 +155,37 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                         className={clsx(
                                             "flex-1 p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
                                             provider === 'gemini'
-                                                ? "border-blue-500/50 bg-blue-500/10"
-                                                : "border-white/10 bg-white/5 hover:border-white/30"
+                                                ? "border-info/50 bg-info/10"
+                                                : "border-border-default bg-bg-surface hover:border-border-strong"
                                         )}
                                     >
-                                        <Cpu size={24} className={provider === 'gemini' ? "text-blue-400" : "text-slate-500"} />
-                                        <span className={clsx("font-bold", provider === 'gemini' ? "text-blue-400" : "text-slate-400")}>
+                                        <Cpu size={24} className={provider === 'gemini' ? "text-info" : "text-text-muted"} />
+                                        <span className={clsx("font-bold", provider === 'gemini' ? "text-info" : "text-text-muted")}>
                                             Gemini
                                         </span>
-                                        <span className="text-[10px] text-slate-500">Google AI</span>
+                                        <span className="text-[10px] text-text-muted">Google AI</span>
                                     </button>
                                     <button
                                         onClick={() => onProviderChange('groq')}
                                         className={clsx(
                                             "flex-1 p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
                                             provider === 'groq'
-                                                ? "border-orange-500/50 bg-orange-500/10"
-                                                : "border-white/10 bg-white/5 hover:border-white/30"
+                                                ? "border-warning/50 bg-warning/10"
+                                                : "border-border-default bg-bg-surface hover:border-border-strong"
                                         )}
                                     >
-                                        <Zap size={24} className={provider === 'groq' ? "text-orange-400" : "text-slate-500"} />
-                                        <span className={clsx("font-bold", provider === 'groq' ? "text-orange-400" : "text-slate-400")}>
+                                        <Zap size={24} className={provider === 'groq' ? "text-warning" : "text-text-muted"} />
+                                        <span className={clsx("font-bold", provider === 'groq' ? "text-warning" : "text-text-muted")}>
                                             Groq
                                         </span>
-                                        <span className="text-[10px] text-slate-500">Fast Inference</span>
+                                        <span className="text-[10px] text-text-muted">Fast Inference</span>
                                     </button>
                                 </div>
                             </section>
 
                             {/* API Key */}
                             <section>
-                                <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
                                     <Key size={14} /> {provider === 'gemini' ? 'Gemini' : 'Groq'} API Key
                                 </h3>
                                 <input
@@ -199,7 +199,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                         }
                                     }}
                                     placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
-                                    className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-white/30 focus:outline-none"
+                                    className="input w-full"
                                 />
                                 {!activeKey && (
                                     <a
@@ -208,15 +208,15 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                                         rel="noreferrer"
                                         className={clsx(
                                             "text-xs mt-2 block text-right hover:underline",
-                                            provider === 'gemini' ? "text-blue-400" : "text-orange-400"
+                                            provider === 'gemini' ? "text-info" : "text-warning"
                                         )}
                                     >
                                         Get {provider === 'gemini' ? 'Gemini' : 'Groq'} API Key →
                                     </a>
                                 )}
                                 {activeKey && (
-                                    <div className="flex items-center gap-2 mt-2 text-emerald-400 text-xs">
-                                        <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                                    <div className="flex items-center gap-2 mt-2 text-success text-xs">
+                                        <div className="w-2 h-2 rounded-full bg-success" />
                                         API Key configured
                                     </div>
                                 )}
@@ -224,34 +224,34 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
                             {/* Model Selection */}
                             <section>
-                                <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
                                     <Brain size={14} /> AI Model
                                 </h3>
                                 {provider === 'gemini' && isLoadingModels ? (
-                                    <div className="p-4 bg-white/5 rounded-xl text-slate-500 text-sm animate-pulse">
+                                    <div className="p-4 bg-bg-surface rounded-xl text-text-muted text-sm animate-pulse">
                                         Loading available models...
                                     </div>
                                 ) : (
                                     <select
                                         value={selectedModel}
                                         onChange={(e) => onModelChange(e.target.value)}
-                                        className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-white/30 focus:outline-none appearance-none cursor-pointer"
+                                        className="input w-full appearance-none cursor-pointer"
                                     >
                                         {provider === 'gemini' ? (
                                             geminiModels.length > 0 ? (
                                                 geminiModels.map(m => (
-                                                    <option key={m.name} value={m.name} className="bg-slate-900">
+                                                    <option key={m.name} value={m.name} className="bg-bg-surface">
                                                         {m.displayName || m.name.split('/').pop()}
                                                     </option>
                                                 ))
                                             ) : (
-                                                <option value="models/gemini-1.5-flash" className="bg-slate-900">
+                                                <option value="models/gemini-1.5-flash" className="bg-bg-surface">
                                                     Gemini 1.5 Flash (Default)
                                                 </option>
                                             )
                                         ) : (
                                             GROQ_MODELS.map(m => (
-                                                <option key={m.id} value={m.id} className="bg-slate-900">
+                                                <option key={m.id} value={m.id} className="bg-bg-surface">
                                                     {m.name}
                                                 </option>
                                             ))
@@ -261,24 +261,24 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                             </section>
 
                             {/* Current Config Summary */}
-                            <section className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-                                <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3">Current Configuration</h4>
+                            <section className="p-4 rounded-xl bg-primary-muted border border-primary-border">
+                                <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-3">Current Configuration</h4>
                                 <div className="space-y-2 text-sm">
                                     <div className="flex justify-between">
-                                        <span className="text-slate-400">Target</span>
-                                        <span className="text-white font-bold">{targetLanguage}</span>
+                                        <span className="text-text-muted">Target</span>
+                                        <span className="text-text-primary font-bold">{targetLanguage}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-slate-400">Native</span>
-                                        <span className="text-white font-bold">{nativeLanguage}</span>
+                                        <span className="text-text-muted">Native</span>
+                                        <span className="text-text-primary font-bold">{nativeLanguage}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-slate-400">Provider</span>
-                                        <span className="text-white font-bold">{provider === 'gemini' ? 'Google Gemini' : 'Groq'}</span>
+                                        <span className="text-text-muted">Provider</span>
+                                        <span className="text-text-primary font-bold">{provider === 'gemini' ? 'Google Gemini' : 'Groq'}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-slate-400">Model</span>
-                                        <span className="text-white font-bold text-right max-w-[150px] truncate">
+                                        <span className="text-text-muted">Model</span>
+                                        <span className="text-text-primary font-bold text-right max-w-[150px] truncate">
                                             {selectedModel.split('/').pop()}
                                         </span>
                                     </div>

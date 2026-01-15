@@ -68,33 +68,33 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-scrim backdrop-blur-md">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className="w-full max-w-6xl h-[90vh] bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex"
+                        className="w-full max-w-6xl h-[90vh] bg-bg-surface border border-border-default rounded-3xl overflow-hidden shadow-2xl flex"
                     >
                         {/* LEFT: Controls */}
-                        <div className="w-80 p-6 border-r border-white/10 flex flex-col gap-6 bg-white/5">
+                        <div className="w-80 p-6 border-r border-border-default flex flex-col gap-6 bg-bg-elevated">
                             <div className="flex items-center justify-between">
-                                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                                    <Share2 size={20} className="text-emerald-400" /> Smart Sheet
+                                <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                                    <Share2 size={20} className="text-primary" /> Smart Sheet
                                 </h2>
-                                <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg transition-colors">
-                                    <X size={20} className="text-slate-400" />
+                                <button onClick={onClose} className="p-2 hover:bg-bg-elevated-hover rounded-lg transition-colors">
+                                    <X size={20} className="text-text-muted" />
                                 </button>
                             </div>
 
                             {/* Format Selector */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Format</label>
-                                <div className="grid grid-cols-3 gap-2 bg-black/20 p-1 rounded-xl">
+                                <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Format</label>
+                                <div className="grid grid-cols-3 gap-2 bg-bg-surface p-1 rounded-xl">
                                     <button
                                         onClick={() => handleFormatSwitch('ig')}
                                         className={clsx(
                                             "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
-                                            format === 'ig' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                            format === 'ig' ? "bg-bg-elevated-hover text-text-primary shadow" : "text-text-secondary hover:text-text-primary"
                                         )}
                                     >
                                         <Smartphone size={14} /> IG Story
@@ -103,7 +103,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                         onClick={() => handleFormatSwitch('poster')}
                                         className={clsx(
                                             "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
-                                            format === 'poster' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                            format === 'poster' ? "bg-bg-elevated-hover text-text-primary shadow" : "text-text-secondary hover:text-text-primary"
                                         )}
                                     >
                                         <FileText size={14} /> Poster
@@ -112,7 +112,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                         onClick={() => handleFormatSwitch('tall')}
                                         className={clsx(
                                             "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
-                                            format === 'tall' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                            format === 'tall' ? "bg-bg-elevated-hover text-text-primary shadow" : "text-text-secondary hover:text-text-primary"
                                         )}
                                     >
                                         <ArrowDownToLine size={14} /> Tall
@@ -122,21 +122,21 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
 
                             {/* Options */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Options</label>
+                                <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Options</label>
                                 <button
                                     onClick={() => setContinuousNumbering(!continuousNumbering)}
                                     className={clsx(
                                         "w-full flex items-center justify-between px-4 py-3 rounded-xl border transition-all",
                                         continuousNumbering
-                                            ? "bg-emerald-500/10 border-emerald-500/50 text-emerald-400"
-                                            : "bg-black/20 border-white/5 text-slate-400 hover:border-white/10"
+                                            ? "bg-primary/10 border-primary/50 text-primary"
+                                            : "bg-bg-surface border-border-subtle text-text-muted hover:border-border-default"
                                     )}
                                 >
                                     <div className="flex items-center gap-3">
                                         <Hash size={16} />
                                         <span className="text-sm font-medium">Continuous Numbering</span>
                                     </div>
-                                    <div className={`w-8 h-4 rounded-full relative transition-colors ${continuousNumbering ? 'bg-emerald-500' : 'bg-slate-600'}`}>
+                                    <div className={`w-8 h-4 rounded-full relative transition-colors ${continuousNumbering ? 'bg-primary' : 'bg-bg-elevated-hover'}`}>
                                         <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full shadow-sm transition-all ${continuousNumbering ? 'left-4.5' : 'left-0.5'}`}
                                             style={{ left: continuousNumbering ? '18px' : '2px' }}
                                         />
@@ -146,13 +146,13 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
 
                             {/* Layout Selector */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Layout</label>
-                                <div className="grid grid-cols-2 gap-2 bg-black/20 p-1 rounded-xl">
+                                <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Layout</label>
+                                <div className="grid grid-cols-2 gap-2 bg-bg-surface p-1 rounded-xl">
                                     <button
                                         onClick={() => handleLayoutSwitch('compact')}
                                         className={clsx(
                                             "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
-                                            layoutMode === 'compact' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                            layoutMode === 'compact' ? "bg-bg-elevated-hover text-text-primary shadow" : "text-text-secondary hover:text-text-primary"
                                         )}
                                     >
                                         <List size={14} /> Compact
@@ -161,7 +161,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                         onClick={() => handleLayoutSwitch('detailed')}
                                         className={clsx(
                                             "flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all",
-                                            layoutMode === 'detailed' ? "bg-white/10 text-white shadow" : "text-slate-500 hover:text-slate-300"
+                                            layoutMode === 'detailed' ? "bg-bg-elevated-hover text-text-primary shadow" : "text-text-secondary hover:text-text-primary"
                                         )}
                                     >
                                         <Grid size={14} /> Detailed
@@ -171,7 +171,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
 
                             {/* Theme Selector */}
                             <div className="space-y-2">
-                                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Theme</label>
+                                <label className="text-xs font-bold text-text-muted uppercase tracking-wider">Theme</label>
                                 <div className="flex gap-2">
                                     {['emerald', 'purple', 'blue', 'amber'].map((t) => (
                                         <button
@@ -192,21 +192,21 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                             {/* Action Button */}
                             <button
                                 onClick={() => downloadSmartSheet(rendererRef as React.RefObject<HTMLElement>, `VocabGrab-${librarySet.title}`)}
-                                className="w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.02]"
+                                className="w-full py-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]"
                             >
                                 <Download size={20} />
                                 Download PNG
                             </button>
-                            <p className="text-[10px] text-slate-500 text-center px-4">
+                            <p className="text-[10px] text-text-muted text-center px-4">
                                 Perfect for Instagram Stories or Pinterest.
                             </p>
                         </div>
 
                         {/* RIGHT: Preview Area */}
-                        <div className="flex-1 bg-black/50 p-8 flex items-center justify-center relative overflow-hidden">
+                        <div className="flex-1 bg-bg-surface/50 p-8 flex items-center justify-center relative overflow-hidden">
                             {/* The actual renderer (Hidden from view, but rendered for capture) */}
                             {/* We scale it down with CSS transform to fit in preview, but keep original size for export */}
-                            <div className="transform scale-[0.45] origin-center shadow-2xl border border-white/10 rounded-none">
+                            <div className="transform scale-[0.45] origin-center shadow-2xl border border-border-default rounded-none">
                                 <SmartSheetRenderer
                                     ref={rendererRef}
                                     data={currentData}
@@ -218,11 +218,11 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
 
                             {/* Pagination Controls */}
                             {totalPages > 1 && (
-                                <div className="absolute bottom-8 flex items-center gap-4 bg-black/80 backdrop-blur-md px-6 py-3 rounded-full border border-white/10 shadow-xl">
+                                <div className="absolute bottom-8 flex items-center gap-4 bg-bg-inverse/80 backdrop-blur-md px-6 py-3 rounded-full border border-border-default shadow-xl">
                                     <button
                                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                         disabled={currentPage === 1}
-                                        className="p-1 hover:bg-white/10 rounded-full disabled:opacity-30 transition-colors"
+                                        className="p-1 hover:bg-bg-elevated-hover rounded-full disabled:opacity-30 transition-colors"
                                     >
                                         <ChevronLeft size={20} className="text-white" />
                                     </button>
@@ -232,7 +232,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                                     <button
                                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                         disabled={currentPage === totalPages}
-                                        className="p-1 hover:bg-white/10 rounded-full disabled:opacity-30 transition-colors"
+                                        className="p-1 hover:bg-bg-elevated-hover rounded-full disabled:opacity-30 transition-colors"
                                     >
                                         <ChevronRight size={20} className="text-white" />
                                     </button>

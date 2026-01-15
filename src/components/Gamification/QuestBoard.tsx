@@ -19,13 +19,13 @@ const QuestBoard: React.FC = () => {
     const allDone = completedCount === quests.length;
 
     return (
-        <div className="bg-gradient-to-br from-indigo-900/10 to-blue-900/10 border border-indigo-500/20 rounded-2xl p-5 backdrop-blur-sm">
+        <div className="bg-gradient-to-br from-accent/5 to-info/5 border border-accent/20 rounded-2xl p-5 backdrop-blur-sm">
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                    <Target className="text-indigo-400" size={20} />
-                    <h3 className="font-bold text-white">Daily Quests</h3>
+                    <Target className="text-accent" size={20} />
+                    <h3 className="font-bold text-text-primary">Daily Quests</h3>
                 </div>
-                <span className="text-xs font-mono text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+                <span className="text-xs font-mono text-accent bg-accent-muted px-2 py-0.5 rounded border border-accent-border">
                     {completedCount}/{quests.length} Done
                 </span>
             </div>
@@ -35,37 +35,37 @@ const QuestBoard: React.FC = () => {
                     <div key={quest.id} className={clsx(
                         "group relative p-3 rounded-xl border transition-all",
                         quest.completed
-                            ? "bg-emerald-500/10 border-emerald-500/30"
-                            : "bg-black/20 border-white/5 hover:bg-black/30"
+                            ? "bg-success-muted border-success-border"
+                            : "bg-bg-base/50 border-border-subtle hover:bg-bg-elevated"
                     )}>
                         <div className="flex justify-between items-center mb-2">
                             <span className={clsx(
                                 "text-sm font-medium transition-colors",
-                                quest.completed ? "text-emerald-300 line-through decoration-emerald-500/50" : "text-slate-300"
+                                quest.completed ? "text-success line-through decoration-success/50" : "text-text-secondary"
                             )}>
                                 {quest.description}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] font-bold text-yellow-500">+{quest.xpReward} XP</span>
+                                <span className="text-[10px] font-bold text-warning">+{quest.xpReward} XP</span>
                                 {quest.completed ? (
-                                    <CheckCircle2 size={16} className="text-emerald-400" />
+                                    <CheckCircle2 size={16} className="text-success" />
                                 ) : (
-                                    <Circle size={16} className="text-slate-600" />
+                                    <Circle size={16} className="text-text-disabled" />
                                 )}
                             </div>
                         </div>
 
                         {/* Progress Bar */}
-                        <div className="h-1.5 w-full bg-black/40 rounded-full overflow-hidden">
+                        <div className="h-1.5 w-full bg-bg-base rounded-full overflow-hidden">
                             <div
                                 className={clsx(
                                     "h-full rounded-full transition-all duration-500",
-                                    quest.completed ? "bg-emerald-500" : "bg-indigo-500"
+                                    quest.completed ? "bg-success" : "bg-accent"
                                 )}
                                 style={{ width: `${(quest.current / quest.target) * 100}%` }}
                             />
                         </div>
-                        <div className="mt-1 flex justify-between text-[10px] text-slate-500 font-mono">
+                        <div className="mt-1 flex justify-between text-[10px] text-text-muted font-mono">
                             <span>Progress</span>
                             <span>{quest.current} / {quest.target}</span>
                         </div>
@@ -74,7 +74,7 @@ const QuestBoard: React.FC = () => {
             </div>
 
             {allDone && (
-                <div className="mt-4 p-2 text-center text-xs font-bold text-emerald-400 bg-emerald-500/10 rounded-lg animate-pulse border border-emerald-500/20">
+                <div className="mt-4 p-2 text-center text-xs font-bold text-success bg-success-muted rounded-lg animate-pulse border border-success-border">
                     🎉 ALL QUESTS COMPLETE! BONUS UNLOCKED!
                 </div>
             )}

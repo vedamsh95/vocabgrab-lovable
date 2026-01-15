@@ -143,10 +143,10 @@ const BloomScrollFeed: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-950 to-slate-900">
+            <div className="min-h-screen flex items-center justify-center bg-bg-surface">
                 <div className="text-center space-y-4">
-                    <Loader2 className="w-12 h-12 animate-spin text-emerald-400 mx-auto" />
-                    <p className="text-slate-400">Loading your learning feed...</p>
+                    <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
+                    <p className="text-text-muted">Loading your learning feed...</p>
                 </div>
             </div>
         );
@@ -154,18 +154,18 @@ const BloomScrollFeed: React.FC = () => {
 
     if (cards.length === 0) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-slate-950 to-slate-900 p-6">
+            <div className="min-h-screen flex items-center justify-center bg-bg-surface p-6">
                 <div className="text-center space-y-6 max-w-md">
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mx-auto">
-                        <Zap className="w-10 h-10 text-white" />
+                    <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                        <Zap className="w-10 h-10 text-primary" />
                     </div>
-                    <h2 className="text-2xl font-bold text-white">No Cards Yet!</h2>
-                    <p className="text-slate-400">
+                    <h2 className="text-2xl font-bold text-text-primary">No Cards Yet!</h2>
+                    <p className="text-text-muted">
                         Create some study sets in the Library or import a BloomScroll pack to get started.
                     </p>
                     <Link
                         to="/bloom/import"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium hover:from-purple-500 hover:to-pink-500 transition-all"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-hover transition-all"
                     >
                         <Upload size={20} />
                         Import Pack
@@ -178,37 +178,37 @@ const BloomScrollFeed: React.FC = () => {
     return (
         <div
             ref={containerRef}
-            className="fixed inset-0 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 overflow-hidden select-none z-0"
+            className="fixed inset-0 bg-bg-surface overflow-hidden select-none z-0"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
             {/* Stats Bar */}
-            <div className="fixed top-0 left-0 right-0 z-50 bg-black/60 backdrop-blur-lg border-b border-white/5">
+            <div className="fixed top-0 left-0 right-0 z-50 bg-bg-surface/90 backdrop-blur-lg border-b border-border-subtle">
                 <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <div className="flex items-center gap-1.5 text-sm">
-                            <Target size={16} className="text-purple-400" />
-                            <span className="text-white font-bold">{viewed}</span>
-                            <span className="text-slate-500">viewed</span>
+                            <Target size={16} className="text-accent" />
+                            <span className="text-text-primary font-bold">{viewed}</span>
+                            <span className="text-text-muted">viewed</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-sm">
-                            <Zap size={16} className="text-emerald-400" />
-                            <span className="text-white font-bold">{correct}</span>
-                            <span className="text-slate-500">correct</span>
+                            <Zap size={16} className="text-success" />
+                            <span className="text-text-primary font-bold">{correct}</span>
+                            <span className="text-text-muted">correct</span>
                         </div>
                         {schedulerStats && (
                             <div className="flex items-center gap-1.5 text-sm">
-                                <Clock size={16} className="text-amber-400" />
-                                <span className="text-white font-bold">{schedulerStats.dueCards}</span>
-                                <span className="text-slate-500">due</span>
+                                <Clock size={16} className="text-warning" />
+                                <span className="text-text-primary font-bold">{schedulerStats.dueCards}</span>
+                                <span className="text-text-muted">due</span>
                             </div>
                         )}
                     </div>
 
                     {streak > 0 && (
-                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/30">
-                            <Flame size={16} className="text-amber-400" />
-                            <span className="text-amber-400 font-bold">{streak}</span>
+                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning/10 border border-warning/20">
+                            <Flame size={16} className="text-warning" />
+                            <span className="text-warning font-bold">{streak}</span>
                         </div>
                     )}
 
@@ -219,8 +219,8 @@ const BloomScrollFeed: React.FC = () => {
                             className={clsx(
                                 "px-3 py-1.5 rounded-lg transition-all text-xs font-bold uppercase tracking-wide",
                                 useSRSScheduling
-                                    ? "text-emerald-400 bg-emerald-500/20 border border-emerald-500/30"
-                                    : "text-purple-400 bg-purple-500/20 border border-purple-500/30"
+                                    ? "text-success bg-success/10 border border-success/30"
+                                    : "text-accent bg-accent/10 border border-accent/20"
                             )}
                             title={useSRSScheduling ? "Showing due cards (SRS)" : "Showing all cards"}
                         >
@@ -228,14 +228,14 @@ const BloomScrollFeed: React.FC = () => {
                         </button>
                         <Link
                             to="/bloom/import"
-                            className="p-2 text-slate-500 hover:text-white transition-colors"
+                            className="p-2 text-text-muted hover:text-text-primary transition-colors"
                             title="Import Pack"
                         >
                             <Plus size={18} />
                         </Link>
                         <button
                             onClick={resetSession}
-                            className="p-2 text-slate-500 hover:text-white transition-colors"
+                            className="p-2 text-text-muted hover:text-text-primary transition-colors"
                             title="Reset Session"
                         >
                             <RotateCcw size={18} />
@@ -245,9 +245,9 @@ const BloomScrollFeed: React.FC = () => {
             </div>
 
             {/* Progress Bar */}
-            <div className="fixed top-[52px] left-0 right-0 h-1 bg-white/5 z-40">
+            <div className="fixed top-[52px] left-0 right-0 h-1 bg-bg-elevated z-40">
                 <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                    className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-300"
                     style={{ width: `${((currentIndex + 1) / cards.length) * 100}%` }}
                 />
             </div>
@@ -282,25 +282,25 @@ const BloomScrollFeed: React.FC = () => {
 
             {/* Navigation Controls - Larger and more prominent */}
             <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-                <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-black/80 backdrop-blur-lg border border-white/10">
+                <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-bg-surface/90 backdrop-blur-lg border border-border-default shadow-xl">
                     {/* Previous Button */}
                     <button
                         onClick={(e) => { e.stopPropagation(); goPrev(); }}
-                        className="p-3 rounded-xl transition-all text-white bg-white/10 hover:bg-white/20 active:scale-95"
+                        className="p-3 rounded-xl transition-all text-text-primary bg-bg-elevated hover:bg-bg-elevated-hover active:scale-95"
                     >
                         <ChevronUp size={28} />
                     </button>
 
                     {/* Counter */}
                     <div className="text-center min-w-[100px] px-4">
-                        <span className="text-white font-bold text-lg">{currentIndex + 1}</span>
-                        <span className="text-slate-500 text-lg"> / {cards.length}</span>
+                        <span className="text-text-primary font-bold text-lg">{currentIndex + 1}</span>
+                        <span className="text-text-muted text-lg"> / {cards.length}</span>
                     </div>
 
                     {/* Next Button */}
                     <button
                         onClick={(e) => { e.stopPropagation(); goNext(); }}
-                        className="p-3 rounded-xl transition-all text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95"
+                        className="p-3 rounded-xl transition-all text-white bg-primary hover:bg-primary-hover active:scale-95 shadow-lg shadow-primary/20"
                     >
                         <ChevronDown size={28} />
                     </button>
@@ -311,7 +311,7 @@ const BloomScrollFeed: React.FC = () => {
             {isRevealed && (
                 <button
                     onClick={(e) => { e.stopPropagation(); goNext(); }}
-                    className="fixed right-6 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all animate-pulse"
+                    className="fixed right-6 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-primary text-white shadow-xl shadow-primary/30 hover:bg-primary-hover active:scale-95 transition-all animate-pulse"
                 >
                     <ArrowRight size={24} />
                 </button>
@@ -320,7 +320,7 @@ const BloomScrollFeed: React.FC = () => {
             {/* Hint */}
             {currentIndex === 0 && !isRevealed && (
                 <div className="fixed bottom-28 left-1/2 -translate-x-1/2 z-40">
-                    <div className="px-4 py-2 rounded-full bg-white/10 text-slate-400 text-sm animate-bounce">
+                    <div className="px-4 py-2 rounded-full bg-bg-elevated text-text-muted text-sm animate-bounce border border-border-subtle">
                         👆 Tap card to reveal • Use buttons below to navigate
                     </div>
                 </div>

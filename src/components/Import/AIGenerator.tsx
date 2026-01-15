@@ -357,39 +357,39 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                 {/* Promo Tile */}
-                <div className="glass-card p-8 rounded-3xl relative overflow-hidden border border-purple-500/30 flex flex-col justify-center min-h-[320px]">
-                    <div className="absolute inset-0 bg-gradient-to-br from-purple-900/40 to-black/60 z-0" />
+                <div className="bg-bg-elevated p-8 rounded-3xl relative overflow-hidden border border-accent/30 flex flex-col justify-center min-h-[320px]">
+                    <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-transparent z-0" />
                     <div className="absolute top-0 right-0 p-8 opacity-20">
-                        <Sparkles size={120} className="text-purple-400" />
+                        <Sparkles size={120} className="text-accent" />
                     </div>
 
                     <div className="relative z-10">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/20 border border-accent/30 text-accent text-xs font-bold uppercase tracking-wider mb-4">
                             <Sparkles size={12} />
                             Powered by LLM's
                         </div>
-                        <h2 className="text-3xl font-bold text-white mb-4">
-                            Generate Unlimited <br />Study Sets <span className="text-purple-400">For Free</span>
+                        <h2 className="text-3xl font-bold text-text-primary mb-4">
+                            Generate Unlimited <br />Study Sets <span className="text-accent">For Free</span>
                         </h2>
-                        <p className="text-slate-300 mb-6 max-w-md">
+                        <p className="text-text-secondary mb-6 max-w-md">
                             Create custom vocabulary lists, stories, and grammar lessons instantly with your own keys.
                         </p>
 
                         <div className="grid grid-cols-2 gap-y-2 gap-x-4">
-                            <div className="flex items-center gap-2 text-sm text-slate-300">
-                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <div className="flex items-center gap-2 text-sm text-text-secondary">
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                                 Free Tier Available
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-slate-300">
-                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <div className="flex items-center gap-2 text-sm text-text-secondary">
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                                 Context-Aware
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-slate-300">
-                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <div className="flex items-center gap-2 text-sm text-text-secondary">
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                                 Smart Examples
                             </div>
-                            <div className="flex items-center gap-2 text-sm text-slate-300">
-                                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <div className="flex items-center gap-2 text-sm text-text-secondary">
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                                 Instant Generation
                             </div>
                         </div>
@@ -397,14 +397,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 </div>
 
                 {/* API Key Section */}
-                <div className="glass-panel p-6 rounded-3xl border border-white/10 flex flex-col gap-6 justify-center min-h-[320px]">
+                <div className="bg-bg-surface p-6 rounded-3xl border border-border-default flex flex-col gap-6 justify-center min-h-[320px]">
                     <div className="flex mb-2">
-                        <div className="bg-white/5 p-1 rounded-lg border border-white/10 flex gap-1">
+                        <div className="bg-bg-elevated p-1 rounded-lg border border-border-default flex gap-1">
                             <button
                                 onClick={() => setProvider('gemini')}
                                 className={clsx(
                                     "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                                    provider === 'gemini' ? "bg-blue-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                                    provider === 'gemini' ? "bg-info text-white shadow-lg" : "text-text-muted hover:text-text-primary"
                                 )}
                             >
                                 <Cpu size={16} /> Gemini
@@ -413,7 +413,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 onClick={() => setProvider('groq')}
                                 className={clsx(
                                     "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                                    provider === 'groq' ? "bg-orange-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+                                    provider === 'groq' ? "bg-warning text-white shadow-lg" : "text-text-muted hover:text-text-primary"
                                 )}
                             >
                                 <Zap size={16} /> Groq
@@ -423,11 +423,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                     <div className="space-y-4">
                         <div className="flex items-center gap-4">
-                            <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-emerald-500/20 text-emerald-400" : "bg-orange-500/20 text-orange-400")}>
+                            <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-primary/20 text-primary" : "bg-warning/20 text-warning")}>
                                 <Key size={24} />
                             </div>
                             <div className="flex-1">
-                                <label className="text-xs text-slate-400 block mb-1.5 font-medium uppercase tracking-wider">
+                                <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">
                                     {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
                                 </label>
                                 <input
@@ -442,7 +442,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
                                     }}
                                     placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
-                                    className="w-full bg-transparent border-b border-white/10 pb-2 text-white focus:ring-0 focus:border-emerald-500 placeholder:text-slate-600 font-mono text-base transition-colors"
+                                    className="w-full bg-transparent border-b border-border-default pb-2 text-text-primary focus:ring-0 focus:border-primary placeholder:text-text-muted font-mono text-base transition-colors"
                                     autoComplete="new-password"
                                 />
                             </div>
@@ -450,11 +450,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                         {(provider === 'gemini' ? apiKey : groqKey) && (
                             <div className="flex items-center gap-4 pt-2">
-                                <div className="p-3 bg-blue-500/20 rounded-xl text-blue-400">
+                                <div className="p-3 bg-info/20 rounded-xl text-info">
                                     {provider === 'gemini' ? <Cpu size={24} /> : <Zap size={24} />}
                                 </div>
                                 <div className="flex-1">
-                                    <label className="text-xs text-slate-400 block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
+                                    <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
                                     {provider === 'gemini' ? (
                                         isLoadingModels ? (
                                             <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -465,10 +465,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                             <select
                                                 value={selectedModel}
                                                 onChange={(e) => setSelectedModel(e.target.value)}
-                                                className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
+                                                className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
                                             >
                                                 {models.map(m => (
-                                                    <option key={m.name} value={m.name} className="bg-[#0a0c14]">
+                                                    <option key={m.name} value={m.name} className="bg-bg-surface">
                                                         {m.displayName || m.name.replace('models/', '')}
                                                     </option>
                                                 ))}
@@ -488,7 +488,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         <select
                                             value={selectedGroqModel}
                                             onChange={(e) => setSelectedGroqModel(e.target.value)}
-                                            className="w-full bg-transparent border-none p-0 text-white focus:ring-0 font-mono text-sm cursor-pointer"
+                                            className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
                                         >
                                             {GROQ_MODELS.map(m => (
                                                 <option key={m.id} value={m.id} className="bg-[#0a0c14]">
@@ -507,7 +507,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     href="https://aistudio.google.com/app/apikey"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-emerald-400 hover:text-emerald-300 text-sm font-medium flex items-center gap-1 hover:underline"
+                                    className="text-primary hover:text-primary-hover text-sm font-medium flex items-center gap-1 hover:underline"
                                 >
                                     Get Gemini Key <ChevronDown size={14} className="-rotate-90" />
                                 </a>
@@ -517,7 +517,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     href="https://console.groq.com/keys"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-orange-400 hover:text-orange-300 text-sm font-medium flex items-center gap-1 hover:underline"
+                                    className="text-warning hover:text-warning-hover text-sm font-medium flex items-center gap-1 hover:underline"
                                 >
                                     Get Groq Key <ChevronDown size={14} className="-rotate-90" />
                                 </a>
@@ -528,22 +528,21 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             </div>
 
             {/* Help Guide Accordion - Full Width Strip */}
-            <div className="glass-panel rounded-xl border border-white/10 overflow-hidden">
+            <div className="bg-bg-surface rounded-xl border border-border-default overflow-hidden">
                 <button
                     onClick={() => setShowHelp(!showHelp)}
-                    className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-colors"
+                    className="w-full flex items-center justify-between p-4 hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-colors"
                 >
-                    <div className="flex items-center gap-2 text-emerald-400">
+                    <div className="flex items-center gap-2 text-primary">
                         <HelpCircle size={18} />
                         <span className="font-medium text-sm">How to use AI Generator</span>
                     </div>
-                    {showHelp ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
                 </button>
 
                 {showHelp && (
-                    <div className="p-4 pt-0 text-sm text-slate-400 border-t border-white/5 bg-black/20">
+                    <div className="p-4 pt-0 text-sm text-text-muted border-t border-border-subtle bg-bg-surface/50">
                         <ol className="list-decimal list-inside space-y-2">
-                            <li><strong>Get a Key:</strong> Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-emerald-400 hover:underline">Google AI Studio</a> and create a free API key.</li>
+                            <li><strong>Get a Key:</strong> Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-primary hover:underline">Google AI Studio</a> and create a free API key.</li>
                             <li><strong>Paste Key:</strong> Paste it above. It's stored locally on your device.</li>
                             <li><strong>Select Mode:</strong> Choose "Vocabulary" for words/flashcards or "Reading" for stories.</li>
                             <li><strong>Enter Topic:</strong> Be specific! e.g., "Ordering at a French Bakery" or "Business Email Etiquette".</li>
@@ -555,107 +554,119 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
                 {/* Controls */}
-                <div className="glass-panel rounded-2xl p-6 flex flex-col gap-6">
+                <div className="bg-bg-surface rounded-2xl p-6 flex flex-col gap-6">
                     {/* Mode Toggle */}
                     <div className="grid grid-cols-2 gap-3">
                         <button
                             onClick={() => setMode('vocab')}
-                            className={`relative p-4 rounded-xl border transition-all ${mode === 'vocab'
-                                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
-                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'vocab'
+                                ? 'bg-gradient-to-br from-primary/20 to-prosody/10 border-primary/50 text-text-primary shadow-lg'
+                                : 'bg-bg-surface border-border-default text-primary hover:bg-bg-elevated hover:border-primary/30'
                                 }`}
                         >
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className={`p-2 rounded-lg ${mode === 'vocab' ? 'bg-emerald-500 text-white' : 'bg-white/10'}`}>
-                                    <List className="w-5 h-5" />
+                            {mode === 'vocab' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-primary" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className={`p-2 rounded-lg ${mode === 'vocab' ? 'bg-bg-base/50 text-primary' : 'bg-bg-elevated'}`}>
+                                        <List className="w-5 h-5" />
+                                    </div>
+                                    <span className="font-bold">Vocabulary</span>
                                 </div>
-                                <span className="font-bold">Vocabulary</span>
+                                <p className="text-xs text-text-secondary">
+                                    Words, definitions, and example sentences.
+                                </p>
                             </div>
-                            <p className="text-xs opacity-70">
-                                Words, definitions, and example sentences.
-                            </p>
                         </button>
 
                         <button
                             onClick={() => setMode('reading')}
-                            className={`relative p-4 rounded-xl border transition-all ${mode === 'reading'
-                                ? 'bg-blue-500/10 border-blue-500 text-blue-400'
-                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'reading'
+                                ? 'bg-gradient-to-br from-info/20 to-reading/10 border-info/50 text-text-primary shadow-lg'
+                                : 'bg-bg-surface border-border-default text-info hover:bg-bg-elevated hover:border-info/30'
                                 }`}
                         >
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className={`p-2 rounded-lg ${mode === 'reading' ? 'bg-blue-500 text-white' : 'bg-white/10'}`}>
-                                    <BookOpen className="w-5 h-5" />
+                            {mode === 'reading' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-info" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className={`p-2 rounded-lg ${mode === 'reading' ? 'bg-bg-base/50 text-info' : 'bg-bg-elevated'}`}>
+                                        <BookOpen className="w-5 h-5" />
+                                    </div>
+                                    <span className="font-bold">Reading</span>
                                 </div>
-                                <span className="font-bold">Reading</span>
+                                <p className="text-xs text-text-secondary">
+                                    Short stories with comprehension questions.
+                                </p>
                             </div>
-                            <p className="text-xs opacity-70">
-                                Short stories with comprehension questions.
-                            </p>
                         </button>
 
                         <button
                             onClick={() => setMode('cheat_codes')}
-                            className={`relative p-4 rounded-xl border transition-all ${mode === 'cheat_codes'
-                                ? 'bg-purple-500/10 border-purple-500 text-purple-400'
-                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'cheat_codes'
+                                ? 'bg-gradient-to-br from-accent/20 to-warning/10 border-accent/50 text-text-primary shadow-lg'
+                                : 'bg-bg-surface border-border-default text-accent hover:bg-bg-elevated hover:border-accent/30'
                                 }`}
                         >
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className={`p-2 rounded-lg ${mode === 'cheat_codes' ? 'bg-purple-500 text-white' : 'bg-white/10'}`}>
-                                    <Zap className="w-5 h-5" />
+                            {mode === 'cheat_codes' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-accent" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className={`p-2 rounded-lg ${mode === 'cheat_codes' ? 'bg-bg-base/50 text-accent' : 'bg-bg-elevated'}`}>
+                                        <Zap className="w-5 h-5" />
+                                    </div>
+                                    <span className="font-bold">Cheat Codes</span>
                                 </div>
-                                <span className="font-bold">Cheat Codes</span>
+                                <p className="text-xs text-text-secondary">
+                                    Deconstruct grammar with hacker logic.
+                                </p>
                             </div>
-                            <p className="text-xs opacity-70">
-                                Deconstruct grammar with hacker logic.
-                            </p>
                         </button>
 
                         <button
                             onClick={() => setMode('blueprints')}
-                            className={`relative p-4 rounded-xl border transition-all ${mode === 'blueprints'
-                                ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400'
-                                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10'
+                            className={`relative p-4 rounded-xl border-2 transition-all overflow-hidden ${mode === 'blueprints'
+                                ? 'bg-gradient-to-br from-blueprint/20 to-primary/10 border-blueprint/50 text-text-primary shadow-lg'
+                                : 'bg-bg-surface border-border-default text-blueprint hover:bg-bg-elevated hover:border-blueprint/30'
                                 }`}
                         >
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className={`p-2 rounded-lg ${mode === 'blueprints' ? 'bg-emerald-500 text-white' : 'bg-white/10'}`}>
-                                    <GraduationCap className="w-5 h-5" />
+                            {mode === 'blueprints' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-blueprint" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className={`p-2 rounded-lg ${mode === 'blueprints' ? 'bg-bg-base/50 text-blueprint' : 'bg-bg-elevated'}`}>
+                                        <GraduationCap className="w-5 h-5" />
+                                    </div>
+                                    <span className="font-bold">Blueprints</span>
                                 </div>
-                                <span className="font-bold">Blueprints</span>
+                                <p className="text-xs text-text-secondary">
+                                    Complete learning modules with immersion.
+                                </p>
                             </div>
-                            <p className="text-xs opacity-70">
-                                Complete learning modules with immersion.
-                            </p>
                         </button>
                     </div>
 
                     <div>
-                        <label className="text-sm text-slate-400 block mb-2">Topic</label>
+                        <label className="text-sm text-text-primary block mb-2">Topic</label>
                         <input
                             type="text"
                             value={topic}
                             onChange={(e) => setTopic(e.target.value)}
                             placeholder={mode === 'vocab' ? "e.g., Ordering Coffee" : mode === 'reading' ? "e.g., A Mystery Story" : mode === 'cheat_codes' ? "e.g., The Subjunctive Mood" : "e.g., Daily Routines"}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 transition-colors"
+                            className="w-full bg-bg-surface border border-border-default rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 transition-colors"
                         />
                     </div>
 
                     {/* Image Upload Area */}
                     <div>
-                        <label className="text-sm text-slate-400 block mb-2">Source Material (Optional)</label>
+                        <label className="text-sm text-text-primary block mb-2">Source Material (Optional)</label>
 
                         {!selectedImage ? (
                             <div className="relative group">
-                                <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-blue-500/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity" />
-                                <label className="relative flex items-center justify-center gap-3 w-full p-4 border-2 border-dashed border-white/10 rounded-xl cursor-pointer hover:border-emerald-500/50 hover:bg-white/5 transition-all">
-                                    <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
+                                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-info/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity" />
+                                <label className="relative flex items-center justify-center gap-3 w-full p-4 border-2 border-dashed border-border-default rounded-xl cursor-pointer hover:border-primary/50 hover:bg-bg-elevated transition-all">
+                                    <div className="p-2 bg-primary/10 rounded-lg text-primary">
                                         <ImagePlus size={20} />
                                     </div>
                                     <div className="text-left">
-                                        <span className="block text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">Snap to Study</span>
-                                        <span className="block text-xs text-slate-500">Upload a menu, page, or scene</span>
+                                        <span className="block text-sm font-bold text-text-primary group-hover:text-primary transition-colors">Snap to Study</span>
+                                        <span className="block text-xs text-text-muted">Upload a menu, page, or scene</span>
                                     </div>
                                     <input
                                         type="file"
@@ -666,7 +677,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 </label>
                             </div>
                         ) : (
-                            <div className="relative rounded-xl overflow-hidden border border-white/20 group">
+                            <div className="relative rounded-xl overflow-hidden border border-border-default group">
                                 <img src={selectedImage} alt="Preview" className="w-full h-32 object-cover opacity-80" />
                                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
@@ -677,7 +688,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     </button>
                                 </div>
                                 <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 rounded text-xs text-white font-medium flex items-center gap-1">
-                                    <Check size={10} className="text-emerald-400" />
+                                    <Check size={10} className="text-primary" />
                                     Image Attached
                                 </div>
                             </div>
@@ -686,72 +697,72 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div>
-                            <label className="text-sm text-slate-400 block mb-2">Your Native Language</label>
+                            <label className="text-sm text-text-primary block mb-2">Your Native Language</label>
                             <div className="relative">
-                                <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                                <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
                                 <select
                                     value={sourceLanguage}
                                     onChange={(e) => setSourceLanguage(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-10 pr-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 appearance-none"
                                 >
-                                    <option value="English" className="bg-slate-900">English</option>
-                                    <option value="German" className="bg-slate-900">German</option>
-                                    <option value="Spanish" className="bg-slate-900">Spanish</option>
-                                    <option value="French" className="bg-slate-900">French</option>
-                                    <option value="Italian" className="bg-slate-900">Italian</option>
-                                    <option value="Japanese" className="bg-slate-900">Japanese</option>
-                                    <option value="Chinese" className="bg-slate-900">Chinese</option>
-                                    <option value="Korean" className="bg-slate-900">Korean</option>
-                                    <option value="Russian" className="bg-slate-900">Russian</option>
-                                    <option value="Portuguese" className="bg-slate-900">Portuguese</option>
-                                    <option value="Hindi" className="bg-slate-900">Hindi</option>
-                                    <option value="Telugu" className="bg-slate-900">Telugu</option>
+                                    <option value="English" className="bg-bg-elevated">English</option>
+                                    <option value="German" className="bg-bg-elevated">German</option>
+                                    <option value="Spanish" className="bg-bg-elevated">Spanish</option>
+                                    <option value="French" className="bg-bg-elevated">French</option>
+                                    <option value="Italian" className="bg-bg-elevated">Italian</option>
+                                    <option value="Japanese" className="bg-bg-elevated">Japanese</option>
+                                    <option value="Chinese" className="bg-bg-elevated">Chinese</option>
+                                    <option value="Korean" className="bg-bg-elevated">Korean</option>
+                                    <option value="Russian" className="bg-bg-elevated">Russian</option>
+                                    <option value="Portuguese" className="bg-bg-elevated">Portuguese</option>
+                                    <option value="Hindi" className="bg-bg-elevated">Hindi</option>
+                                    <option value="Telugu" className="bg-bg-elevated">Telugu</option>
                                 </select>
                             </div>
                         </div>
                         <div>
-                            <label className="text-sm text-slate-400 block mb-2">Language to Learn</label>
+                            <label className="text-sm text-text-primary block mb-2">Language to Learn</label>
                             <div className="relative">
-                                <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                                <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
                                 <select
                                     value={targetLanguage}
                                     onChange={(e) => setTargetLanguage(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-10 pr-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 appearance-none"
                                 >
-                                    <option value="English" className="bg-slate-900">English</option>
-                                    <option value="German" className="bg-slate-900">German</option>
-                                    <option value="Spanish" className="bg-slate-900">Spanish</option>
-                                    <option value="French" className="bg-slate-900">French</option>
-                                    <option value="Italian" className="bg-slate-900">Italian</option>
-                                    <option value="Japanese" className="bg-slate-900">Japanese</option>
-                                    <option value="Chinese" className="bg-slate-900">Chinese</option>
-                                    <option value="Korean" className="bg-slate-900">Korean</option>
-                                    <option value="Russian" className="bg-slate-900">Russian</option>
-                                    <option value="Portuguese" className="bg-slate-900">Portuguese</option>
-                                    <option value="Hindi" className="bg-slate-900">Hindi</option>
-                                    <option value="Telugu" className="bg-slate-900">Telugu</option>
+                                    <option value="English" className="bg-bg-elevated">English</option>
+                                    <option value="German" className="bg-bg-elevated">German</option>
+                                    <option value="Spanish" className="bg-bg-elevated">Spanish</option>
+                                    <option value="French" className="bg-bg-elevated">French</option>
+                                    <option value="Italian" className="bg-bg-elevated">Italian</option>
+                                    <option value="Japanese" className="bg-bg-elevated">Japanese</option>
+                                    <option value="Chinese" className="bg-bg-elevated">Chinese</option>
+                                    <option value="Korean" className="bg-bg-elevated">Korean</option>
+                                    <option value="Russian" className="bg-bg-elevated">Russian</option>
+                                    <option value="Portuguese" className="bg-bg-elevated">Portuguese</option>
+                                    <option value="Hindi" className="bg-bg-elevated">Hindi</option>
+                                    <option value="Telugu" className="bg-bg-elevated">Telugu</option>
                                 </select>
                             </div>
                         </div>
                         <div>
-                            <label className="text-sm text-slate-400 block mb-2">Difficulty</label>
+                            <label className="text-sm text-text-primary block mb-2">Difficulty</label>
                             <select
                                 value={difficulty}
                                 onChange={(e) => setDifficulty(e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 appearance-none"
+                                className="w-full bg-bg-surface border border-border-default rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 appearance-none"
                             >
-                                <option value="Beginner" className="bg-slate-900">Beginner (A1-A2)</option>
-                                <option value="Intermediate" className="bg-slate-900">Intermediate (B1-B2)</option>
-                                <option value="Advanced" className="bg-slate-900">Advanced (C1-C2)</option>
+                                <option value="Beginner" className="bg-bg-elevated">Beginner (A1-A2)</option>
+                                <option value="Intermediate" className="bg-bg-elevated">Intermediate (B1-B2)</option>
+                                <option value="Advanced" className="bg-bg-elevated">Advanced (C1-C2)</option>
                             </select>
                         </div>
                     </div>
 
                     {/* Advanced Options Toggle */}
-                    <div className="border-t border-white/5 pt-4">
+                    <div className="border-t border-border-default pt-4">
                         <button
                             onClick={() => setShowAdvanced(!showAdvanced)}
-                            className="flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300 transition-colors font-medium"
+                            className="flex items-center gap-2 text-sm text-primary hover:text-primary-hover transition-colors font-medium"
                         >
                             {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                             Advanced Options
@@ -761,7 +772,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             <div className="mt-4 space-y-4 animate-in slide-in-from-top-2">
                                 {/* Tone Selection */}
                                 <div>
-                                    <label className="text-xs text-slate-400 block mb-2">Tone / Style</label>
+                                    <label className="text-xs text-text-muted block mb-2">Tone / Style</label>
                                     <div className="flex gap-2">
                                         {['Neutral', 'Formal', 'Informal', 'Humorous'].map((t) => (
                                             <button
@@ -770,8 +781,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                                 className={clsx(
                                                     "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all",
                                                     tone === t
-                                                        ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400"
-                                                        : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/10"
+                                                        ? "bg-primary/20 border-primary/50 text-primary"
+                                                        : "bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated"
                                                 )}
                                             >
                                                 {t}
@@ -783,18 +794,18 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 {/* Mode Specific Options */}
                                 {mode === 'blueprints' && (
                                     <div className="space-y-2">
-                                        <label className="text-xs text-slate-400 block mb-2">Learning Style</label>
+                                        <label className="text-xs text-text-muted block mb-2">Learning Style</label>
                                         <select
                                             value={learningStyle}
                                             onChange={(e) => setLearningStyle(e.target.value)}
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                            className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary/50"
                                         >
-                                            <option value="General" className="bg-slate-900">General</option>
-                                            <option value="Travel Survival" className="bg-slate-900">Travel Survival</option>
-                                            <option value="Business Professional" className="bg-slate-900">Business Professional</option>
-                                            <option value="Casual / Street Slang" className="bg-slate-900">Casual / Street Slang</option>
-                                            <option value="Romantic / Dating" className="bg-slate-900">Romantic / Dating</option>
-                                            <option value="Academic / Literary" className="bg-slate-900">Academic / Literary</option>
+                                            <option value="General" className="bg-bg-elevated">General</option>
+                                            <option value="Travel Survival" className="bg-bg-elevated">Travel Survival</option>
+                                            <option value="Business Professional" className="bg-bg-elevated">Business Professional</option>
+                                            <option value="Casual / Street Slang" className="bg-bg-elevated">Casual / Street Slang</option>
+                                            <option value="Romantic / Dating" className="bg-bg-elevated">Romantic / Dating</option>
+                                            <option value="Academic / Literary" className="bg-bg-elevated">Academic / Literary</option>
                                         </select>
                                     </div>
                                 )}
@@ -887,7 +898,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 className={clsx(
                                     "flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg",
                                     isLoading || !topic || !apiKey
-                                        ? "bg-white/5 text-slate-500 cursor-not-allowed"
+                                        ? "bg-bg-elevated text-text-disabled cursor-not-allowed"
                                         : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
                                 )}
                             >
@@ -907,7 +918,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             {generatedJson && !isLoading && (
                                 <button
                                     onClick={handleImport}
-                                    className="flex-1 py-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg border border-white/10 hover:border-white/20"
+                                    className="flex-1 py-4 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg border border-border-default hover:border-border-strong"
                                 >
                                     <Save size={24} />
                                     Import Set
@@ -918,17 +929,17 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 </div>
 
                 {/* Preview */}
-                <div className="glass-panel rounded-2xl p-6 flex flex-col relative overflow-hidden">
+                <div className="bg-bg-surface rounded-2xl p-6 flex flex-col relative overflow-hidden">
                     {generatedJson ? (
                         <>
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-white font-bold flex items-center gap-2">
+                                <h3 className="text-text-primary font-bold flex items-center gap-2">
                                     <Check size={18} className="text-emerald-400" />
                                     Content Generated!
                                 </h3>
                                 <button
                                     onClick={() => setShowPreview(!showPreview)}
-                                    className="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+                                    className="text-xs text-text-muted hover:text-text-primary flex items-center gap-1 transition-colors"
                                 >
                                     {showPreview ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                                     {showPreview ? 'Hide JSON' : 'Show JSON Syntax'}
@@ -940,8 +951,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4 text-emerald-400">
                                         <Check size={32} />
                                     </div>
-                                    <h4 className="text-xl font-bold text-white mb-2">Ready to Import</h4>
-                                    <p className="text-slate-400 text-sm mb-6 max-w-xs mx-auto">
+                                    <h4 className="text-xl font-bold text-text-primary mb-2">Ready to Import</h4>
+                                    <p className="text-text-muted text-sm mb-6 max-w-xs mx-auto">
                                         Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'cheat_codes' ? 'cheat code sheet' : 'blueprint'} is ready.
                                     </p>
                                     <button
@@ -965,11 +976,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     ) : (
                         <div className="flex-1 flex flex-col p-2">
                             <div className="mb-6">
-                                <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-2">
+                                <h3 className="text-lg font-bold text-text-primary flex items-center gap-2 mb-2">
                                     <Sparkles size={18} className="text-purple-400" />
                                     Mastering the Prompt
                                 </h3>
-                                <p className="text-xs text-slate-400 leading-relaxed">
+                                <p className="text-xs text-text-muted leading-relaxed">
                                     The quality of the output depends on your imagination. Be specific, weird, practical, or wild.
                                 </p>
                             </div>
@@ -1003,18 +1014,18 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                     <button
                                         key={i}
                                         onClick={() => setTopic(example.text)}
-                                        className="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-purple-500/30 transition-all group"
+                                        className="w-full text-left p-3 rounded-xl bg-bg-elevated hover:bg-bg-surface border border-border-default hover:border-primary/30 transition-all group"
                                     >
                                         <div className="flex items-start gap-3">
                                             <span className="text-lg grayscale group-hover:grayscale-0 transition-all">{example.emoji}</span>
-                                            <span className="text-sm text-slate-300 group-hover:text-white transition-colors">{example.text}</span>
+                                            <span className="text-sm text-text-secondary group-hover:text-text-primary transition-colors">{example.text}</span>
                                         </div>
                                     </button>
                                 ))}
                             </div>
 
                             <div className="mt-auto pt-6 text-center">
-                                <p className="text-[10px] text-slate-500">
+                                <p className="text-[10px] text-text-disabled">
                                     Click an example above to auto-fill the topic.
                                 </p>
                             </div>

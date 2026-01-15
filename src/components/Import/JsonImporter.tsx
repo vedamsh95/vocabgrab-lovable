@@ -94,17 +94,17 @@ const JsonImporter: React.FC = () => {
       <div className="flex items-center justify-between">
         <Logo size="small" />
         <div>
-          <h2 className="text-3xl font-bold text-white mb-2">Import Studio</h2>
-          <p className="text-slate-400">Create new study sets from JSON or AI.</p>
+          <h2 className="text-3xl font-bold text-text-primary mb-2">Import Studio</h2>
+          <p className="text-text-secondary">Create new study sets from JSON or AI.</p>
         </div>
         <HelpButton feature="import" className="mr-auto ml-4" />
 
-        <div className="flex bg-white/5 p-1 rounded-lg border border-white/10">
+        <div className="flex bg-bg-elevated p-1 rounded-lg border border-border-default">
           <button
             onClick={() => setMode('json')}
             className={clsx(
               "px-4 py-1.5 rounded-md text-sm font-medium transition-all",
-              mode === 'json' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+              mode === 'json' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
             )}
           >
             JSON Paste
@@ -113,14 +113,14 @@ const JsonImporter: React.FC = () => {
             onClick={() => setMode('ai')}
             className={clsx(
               "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
-              mode === 'ai' ? "bg-emerald-500 text-white shadow-lg" : "text-slate-400 hover:text-white"
+              mode === 'ai' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
             )}
           >
             <Sparkles size={14} />
             AI Generator
           </button>
         </div>
-      </div>
+      </div >
 
       {mode === 'ai' ? (
         <AIGenerator onSuccess={() => setSuccess(true)} />
@@ -129,11 +129,11 @@ const JsonImporter: React.FC = () => {
           <div className="flex justify-center py-2">
             <button
               onClick={() => setShowSyntax(true)}
-              className="group relative px-6 py-3 rounded-xl overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-lg hover:shadow-emerald-500/25"
+              className="group relative px-6 py-3 rounded-xl overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-lg hover:shadow-primary/25"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-cyan-500/20 backdrop-blur-md border border-white/10 group-hover:border-emerald-500/50 transition-colors" />
-              <div className="relative flex items-center gap-3 text-emerald-100 font-medium">
-                <FileJson size={20} className="text-emerald-400 group-hover:text-emerald-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-teal-500/20 to-cyan-500/20 backdrop-blur-md border border-border-default group-hover:border-primary/50 transition-colors" />
+              <div className="relative flex items-center gap-3 text-primary-light font-medium">
+                <FileJson size={20} className="text-primary group-hover:text-primary-hover" />
                 <span>View JSON Syntax Guide</span>
               </div>
             </button>
@@ -142,13 +142,13 @@ const JsonImporter: React.FC = () => {
           {/* Editor Area */}
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[500px]">
             {/* Input */}
-            <div className="glass-panel rounded-2xl p-1 flex flex-col bg-[#050505]/50 backdrop-blur-sm border-white/10 relative group hover:border-emerald-500/20 transition-colors">
-              <div className="absolute top-3 right-4 text-xs font-mono text-slate-500 pointer-events-none">JSON Input</div>
+            <div className="glass-panel rounded-2xl p-1 flex flex-col bg-bg-surface/50 backdrop-blur-sm border-border-default relative group hover:border-primary/20 transition-colors">
+              <div className="absolute top-3 right-4 text-xs font-mono text-text-muted pointer-events-none">JSON Input</div>
               <textarea
                 value={jsonInput}
                 onChange={(e) => setJsonInput(e.target.value)}
                 placeholder="Paste your JSON content here..."
-                className="flex-1 bg-transparent border-none resize-none p-6 text-sm font-mono text-slate-300 focus:ring-0 focus:outline-none placeholder:text-slate-600/50"
+                className="flex-1 bg-transparent border-none resize-none p-6 text-sm font-mono text-text-secondary focus:ring-0 focus:outline-none placeholder:text-text-muted/50"
                 spellCheck={false}
               />
             </div>
@@ -157,22 +157,22 @@ const JsonImporter: React.FC = () => {
             <div className="glass-panel rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
               {success ? (
                 <div className="animate-in fade-in zoom-in duration-300">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+                  <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4 text-primary">
                     <Check size={32} />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">Import Successful!</h3>
-                  <p className="text-slate-400">Your new study set has been added to the library.</p>
+                  <h3 className="text-xl font-bold text-text-primary mb-2">Import Successful!</h3>
+                  <p className="text-text-muted">Your new study set has been added to the library.</p>
                 </div>
               ) : error ? (
                 <div className="animate-in fade-in zoom-in duration-300">
-                  <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-4 text-red-400">
+                  <div className="w-16 h-16 rounded-full bg-error/20 flex items-center justify-center mx-auto mb-4 text-error">
                     <AlertCircle size={32} />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">Invalid JSON</h3>
-                  <p className="text-red-400/80 max-w-xs mx-auto break-words">{error}</p>
+                  <h3 className="text-xl font-bold text-text-primary mb-2">Invalid JSON</h3>
+                  <p className="text-error/80 max-w-xs mx-auto break-words">{error}</p>
                 </div>
               ) : (
-                <div className="text-slate-500">
+                <div className="text-text-muted">
                   <Upload size={48} className="mx-auto mb-4 opacity-20" />
                   <p>Paste your JSON code to preview<br />and import your content.</p>
                 </div>
@@ -185,8 +185,8 @@ const JsonImporter: React.FC = () => {
                   className={clsx(
                     "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
                     jsonInput
-                      ? "bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg shadow-emerald-500/20"
-                      : "bg-white/5 text-slate-500 cursor-not-allowed"
+                      ? "bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20"
+                      : "bg-bg-elevated text-text-muted cursor-not-allowed"
                   )}
                 >
                   <Upload size={18} />
@@ -199,21 +199,21 @@ const JsonImporter: React.FC = () => {
           {/* Syntax Modal */}
           {showSyntax && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-              <div className="bg-[#0a0c14] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
-                <div className="p-6 border-b border-white/10 flex items-center justify-between">
-                  <h3 className="text-xl font-bold text-white">JSON Syntax Guide</h3>
-                  <button onClick={() => setShowSyntax(false)} className="text-slate-400 hover:text-white">
+              <div className="bg-bg-surface border border-border-default rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
+                <div className="p-6 border-b border-border-default flex items-center justify-between">
+                  <h3 className="text-xl font-bold text-text-primary">JSON Syntax Guide</h3>
+                  <button onClick={() => setShowSyntax(false)} className="text-text-muted hover:text-text-primary">
                     <AlertCircle size={24} className="rotate-45" />
                   </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="flex border-b border-white/10">
+                <div className="flex border-b border-border-default">
                   <button
                     onClick={() => setActiveTab('vocab')}
                     className={clsx(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'vocab' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                      activeTab === 'vocab' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
                     )}
                   >
                     <List size={16} /> Vocabulary & Exercises
@@ -222,7 +222,7 @@ const JsonImporter: React.FC = () => {
                     onClick={() => setActiveTab('reading')}
                     className={clsx(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'reading' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                      activeTab === 'reading' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
                     )}
                   >
                     <BookOpen size={16} /> Reading & Stories
@@ -231,7 +231,7 @@ const JsonImporter: React.FC = () => {
                     onClick={() => setActiveTab('cheat_codes')}
                     className={clsx(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'cheat_codes' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                      activeTab === 'cheat_codes' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
                     )}
                   >
                     <Pilcrow size={16} /> Cheat Codes
@@ -240,24 +240,24 @@ const JsonImporter: React.FC = () => {
                     onClick={() => setActiveTab('blueprints')}
                     className={clsx(
                       "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                      activeTab === 'blueprints' ? "text-emerald-400 border-b-2 border-emerald-400 bg-white/5" : "text-slate-400 hover:text-white"
+                      activeTab === 'blueprints' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
                     )}
                   >
                     <GraduationCap size={16} /> Blueprints
                   </button>
                 </div>
 
-                <div className="p-6 overflow-y-auto flex-1 bg-[#02040a]">
+                <div className="p-6 overflow-y-auto flex-1 bg-bg-surface">
                   <div className="flex items-center justify-between mb-4">
-                    <p className="text-slate-400 text-sm">Copy this prompt to ChatGPT/Gemini to generate content.</p>
+                    <p className="text-text-muted text-sm">Copy this prompt to ChatGPT/Gemini to generate content.</p>
                     <button
                       onClick={copyPrompt}
-                      className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-bold transition-colors"
+                      className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-text-primary rounded-lg text-xs font-bold transition-colors"
                     >
                       <Copy size={14} /> Copy Prompt
                     </button>
                   </div>
-                  <pre className="bg-white/5 p-4 rounded-xl text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap border border-white/10">
+                  <pre className="bg-bg-elevated p-4 rounded-xl text-xs font-mono text-text-secondary overflow-x-auto whitespace-pre-wrap border border-border-default">
                     {activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
                       activeTab === 'reading' ? SYSTEM_PROMPT_READING :
                         activeTab === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES}
@@ -268,7 +268,7 @@ const JsonImporter: React.FC = () => {
           )}
         </>
       )}
-    </div>
+    </div >
   );
 };
 

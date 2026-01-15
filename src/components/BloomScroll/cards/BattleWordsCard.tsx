@@ -64,12 +64,12 @@ const BattleWordsCard: React.FC<Props> = ({ card, isRevealed, onReveal, onAnswer
             <RevealWrapper isRevealed={isRevealed}>
                 <div className="text-center mt-6 sm:mt-8 space-y-3">
                     {selectedIndex === card.correctIndex ? (
-                        <p className="text-emerald-300 font-bold text-xl sm:text-2xl">✅ Correct!</p>
+                        <p className="text-success font-bold text-xl sm:text-2xl">✅ Correct!</p>
                     ) : selectedIndex !== null ? (
-                        <p className="text-red-300 font-bold text-xl sm:text-2xl">❌ Not quite!</p>
+                        <p className="text-error font-bold text-xl sm:text-2xl">❌ Not quite!</p>
                     ) : null}
                     {card.back.tip && (
-                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-bg-elevated text-text-muted text-base sm:text-lg max-w-md mx-auto">
                             💡 {card.back.tip}
                         </div>
                     )}

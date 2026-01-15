@@ -52,13 +52,13 @@ export class ErrorBoundary extends Component<Props, State> {
             // Compact error for inline/small components
             if (this.props.compact) {
                 return (
-                    <div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2 text-xs text-red-300">
+                    <div className="p-2 bg-error-muted border border-error-border rounded-lg flex items-center gap-2 text-xs text-error">
                         <XCircle size={12} className="shrink-0" />
                         <span className="truncate">{this.props.label || 'Component'} failed</span>
                         {this.props.showRetry && (
                             <button
                                 onClick={this.handleRetry}
-                                className="ml-auto p-1 hover:bg-red-500/20 rounded transition-colors"
+                                className="ml-auto p-1 hover:bg-error/20 rounded transition-colors"
                                 title="Retry"
                             >
                                 <RefreshCw size={10} />
@@ -70,23 +70,23 @@ export class ErrorBoundary extends Component<Props, State> {
 
             // Standard error display
             return (
-                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex flex-col gap-3">
+                <div className="p-4 bg-error-muted border border-error-border rounded-xl flex flex-col gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-red-500/20 rounded-lg">
-                            <AlertTriangle size={20} className="text-red-400" />
+                        <div className="p-2 bg-error/20 rounded-lg">
+                            <AlertTriangle size={20} className="text-error" />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-red-300 text-sm">
+                            <h3 className="font-semibold text-error text-sm">
                                 {this.props.label || 'Component'} Generation Error
                             </h3>
-                            <p className="text-xs text-red-400/70 truncate">
+                            <p className="text-xs text-error/70 truncate">
                                 {this.state.error?.message || 'An unexpected error occurred'}
                             </p>
                         </div>
                     </div>
 
-                    {/* Error details (collapsible in future) */}
-                    <div className="text-xs text-red-400/50 font-mono bg-black/20 p-2 rounded-lg overflow-x-auto">
+                    {/* Error details */}
+                    <div className="text-xs text-error/50 font-mono bg-bg-base/50 p-2 rounded-lg overflow-x-auto">
                         ID: {this.state.errorId || 'unknown'}
                     </div>
 
@@ -95,7 +95,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         {this.props.showRetry !== false && (
                             <button
                                 onClick={this.handleRetry}
-                                className="flex-1 py-2 px-3 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-red-300 text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+                                className="flex-1 py-2 px-3 bg-error/20 hover:bg-error/30 border border-error/30 rounded-lg text-error text-xs font-medium flex items-center justify-center gap-2 transition-colors"
                             >
                                 <RefreshCw size={12} />
                                 Retry

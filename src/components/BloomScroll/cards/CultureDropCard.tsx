@@ -32,13 +32,13 @@ const CultureDropCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
             {/* Nice to know */}
             <RevealWrapper isRevealed={isRevealed}>
                 <div className="mt-8 text-center space-y-6">
-                    <div className="inline-block px-6 sm:px-8 py-4 bg-gradient-to-r from-amber-500/20 to-orange-500/20 rounded-full border border-amber-500/30">
-                        <span className="text-amber-200 text-xl sm:text-2xl font-bold">
+                    <div className="inline-block px-6 sm:px-8 py-4 bg-warning/20 rounded-full border border-warning/30">
+                        <span className="text-warning text-xl sm:text-2xl font-bold">
                             {card.back.content}
                         </span>
                     </div>
                     {card.back.tip && (
-                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-lg mx-auto leading-relaxed border border-white/5">
+                        <div className="px-5 py-4 rounded-2xl bg-bg-elevated text-text-muted text-base sm:text-lg max-w-lg mx-auto leading-relaxed border border-border-subtle">
                             📚 {card.back.tip}
                         </div>
                     )}

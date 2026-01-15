@@ -154,13 +154,13 @@ const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext,
                                     <div className="flex items-center gap-2 text-xs text-slate-400">
                                         <span className="italic">{dictionaryEntry.pos}</span>
                                         {dictionaryEntry.gender && (
-                                            <span className="px-1.5 py-0.5 rounded bg-white/10 text-slate-300">
+                                            <span className="px-1.5 py-0.5 rounded bg-bg-elevated text-text-secondary">
                                                 {dictionaryEntry.gender}
                                             </span>
                                         )}
                                     </div>
                                 </div>
-                                <button onClick={handleSpeak} className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-emerald-400">
+                                <button onClick={handleSpeak} className="p-1.5 hover:bg-bg-elevated rounded-full transition-colors text-primary">
                                     <Volume2 size={16} />
                                 </button>
                             </div>
@@ -214,8 +214,8 @@ const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext,
                     "cursor-pointer transition-all rounded px-0.5 -mx-0.5",
                     vocabItem
                         ? "text-emerald-400 font-medium hover:bg-emerald-500/10"
-                        : "hover:bg-white/10 hover:text-white decoration-slate-600 underline decoration-dotted underline-offset-4",
-                    isPopoverOpen && "bg-white/10 text-white"
+                        : "hover:bg-bg-elevated hover:text-text-primary decoration-text-muted underline decoration-dotted underline-offset-4",
+                    isPopoverOpen && "bg-bg-elevated text-text-primary"
                 )}
             >
                 {word}

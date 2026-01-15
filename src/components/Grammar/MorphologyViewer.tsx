@@ -15,15 +15,15 @@ const MorphologyViewer: React.FC<MorphologyViewerProps> = ({ segments, className
             {segments.map((seg, i) => (
                 <div key={i} className="flex flex-col items-center group cursor-help">
                     <span className={clsx(
-                        "px-2 py-1 rounded-t-md text-sm font-bold border-t border-l border-r border-white/10 transition-colors min-w-[2rem] text-center",
-                        seg.type === 'root' ? "bg-emerald-500/20 text-emerald-300 group-hover:bg-emerald-500/30" :
-                            seg.type === 'prefix' ? "bg-purple-500/20 text-purple-300 group-hover:bg-purple-500/30" :
-                                seg.type === 'suffix' ? "bg-blue-500/20 text-blue-300 group-hover:bg-blue-500/30" :
-                                    "bg-slate-500/20 text-slate-300"
+                        "px-2 py-1 rounded-t-md text-sm font-bold border-t border-l border-r border-border-subtle transition-colors min-w-[2rem] text-center",
+                        seg.type === 'root' ? "bg-primary/20 text-primary group-hover:bg-primary/30" :
+                            seg.type === 'prefix' ? "bg-accent/20 text-accent group-hover:bg-accent/30" :
+                                seg.type === 'suffix' ? "bg-info/20 text-info group-hover:bg-info/30" :
+                                    "bg-bg-elevated text-text-muted"
                     )}>
                         {seg.segment}
                     </span>
-                    <span className="px-1 py-0.5 text-[10px] uppercase tracking-wider text-slate-500 group-hover:text-slate-300 font-mono bg-black/40 rounded-b-md w-full text-center border-b border-l border-r border-white/10 transition-colors">
+                    <span className="px-1 py-0.5 text-[10px] uppercase tracking-wider text-text-muted group-hover:text-text-secondary font-mono bg-bg-surface rounded-b-md w-full text-center border-b border-l border-r border-border-subtle transition-colors">
                         {seg.gloss}
                     </span>
                 </div>
