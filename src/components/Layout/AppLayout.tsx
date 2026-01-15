@@ -17,7 +17,7 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
             <motion.div
                 className={cn(
                     "p-2 rounded-2xl transition-all duration-300",
-                    isActive ? "bg-white/10 text-emerald-400 shadow-lg shadow-emerald-500/10" : "text-slate-400 hover:text-white hover:bg-white/5"
+                    isActive ? "bg-white/10 text-primary shadow-lg shadow-primary/10" : "text-text-muted hover:text-text-primary hover:bg-white/5"
                 )}
                 whileHover={{ scale: 1.1, y: -2 }}
                 whileTap={{ scale: 0.95 }}
@@ -26,14 +26,14 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
             </motion.div>
             <span className={cn(
                 "text-xs font-bold transition-colors whitespace-nowrap hidden sm:block",
-                isActive ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"
+                isActive ? "text-primary" : "text-text-muted group-hover:text-text-secondary"
             )}>
                 {label}
             </span>
             {isActive && (
                 <motion.div
                     layoutId="dock-dot"
-                    className="absolute -bottom-1 w-1 h-1 rounded-full bg-emerald-500"
+                    className="absolute -bottom-1 w-1 h-1 rounded-full bg-primary"
                 />
             )}
         </Link>
@@ -55,7 +55,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
     return (
         <div className={cn(
-            "min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30",
+            "min-h-screen bg-bg-base text-text-secondary font-sans selection:bg-primary/30",
             isBloomMode ? "h-screen overflow-hidden" : ""
         )}>
             {/* Gamification HUD - REMOVED per user request */}
@@ -87,17 +87,17 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
                             <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
                             <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
-                            <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
+                            <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
                             <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
                             <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
 
                             {/* Hide Button */}
-                            <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
+                            <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
                             <button
                                 onClick={() => setIsDockExpanded(false)}
-                                className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-slate-500 hover:text-white transition-colors"
+                                className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors"
                             >
-                                <div className="p-2 rounded-2xl bg-white/5 hover:bg-white/10 transition-all">
+                                <div className="p-2 rounded-2xl bg-bg-elevated hover:bg-white/10 transition-all">
                                     <ChevronDown className="w-6 h-6" />
                                 </div>
                             </button>
@@ -123,9 +123,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                                     setIsDockExpanded(true);
                                 }
                             }}
-                            className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-emerald-500/20 border border-emerald-500/30 bg-slate-900/90 hover:bg-slate-800"
+                            className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-primary/20 border border-primary-border bg-bg-surface hover:bg-bg-elevated"
                         >
-                            <Menu className="w-6 h-6 text-emerald-400" />
+                            <Menu className="w-6 h-6 text-primary" />
                         </motion.div>
                     )}
                 </AnimatePresence>

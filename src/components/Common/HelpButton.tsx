@@ -154,7 +154,7 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
         <>
             <button
                 onClick={() => setIsOpen(true)}
-                className={`p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors ${className}`}
+                className={`p-2 rounded-full bg-bg-elevated hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors ${className}`}
                 title="How to use this feature"
             >
                 <HelpCircle size={20} />
@@ -162,24 +162,24 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
 
             <AnimatePresence>
                 {isOpen && (
-                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-bg-overlay backdrop-blur-sm">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: 0 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 0 }}
-                            className="w-full max-w-lg bg-[#0f172a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+                            className="w-full max-w-lg bg-bg-elevated border border-border-default rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
                         >
                             {/* Header */}
-                            <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/5">
+                            <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-bg-surface">
                                 <div className="flex items-center gap-3">
-                                    <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                                    <div className="p-2 rounded-lg bg-primary-muted text-primary">
                                         <content.icon size={20} />
                                     </div>
-                                    <h2 className="text-xl font-bold text-white">{content.title}</h2>
+                                    <h2 className="text-xl font-bold text-text-primary">{content.title}</h2>
                                 </div>
                                 <button
                                     onClick={() => setIsOpen(false)}
-                                    className="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                                    className="p-2 rounded-lg hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors"
                                 >
                                     <X size={20} />
                                 </button>
@@ -190,16 +190,16 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
                                 <div className="space-y-4">
                                     {content.steps.map((step, index) => (
                                         <div key={index} className="flex gap-4">
-                                            <div className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold mt-0.5">
+                                            <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-muted text-primary flex items-center justify-center text-xs font-bold mt-0.5">
                                                 {index + 1}
                                             </div>
                                             <div>
-                                                <h3 className="text-sm font-bold text-white mb-1">{step.title}</h3>
-                                                <p className="text-sm text-slate-400 leading-relaxed">
+                                                <h3 className="text-sm font-bold text-text-primary mb-1">{step.title}</h3>
+                                                <p className="text-sm text-text-muted leading-relaxed">
                                                     {step.description}
                                                 </p>
                                                 {step.warning && (
-                                                    <div className="mt-2 p-2 rounded bg-red-500/10 border border-red-500/20 text-xs text-red-300 flex items-start gap-2">
+                                                    <div className="mt-2 p-2 rounded bg-error-muted border border-error-border text-xs text-error flex items-start gap-2">
                                                         <Key size={12} className="mt-0.5 shrink-0" />
                                                         {step.warning}
                                                     </div>
@@ -210,14 +210,14 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
                                 </div>
 
                                 {content.tips && (
-                                    <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                                        <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                                    <div className="p-4 rounded-xl bg-info-muted border border-info-border">
+                                        <h4 className="text-xs font-bold text-info uppercase tracking-wider mb-2 flex items-center gap-2">
                                             <Sparkles size={12} /> Pro Tips
                                         </h4>
                                         <ul className="space-y-2">
                                             {content.tips.map((tip, i) => (
-                                                <li key={i} className="text-xs text-blue-200 flex items-start gap-2">
-                                                    <span className="w-1 h-1 rounded-full bg-blue-400 mt-1.5 shrink-0" />
+                                                <li key={i} className="text-xs text-info flex items-start gap-2">
+                                                    <span className="w-1 h-1 rounded-full bg-info mt-1.5 shrink-0" />
                                                     {tip}
                                                 </li>
                                             ))}
@@ -227,10 +227,10 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
                             </div>
 
                             {/* Footer */}
-                            <div className="p-4 border-t border-white/10 bg-black/20 flex justify-end">
+                            <div className="p-4 border-t border-border-subtle bg-bg-base flex justify-end">
                                 <button
                                     onClick={() => setIsOpen(false)}
-                                    className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
+                                    className="btn-secondary px-4 py-2 text-sm"
                                 >
                                     Got it
                                 </button>

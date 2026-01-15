@@ -9,7 +9,7 @@ const SetupGuideTile: React.FC = () => {
     return (
         <motion.div
             whileHover={{ scale: 1.02 }}
-            className="glass-card p-6 rounded-2xl border border-white/10 shadow-lg relative overflow-hidden group cursor-pointer"
+            className="glass-card p-6 rounded-2xl border border-border-default shadow-lg relative overflow-hidden group cursor-pointer"
             onClick={() => navigate('/guide')}
         >
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -18,17 +18,17 @@ const SetupGuideTile: React.FC = () => {
 
             <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
+                    <div className="p-2 rounded-lg bg-info/20 text-info">
                         <HelpCircle size={20} />
                     </div>
-                    <h3 className="text-lg font-bold text-white">New Here?</h3>
+                    <h3 className="text-lg font-bold text-text-primary">New Here?</h3>
                 </div>
 
-                <p className="text-slate-400 text-sm mb-4 leading-relaxed">
+                <p className="text-text-muted text-sm mb-4 leading-relaxed">
                     Get the most out of LangApp! Learn how to set up AI, import content, and master the smart features.
                 </p>
 
-                <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-wider group-hover:gap-3 transition-all">
+                <div className="flex items-center gap-2 text-info text-xs font-bold uppercase tracking-wider group-hover:gap-3 transition-all">
                     View Setup Guide <ArrowRight size={14} />
                 </div>
             </div>
