@@ -388,7 +388,7 @@ const ProsodyLab: React.FC = () => {
                     onClick={() => setMobileTab('studio')}
                     className={clsx(
                         "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        mobileTab === 'studio' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                        mobileTab === 'studio' ? "bg-prosody text-white shadow-lg shadow-prosody/20" : "text-text-muted hover:text-text-primary"
                     )}
                 >
                     <Activity size={16} /> <span className="hidden sm:inline">Studio</span>
@@ -397,7 +397,7 @@ const ProsodyLab: React.FC = () => {
                     onClick={() => setMobileTab('analysis')}
                     className={clsx(
                         "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        mobileTab === 'analysis' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                        mobileTab === 'analysis' ? "bg-prosody text-white shadow-lg shadow-prosody/20" : "text-text-muted hover:text-text-primary"
                     )}
                 >
                     <BarChart3 size={16} /> <span className="hidden sm:inline">Analysis</span>
@@ -496,10 +496,10 @@ const ProsodyLab: React.FC = () => {
                                 disabled={status !== AudioStatus.IDLE || !phrase}
                                 className={`group flex flex-col items-center gap-2 transition-all ${status !== AudioStatus.IDLE && status !== AudioStatus.PLAYING_TTS ? 'opacity-30 grayscale' : ''}`}
                             >
-                                <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center group-hover:bg-slate-700 group-hover:border-emerald-500/50 group-hover:text-emerald-400 transition-all shadow-lg hover:scale-105 active:scale-95">
-                                    <Volume2 className={`w-6 h-6 md:w-7 md:h-7 ${status === AudioStatus.PLAYING_TTS ? 'text-emerald-500 animate-pulse' : 'text-slate-400'}`} />
+                                <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center group-hover:bg-bg-surface group-hover:border-prosody/50 group-hover:text-prosody transition-all shadow-lg hover:scale-105 active:scale-95">
+                                    <Volume2 className={`w-6 h-6 md:w-7 md:h-7 ${status === AudioStatus.PLAYING_TTS ? 'text-prosody animate-pulse' : 'text-text-muted'}`} />
                                 </div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-emerald-500">Listen</span>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted group-hover:text-prosody">Listen</span>
                             </button>
 
                             {/* Record Button (Hero) */}
@@ -507,7 +507,7 @@ const ProsodyLab: React.FC = () => {
                                 <button onClick={stopRecording} className="group flex flex-col items-center gap-3">
                                     <div className="relative">
                                         <span className="absolute inset-0 rounded-full bg-red-500 opacity-20 animate-ping"></span>
-                                        <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-[0_0_40px_rgba(239,68,68,0.4)] border-4 border-slate-900 transition-transform transform scale-110">
+                                        <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-[0_0_40px_rgba(239,68,68,0.4)] border-4 border-bg-surface transition-transform transform scale-110">
                                             <StopCircle className="w-8 h-8 md:w-10 md:h-10 text-white fill-current" />
                                         </div>
                                     </div>
@@ -519,10 +519,10 @@ const ProsodyLab: React.FC = () => {
                                     disabled={status !== AudioStatus.IDLE}
                                     className={`group flex flex-col items-center gap-3 ${status !== AudioStatus.IDLE ? 'opacity-30 blur-[1px]' : ''}`}
                                 >
-                                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-slate-100 hover:bg-white flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.15)] transition-all transform hover:scale-105 active:scale-95">
-                                        <Mic className="w-8 h-8 md:w-10 md:h-10 text-slate-900" />
+                                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-bg-surface hover:bg-bg-elevated flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.15)] transition-all transform hover:scale-105 active:scale-95 border border-border-default">
+                                        <Mic className="w-8 h-8 md:w-10 md:h-10 text-text-primary" />
                                     </div>
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider group-hover:text-white">Record</span>
+                                    <span className="text-xs font-bold text-text-muted uppercase tracking-wider group-hover:text-text-primary">Record</span>
                                 </button>
                             )}
 
@@ -531,13 +531,13 @@ const ProsodyLab: React.FC = () => {
                                 <button
                                     onClick={playUserRecording}
                                     disabled={!userAudioBuffer || status !== AudioStatus.IDLE}
-                                    className={`group w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center group-hover:bg-slate-700 group-hover:border-slate-500 group-hover:text-white transition-all shadow-lg hover:scale-105 active:scale-95 ${!userAudioBuffer || status !== AudioStatus.IDLE ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
+                                    className={`group w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center group-hover:bg-bg-surface group-hover:border-border-strong group-hover:text-text-primary transition-all shadow-lg hover:scale-105 active:scale-95 ${!userAudioBuffer || status !== AudioStatus.IDLE ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
                                 >
-                                    <Play className="w-6 h-6 md:w-7 md:h-7 text-slate-400 ml-1 group-hover:text-white" />
+                                    <Play className="w-6 h-6 md:w-7 md:h-7 text-text-muted ml-1 group-hover:text-text-primary" />
                                 </button>
                                 <button
                                     onClick={() => setSlowPlayback(!slowPlayback)}
-                                    className={`text-[9px] font-bold px-2 py-0.5 rounded border transition-colors ${slowPlayback ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50' : 'bg-slate-800 text-slate-500 border-slate-700 hover:border-slate-500'}`}
+                                    className={`text-[9px] font-bold px-2 py-0.5 rounded border transition-colors ${slowPlayback ? 'bg-prosody/20 text-prosody border-prosody/50' : 'bg-bg-elevated text-text-muted border-border-default hover:border-border-strong'}`}
                                 >
                                     <span className="flex items-center gap-1">{slowPlayback ? '0.75x' : '1.0x'}</span>
                                 </button>
@@ -550,7 +550,7 @@ const ProsodyLab: React.FC = () => {
                 {feedback && referenceAudioBuffer && (
                     <div className="p-4 border-t border-border-default bg-bg-elevated animate-in slide-in-from-bottom-5">
                         <div className="flex items-center justify-between mb-2 px-2">
-                            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                                 <Activity className="w-3 h-3" /> Ghost Trace Overlay
                             </h3>
                             <button onClick={playOverlayComparison} className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors">

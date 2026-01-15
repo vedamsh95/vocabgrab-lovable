@@ -27,9 +27,11 @@
 
     /* === BRAND / PRIMARY (Emerald) === */
     --color-primary: #10b981;
-    /* Emerald-500 - Main actions */
-    --color-primary-hover: #34d399;
-    /* Emerald-400 */
+    /* Emerald-500 */
+    --color-primary-light: #34d399;
+    /* Emerald-400 - for X-Ray object highlights */
+    --color-primary-hover: #059669;
+    /* Emerald-600 */
     --color-primary-active: #059669;
     /* Emerald-600 */
     --color-primary-muted: rgba(16, 185, 129, 0.1);
@@ -60,16 +62,22 @@
 
     --color-warning: #f59e0b;
     /* Amber-500 */
+    --color-warning-light: #fbbf24;
+    /* Amber-400 - for X-Ray adj/adv highlights */
     --color-warning-muted: rgba(245, 158, 11, 0.1);
     --color-warning-border: rgba(245, 158, 11, 0.2);
 
     --color-error: #ef4444;
     /* Red-500 */
+    --color-error-light: #f87171;
+    /* Red-400 - for X-Ray verb highlights */
     --color-error-muted: rgba(239, 68, 68, 0.1);
     --color-error-border: rgba(239, 68, 68, 0.2);
 
     --color-info: #3b82f6;
     /* Blue-500 */
+    --color-info-light: #60a5fa;
+    /* Blue-400 - for X-Ray highlights */
     --color-info-muted: rgba(59, 130, 246, 0.1);
     --color-info-border: rgba(59, 130, 246, 0.2);
 
