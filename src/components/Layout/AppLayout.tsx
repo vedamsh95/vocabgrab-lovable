@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { loadDictionary } from '../../lib/dictionary';
+import { MobileBottomNav } from './MobileBottomNav';
+import { AppDrawerModal } from './AppDrawerModal';
 
 
 function cn(...inputs: ClassValue[]) {
@@ -45,6 +47,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     // Only apply strict full-screen layout for the main feed, not the importer
     const isBloomMode = location.pathname === '/bloom';
     const [isDockExpanded, setIsDockExpanded] = React.useState(true);
+    const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
     const isDraggingRef = React.useRef(false);
 
     React.useEffect(() => {
@@ -82,7 +85,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
     return (
         <div className={cn(
-            "min-h-screen bg-bg-base text-text-secondary font-sans selection:bg-primary/30",
+            "min-h-screen w-full max-w-full overflow-x-hidden bg-bg-base text-text-secondary font-sans selection:bg-primary/30",
             isBloomMode ? "h-screen overflow-hidden" : ""
         )}>
             {/* Gamification HUD - REMOVED per user request */}
@@ -94,8 +97,8 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 {children}
             </div>
 
-            {/* Floating Dock */}
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
+            {/* Desktop Floating Dock - Hidden on mobile */}
+            <div className="hidden lg:block fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">
                 <AnimatePresence mode="wait">
                     {isDockExpanded ? (
                         <motion.div
@@ -181,6 +184,17 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     )}
                 </AnimatePresence>
             </div>
+
+            {/* Mobile Bottom Nav - Visible only on mobile */}
+            <MobileBottomNav onOpenDrawer={() => setIsDrawerOpen(true)} />
+
+            {/* App Drawer Modal - Mobile only */}
+            <AppDrawerModal
+                isOpen={isDrawerOpen}
+                onClose={() => setIsDrawerOpen(false)}
+                theme={theme}
+                onToggleTheme={toggleTheme}
+            />
         </div >
     );
 };
