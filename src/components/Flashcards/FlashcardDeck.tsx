@@ -20,8 +20,8 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
     if (!activeSet) {
         return (
             <div className="p-10 text-center">
-                <h2 className="text-xl font-bold text-white">No Study Set Selected</h2>
-                <Link to="/import" className="text-emerald-400 hover:underline">Import a set first</Link>
+                <h2 className="text-xl font-bold text-text-primary">No Study Set Selected</h2>
+                <Link to="/import" className="text-primary hover:underline">Import a set first</Link>
             </div>
         );
     }
@@ -56,18 +56,18 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-transparent">
                 <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
-                    <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-emerald-500/20 shadow-2xl shadow-emerald-500/20">
-                        <Layers size={48} className="text-emerald-400" />
+                    <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
+                        <Layers size={48} className="text-primary" />
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-white mb-6">
+                    <h1 className="text-4xl md:text-5xl font-black text-text-primary mb-6">
                         Active Recall
                     </h1>
-                    <p className="text-xl text-slate-400 mb-10 leading-relaxed">
-                        Master vocabulary through <span className="text-emerald-400 font-bold">Spaced Repetition</span>.
+                    <p className="text-xl text-text-muted mb-10 leading-relaxed">
+                        Master vocabulary through <span className="text-primary font-bold">Spaced Repetition</span>.
                         Flip cards, test your memory, and let the algorithm handle the scheduling for maximum retention.
                     </p>
                     <div className="flex justify-center gap-4">
-                        <Link to="/import" className="px-8 py-4 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                        <Link to="/import" className="px-8 py-4 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-lg shadow-lg shadow-primary/20 transition-all hover:scale-105 flex items-center gap-2">
                             <Sparkles size={20} /> Add Flashcards
                         </Link>
                     </div>
@@ -82,12 +82,12 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                 {!embedded && (
                     <div className="mb-8 flex items-center justify-between z-10">
                         <Logo size="small" />
-                        <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
-                            <ArrowLeft className="w-5 h-5 text-slate-400" />
+                        <Link to="/dashboard" className="p-2 bg-bg-elevated rounded-full hover:bg-bg-elevated-hover transition-colors">
+                            <ArrowLeft className="w-5 h-5 text-text-muted" />
                         </Link>
                         <div className="text-center">
-                            <h1 className="text-xl font-bold text-white">{activeSet.title}</h1>
-                            <p className="text-slate-400 text-sm">Card {currentIndex + 1} of {cards.length}</p>
+                            <h1 className="text-xl font-bold text-text-primary">{activeSet.title}</h1>
+                            <p className="text-text-muted text-sm">Card {currentIndex + 1} of {cards.length}</p>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                 onClick={() => setInvertCards(!invertCards)}
                                 className={clsx(
                                     "p-2 rounded-full transition-colors",
-                                    invertCards ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-slate-400 hover:bg-white/10"
+                                    invertCards ? "bg-primary/20 text-primary" : "bg-bg-elevated text-text-muted hover:bg-bg-elevated-hover"
                                 )}
                                 title="Invert Cards"
                             >
@@ -108,14 +108,14 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
 
                 {embedded && (
                     <div className="mb-8 flex items-center justify-between z-10">
-                        <div className="text-white font-bold text-lg">Card {currentIndex + 1} of {cards.length}</div>
+                        <div className="text-text-primary font-bold text-lg">Card {currentIndex + 1} of {cards.length}</div>
                         <button
                             onClick={() => setInvertCards(!invertCards)}
                             className={clsx(
                                 "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors border",
                                 invertCards
-                                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/20"
-                                    : "bg-white/5 text-slate-400 border-white/5 hover:bg-white/10"
+                                    ? "bg-primary/20 text-primary border-primary/20"
+                                    : "bg-bg-elevated text-text-muted border-bg-elevated hover:bg-bg-elevated-hover"
                             )}
                         >
                             <ArrowRightLeft className="w-4 h-4" />
@@ -126,20 +126,20 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
 
                 {completed ? (
                     <div className="flex-1 flex flex-col items-center justify-center glass-card p-8 text-center z-10">
-                        <h2 className="text-3xl font-bold text-white mb-4">Session Complete!</h2>
+                        <h2 className="text-3xl font-bold text-text-primary mb-4">Session Complete!</h2>
                         <div className="flex gap-8 mb-8">
                             <div className="text-center">
-                                <div className="text-4xl font-bold text-emerald-400">{score.correct}</div>
-                                <div className="text-slate-500 text-sm uppercase tracking-wide">Correct</div>
+                                <div className="text-4xl font-bold text-primary">{score.correct}</div>
+                                <div className="text-text-secondary text-sm uppercase tracking-wide">Correct</div>
                             </div>
                             <div className="text-center">
-                                <div className="text-4xl font-bold text-red-400">{score.incorrect}</div>
-                                <div className="text-slate-500 text-sm uppercase tracking-wide">Incorrect</div>
+                                <div className="text-4xl font-bold text-error">{score.incorrect}</div>
+                                <div className="text-text-secondary text-sm uppercase tracking-wide">Incorrect</div>
                             </div>
                         </div>
                         <button
                             onClick={handleReset}
-                            className="flex items-center gap-2 px-6 py-3 bg-emerald-500 text-white rounded-full hover:bg-emerald-600 transition-colors font-medium shadow-lg shadow-emerald-500/20"
+                            className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors font-medium shadow-lg shadow-primary/20"
                         >
                             <RotateCcw className="w-4 h-4" />
                             Restart Deck
@@ -151,14 +151,14 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                         <div className="flex gap-4 w-full max-w-xs mb-8">
                             <button
                                 onClick={() => handleNext(false)}
-                                className="flex-1 py-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 font-bold hover:bg-red-500/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+                                className="flex-1 py-4 rounded-xl bg-error/10 border border-error/20 text-error font-bold hover:bg-error/20 transition-all active:scale-95 flex items-center justify-center gap-2"
                             >
                                 <X className="w-5 h-5" />
                                 Incorrect
                             </button>
                             <button
                                 onClick={() => handleNext(true)}
-                                className="flex-1 py-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold hover:bg-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+                                className="flex-1 py-4 rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold hover:bg-primary/20 transition-all active:scale-95 flex items-center justify-center gap-2"
                             >
                                 <Check className="w-5 h-5" />
                                 Correct
@@ -173,15 +173,15 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                             >
                                 {/* Front */}
                                 <div
-                                    className="absolute w-full h-full backface-hidden glass-card border border-white/10 flex flex-col items-center justify-center p-8 text-center bg-black/40 backdrop-blur-xl cursor-pointer hover:bg-white/5 transition-colors"
+                                    className="absolute w-full h-full backface-hidden glass-card border border-border-default flex flex-col items-center justify-center p-8 text-center bg-bg-surface/80 backdrop-blur-xl cursor-pointer hover:bg-bg-elevated/50 transition-colors"
                                     onClick={() => setIsFlipped(true)}
                                 >
-                                    <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-8 border border-white/10">
-                                        <Layers className="w-8 h-8 text-emerald-400" />
+                                    <div className="w-16 h-16 rounded-full bg-bg-elevated flex items-center justify-center mb-8 border border-border-default">
+                                        <Layers className="w-8 h-8 text-primary" />
                                     </div>
-                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Tap to flip</span>
+                                    <span className="text-xs font-bold text-text-muted uppercase tracking-wider mb-4">Tap to flip</span>
                                     <div className="text-center">
-                                        <h3 className="text-4xl font-bold text-white mb-4">
+                                        <h3 className="text-4xl font-bold text-text-primary mb-4">
                                             {invertCards ? cards[currentIndex].front : cards[currentIndex].back}
                                         </h3>
                                         <button
@@ -192,7 +192,7 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                                     invertCards ? activeSet.targetLanguage : 'en-US'
                                                 );
                                             }}
-                                            className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-emerald-400 inline-flex"
+                                            className="p-3 rounded-full bg-bg-elevated hover:bg-bg-elevated-hover transition-colors text-primary inline-flex"
                                         >
                                             <Volume2 size={24} />
                                         </button>
@@ -201,14 +201,14 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
 
                                 {/* Back */}
                                 <div
-                                    className="absolute w-full h-full backface-hidden glass-card border border-emerald-500/30 flex flex-col items-center justify-center p-8 text-center bg-emerald-900/20 backdrop-blur-xl cursor-pointer"
+                                    className="absolute w-full h-full backface-hidden glass-card border border-primary/30 flex flex-col items-center justify-center p-8 text-center bg-primary/10 backdrop-blur-xl cursor-pointer"
                                     style={{ transform: 'rotateY(180deg)' }}
                                     onClick={() => setIsFlipped(false)}
                                 >
-                                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-4">
+                                    <span className="text-xs font-bold text-primary uppercase tracking-wider mb-4">
                                         {invertCards ? "Target" : "Meaning"}
                                     </span>
-                                    <h3 className="text-4xl font-bold text-white mb-4">
+                                    <h3 className="text-4xl font-bold text-text-primary mb-4">
                                         {invertCards ? cards[currentIndex].back : cards[currentIndex].front}
                                     </h3>
                                     <button
@@ -219,7 +219,7 @@ const FlashcardDeck: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                                 invertCards ? 'en-US' : activeSet.targetLanguage
                                             );
                                         }}
-                                        className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-emerald-400 inline-flex"
+                                        className="p-3 rounded-full bg-bg-elevated hover:bg-bg-elevated-hover transition-colors text-primary inline-flex"
                                     >
                                         <Volume2 size={24} />
                                     </button>

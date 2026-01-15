@@ -22,38 +22,38 @@ const StreakFlame: React.FC = () => {
     }, [state.xp]);
 
     return (
-        <div className="flex items-center gap-4 bg-black/20 rounded-full px-4 py-1.5 border border-white/5 backdrop-blur-sm">
+        <div className="flex items-center gap-4 bg-bg-base/50 rounded-full px-4 py-1.5 border border-border-subtle backdrop-blur-sm">
             {/* Streak Indicator */}
             <div className="flex items-center gap-1.5" title="Daily Streak">
                 <div className={clsx(
                     "relative transition-all duration-500",
-                    state.streak.current > 0 ? "text-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" : "text-slate-600"
+                    state.streak.current > 0 ? "text-warning drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]" : "text-text-disabled"
                 )}>
                     <Flame size={18} fill={state.streak.current > 0 ? "currentColor" : "none"} className={clsx(state.streak.current > 0 && "animate-pulse")} />
                     {state.streak.current > 0 && (
-                        <div className="absolute inset-0 blur-sm bg-orange-500/50 animate-pulse rounded-full" />
+                        <div className="absolute inset-0 blur-sm bg-warning/50 animate-pulse rounded-full" />
                     )}
                 </div>
                 <span className={clsx(
                     "font-bold font-mono text-sm",
-                    state.streak.current > 0 ? "text-white" : "text-slate-600"
+                    state.streak.current > 0 ? "text-text-primary" : "text-text-disabled"
                 )}>
                     {state.streak.current}
                 </span>
             </div>
 
-            <div className="w-px h-4 bg-white/10" />
+            <div className="w-px h-4 bg-border-default" />
 
             {/* XP Counter */}
             <div className="flex items-center gap-1.5 min-w-[80px]" title="Total XP">
-                <Trophy size={14} className="text-yellow-500" />
+                <Trophy size={14} className="text-warning" />
                 <span className={clsx(
-                    "font-bold font-mono text-sm text-slate-300 transition-all",
-                    animating && "text-yellow-400 scale-110"
+                    "font-bold font-mono text-sm text-text-secondary transition-all",
+                    animating && "text-warning scale-110"
                 )}>
                     {state.xp.toLocaleString()}
                 </span>
-                <span className="text-[10px] text-slate-500 font-bold">XP</span>
+                <span className="text-[10px] text-text-muted font-bold">XP</span>
             </div>
         </div>
     );

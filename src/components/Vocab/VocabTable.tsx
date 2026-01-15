@@ -20,8 +20,8 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
     if (!activeSet) {
         return (
             <div className="p-10 text-center">
-                <h2 className="text-xl font-bold text-white">No Study Set Selected</h2>
-                <Link to="/import" className="text-emerald-400 hover:underline">Import a set first</Link>
+                <h2 className="text-xl font-bold text-text-primary">No Study Set Selected</h2>
+                <Link to="/import" className="text-primary hover:underline">Import a set first</Link>
             </div>
         );
     }
@@ -52,18 +52,18 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                 <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                         <Logo size="small" />
-                        <Link to="/dashboard" className="p-2 bg-white/5 rounded-full hover:bg-white/10 transition-colors">
-                            <ArrowLeft className="w-5 h-5 text-slate-400" />
+                        <Link to="/dashboard" className="p-2 bg-bg-elevated rounded-full hover:bg-bg-elevated-hover transition-colors">
+                            <ArrowLeft className="w-5 h-5 text-text-muted" />
                         </Link>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">{activeSet.title}</h1>
-                            <p className="text-slate-400">Vocabulary List • {activeSet.vocabulary?.length || 0} words</p>
+                            <h1 className="text-3xl font-bold text-text-primary">{activeSet.title}</h1>
+                            <p className="text-text-muted">Vocabulary List • {activeSet.vocabulary?.length || 0} words</p>
                         </div>
                         <HelpButton feature="vocab" />
                     </div>
 
                     <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                         <input
                             type="text"
                             placeholder="Search words..."
@@ -72,7 +72,7 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                 setSearchTerm(e.target.value);
                                 setCurrentPage(1); // Reset to page 1 on search
                             }}
-                            className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-2 focus:ring-emerald-500/50 focus:border-transparent outline-none w-full md:w-64 transition-all"
+                            className="pl-10 pr-4 py-2 bg-bg-elevated border border-border-default rounded-xl text-text-primary focus:ring-2 focus:ring-primary/50 focus:border-transparent outline-none w-full md:w-64 transition-all"
                         />
                     </div>
                 </div>
@@ -85,7 +85,7 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
             {embedded && (
                 <div className="mb-6 flex justify-end">
                     <div className="relative w-full md:w-64">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                         <input
                             type="text"
                             placeholder="Search words..."
@@ -94,7 +94,7 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                 setSearchTerm(e.target.value);
                                 setCurrentPage(1);
                             }}
-                            className="pl-10 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-2 focus:ring-emerald-500/50 focus:border-transparent outline-none w-full transition-all"
+                            className="pl-10 pr-4 py-2 bg-bg-elevated border border-border-default rounded-xl text-text-primary focus:ring-2 focus:ring-primary/50 focus:border-transparent outline-none w-full transition-all"
                         />
                     </div>
                 </div>
@@ -104,115 +104,115 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="border-b border-white/10 bg-white/5">
-                                <th className="p-4 font-semibold text-slate-400 text-sm uppercase tracking-wider">Word</th>
-                                <th className="p-4 font-semibold text-slate-400 text-sm uppercase tracking-wider">Translation</th>
-                                <th className="p-4 font-semibold text-slate-400 text-sm uppercase tracking-wider hidden md:table-cell">Example</th>
-                                <th className="p-4 font-semibold text-slate-400 text-sm uppercase tracking-wider hidden lg:table-cell">Morphology</th>
+                            <tr className="border-b border-border-default bg-bg-elevated/50">
+                                <th className="p-4 font-semibold text-text-muted text-sm uppercase tracking-wider">Word</th>
+                                <th className="p-4 font-semibold text-text-muted text-sm uppercase tracking-wider">Translation</th>
+                                <th className="p-4 font-semibold text-text-muted text-sm uppercase tracking-wider hidden md:table-cell">Example</th>
+                                <th className="p-4 font-semibold text-text-muted text-sm uppercase tracking-wider hidden lg:table-cell">Morphology</th>
                                 <th className="p-4 w-10"></th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/5">
+                        <tbody className="divide-y divide-border-subtle">
                             {currentItems.map((item, index) => (
                                 <React.Fragment key={index}>
                                     <tr
                                         onClick={() => toggleRow(index)}
                                         className={clsx(
-                                            "cursor-pointer transition-colors hover:bg-white/5",
-                                            expandedRow === index ? "bg-white/5" : ""
+                                            "cursor-pointer transition-colors hover:bg-bg-elevated/50",
+                                            expandedRow === index ? "bg-bg-elevated/50" : ""
                                         )}
                                     >
-                                        <td className="p-4 font-medium text-white flex items-center gap-3">
+                                        <td className="p-4 font-medium text-text-primary flex items-center gap-3">
                                             <button
                                                 onClick={(e) => handleSpeak(item.word, e)}
-                                                className="p-2 rounded-full bg-white/5 hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-400 transition-colors"
+                                                className="p-2 rounded-full bg-bg-elevated hover:bg-primary/20 text-text-muted hover:text-primary transition-colors"
                                                 title="Listen"
                                             >
                                                 <Volume2 className="w-4 h-4" />
                                             </button>
                                             <span className="text-lg">{item.word}</span>
                                         </td>
-                                        <td className="p-4 text-slate-300">{item.translation}</td>
-                                        <td className="p-4 text-slate-500 hidden md:table-cell truncate max-w-xs">
+                                        <td className="p-4 text-text-secondary">{item.translation}</td>
+                                        <td className="p-4 text-text-muted hidden md:table-cell truncate max-w-xs">
                                             {item.exampleSentence}
                                         </td>
-                                        <td className="p-4 text-slate-500 hidden lg:table-cell">
+                                        <td className="p-4 text-text-muted hidden lg:table-cell">
                                             {item.morphology ? (
                                                 <div className="flex gap-1">
                                                     {item.morphology.map((m, i) => (
                                                         <span key={i} className={clsx(
                                                             "text-xs px-1.5 py-0.5 rounded",
-                                                            m.type === 'root' ? "bg-emerald-500/20 text-emerald-400" : "bg-blue-500/20 text-blue-400"
+                                                            m.type === 'root' ? "bg-primary/20 text-primary" : "bg-info/20 text-info"
                                                         )}>
                                                             {m.segment}
                                                         </span>
                                                     ))}
                                                 </div>
                                             ) : (
-                                                <span className="text-slate-600 text-xs italic">No data</span>
+                                                <span className="text-text-disabled text-xs italic">No data</span>
                                             )}
                                         </td>
-                                        <td className="p-4 text-slate-600">
+                                        <td className="p-4 text-text-muted">
                                             {expandedRow === index ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
                                         </td>
                                     </tr>
 
                                     {expandedRow === index && (
-                                        <tr className="bg-black/20">
+                                        <tr className="bg-bg-surface/50 shadow-inner">
                                             <td colSpan={4} className="p-4 md:p-6">
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                    <div className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-4">
+                                                    <div className="p-4 rounded-xl bg-bg-elevated border border-border-default space-y-4">
                                                         <div>
-                                                            <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Example Sentence</h4>
-                                                            <p className="text-slate-200 italic">"{item.exampleSentence}"</p>
+                                                            <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Example Sentence</h4>
+                                                            <p className="text-text-secondary italic">"{item.exampleSentence}"</p>
                                                         </div>
 
                                                         {item.pronunciation && (
-                                                            <div className="pt-4 border-t border-white/10">
-                                                                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Pronunciation</h4>
-                                                                <p className="font-mono text-emerald-300">/{item.pronunciation}/</p>
+                                                            <div className="pt-4 border-t border-border-default">
+                                                                <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-1">Pronunciation</h4>
+                                                                <p className="font-mono text-primary-light">/{item.pronunciation}/</p>
                                                             </div>
                                                         )}
                                                     </div>
 
                                                     <div className="space-y-4">
                                                         {item.etymology && (
-                                                            <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                                                                <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">Origin (Etymology)</h4>
-                                                                <p className="text-blue-100 text-sm">{item.etymology}</p>
+                                                            <div className="p-4 rounded-xl bg-info/10 border border-info/20">
+                                                                <h4 className="text-xs font-bold text-info uppercase tracking-wider mb-2">Origin (Etymology)</h4>
+                                                                <p className="text-text-primary text-sm">{item.etymology}</p>
                                                             </div>
                                                         )}
 
                                                         {item.mnemonic && (
-                                                            <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20 flex gap-3">
-                                                                <Sparkles className="text-yellow-500 shrink-0" size={16} />
+                                                            <div className="p-4 rounded-xl bg-warning/10 border border-warning/20 flex gap-3">
+                                                                <Sparkles className="text-warning shrink-0" size={16} />
                                                                 <div>
-                                                                    <h4 className="text-xs font-bold text-yellow-500 uppercase tracking-wider mb-1">Memory Hack</h4>
-                                                                    <p className="text-yellow-100 text-sm">{item.mnemonic}</p>
+                                                                    <h4 className="text-xs font-bold text-warning uppercase tracking-wider mb-1">Memory Hack</h4>
+                                                                    <p className="text-text-primary text-sm">{item.mnemonic}</p>
                                                                 </div>
                                                             </div>
                                                         )}
                                                     </div>
 
                                                     {item.contextNotes && (
-                                                        <div className="md:col-span-2 p-4 rounded-xl bg-slate-800/50 border border-white/10">
-                                                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">NATIVE CONTEXT & USAGE</h4>
-                                                            <p className="text-slate-300 text-sm italic">{item.contextNotes}</p>
+                                                        <div className="md:col-span-2 p-4 rounded-xl bg-bg-elevated border border-border-default">
+                                                            <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">NATIVE CONTEXT & USAGE</h4>
+                                                            <p className="text-text-secondary text-sm italic">{item.contextNotes}</p>
                                                         </div>
                                                     )}
 
                                                     {item.grammarTip && (
-                                                        <div className="md:col-span-2 p-4 rounded-xl bg-teal-500/10 border border-teal-500/20">
-                                                            <h4 className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-2">Grammar Tip</h4>
-                                                            <p className="text-teal-100 text-sm">
+                                                        <div className="md:col-span-2 p-4 rounded-xl bg-primary/10 border border-primary/20">
+                                                            <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Grammar Tip</h4>
+                                                            <p className="text-text-primary text-sm">
                                                                 {item.grammarTip}
                                                             </p>
                                                         </div>
                                                     )}
 
                                                     {item.morphology && (
-                                                        <div className="md:col-span-2 p-4 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                                                            <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3">Morphological Breakdown</h4>
+                                                        <div className="md:col-span-2 p-4 rounded-xl bg-accent/10 border border-accent/20">
+                                                            <h4 className="text-xs font-bold text-accent uppercase tracking-wider mb-3">Morphological Breakdown</h4>
                                                             <MorphologyViewer segments={item.morphology} />
                                                         </div>
                                                     )}
@@ -229,25 +229,25 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                 {filteredVocab.length === 0 && (
                     <div className="flex flex-col items-center justify-center text-center p-12 bg-transparent">
                         <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
-                            <div className="w-24 h-24 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-blue-500/20 shadow-2xl shadow-blue-500/20">
-                                <Search size={48} className="text-blue-400" />
+                            <div className="w-24 h-24 bg-info/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-info/20 shadow-2xl shadow-info/20">
+                                <Search size={48} className="text-info" />
                             </div>
-                            <h1 className="text-3xl font-black text-white mb-6">
+                            <h1 className="text-3xl font-black text-text-primary mb-6">
                                 {searchTerm ? "No Matches Found" : "Your Lexicon"}
                             </h1>
-                            <p className="text-xl text-slate-400 mb-10 leading-relaxed">
+                            <p className="text-xl text-text-muted mb-10 leading-relaxed">
                                 {searchTerm
                                     ? `We couldn't find any words matching "${searchTerm}". Try a different query.`
                                     : (
                                         <>
-                                            Building a strong <span className="text-blue-400 font-bold">Vocabulary</span> is the foundation of fluency.
+                                            Building a strong <span className="text-info font-bold">Vocabulary</span> is the foundation of fluency.
                                             Track words, view morphological breakdowns, and hear native pronunciation.
                                         </>
                                     )}
                             </p>
                             {!searchTerm && (
                                 <div className="flex justify-center gap-4">
-                                    <Link to="/import" className="px-8 py-4 bg-blue-500 hover:bg-blue-400 text-white rounded-xl font-bold text-lg shadow-lg shadow-blue-500/20 transition-all hover:scale-105 flex items-center gap-2">
+                                    <Link to="/import" className="px-8 py-4 bg-info hover:bg-info-hover text-white rounded-xl font-bold text-lg shadow-lg shadow-info/20 transition-all hover:scale-105 flex items-center gap-2">
                                         <Sparkles size={20} /> Import Vocabulary
                                     </Link>
                                 </div>
@@ -263,17 +263,17 @@ const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                     <button
                         onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                         disabled={currentPage === 1}
-                        className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <ChevronDown className="w-5 h-5 rotate-90" />
                     </button>
-                    <span className="text-slate-400 text-sm">
-                        Page <span className="text-white font-bold">{currentPage}</span> of {totalPages}
+                    <span className="text-text-muted text-sm">
+                        Page <span className="text-text-primary font-bold">{currentPage}</span> of {totalPages}
                     </span>
                     <button
                         onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                         disabled={currentPage === totalPages}
-                        className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                         <ChevronDown className="w-5 h-5 -rotate-90" />
                     </button>

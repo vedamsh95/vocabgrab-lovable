@@ -24,23 +24,23 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="w-full xl:w-[450px] h-full flex flex-col bg-black/40 backdrop-blur-xl border-l border-white/10 shrink-0 overflow-y-auto shadow-2xl transition-all"
+            className="w-full xl:w-[450px] h-full flex flex-col bg-bg-surface backdrop-blur-xl border-l border-border-default shrink-0 overflow-y-auto shadow-2xl transition-all"
         >
-            <div className="p-6 border-b border-white/5 bg-white/5 flex flex-col gap-4">
+            <div className="p-6 border-b border-border-default bg-bg-elevated flex flex-col gap-4">
                 <div className="flex justify-between items-center">
-                    <h3 className="text-sm font-bold text-slate-200 flex items-center gap-2 uppercase tracking-widest">
-                        <Microscope size={16} className="text-amber-400" />
+                    <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 uppercase tracking-widest">
+                        <Microscope size={16} className="text-warning" />
                         The Lab
                     </h3>
                 </div>
 
                 {/* Lab Tools Toggle */}
-                <div className="flex bg-black/40 rounded-xl p-1.5 border border-white/5 w-full">
+                <div className="flex bg-bg-elevated rounded-xl p-1.5 border border-border-default w-full">
                     <button
                         onClick={() => setActiveTool('deconstruct')}
                         className={clsx(
                             "flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2",
-                            activeTool === 'deconstruct' ? "bg-white/10 text-white shadow-lg" : "text-slate-500 hover:text-slate-300 hover:bg-white/5"
+                            activeTool === 'deconstruct' ? "bg-primary-muted text-primary shadow-lg" : "text-text-muted hover:text-text-primary hover:bg-bg-surface"
                         )}
                     >
                         <Wrench size={14} />
@@ -50,7 +50,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                         onClick={() => setActiveTool('summary')}
                         className={clsx(
                             "flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2",
-                            activeTool === 'summary' ? "bg-white/10 text-white shadow-lg" : "text-slate-500 hover:text-slate-300 hover:bg-white/5"
+                            activeTool === 'summary' ? "bg-primary-muted text-primary shadow-lg" : "text-text-muted hover:text-text-primary hover:bg-bg-surface"
                         )}
                     >
                         <Shuffle size={14} />
@@ -69,11 +69,11 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                     selectedSentence ? (
                         <div className="flex-1 flex flex-col">
                             <div className="flex items-center justify-between mb-4">
-                                <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-2">
                                     <Wrench size={12} /> Deconstruction
                                 </h4>
                             </div>
-                            <div className="bg-black/20 rounded-xl p-1 border border-white/5 relative">
+                            <div className="bg-bg-elevated rounded-xl p-1 border border-border-subtle relative">
                                 <div className="rounded-xl">
                                     <SyntaxLab
                                         key={selectedSentence.id}
@@ -93,7 +93,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                             </div>
                         </div>
                     ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center text-slate-600 p-8 text-center opacity-50">
+                        <div className="flex-1 flex flex-col items-center justify-center text-text-muted p-8 text-center opacity-50">
                             <Wrench size={48} className="mb-4 opacity-20" />
                             <p>Select a sentence to analyze syntax.</p>
                         </div>

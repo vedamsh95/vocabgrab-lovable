@@ -97,7 +97,7 @@ const Visualizer: React.FC<VisualizerProps> = ({ analyserRef, isRecording, isPla
     return (
         <canvas
             ref={canvasRef}
-            className="w-full h-48 rounded-xl border border-slate-800 bg-slate-900 shadow-inner"
+            className="w-full h-48 rounded-xl border border-border-default bg-bg-elevated shadow-inner"
         />
     );
 };

@@ -44,8 +44,8 @@ const SayItRightCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
                     className={`
                         mt-8 p-6 sm:p-8 rounded-full transition-all transform hover:scale-110 active:scale-95 shadow-2xl
                         ${isPlaying
-                            ? 'bg-gradient-to-br from-pink-500 to-rose-600 text-white animate-pulse shadow-pink-500/50'
-                            : 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
+                            ? 'bg-accent text-white animate-pulse shadow-accent/50'
+                            : 'bg-bg-elevated text-text-primary hover:bg-bg-elevated-hover border border-border-subtle'
                         }
                     `}
                 >
@@ -60,16 +60,16 @@ const SayItRightCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
             {/* Phonetic guide */}
             <RevealWrapper isRevealed={isRevealed}>
                 <div className="mt-8 space-y-5 text-center">
-                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-pink-400/50 to-transparent mx-auto" />
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-accent/50 to-transparent mx-auto" />
 
-                    <div className="p-5 sm:p-6 bg-black/20 rounded-2xl border border-white/10 inline-block min-w-[200px]">
-                        <p className="text-xl sm:text-2xl text-pink-300 font-mono tracking-wider">
+                    <div className="p-5 sm:p-6 bg-bg-elevated/50 rounded-2xl border border-border-subtle inline-block min-w-[200px]">
+                        <p className="text-xl sm:text-2xl text-accent font-mono tracking-wider">
                             {card.back.content}
                         </p>
                     </div>
 
                     {card.back.tip && (
-                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-bg-elevated text-text-muted text-base sm:text-lg max-w-md mx-auto">
                             🎯 {card.back.tip}
                         </div>
                     )}

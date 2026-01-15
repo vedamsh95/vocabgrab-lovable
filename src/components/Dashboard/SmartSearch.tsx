@@ -32,7 +32,7 @@ const SmartSearch: React.FC = () => {
         <div className="relative z-50">
             <div className={`relative transition-all ${isFocused ? 'scale-105' : ''}`}>
                 <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                    <Search className={`w-4 h-4 ${isFocused ? 'text-emerald-500' : 'text-slate-500'}`} />
+                    <Search className={`w-4 h-4 ${isFocused ? 'text-primary' : 'text-text-muted'}`} />
                 </div>
                 <input
                     type="text"
@@ -41,10 +41,10 @@ const SmartSearch: React.FC = () => {
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setTimeout(() => setIsFocused(false), 200)}
                     placeholder="Search features, sets..."
-                    className="w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-10 pr-12 text-sm text-white focus:outline-none focus:border-emerald-500/50 focus:bg-black/40 transition-all placeholder:text-slate-600"
+                    className="input w-full pl-10 pr-12"
                 />
                 <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                    <div className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] text-slate-500 font-mono">
+                    <div className="px-1.5 py-0.5 rounded bg-bg-elevated border border-border-default text-[10px] text-text-muted font-mono">
                         CTRL+K
                     </div>
                 </div>
@@ -52,44 +52,44 @@ const SmartSearch: React.FC = () => {
 
             {/* Dropdown Results */}
             {isFocused && query && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-[#0a0c14] border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-bg-surface border border-border-default rounded-xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2">
                     {filteredFeatures.length > 0 && (
                         <div className="p-2">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2 py-1">Features</h4>
+                            <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2 py-1">Features</h4>
                             {filteredFeatures.map(f => (
                                 <button
                                     key={f.id}
                                     onClick={() => handleNavigate(f.path)}
                                     className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 text-left transition-colors group"
                                 >
-                                    <f.icon size={14} className="text-slate-400 group-hover:text-emerald-400" />
-                                    <span className="text-sm text-slate-300 group-hover:text-white">{f.label}</span>
+                                    <f.icon size={14} className="text-text-muted group-hover:text-primary" />
+                                    <span className="text-sm text-text-secondary group-hover:text-text-primary">{f.label}</span>
                                 </button>
                             ))}
                         </div>
                     )}
 
                     {filteredSets.length > 0 && (
-                        <div className="p-2 border-t border-white/5">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2 py-1">Study Sets</h4>
+                        <div className="p-2 border-t border-border-subtle">
+                            <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2 py-1">Study Sets</h4>
                             {filteredSets.map(s => (
                                 <button
                                     key={s.id}
-                                    onClick={() => handleNavigate('/practice')} // Assuming navigating to practice sets active set elsewhere or need to set it
+                                    onClick={() => handleNavigate('/practice')}
                                     className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-white/5 text-left transition-colors group"
                                 >
                                     <div>
-                                        <div className="text-sm text-slate-300 group-hover:text-white font-medium">{s.title}</div>
-                                        <div className="text-[10px] text-slate-500">{s.targetLanguage}</div>
+                                        <div className="text-sm text-text-secondary group-hover:text-text-primary font-medium">{s.title}</div>
+                                        <div className="text-[10px] text-text-muted">{s.targetLanguage}</div>
                                     </div>
-                                    <ArrowRight size={12} className="text-slate-600 group-hover:text-emerald-400 opacity-0 group-hover:opacity-100 transition-all" />
+                                    <ArrowRight size={12} className="text-text-disabled group-hover:text-primary opacity-0 group-hover:opacity-100 transition-all" />
                                 </button>
                             ))}
                         </div>
                     )}
 
                     {filteredFeatures.length === 0 && filteredSets.length === 0 && (
-                        <div className="p-4 text-center text-xs text-slate-500 italic">
+                        <div className="p-4 text-center text-xs text-text-muted italic">
                             No results found.
                         </div>
                     )}

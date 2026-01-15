@@ -43,7 +43,7 @@ const TTSButton: React.FC<TTSButtonProps> = ({
         <button
             onClick={handleClick}
             className={clsx(
-                "rounded-full bg-white/5 hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-400 transition-all border border-transparent hover:border-emerald-500/30 flex items-center gap-2",
+                "rounded-full bg-bg-elevated hover:bg-primary-muted text-text-muted hover:text-primary transition-all border border-transparent hover:border-primary-border flex items-center gap-2",
                 sizeClasses[size],
                 className
             )}

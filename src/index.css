@@ -1,23 +1,245 @@
 @import "tailwindcss";
 
 @theme {
-    --color-background: #02040a;
-    --color-glass: rgba(255, 255, 255, 0.05);
-    --color-glass-border: rgba(255, 255, 255, 0.1);
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    /* ============================================
+       DESIGN SYSTEM - Color Tokens
+       ============================================ */
 
-    /* Semantic Colors */
+    /* === BACKGROUND SURFACES === */
+    --color-bg-base: #02040a;
+    /* Deepest background */
+    --color-bg-surface: #0a0c14;
+    /* Card/panel background */
+    --color-bg-elevated: #0f1219;
+    /* Raised elements */
+    --color-bg-overlay: rgba(0, 0, 0, 0.8);
+    /* Modal overlays */
+
+    /* === TEXT === */
+    --color-text-primary: #ffffff;
+    /* Headings, important text */
+    --color-text-secondary: #cbd5e1;
+    /* Body text (slate-300) */
+    --color-text-muted: #64748b;
+    /* Placeholders, hints (slate-500) */
+    --color-text-disabled: #475569;
+    /* Disabled text (slate-600) */
+
+    /* === BRAND / PRIMARY (Emerald) === */
     --color-primary: #10b981;
     /* Emerald-500 */
+    --color-primary-light: #34d399;
+    /* Emerald-400 - for X-Ray object highlights */
+    --color-primary-hover: #059669;
+    /* Emerald-600 */
+    --color-primary-active: #059669;
+    /* Emerald-600 */
+    --color-primary-muted: rgba(16, 185, 129, 0.1);
+    /* Backgrounds */
+    --color-primary-border: rgba(16, 185, 129, 0.3);
+    /* Subtle borders */
+
+    /* === SECONDARY (Slate) === */
     --color-secondary: #64748b;
-    /* Slate-500 */
+    /* Slate-500 - Less emphasis */
+    --color-secondary-hover: #94a3b8;
+    /* Slate-400 */
+    --color-secondary-muted: rgba(100, 116, 139, 0.1);
+
+    /* === ACCENT (Violet/Purple for special features) === */
     --color-accent: #8b5cf6;
-    /* Violet-500 */
+    /* Violet-500 - Roleplay, special */
+    --color-accent-hover: #a78bfa;
+    /* Violet-400 */
+    --color-accent-muted: rgba(139, 92, 246, 0.1);
+    --color-accent-border: rgba(139, 92, 246, 0.3);
+
+    /* === SEMANTIC: STATUS === */
+    --color-success: #10b981;
+    /* Emerald-500 */
+    --color-success-muted: rgba(16, 185, 129, 0.1);
+    --color-success-border: rgba(16, 185, 129, 0.2);
+
+    --color-warning: #f59e0b;
+    /* Amber-500 */
+    --color-warning-light: #fbbf24;
+    /* Amber-400 - for X-Ray adj/adv highlights */
+    --color-warning-muted: rgba(245, 158, 11, 0.1);
+    --color-warning-border: rgba(245, 158, 11, 0.2);
+
+    --color-error: #ef4444;
+    /* Red-500 */
+    --color-error-light: #f87171;
+    /* Red-400 - for X-Ray verb highlights */
+    --color-error-muted: rgba(239, 68, 68, 0.1);
+    --color-error-border: rgba(239, 68, 68, 0.2);
+
+    --color-info: #3b82f6;
+    /* Blue-500 */
+    --color-info-light: #60a5fa;
+    /* Blue-400 - for X-Ray highlights */
+    --color-info-muted: rgba(59, 130, 246, 0.1);
+    --color-info-border: rgba(59, 130, 246, 0.2);
+
+    /* === SEMANTIC: DIFFICULTY === */
+    --color-difficulty-beginner: #22c55e;
+    /* Green-500 */
+    --color-difficulty-intermediate: #eab308;
+    /* Yellow-500 */
+    --color-difficulty-advanced: #f97316;
+    /* Orange-500 */
+    --color-difficulty-elite: #ef4444;
+    /* Red-500 */
+
+    /* === FEATURE-SPECIFIC ACCENTS === */
+    --color-roleplay: #8b5cf6;
+    /* Violet - Roleplay Arena */
+    --color-prosody: #06b6d4;
+    /* Cyan - Prosody Lab */
+    --color-reading: #ec4899;
+    /* Pink - Reading */
+    --color-cheatcode: #10b981;
+    /* Emerald - Cheat Codes */
+    --color-blueprint: #f97316;
+    /* Orange - Blueprints */
+    --color-bloom: #a855f7;
+    /* Purple - BloomScroll */
+
+    /* === BORDERS & DIVIDERS === */
+    --color-border-subtle: rgba(255, 255, 255, 0.05);
+    --color-border-default: rgba(255, 255, 255, 0.1);
+    --color-border-strong: rgba(255, 255, 255, 0.2);
+    --color-border-hover: rgba(255, 255, 255, 0.3);
+
+    /* === GLASS EFFECTS === */
+    --color-glass: rgba(255, 255, 255, 0.05);
+    --color-glass-border: rgba(255, 255, 255, 0.1);
+
+    /* === INTERACTION STATES === */
+    --color-int-hover: rgba(255, 255, 255, 0.1);
+    --color-int-active: rgba(255, 255, 255, 0.15);
+
+    /* === LEGACY ALIASES (for gradual migration) === */
+    --color-background: var(--color-bg-base);
+
+    /* === TYPOGRAPHY === */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+
+    /* ============================================
+       LIGHT MODE (Beige/Creme Edition)
+       ============================================ */
+    [data-theme='light'] {
+        /* === BACKGROUND SURFACES (The "Creme" Base) === */
+        --color-bg-base: #F9F7F2;
+        /* Soft Almond/Creme */
+        --color-bg-surface: #FFFFFF;
+        /* Pure white for cards to pop */
+        --color-bg-elevated: #F1EEE5;
+        /* Slightly deeper beige for depth */
+        --color-bg-overlay: rgba(26, 28, 30, 0.4);
+
+        /* === TEXT (High Legibility) === */
+        --color-text-primary: #1A1C1E;
+        /* Deep Charcoal (warmer than black) */
+        --color-text-secondary: #4A4D55;
+        /* Soft Slate for body text */
+        --color-text-muted: #8E9196;
+        /* Hints and placeholders */
+        --color-text-disabled: #A1A1AA;
+        /* Zinc-400 */
+
+        /* === THE GRADIENT (Blue to Emerald) === */
+        --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+        --gradient-text: linear-gradient(90deg, #2563eb 0%, #059669 100%);
+
+        /* === BRAND / PRIMARY (Emerald) === */
+        --color-primary: #10b981;
+        --color-primary-hover: #059669;
+        --color-primary-active: #047857;
+        --color-primary-muted: rgba(16, 185, 129, 0.15);
+        /* Slightly darker tint for visibility */
+        --color-primary-border: rgba(16, 185, 129, 0.4);
+        /* Stronger border */
+
+        /* === SECONDARY (Slate -> Zinc) === */
+        --color-secondary: #71717A;
+        /* Zinc-500 */
+        --color-secondary-hover: #52525B;
+        /* Zinc-600 */
+        --color-secondary-muted: rgba(113, 113, 122, 0.1);
+
+        /* === ACCENT (Violet -> Purple) === */
+        --color-accent: #7C3AED;
+        /* Violet-600 (Darker for light mode) */
+        --color-accent-hover: #6D28D9;
+        /* Violet-700 */
+        --color-accent-muted: rgba(124, 58, 237, 0.15);
+        --color-accent-border: rgba(124, 58, 237, 0.4);
+
+        /* === SEMANTIC: STATUS (Darker shades for contrast) === */
+        --color-success: #059669;
+        /* Emerald-600 */
+        --color-success-muted: rgba(5, 150, 105, 0.15);
+        --color-success-border: rgba(5, 150, 105, 0.3);
+
+        --color-warning: #D97706;
+        /* Amber-600 */
+        --color-warning-muted: rgba(217, 119, 6, 0.15);
+        --color-warning-border: rgba(217, 119, 6, 0.3);
+
+        --color-error: #DC2626;
+        /* Red-600 */
+        --color-error-muted: rgba(220, 38, 38, 0.15);
+        --color-error-border: rgba(220, 38, 38, 0.3);
+
+        --color-info: #2563EB;
+        /* Blue-600 */
+        --color-info-muted: rgba(37, 99, 235, 0.15);
+        --color-info-border: rgba(37, 99, 235, 0.3);
+
+        /* === BORDERS & DIVIDERS === */
+        --color-border-subtle: #E5E1D8;
+        --color-border-default: #DCD7CC;
+        --color-border-strong: #C9C2B5;
+        --color-border-hover: #B5B0A4;
+
+        /* === GLASS EFFECTS (Frosted Sand) === */
+        --color-glass: rgba(255, 255, 255, 0.75);
+        --color-glass-border: rgba(255, 255, 255, 0.5);
+
+        /* === INTERACTION STATES (Darken for Light Mode) === */
+        --color-int-hover: rgba(26, 28, 30, 0.05);
+        --color-int-active: rgba(26, 28, 30, 0.08);
+
+        /* === SOPHISTICATION TINTS (Luxury Accents) === */
+        --color-midnight-navy: #1E293B;
+        --color-champagne-gold: #E7E1D2;
+        --color-mint-frost: #ECFDF5;
+
+        /* === TYPOGRAPHY (3-Tier Stack) === */
+        --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+        --font-serif: 'Fraunces', Georgia, serif;
+        --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    /* Paper Texture Overlay (Light Mode Only) */
+    [data-theme='light'] body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
 }
 
 @layer base {
     body {
-        @apply bg-background text-slate-300 antialiased selection:bg-emerald-500/30;
+        @apply bg-bg-base text-text-secondary antialiased selection:bg-primary/30;
     }
 
     h1,
@@ -26,10 +248,10 @@
     h4,
     h5,
     h6 {
-        @apply text-white font-bold tracking-tight;
+        @apply text-text-primary font-bold tracking-tight;
     }
 
-    /* Better Typography Defaults - Point 4 */
+    /* Better Typography Defaults */
     h1 {
         @apply text-4xl md:text-5xl lg:text-6xl;
     }
@@ -46,7 +268,6 @@
         @apply text-xl md:text-2xl;
     }
 
-    /* Prevent too small text usually */
     p,
     li,
     span,
@@ -54,30 +275,243 @@
         @apply text-sm md:text-base;
     }
 
-    /* Small text utility exception */
     small {
         @apply text-xs;
     }
 }
 
 @layer utilities {
+    /* ============================================
+       COMPONENT UTILITIES
+       ============================================ */
+
+    /* === BUTTONS === */
+    .btn-primary {
+        @apply bg-primary hover:bg-primary-hover active:bg-primary-active text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all active:scale-95 px-6 py-3 text-base;
+    }
+
+    .btn-secondary {
+        @apply bg-bg-elevated hover:bg-int-hover text-text-secondary hover:text-text-primary font-bold rounded-xl border border-border-default hover:border-border-strong transition-all active:scale-95 px-6 py-3 text-base;
+    }
+
+    .btn-accent {
+        @apply bg-accent hover:bg-accent-hover text-white font-bold rounded-xl shadow-lg shadow-accent/20 hover:shadow-accent/40 transition-all active:scale-95 px-6 py-3 text-base;
+    }
+
+    .btn-ghost {
+        @apply bg-transparent hover:bg-int-hover text-text-muted hover:text-text-primary font-medium rounded-xl transition-all px-4 py-2;
+    }
+
+    /* === CARDS === */
+    .card {
+        @apply bg-bg-surface border border-border-default rounded-2xl;
+    }
+
+    .card-elevated {
+        @apply bg-bg-elevated border border-border-default rounded-2xl shadow-xl;
+    }
+
+    .card-interactive {
+        @apply bg-bg-surface border border-border-default rounded-2xl transition-all duration-300 hover:bg-int-hover hover:border-border-strong hover:scale-[1.01];
+    }
+
+    /* === GLASS EFFECTS === */
     .glass-panel {
         @apply bg-glass backdrop-blur-xl border border-glass-border;
     }
 
     .glass-card {
-        @apply bg-glass backdrop-blur-xl border border-glass-border rounded-3xl transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.01];
+        @apply bg-glass backdrop-blur-xl border border-glass-border rounded-3xl transition-all duration-300 hover:bg-int-hover hover:border-white/20 hover:scale-[1.01];
     }
 
+    /* ============================================
+       LUXURY LIGHT MODE UTILITIES
+       ============================================ */
+
+    /* === LIQUID GRADIENT BUTTON === */
+    .btn-liquid {
+        background: linear-gradient(135deg, #3b82f6 0%, #10b981 50%, #3b82f6 100%);
+        background-size: 200% auto;
+        color: white;
+        font-weight: 700;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid transparent;
+        transition: all 0.5s ease;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-liquid:hover {
+        background-position: right center;
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        transform: translateY(-1px);
+    }
+
+    .btn-liquid:active {
+        transform: scale(0.98) translateY(0);
+    }
+
+    /* === GLASS-STROKE BUTTON (Light Mode) === */
+    [data-theme='light'] .btn-glass-stroke {
+        background: white;
+        border: 1px solid var(--color-champagne-gold);
+        color: var(--color-midnight-navy);
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme='light'] .btn-glass-stroke:hover {
+        border-color: transparent;
+        border-image: linear-gradient(135deg, #3b82f6, #10b981) 1;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+    }
+
+    /* === FOCUS CARD (Gradient Left Border) === */
+    .card-focus {
+        @apply bg-bg-surface rounded-xl p-4;
+        border-left: 3px solid transparent;
+        border-image: linear-gradient(180deg, #3b82f6, #10b981) 1;
+        border-top: 1px solid var(--color-border-subtle);
+        border-right: 1px solid var(--color-border-subtle);
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .card-focus-empty {
+        @apply bg-transparent rounded-xl p-4;
+        border: 2px dashed var(--color-border-strong);
+    }
+
+    /* === INNER GLOW CARD (Debossed Effect) === */
+    [data-theme='light'] .card-inner-glow {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow:
+            inset 0 2px 4px rgba(0, 0, 0, 0.06),
+            inset 0 -1px 2px rgba(255, 255, 255, 0.8),
+            0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--color-border-subtle);
+    }
+
+    /* === BLUR ORBS (Background Decoration) === */
+    .blur-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .blur-orb-blue {
+        background: rgba(59, 130, 246, 0.15);
+    }
+
+    .blur-orb-emerald {
+        background: rgba(16, 185, 129, 0.15);
+    }
+
+    /* === TYPOGRAPHY UTILITIES === */
+    .font-display {
+        font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    }
+
+    .font-serif {
+        font-family: var(--font-serif, 'Fraunces', Georgia, serif);
+    }
+
+    .font-mono {
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    }
+
+    /* Gradient Text (Light Mode Enhanced) */
+    [data-theme='light'] .text-gradient {
+        background: linear-gradient(90deg, #2563eb 0%, #059669 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Midnight Navy Text Override */
+    [data-theme='light'] .text-navy {
+        color: var(--color-midnight-navy);
+    }
+
+    /* Mint Frost Background (Success Highlight) */
+    [data-theme='light'] .bg-mint {
+        background-color: var(--color-mint-frost);
+    }
+
+    /* Champagne Gold (Inactive/Dividers) */
+    [data-theme='light'] .border-champagne {
+        border-color: var(--color-champagne-gold);
+    }
+
+    [data-theme='light'] .bg-champagne {
+        background-color: var(--color-champagne-gold);
+    }
+
+    /* === BADGES === */
+    .badge-success {
+        @apply bg-success-muted text-success border border-success-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-warning {
+        @apply bg-warning-muted text-warning border border-warning-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-error {
+        @apply bg-error-muted text-error border border-error-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-info {
+        @apply bg-info-muted text-info border border-info-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-primary {
+        @apply bg-primary-muted text-primary border border-primary-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    .badge-accent {
+        @apply bg-accent-muted text-accent border border-accent-border px-2 py-1 rounded text-xs font-bold;
+    }
+
+    /* === DIFFICULTY BADGES === */
+    .badge-beginner {
+        @apply bg-difficulty-beginner/10 text-difficulty-beginner border border-difficulty-beginner/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    .badge-intermediate {
+        @apply bg-difficulty-intermediate/10 text-difficulty-intermediate border border-difficulty-intermediate/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    .badge-advanced {
+        @apply bg-difficulty-advanced/10 text-difficulty-advanced border border-difficulty-advanced/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    .badge-elite {
+        @apply bg-difficulty-elite/10 text-difficulty-elite border border-difficulty-elite/20 px-2 py-1 rounded text-xs font-bold uppercase;
+    }
+
+    /* === INPUTS === */
+    .input {
+        @apply bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all;
+    }
+
+    .input-error {
+        @apply border-error focus:border-error focus:ring-error/50;
+    }
+
+    /* === TEXT STYLES === */
     .text-gradient {
-        @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400 font-extrabold;
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-teal-400 font-extrabold;
     }
 
-    .btn-primary {
-        @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 transition-all active:scale-95 px-6 py-3 text-base;
+    .text-gradient-accent {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-pink-400 font-extrabold;
     }
 
-    /* Mobile-First Utilities - Point 5 */
+    /* === LAYOUT UTILITIES === */
     .mobile-hidden {
         @apply hidden md:block;
     }
@@ -94,12 +528,10 @@
     /* Hide scrollbar for IE, Edge and Firefox */
     .no-scrollbar {
         -ms-overflow-style: none;
-        /* IE and Edge */
         scrollbar-width: none;
-        /* Firefox */
     }
 
-    /* Animations & Transforms */
+    /* === ANIMATIONS & TRANSFORMS === */
     .perspective-1000 {
         perspective: 1000px;
     }
@@ -145,7 +577,7 @@
         }
     }
 
-    /* Custom Blended Scrollbar */
+    /* === SCROLLBAR === */
     ::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -157,12 +589,21 @@
 
     ::-webkit-scrollbar-thumb {
         background: #334155;
-        /* slate-700 */
         border-radius: 3px;
     }
 
     ::-webkit-scrollbar-thumb:hover {
         background: #475569;
-        /* slate-600 */
+    }
+
+    /* Light Mode Scrollbar */
+    [data-theme='light'] ::-webkit-scrollbar-thumb {
+        background: #DCD7CC;
+        /* border-default matches text-muted approx */
+    }
+
+    [data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+        /* darker slate for hover */
     }
 }

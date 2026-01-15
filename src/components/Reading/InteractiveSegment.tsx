@@ -55,10 +55,10 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
 
         // Map labels to colors
         const label = analysis.label?.toLowerCase() || '';
-        if (label.includes('subject') || label.includes('noun')) return 'text-blue-300 font-bold';
-        if (label.includes('verb')) return 'text-red-300 font-bold';
-        if (label.includes('object') || label.includes('place')) return 'text-emerald-300 font-bold';
-        if (label.includes('adj') || label.includes('adv')) return 'text-amber-300 font-bold';
+        if (label.includes('subject') || label.includes('noun')) return 'text-info-light font-bold';
+        if (label.includes('verb')) return 'text-error-light font-bold';
+        if (label.includes('object') || label.includes('place')) return 'text-primary-light font-bold';
+        if (label.includes('adj') || label.includes('adv')) return 'text-warning-light font-bold';
         return '';
     };
 
@@ -90,17 +90,17 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
             className={clsx(
                 "transition-all duration-200 inline decoration-clone rounded py-1 px-1 mx-0.5 box-decoration-clone leading-loose group/segment", // Added group for hover
                 isChat ? "block w-fit mb-4 p-3 rounded-lg mx-2" : "", // Keep chat distinct
-                isActive && !isChat ? "bg-white/10 shadow-sm" : !isChat && "cursor-pointer hover:bg-white/5",
+                isActive && !isChat ? "bg-bg-elevated-hover shadow-sm" : !isChat && "cursor-pointer hover:bg-bg-elevated",
                 isChat && segment.speaker !== 'Narrator' ? "max-w-[90%]" : "",
-                isChat && segment.speaker === 'Me' ? "ml-auto bg-emerald-900/20 border border-emerald-500/20" : "",
-                isChat && segment.speaker !== 'Me' && segment.speaker !== 'Narrator' ? "mr-auto bg-slate-800/40 border border-white/5" : ""
+                isChat && segment.speaker === 'Me' ? "ml-auto bg-primary/20 border border-primary/20" : "",
+                isChat && segment.speaker !== 'Me' && segment.speaker !== 'Narrator' ? "mr-auto bg-bg-elevated border border-border-subtle" : ""
             )}
         >
             {/* Content Area */}
             <span>
                 {/* Speaker Label (Chat only) */}
                 {isChat && segment.speaker && segment.speaker !== 'Narrator' && (
-                    <div className="text-[10px] text-slate-500 mb-1 font-bold uppercase tracking-widest">
+                    <div className="text-[10px] text-text-muted mb-1 font-bold uppercase tracking-widest">
                         {segment.speaker}
                     </div>
                 )}
@@ -109,7 +109,7 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                 <span
                     className={clsx(
                         isChat ? "text-base lg:text-lg leading-relaxed block" : "text-lg lg:text-xl",
-                        isActive ? "text-white" : "text-slate-300"
+                        isActive ? "text-text-primary" : "text-text-secondary"
                     )}
                 >
                     {segment.sentence.split(' ').map((word, i) => {
@@ -128,13 +128,13 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                                             type="text"
                                             value={guesses[i] || ''}
                                             onChange={(e) => handleGuess(i, word, e.target.value)}
-                                            className="bg-purple-500/20 border-b-2 border-purple-500 text-center text-white text-sm focus:outline-none focus:bg-purple-500/40 transition-all rounded-t min-w-[40px]"
+                                            className="bg-accent/20 border-b-2 border-accent text-center text-text-primary text-sm focus:outline-none focus:bg-accent/40 transition-all rounded-t min-w-[40px]"
                                             style={{ width: `${Math.max(word.length * 10, 40)}px` }}
                                             maxLength={word.length + 2}
                                             autoFocus={isActive && i === 0} // Auto-focus first word if segment active? Maybe annoying.
                                             onClick={(e) => e.stopPropagation()} // Prevent segment activation
                                         />
-                                        <span className="text-[9px] text-purple-400 mt-0.5 font-bold uppercase tracking-wider">
+                                        <span className="text-[9px] text-accent mt-0.5 font-bold uppercase tracking-wider">
                                             Guess
                                         </span>
                                     </span>
@@ -153,10 +153,10 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                                             // For now, adhere to existing xRayMode prop, but add hover enhancement if requested.
                                             getXRayColor(word),
 
-                                            (selectionMode === 'word' || isMissingInkMode) && "hover:bg-white/10 hover:text-white cursor-pointer",
+                                            (selectionMode === 'word' || isMissingInkMode) && "hover:bg-bg-elevated-hover hover:text-text-primary cursor-pointer",
 
                                             // Solved State feedback
-                                            solvedIndices[i] && "text-emerald-400 font-bold"
+                                            solvedIndices[i] && "text-primary font-bold"
                                         )}
                                     >
                                         {word}

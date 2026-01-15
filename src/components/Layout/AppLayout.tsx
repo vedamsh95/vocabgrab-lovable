@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, Home, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, Sparkles, ChevronDown, Menu } from 'lucide-react';
+import { BookOpen, Layers, Home, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, Sparkles, ChevronDown, Menu, Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -17,7 +17,7 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
             <motion.div
                 className={cn(
                     "p-2 rounded-2xl transition-all duration-300",
-                    isActive ? "bg-white/10 text-emerald-400 shadow-lg shadow-emerald-500/10" : "text-slate-400 hover:text-white hover:bg-white/5"
+                    isActive ? "bg-primary-muted text-primary shadow-lg shadow-primary/10" : "text-text-muted hover:text-text-primary hover:bg-bg-elevated"
                 )}
                 whileHover={{ scale: 1.1, y: -2 }}
                 whileTap={{ scale: 0.95 }}
@@ -26,14 +26,14 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
             </motion.div>
             <span className={cn(
                 "text-xs font-bold transition-colors whitespace-nowrap hidden sm:block",
-                isActive ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"
+                isActive ? "text-primary" : "text-text-muted group-hover:text-text-secondary"
             )}>
                 {label}
             </span>
             {isActive && (
                 <motion.div
                     layoutId="dock-dot"
-                    className="absolute -bottom-1 w-1 h-1 rounded-full bg-emerald-500"
+                    className="absolute -bottom-1 w-1 h-1 rounded-full bg-primary"
                 />
             )}
         </Link>
@@ -51,11 +51,38 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         loadDictionary();
     }, []);
 
+    // Theme Logic
+    const [theme, setTheme] = React.useState<'dark' | 'light'>(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('theme') as 'dark' | 'light' || 'dark';
+        }
+        return 'dark';
+    });
+
+    React.useEffect(() => {
+        const root = window.document.documentElement;
+        // Remove both to prevent sticky states if we add more themes later
+        root.removeAttribute('data-theme');
+
+        if (theme === 'light') {
+            root.setAttribute('data-theme', 'light');
+        } else {
+            // Default dark mode (no attribute needed based on CSS, but good for clarity if we change base)
+            root.removeAttribute('data-theme');
+        }
+
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+    };
+
 
 
     return (
         <div className={cn(
-            "min-h-screen bg-background text-slate-300 font-sans selection:bg-emerald-500/30",
+            "min-h-screen bg-bg-base text-text-secondary font-sans selection:bg-primary/30",
             isBloomMode ? "h-screen overflow-hidden" : ""
         )}>
             {/* Gamification HUD - REMOVED per user request */}
@@ -76,7 +103,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             initial={{ y: 100, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
                             exit={{ y: 100, opacity: 0 }}
-                            className="glass-panel px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/50 overflow-x-auto max-w-[95vw] no-scrollbar"
+                            className="bg-bg-surface/90 backdrop-blur-xl border border-border-default px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/20 overflow-x-auto max-w-[95vw] no-scrollbar"
                         >
                             <DockItem to="/dashboard" icon={<Home className="w-6 h-6" />} label="Home" isActive={location.pathname === '/dashboard'} />
                             <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname === '/study'} />
@@ -87,18 +114,42 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
                             <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
                             <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
-                            <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
+                            <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
                             <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
                             <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
 
                             {/* Hide Button */}
-                            <div className="w-px h-8 bg-white/10 mx-2 shrink-0" />
+                            <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
                             <button
                                 onClick={() => setIsDockExpanded(false)}
-                                className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-slate-500 hover:text-white transition-colors"
+                                className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors"
                             >
-                                <div className="p-2 rounded-2xl bg-white/5 hover:bg-white/10 transition-all">
+                                <div className="p-2 rounded-2xl bg-bg-elevated hover:bg-bg-surface transition-all border border-border-default">
                                     <ChevronDown className="w-6 h-6" />
+                                </div>
+                            </button>
+
+                            {/* Theme Toggle */}
+                            <button
+                                onClick={toggleTheme}
+                                className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors group"
+                            >
+                                <div className="p-2 rounded-2xl bg-bg-elevated hover:bg-bg-surface transition-all border border-border-default">
+                                    <AnimatePresence mode="wait" initial={false}>
+                                        <motion.div
+                                            key={theme}
+                                            initial={{ y: -10, opacity: 0 }}
+                                            animate={{ y: 0, opacity: 1 }}
+                                            exit={{ y: 10, opacity: 0 }}
+                                            transition={{ duration: 0.2 }}
+                                        >
+                                            {theme === 'dark' ? (
+                                                <Moon className="w-5 h-5 text-indigo-400 fill-indigo-400/20" />
+                                            ) : (
+                                                <Sun className="w-5 h-5 text-amber-500 fill-amber-500/20" />
+                                            )}
+                                        </motion.div>
+                                    </AnimatePresence>
                                 </div>
                             </button>
                         </motion.div>
@@ -123,14 +174,14 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                                     setIsDockExpanded(true);
                                 }
                             }}
-                            className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-emerald-500/20 border border-emerald-500/30 bg-slate-900/90 hover:bg-slate-800"
+                            className="glass-panel p-3 rounded-full cursor-pointer shadow-2xl shadow-primary/20 border border-primary-border bg-bg-surface hover:bg-bg-elevated"
                         >
-                            <Menu className="w-6 h-6 text-emerald-400" />
+                            <Menu className="w-6 h-6 text-primary" />
                         </motion.div>
                     )}
                 </AnimatePresence>
             </div>
-        </div>
+        </div >
     );
 };
 

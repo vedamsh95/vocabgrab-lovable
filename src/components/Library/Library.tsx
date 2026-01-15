@@ -224,12 +224,12 @@ const Library: React.FC = () => {
             <div className="space-y-8">
 
                 {/* Tabs */}
-                <div className="flex items-center gap-4 border-b border-white/5 pb-1">
+                <div className="flex items-center gap-4 border-b border-border-subtle pb-1">
                     <button
                         onClick={() => setActiveTab('sets')}
                         className={clsx(
                             "pb-3 px-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2",
-                            activeTab === 'sets' ? "border-emerald-500 text-emerald-400" : "border-transparent text-slate-500 hover:text-slate-300"
+                            activeTab === 'sets' ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-text-secondary"
                         )}
                     >
                         <Layers size={16} /> Study Sets
@@ -238,7 +238,7 @@ const Library: React.FC = () => {
                         onClick={() => setActiveTab('collections')}
                         className={clsx(
                             "pb-3 px-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2",
-                            activeTab === 'collections' ? "border-indigo-500 text-indigo-400" : "border-transparent text-slate-500 hover:text-slate-300"
+                            activeTab === 'collections' ? "border-accent text-accent" : "border-transparent text-text-muted hover:text-text-secondary"
                         )}
                     >
                         <List size={16} /> Collections
@@ -257,15 +257,15 @@ const Library: React.FC = () => {
                             className="space-y-6"
                         >
                             {/* Toolbar (Search/Filter/Actions) */}
-                            <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white/5 p-4 rounded-xl border border-white/10">
+                            <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-bg-elevated p-4 rounded-xl border border-border-default">
                                 {/* Left: Filter & Import */}
                                 <div className="flex items-center gap-3 w-full md:w-auto">
-                                    <Link to="/import" className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold transition-colors shadow-lg shadow-emerald-900/20">
+                                    <Link to="/import" className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold transition-colors shadow-lg shadow-primary/20">
                                         <Plus size={18} />
                                         <span className="hidden sm:inline">New Set</span>
                                     </Link>
 
-                                    <div className="h-8 w-px bg-white/10 mx-2" />
+                                    <div className="h-8 w-px bg-border-default mx-2" />
 
                                     <button
                                         onClick={() => setShowNameModal(true)}
@@ -273,8 +273,8 @@ const Library: React.FC = () => {
                                         className={clsx(
                                             "flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all",
                                             selectedSets.size > 0
-                                                ? "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-900/20"
-                                                : "bg-white/5 text-slate-500 cursor-not-allowed"
+                                                ? "bg-accent hover:bg-accent-hover text-white shadow-lg shadow-accent/20"
+                                                : "bg-bg-elevated text-text-muted cursor-not-allowed"
                                         )}
                                         title={selectedSets.size === 0 ? "Select sets to create a collection" : "Create collection from selected sets"}
                                     >
@@ -283,12 +283,12 @@ const Library: React.FC = () => {
                                         {selectedSets.size > 0 && <span className="bg-white/20 px-1.5 rounded text-xs">{selectedSets.size}</span>}
                                     </button>
 
-                                    <div className="h-8 w-px bg-white/10 mx-2" />
+                                    <div className="h-8 w-px bg-border-default mx-2" />
 
                                     <select
                                         value={filterLang}
                                         onChange={(e) => setFilterLang(e.target.value)}
-                                        className="bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                                        className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary focus:outline-none focus:border-primary/50"
                                     >
                                         <option value="all">All Languages</option>
                                         {Array.from(new Set(sets.map(s => s.targetLanguage))).map(lang => (
@@ -299,7 +299,7 @@ const Library: React.FC = () => {
                                     <select
                                         value={sortBy}
                                         onChange={(e) => setSortBy(e.target.value as any)}
-                                        className="bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500/50"
+                                        className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary focus:outline-none focus:border-primary/50"
                                     >
                                         <option value="smart">✨ Smart Sort</option>
                                         <option value="date">Date Created</option>
@@ -314,22 +314,22 @@ const Library: React.FC = () => {
                                         {/* Bulk Export Logic */}
                                         <div className="relative group">
                                             <button
-                                                className="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"
+                                                className="p-2 hover:bg-bg-elevated-hover rounded-lg text-text-muted hover:text-text-primary transition-colors"
                                                 title="Export Selected / All"
                                             >
                                                 <Download size={20} />
                                             </button>
                                             {/* Dropdown for Import/Export */}
-                                            <div className="absolute right-0 top-full mt-2 w-48 bg-slate-900 border border-white/10 rounded-xl shadow-xl overflow-hidden hidden group-hover:block z-50">
+                                            <div className="absolute right-0 top-full mt-2 w-48 bg-bg-surface border border-border-default rounded-xl shadow-xl overflow-hidden hidden group-hover:block z-50">
                                                 <button
                                                     onClick={() => handleExport(true)}
-                                                    className="w-full text-left px-4 py-3 hover:bg-white/5 text-sm text-slate-300 flex items-center gap-2"
+                                                    className="w-full text-left px-4 py-3 hover:bg-bg-elevated text-sm text-text-secondary flex items-center gap-2"
                                                 >
                                                     <Download size={14} /> Export Backup
                                                 </button>
                                                 <button
                                                     onClick={() => fileInputRef.current?.click()}
-                                                    className="w-full text-left px-4 py-3 hover:bg-white/5 text-sm text-slate-300 flex items-center gap-2 border-t border-white/5"
+                                                    className="w-full text-left px-4 py-3 hover:bg-bg-elevated text-sm text-text-secondary flex items-center gap-2 border-t border-border-subtle"
                                                 >
                                                     <Upload size={14} /> Restore Backup
                                                 </button>
@@ -351,19 +351,19 @@ const Library: React.FC = () => {
 
                             {/* EMPTY STATE */}
                             {sets.length === 0 ? (
-                                <div className="text-center py-20 px-6 border-2 border-dashed border-white/5 rounded-3xl bg-white/[0.02]">
-                                    <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                                        <Book size={40} className="text-emerald-500" />
+                                <div className="text-center py-20 px-6 border-2 border-dashed border-border-subtle rounded-3xl bg-bg-elevated/20">
+                                    <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                        <Book size={40} className="text-primary" />
                                     </div>
-                                    <h3 className="text-xl font-bold text-white mb-2">Your library is empty</h3>
-                                    <p className="text-slate-400 max-w-md mx-auto mb-8">
+                                    <h3 className="text-xl font-bold text-text-primary mb-2">Your library is empty</h3>
+                                    <p className="text-text-muted max-w-md mx-auto mb-8">
                                         Get started by importing a study set or letting our AI generate one for you.
                                     </p>
                                     <div className="flex flex-wrap items-center justify-center gap-4">
-                                        <Link to="/import?mode=ai" className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-lg shadow-emerald-900/20 flex items-center gap-2 transition-transform hover:scale-105">
+                                        <Link to="/import?mode=ai" className="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold shadow-lg shadow-primary/20 flex items-center gap-2 transition-transform hover:scale-105">
                                             <Sparkles size={20} /> AI Generator
                                         </Link>
-                                        <Link to="/import" className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-xl font-bold border border-white/10 flex items-center gap-2">
+                                        <Link to="/import" className="px-6 py-3 bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary rounded-xl font-bold border border-border-default flex items-center gap-2">
                                             <Upload size={20} /> Import JSON
                                         </Link>
                                     </div>
@@ -383,8 +383,8 @@ const Library: React.FC = () => {
                                                 layoutId={set.id}
                                                 className={clsx(
                                                     "glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full",
-                                                    activeSetId === set.id ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-transparent hover:border-white/10',
-                                                    selectedSets.has(set.id) ? 'ring-2 ring-blue-500/50 bg-blue-500/5' : ''
+                                                    activeSetId === set.id ? 'border-primary/50 bg-primary/5' : 'border-transparent hover:border-border-default',
+                                                    selectedSets.has(set.id) ? 'ring-2 ring-info/50 bg-info/5' : ''
                                                 )}
                                                 onClick={() => handleActivate(set.id)}
                                             >
@@ -392,39 +392,39 @@ const Library: React.FC = () => {
                                                 <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <button
                                                         onClick={(e) => toggleSelection(e, set.id)}
-                                                        className="text-slate-500 hover:text-blue-400 transition-colors"
+                                                        className="text-text-muted hover:text-info transition-colors"
                                                     >
-                                                        {selectedSets.has(set.id) ? <CheckSquare size={18} className="text-blue-400" /> : <Square size={18} />}
+                                                        {selectedSets.has(set.id) ? <CheckSquare size={18} className="text-info" /> : <Square size={18} />}
                                                     </button>
                                                 </div>
 
                                                 <div className="flex justify-between items-start mb-3">
-                                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-500/20 flex items-center justify-center text-emerald-400 text-xs font-bold">
+                                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-teal-500/20 flex items-center justify-center text-primary text-xs font-bold">
                                                         {set.targetLanguage.substring(0, 2).toUpperCase()}
                                                     </div>
                                                     {activeSetId === set.id && (
-                                                        <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                                                        <div className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                                                             Active
                                                         </div>
                                                     )}
                                                 </div>
 
-                                                <h3 className="text-sm font-bold text-white mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
+                                                <h3 className="text-sm font-bold text-text-primary mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
 
                                                 {/* Metadata Tags */}
                                                 <div className="flex flex-wrap gap-1 mb-3">
                                                     {set.difficulty && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400 border border-white/5">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated text-text-muted border border-border-subtle">
                                                             {set.difficulty}
                                                         </span>
                                                     )}
                                                     {set.vocabulary.length > 0 && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-info/10 text-info border border-info/20 flex items-center gap-1">
                                                             <List size={8} /> Vocab
                                                         </span>
                                                     )}
                                                     {set.readingSections && set.readingSections.length > 0 && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center gap-1">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent border border-accent/20 flex items-center gap-1">
                                                             <BookOpen size={8} /> Read
                                                         </span>
                                                     )}
@@ -434,18 +434,18 @@ const Library: React.FC = () => {
                                                         </span>
                                                     )}
                                                     {set.blueprints && set.blueprints.length > 0 && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
                                                             <GraduationCap size={8} /> Blueprints
                                                         </span>
                                                     )}
                                                     {set.childSetIds && set.childSetIds.length > 0 && (
-                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-1">
+                                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-info/10 text-info border border-info/20 flex items-center gap-1">
                                                             <Layers size={8} /> Collection
                                                         </span>
                                                     )}
                                                 </div>
 
-                                                <div className="mt-auto pt-3 border-t border-white/5 flex items-center gap-2">
+                                                <div className="mt-auto pt-3 border-t border-border-subtle flex items-center gap-2">
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
@@ -468,7 +468,7 @@ const Library: React.FC = () => {
                                                                 navigate('/dashboard');
                                                             }
                                                         }}
-                                                        className="flex-1 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1"
+                                                        className="flex-1 py-1.5 rounded-md bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-medium transition-colors flex items-center justify-center gap-1"
                                                     >
                                                         <Play size={10} /> Study
                                                     </button>
@@ -478,14 +478,14 @@ const Library: React.FC = () => {
                                                             setRenamingSetId(set.id);
                                                             setRenamingTitle(set.title);
                                                         }}
-                                                        className="p-1.5 rounded-md hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
+                                                        className="p-1.5 rounded-md hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary transition-colors"
                                                         title="Rename Set"
                                                     >
                                                         <Edit2 size={12} />
                                                     </button>
                                                     <button
                                                         onClick={(e) => handleDelete(e, set.id)}
-                                                        className="p-1.5 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors"
+                                                        className="p-1.5 rounded-md hover:bg-error/20 text-text-muted hover:text-error transition-colors"
                                                         title="Delete Set"
                                                     >
                                                         <Trash2 size={12} />
@@ -495,7 +495,7 @@ const Library: React.FC = () => {
                                                             e.stopPropagation();
                                                             setExportingSet(set);
                                                         }}
-                                                        className="p-1.5 rounded-md hover:bg-emerald-500/20 text-slate-400 hover:text-emerald-400 transition-colors"
+                                                        className="p-1.5 rounded-md hover:bg-primary/20 text-text-muted hover:text-primary transition-colors"
                                                         title="Create Smart Sheet"
                                                     >
                                                         <Share2 size={12} />
@@ -515,12 +515,12 @@ const Library: React.FC = () => {
                             exit={{ opacity: 0, x: -20 }}
                         >
                             {displayedSets.length === 0 ? (
-                                <div className="text-center py-20 px-6 border-2 border-dashed border-white/5 rounded-3xl bg-white/[0.02]">
-                                    <div className="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                                        <Layers size={40} className="text-indigo-500" />
+                                <div className="text-center py-20 px-6 border-2 border-dashed border-border-subtle rounded-3xl bg-bg-elevated/20">
+                                    <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                        <Layers size={40} className="text-accent" />
                                     </div>
-                                    <h3 className="text-xl font-bold text-white mb-2">No Collections Found</h3>
-                                    <p className="text-slate-400 max-w-md mx-auto">
+                                    <h3 className="text-xl font-bold text-text-primary mb-2">No Collections Found</h3>
+                                    <p className="text-text-muted max-w-md mx-auto">
                                         Select multiple sets from the "Study Sets" tab and click "New Collection" to group them.
                                     </p>
                                 </div>
@@ -533,28 +533,28 @@ const Library: React.FC = () => {
                                                 layoutId={set.id}
                                                 className={clsx(
                                                     "glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full",
-                                                    activeSetId === set.id ? 'border-indigo-500/50 bg-indigo-500/5' : 'border-transparent hover:border-white/10'
+                                                    activeSetId === set.id ? 'border-accent/50 bg-accent/5' : 'border-transparent hover:border-border-default'
                                                 )}
                                                 onClick={() => handleActivate(set.id)}
                                             >
                                                 <div className="flex justify-between items-start mb-3">
-                                                    <div className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400">
+                                                    <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center text-accent">
                                                         <Layers size={16} />
                                                     </div>
                                                     {activeSetId === set.id && (
-                                                        <div className="flex items-center gap-1 text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full">
+                                                        <div className="flex items-center gap-1 text-[10px] font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-full">
                                                             Active
                                                         </div>
                                                     )}
                                                 </div>
 
-                                                <h3 className="text-sm font-bold text-white mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
+                                                <h3 className="text-sm font-bold text-text-primary mb-1 line-clamp-2 leading-tight min-h-[2.5em]">{set.title}</h3>
 
-                                                <div className="text-xs text-slate-500 mb-4 flex items-center gap-2">
-                                                    <span className="bg-white/5 px-2 py-1 rounded-md border border-white/5 text-slate-400">
+                                                <div className="text-xs text-text-muted mb-4 flex items-center gap-2">
+                                                    <span className="bg-bg-elevated px-2 py-1 rounded-md border border-border-subtle text-text-secondary">
                                                         {set.childSetIds?.length || 0} Sets
                                                     </span>
-                                                    <span className="text-slate-600">•</span>
+                                                    <span className="text-text-muted">•</span>
                                                     <span>{set.targetLanguage}</span>
                                                 </div>
 
@@ -565,14 +565,14 @@ const Library: React.FC = () => {
                                                             setRenamingSetId(set.id);
                                                             setRenamingTitle(set.title);
                                                         }}
-                                                        className="flex-1 py-1.5 rounded-md hover:bg-white/10 text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-1 text-xs font-medium"
+                                                        className="flex-1 py-1.5 rounded-md hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary transition-colors flex items-center justify-center gap-1 text-xs font-medium"
                                                         title="Rename Collection"
                                                     >
                                                         <Edit2 size={12} /> Rename
                                                     </button>
                                                     <button
                                                         onClick={(e) => handleDelete(e, set.id)}
-                                                        className="p-1.5 rounded-md hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors"
+                                                        className="p-1.5 rounded-md hover:bg-error/20 text-text-muted hover:text-error transition-colors"
                                                         title="Delete Collection (Ungroup)"
                                                     >
                                                         <Trash2 size={12} />
@@ -591,23 +591,23 @@ const Library: React.FC = () => {
 
             {/* Collections Modal (Simple) */}
             {showNameModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                    <div className="bg-slate-900 border border-white/10 p-6 rounded-2xl w-full max-w-md shadow-2xl">
-                        <h3 className="text-xl font-bold text-white mb-4">Create Collection</h3>
-                        <p className="text-sm text-slate-400 mb-4">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-base/80 backdrop-blur-sm p-4">
+                    <div className="bg-bg-surface border border-border-default p-6 rounded-2xl w-full max-w-md shadow-2xl">
+                        <h3 className="text-xl font-bold text-text-primary mb-4">Create Collection</h3>
+                        <p className="text-sm text-text-muted mb-4">
                             Group {selectedSets.size} selected sets into a new folder.
                         </p>
                         <input
                             type="text"
                             placeholder="Collection Name (e.g., German 101)"
-                            className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 mb-6"
+                            className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-accent mb-6"
                             value={newGroupName}
                             onChange={(e) => setNewGroupName(e.target.value)}
                             autoFocus
                         />
                         <div className="flex justify-end gap-3">
-                            <button onClick={() => setShowNameModal(false)} className="px-4 py-2 text-slate-400 hover:text-white">Cancel</button>
-                            <button onClick={handleCreateGroup} className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold">Create</button>
+                            <button onClick={() => setShowNameModal(false)} className="px-4 py-2 text-text-muted hover:text-text-primary">Cancel</button>
+                            <button onClick={handleCreateGroup} className="px-6 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg font-bold">Create</button>
                         </div>
                     </div>
                 </div>
@@ -616,21 +616,21 @@ const Library: React.FC = () => {
             {/* Rename Modal */}
             <AnimatePresence>
                 {renamingSetId && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md" onClick={() => setRenamingSetId(null)}>
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-base/60 backdrop-blur-md" onClick={() => setRenamingSetId(null)}>
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9, y: 10 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 10 }}
                             onClick={e => e.stopPropagation()}
-                            className="w-full max-w-md bg-[#0f172a] border border-white/10 rounded-2xl p-8 shadow-2xl"
+                            className="w-full max-w-md bg-bg-surface border border-border-default rounded-2xl p-8 shadow-2xl"
                         >
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400">
+                                <div className="p-3 bg-primary/10 rounded-xl text-primary">
                                     <Edit2 size={24} />
                                 </div>
                                 <div>
-                                    <h3 className="text-xl font-bold text-white">Rename Set</h3>
-                                    <p className="text-slate-400 text-sm">Update the title of your study set.</p>
+                                    <h3 className="text-xl font-bold text-text-primary">Rename Set</h3>
+                                    <p className="text-text-muted text-sm">Update the title of your study set.</p>
                                 </div>
                             </div>
 
@@ -641,20 +641,20 @@ const Library: React.FC = () => {
                                 value={renamingTitle}
                                 onChange={e => setRenamingTitle(e.target.value)}
                                 onKeyDown={e => e.key === 'Enter' && handleRenameSubmit()}
-                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-colors mb-6"
+                                className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors mb-6"
                             />
 
                             <div className="flex justify-end gap-3">
                                 <button
                                     onClick={() => setRenamingSetId(null)}
-                                    className="px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                                    className="px-4 py-2 rounded-lg font-medium text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={handleRenameSubmit}
                                     disabled={!renamingTitle.trim()}
-                                    className="px-6 py-2 rounded-lg font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                                    className="px-6 py-2 rounded-lg font-bold bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                                 >
                                     Save Changes
                                 </button>
@@ -667,18 +667,18 @@ const Library: React.FC = () => {
             {/* Why Export Modal */}
             <AnimatePresence>
                 {showWhyExport && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShowWhyExport(false)}>
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-base/60 backdrop-blur-sm" onClick={() => setShowWhyExport(false)}>
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            className="glass-panel p-8 max-w-md w-full rounded-2xl border border-white/10 shadow-2xl"
+                            className="glass-panel p-8 max-w-md w-full rounded-2xl border border-border-default shadow-2xl"
                             onClick={e => e.stopPropagation()}
                         >
-                            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                                <HelpCircle className="text-emerald-400" /> Why Export?
+                            <h3 className="text-xl font-bold text-text-primary mb-4 flex items-center gap-2">
+                                <HelpCircle className="text-primary" /> Why Export?
                             </h3>
-                            <div className="space-y-4 text-slate-300 leading-relaxed">
+                            <div className="space-y-4 text-text-secondary leading-relaxed">
                                 <p>
                                     Your library is currently saved in your <strong>browser's local storage</strong>. This is fast and private, but it has limitations:
                                 </p>
@@ -686,13 +686,13 @@ const Library: React.FC = () => {
                                     <li>If you <strong>clear your browser cache</strong>, your data will be deleted.</li>
                                     <li>If you use a <strong>different browser</strong>, your data won't be there.</li>
                                 </ul>
-                                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 text-sm">
+                                <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 text-primary-light text-sm">
                                     <strong>Recommendation:</strong> Regularly use the "Export All" button to download a backup file. You can use "Restore" to load it back anytime!
                                 </div>
                             </div>
                             <button
                                 onClick={() => setShowWhyExport(false)}
-                                className="mt-6 w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition-colors"
+                                className="mt-6 w-full py-3 rounded-xl bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary font-bold transition-colors"
                             >
                                 Got it
                             </button>

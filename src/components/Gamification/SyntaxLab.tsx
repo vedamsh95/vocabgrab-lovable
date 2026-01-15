@@ -124,29 +124,29 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                 <div className={clsx(
                     "relative rounded-3xl transition-colors duration-500",
                     embedded ? "p-4 border-none bg-transparent" : "p-6", // Compact mode
-                    !embedded && status === 'SUCCESS' ? "bg-emerald-500/10 border border-emerald-500/30" :
-                        !embedded && status === 'ERROR' ? "bg-red-500/10 border border-red-500/30" :
-                            !embedded && "bg-black/40 border border-white/10"
+                    !embedded && status === 'SUCCESS' ? "bg-success/10 border border-success/30" :
+                        !embedded && status === 'ERROR' ? "bg-error/10 border border-error/30" :
+                            !embedded && "bg-bg-surface border border-border-subtle"
                 )}>
                     {/* Header */}
                     <div className="flex justify-between items-center mb-6">
                         <div className="flex items-center gap-2">
-                            <h3 className="text-white font-bold flex items-center gap-2">
-                                <Code size={18} className={status === 'SUCCESS' ? "text-emerald-400" : "text-slate-400"} />
+                            <h3 className="text-text-primary font-bold flex items-center gap-2">
+                                <Code size={18} className={status === 'SUCCESS' ? "text-success" : "text-text-muted"} />
                                 {status === 'SUCCESS' ? "ARCHITECTURE VERIFIED" : "CONSTRUCTION SITE"}
                             </h3>
                         </div>
                         <div className="flex gap-2">
                             <button
                                 onClick={revealSolution}
-                                className="p-2 hover:bg-white/10 rounded-full text-slate-500 hover:text-blue-400 transition-colors"
+                                className="p-2 hover:bg-bg-elevated rounded-full text-text-muted hover:text-info transition-colors"
                                 title="Reveal Blueprint"
                             >
                                 <Eye size={16} />
                             </button>
                             <button
                                 onClick={resetGame}
-                                className="p-2 hover:bg-white/10 rounded-full text-slate-500 transition-colors"
+                                className="p-2 hover:bg-bg-elevated rounded-full text-text-muted transition-colors"
                             >
                                 <RefreshCw size={16} />
                             </button>
@@ -164,15 +164,15 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                     onMouseLeave={() => setHoveredSlotIndex(null)}
                                     className={clsx(
                                         "relative min-h-[40px] h-auto min-w-[60px] w-auto max-w-full rounded-lg border-2 border-dashed flex items-center justify-center transition-colors cursor-help p-1",
-                                        status === 'ERROR' ? "border-red-500/30 bg-red-500/5 animate-pulse" :
-                                            status === 'SUCCESS' ? "border-emerald-500/20 bg-emerald-500/5" :
-                                                "border-white/10 bg-white/5",
-                                        hoveredSlotIndex === i && status !== 'SUCCESS' && "border-blue-500/50 bg-blue-500/10"
+                                        status === 'ERROR' ? "border-error/30 bg-error/5 animate-pulse" :
+                                            status === 'SUCCESS' ? "border-success/20 bg-success/5" :
+                                                "border-border-subtle bg-bg-elevated",
+                                        hoveredSlotIndex === i && status !== 'SUCCESS' && "border-info/50 bg-info/10"
                                     )}
                                 >
                                     {/* Minimal Placeholder (Just Number or Icon) */}
                                     {!slot && (
-                                        <span className="text-[9px] font-mono text-slate-700 select-none">
+                                        <span className="text-[9px] font-mono text-text-disabled select-none">
                                             {i + 1}
                                         </span>
                                     )}
@@ -190,8 +190,8 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                                 className={clsx(
                                                     "min-h-[32px] h-full w-full rounded-md px-3 py-1 font-bold text-sm shadow-sm flex items-center justify-center gap-1 relative z-10 whitespace-normal text-center leading-tight",
                                                     status === 'SUCCESS'
-                                                        ? "bg-emerald-500 text-white cursor-default"
-                                                        : "bg-white text-slate-900 hover:bg-slate-200"
+                                                        ? "bg-success text-black cursor-default"
+                                                        : "bg-bg-elevated text-text-primary hover:bg-bg-elevated-hover"
                                                 )}
                                             >
                                                 {slot.token}
@@ -203,8 +203,8 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                         </div>
 
                         {/* Hint Console (Side Legend) */}
-                        <div className="hidden md:block bg-black/40 rounded-xl p-4 border border-white/5 h-full min-h-[100px] flex flex-col justify-center">
-                            <div className="text-[10px] text-slate-500 font-mono uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <div className="hidden md:block bg-bg-surface rounded-xl p-4 border border-border-subtle h-full min-h-[100px] flex flex-col justify-center">
+                            <div className="text-[10px] text-text-muted font-mono uppercase tracking-wider mb-2 flex items-center gap-2">
                                 <Info size={10} /> Architect's Guide
                             </div>
 
@@ -215,9 +215,9 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                         initial={{ opacity: 0, x: -5 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: 5 }}
-                                        className="text-xs text-blue-300 leading-relaxed font-medium"
+                                        className="text-xs text-info leading-relaxed font-medium"
                                     >
-                                        <span className="text-slate-500 mr-2">SLOT {hoveredSlotIndex + 1}:</span>
+                                        <span className="text-text-muted mr-2">SLOT {hoveredSlotIndex + 1}:</span>
                                         {initialPool[hoveredSlotIndex].label}
                                     </motion.div>
                                 ) : (
@@ -225,7 +225,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                         key="empty"
                                         initial={{ opacity: 0 }}
                                         animate={{ opacity: 1 }}
-                                        className="text-[10px] text-slate-600 italic leading-relaxed"
+                                        className="text-[10px] text-text-muted italic leading-relaxed"
                                     >
                                         Hover over a construction slot to reveal its architectural specifications.
                                     </motion.div>
@@ -243,7 +243,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                     initial={{ opacity: 0, y: 5 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -5 }}
-                                    className="text-red-400 text-xs font-mono flex items-center gap-2"
+                                    className="text-error text-xs font-mono flex items-center gap-2"
                                 >
                                     <AlertTriangle size={12} />
                                     SYNTAX ERROR: STRUCTURAL INTEGRITY COMPROMISED
@@ -255,7 +255,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                     initial={{ opacity: 0, y: 5 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -5 }}
-                                    className="text-emerald-400 text-xs font-mono flex items-center gap-2"
+                                    className="text-success text-xs font-mono flex items-center gap-2"
                                 >
                                     <CheckCircle size={12} />
                                     SYSTEM ONLINE: SYNTAX VERIFIED
@@ -266,7 +266,7 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                 </div>
 
                 {/* 2. The Part Pool (Chaos) */}
-                <div className="min-h-[100px] p-4 bg-black/20 rounded-2xl border border-white/5 flex flex-wrap gap-3 justify-center">
+                <div className="min-h-[100px] p-4 bg-bg-surface rounded-2xl border border-border-subtle flex flex-wrap gap-3 justify-center">
                     <AnimatePresence mode="popLayout">
                         {pool.map((block) => (
                             <motion.button
@@ -277,14 +277,14 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                                 exit={{ opacity: 0, scale: 0.8 }}
                                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
                                 onClick={() => handleBlockClick(block, 'pool')}
-                                className="h-12 px-4 bg-slate-800 border border-white/10 rounded-xl text-slate-300 font-medium hover:bg-slate-700 hover:text-white transition-colors"
+                                className="h-12 px-4 bg-bg-elevated border border-border-subtle rounded-xl text-text-secondary font-medium hover:bg-bg-elevated-hover hover:text-text-primary transition-colors"
                             >
                                 {block.token}
                             </motion.button>
                         ))}
                     </AnimatePresence>
                     {pool.length === 0 && status !== 'SUCCESS' && (
-                        <div className="text-slate-600 text-xs font-mono italic p-2">
+                        <div className="text-text-muted text-xs font-mono italic p-2">
                             NO PARTS REMAINING
                         </div>
                     )}
@@ -300,23 +300,23 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
                 initial={false}
                 className="overflow-hidden"
             >
-                <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-6 mt-4 relative overflow-hidden group">
+                <div className="bg-info/10 border border-info/20 rounded-2xl p-6 mt-4 relative overflow-hidden group">
                     {/* Decorative Lock Icon */}
-                    <div className="absolute top-4 right-4 text-blue-500/20">
+                    <div className="absolute top-4 right-4 text-info/20">
                         <Unlock size={48} />
                     </div>
 
                     <div className="flex gap-4 relative z-10">
-                        <div className="mt-1 text-blue-400 shrink-0">
+                        <div className="mt-1 text-info shrink-0">
                             <Code size={20} />
                         </div>
                         <div>
-                            <h4 className="text-blue-400 font-bold uppercase text-xs tracking-wider mb-2">Architect's Blueprint Unlocked</h4>
-                            <p className="text-slate-300 leading-relaxed text-sm">
+                            <h4 className="text-info font-bold uppercase text-xs tracking-wider mb-2">Architect's Blueprint Unlocked</h4>
+                            <p className="text-text-secondary leading-relaxed text-sm">
                                 {architectNote}
                             </p>
-                            <div className="mt-4 pt-4 border-t border-blue-500/20">
-                                <p className="text-xl font-serif text-white italic">"{translation}"</p>
+                            <div className="mt-4 pt-4 border-t border-info/20">
+                                <p className="text-xl font-serif text-text-primary italic">"{translation}"</p>
                             </div>
                         </div>
                     </div>
@@ -325,9 +325,9 @@ const SyntaxLab: React.FC<SyntaxLabProps> = ({ targetSentence, blocks, translati
 
             {/* Locked State Teaser */}
             {status !== 'SUCCESS' && (
-                <div className="bg-white/5 border border-white/5 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 opacity-50 grayscale select-none">
-                    <Lock size={24} className="text-slate-500" />
-                    <p className="text-xs text-slate-500 font-mono uppercase">
+                <div className="bg-bg-elevated border border-border-subtle rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 opacity-50 grayscale select-none">
+                    <Lock size={24} className="text-text-muted" />
+                    <p className="text-xs text-text-muted font-mono uppercase">
                         Blueprint Encrypted. Build sentence to decrypt.
                     </p>
                 </div>

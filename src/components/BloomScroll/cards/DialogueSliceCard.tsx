@@ -22,8 +22,8 @@ const DialogueSliceCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
         >
             {/* Dialogue */}
             <div className="text-center">
-                <div className="inline-block p-6 sm:p-8 bg-white/10 rounded-3xl border border-white/20 backdrop-blur-sm shadow-xl">
-                    <p className="text-2xl sm:text-3xl font-semibold text-white leading-relaxed whitespace-pre-line">
+                <div className="inline-block p-6 sm:p-8 bg-bg-elevated rounded-3xl border border-border-default backdrop-blur-sm shadow-xl">
+                    <p className="text-2xl sm:text-3xl font-semibold text-text-primary leading-relaxed whitespace-pre-line">
                         {card.front.content}
                     </p>
                 </div>
@@ -35,14 +35,14 @@ const DialogueSliceCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
             {/* Translation */}
             <RevealWrapper isRevealed={isRevealed}>
                 <div className="mt-8 space-y-5 text-center">
-                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent mx-auto" />
+                    <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-accent/50 to-transparent mx-auto" />
 
-                    <p className="text-xl sm:text-2xl text-indigo-200 font-medium italic">
+                    <p className="text-xl sm:text-2xl text-accent font-medium italic">
                         "{card.back.content}"
                     </p>
 
                     {card.back.tip && (
-                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-bg-elevated text-text-muted text-base sm:text-lg max-w-md mx-auto">
                             📝 {card.back.tip}
                         </div>
                     )}

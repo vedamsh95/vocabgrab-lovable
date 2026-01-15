@@ -98,12 +98,12 @@ const RunwayReader: React.FC<RunwayReaderProps> = ({ text, initialWpm = 300, onC
                     max={words.length - 1}
                     value={currentIndex}
                     onChange={handleProgressChange}
-                    className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                    className="w-full h-2 bg-bg-elevated rounded-lg appearance-none cursor-pointer accent-primary"
                 />
 
                 <div className="flex justify-between items-center">
                     <div className="flex gap-4">
-                        <button onClick={restart} className="p-3 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors">
+                        <button onClick={restart} className="p-3 rounded-full bg-bg-elevated hover:bg-bg-surface text-text-muted hover:text-text-primary transition-colors">
                             <RotateCcw size={20} />
                         </button>
                         <button onClick={togglePlay} className="p-3 rounded-full bg-white text-black hover:bg-slate-200 transition-colors shadow-lg shadow-white/10">
@@ -124,7 +124,7 @@ const RunwayReader: React.FC<RunwayReaderProps> = ({ text, initialWpm = 300, onC
                             step="25"
                             value={wpm}
                             onChange={(e) => setWpm(Number(e.target.value))}
-                            className="w-32 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                            className="w-32 h-1 bg-bg-elevated rounded-lg appearance-none cursor-pointer accent-primary"
                         />
                     </div>
                 </div>

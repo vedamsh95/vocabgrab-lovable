@@ -58,10 +58,10 @@ const ClickableSentence: React.FC<ClickableSentenceProps> = ({
             className={clsx(
                 "relative p-4 rounded-xl border transition-all duration-500",
                 isVerified
-                    ? "bg-emerald-500/10 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                    ? "bg-primary/10 border-primary/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
                     : shake
-                        ? "bg-red-500/10 border-red-500/50"
-                        : "bg-black/40 border-white/10 hover:border-white/20"
+                        ? "bg-error/10 border-error/50"
+                        : "bg-bg-surface border-border-subtle hover:border-border-default"
             )}
             animate={shake ? { x: [-5, 5, -5, 5, 0] } : {}}
             transition={{ duration: 0.4 }}
@@ -72,7 +72,7 @@ const ClickableSentence: React.FC<ClickableSentenceProps> = ({
                     <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="text-emerald-400 bg-emerald-500/20 p-1 rounded-full"
+                        className="text-success bg-success/20 p-1 rounded-full"
                     >
                         <Check size={16} strokeWidth={3} />
                     </motion.div>
@@ -93,11 +93,11 @@ const ClickableSentence: React.FC<ClickableSentenceProps> = ({
                             className={clsx(
                                 "px-1.5 rounded transition-all duration-300 relative",
                                 // Interactive States
-                                !isVerified && !isSelected && "hover:bg-white/10 hover:text-white text-slate-300",
-                                !isVerified && isSelected && "bg-emerald-500/20 text-emerald-300",
+                                !isVerified && !isSelected && "hover:bg-bg-elevated hover:text-text-primary text-text-secondary",
+                                !isVerified && isSelected && "bg-primary/20 text-primary",
                                 // Verified State
-                                isRevealed && "bg-emerald-500 text-black font-bold shadow-lg scale-105",
-                                isVerified && !isPattern && "text-slate-500 opacity-50"
+                                isRevealed && "bg-primary text-black font-bold shadow-lg scale-105",
+                                isVerified && !isPattern && "text-text-muted opacity-50"
                             )}
                         >
                             {token}

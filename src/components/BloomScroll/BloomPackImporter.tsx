@@ -236,24 +236,24 @@ const BloomPackImporter: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-slate-950 to-slate-900 p-6">
+        <div className="min-h-screen bg-bg-surface p-6">
             <div className="max-w-4xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="text-center space-y-2">
-                    <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30">
-                        <Sparkles className="w-5 h-5 text-purple-400" />
-                        <span className="text-purple-300 font-medium">BloomScroll Pack Importer</span>
+                    <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-accent/10 border border-accent/20">
+                        <Sparkles className="w-5 h-5 text-accent" />
+                        <span className="text-accent font-medium">BloomScroll Pack Importer</span>
                     </div>
-                    <p className="text-slate-400 text-sm max-w-md mx-auto">
+                    <p className="text-text-muted text-sm max-w-md mx-auto">
                         Import JSON packs generated from AI to expand your learning library
                     </p>
                 </div>
 
                 {/* Import Form */}
-                <div className="bg-white/5 rounded-2xl border border-white/10 p-6 space-y-6">
+                <div className="bg-bg-elevated rounded-2xl border border-border-default p-6 space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
+                            <label className="block text-sm font-medium text-text-secondary mb-2">
                                 Pack Name
                             </label>
                             <input
@@ -261,11 +261,11 @@ const BloomPackImporter: React.FC = () => {
                                 value={packName}
                                 onChange={(e) => setPackName(e.target.value)}
                                 placeholder="e.g., Spanish Restaurant Vocab"
-                                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none"
+                                className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted focus:border-accent focus:outline-none"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
+                            <label className="block text-sm font-medium text-text-secondary mb-2">
                                 Language
                             </label>
                             <input
@@ -273,13 +273,13 @@ const BloomPackImporter: React.FC = () => {
                                 value={language}
                                 onChange={(e) => setLanguage(e.target.value)}
                                 placeholder="e.g., German, Spanish, French"
-                                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:border-purple-500 focus:outline-none"
+                                className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted focus:border-accent focus:outline-none"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                        <label className="block text-sm font-medium text-text-secondary mb-2">
                             JSON Content
                         </label>
                         <textarea
@@ -290,38 +290,38 @@ const BloomPackImporter: React.FC = () => {
                             }}
                             placeholder='Paste your JSON array here...\n\n[\n  {\n    "type": "quick_recall",\n    "front": { "icon": "🧠", "title": "QUICK RECALL", "content": "..." },\n    ...\n  }\n]'
                             rows={12}
-                            className="w-full px-4 py-3 rounded-xl bg-black/30 border border-white/10 text-white placeholder-slate-600 font-mono text-sm focus:border-purple-500 focus:outline-none resize-none"
+                            className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted font-mono text-sm focus:border-accent focus:outline-none resize-none"
                         />
                     </div>
 
                     {/* Validation Result */}
                     {validation && (
                         <div className={`p-4 rounded-xl border ${validation.valid
-                            ? 'bg-emerald-500/10 border-emerald-500/30'
-                            : 'bg-red-500/10 border-red-500/30'
+                            ? 'bg-success/10 border-success/30'
+                            : 'bg-error/10 border-error/30'
                             }`}>
                             <div className="flex items-center gap-2 mb-2">
                                 {validation.valid ? (
                                     <>
-                                        <CheckCircle className="w-5 h-5 text-emerald-400" />
-                                        <span className="text-emerald-400 font-medium">
+                                        <CheckCircle className="w-5 h-5 text-success" />
+                                        <span className="text-success font-medium">
                                             Valid! {validation.cardCount} cards ready to import
                                         </span>
                                     </>
                                 ) : (
                                     <>
-                                        <XCircle className="w-5 h-5 text-red-400" />
-                                        <span className="text-red-400 font-medium">
+                                        <XCircle className="w-5 h-5 text-error" />
+                                        <span className="text-error font-medium">
                                             Validation failed
                                         </span>
                                     </>
                                 )}
                             </div>
                             {validation.errors.length > 0 && (
-                                <ul className="text-sm text-red-300 space-y-1 mt-2">
+                                <ul className="text-sm text-error space-y-1 mt-2">
                                     {validation.errors.map((err, i) => (
                                         <li key={i} className="flex items-start gap-2">
-                                            <span className="text-red-500">•</span>
+                                            <span className="text-error">•</span>
                                             {err}
                                         </li>
                                     ))}
@@ -334,7 +334,7 @@ const BloomPackImporter: React.FC = () => {
                     <div className="flex gap-4">
                         <button
                             onClick={handleValidate}
-                            className="flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all flex items-center justify-center gap-2"
+                            className="flex-1 px-4 py-3 rounded-xl bg-bg-surface hover:bg-bg-elevated-hover text-text-primary font-medium transition-all flex items-center justify-center gap-2 border border-border-default"
                         >
                             <FileJson className="w-5 h-5" />
                             Validate JSON
@@ -342,7 +342,7 @@ const BloomPackImporter: React.FC = () => {
                         <button
                             onClick={handleImport}
                             disabled={!validation?.valid || !packName || !language || importing}
-                            className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-all flex items-center justify-center gap-2"
+                            className="flex-1 px-4 py-3 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
                         >
                             <Upload className="w-5 h-5" />
                             {importing ? 'Importing...' : 'Import Pack'}
@@ -351,39 +351,39 @@ const BloomPackImporter: React.FC = () => {
                 </div>
 
                 {/* Existing Packs */}
-                <div className="bg-white/5 rounded-2xl border border-white/10 p-6">
+                <div className="bg-bg-elevated rounded-2xl border border-border-default p-6">
                     <button
                         onClick={() => setShowPacks(!showPacks)}
-                        className="w-full flex items-center justify-between text-white"
+                        className="w-full flex items-center justify-between text-text-primary"
                     >
                         <div className="flex items-center gap-3">
-                            <Package className="w-5 h-5 text-purple-400" />
+                            <Package className="w-5 h-5 text-accent" />
                             <span className="font-medium">Imported Packs ({packs.length})</span>
                         </div>
-                        <span className="text-slate-500">{showPacks ? '▲' : '▼'}</span>
+                        <span className="text-text-muted">{showPacks ? '▲' : '▼'}</span>
                     </button>
 
                     {showPacks && (
                         <div className="mt-4 space-y-3">
                             {packs.length === 0 ? (
-                                <p className="text-slate-500 text-center py-4">
+                                <p className="text-text-muted text-center py-4">
                                     No imported packs yet
                                 </p>
                             ) : (
                                 packs.map(pack => (
                                     <div
                                         key={pack.id}
-                                        className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10"
+                                        className="flex items-center justify-between p-4 rounded-xl bg-bg-surface border border-border-default"
                                     >
                                         <div>
-                                            <h4 className="text-white font-medium">{pack.name}</h4>
-                                            <p className="text-sm text-slate-400">
+                                            <h4 className="text-text-primary font-medium">{pack.name}</h4>
+                                            <p className="text-sm text-text-muted">
                                                 {pack.language} • {pack.cards.length} cards • {new Date(pack.createdAt).toLocaleDateString()}
                                             </p>
                                         </div>
                                         <button
                                             onClick={() => handleDeletePack(pack.id)}
-                                            className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+                                            className="p-2 text-error hover:bg-error/20 rounded-lg transition-colors"
                                         >
                                             <Trash2 className="w-5 h-5" />
                                         </button>
@@ -395,12 +395,12 @@ const BloomPackImporter: React.FC = () => {
                 </div>
 
                 {/* Help Section */}
-                <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl border border-blue-500/20 p-6">
-                    <h3 className="text-white font-medium mb-3 flex items-center gap-2">
+                <div className="bg-gradient-to-r from-info/10 to-accent/10 rounded-2xl border border-info/20 p-6">
+                    <h3 className="text-text-primary font-medium mb-3 flex items-center gap-2">
                         <span className="text-xl">💡</span>
                         How to Generate Content
                     </h3>
-                    <ol className="text-sm text-slate-300 space-y-2 mb-4">
+                    <ol className="text-sm text-text-secondary space-y-2 mb-4">
                         <li>1. Copy the prompt below</li>
                         <li>2. Paste it into Claude, GPT-4, or Gemini</li>
                         <li>3. Replace [LANGUAGE], [LEVEL], and [TOPIC]</li>
@@ -408,20 +408,20 @@ const BloomPackImporter: React.FC = () => {
                     </ol>
 
                     {/* Copyable Prompt Template */}
-                    <div className="mt-4 bg-black/30 rounded-xl p-4 border border-white/10">
+                    <div className="mt-4 bg-bg-surface rounded-xl p-4 border border-border-default">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs text-slate-500 font-medium">PROMPT TEMPLATE</span>
+                            <span className="text-xs text-text-muted font-medium">PROMPT TEMPLATE</span>
                             <button
                                 onClick={() => {
                                     navigator.clipboard.writeText(PROMPT_TEMPLATE);
                                     alert('Prompt copied to clipboard!');
                                 }}
-                                className="px-3 py-1 text-xs bg-purple-600 hover:bg-purple-500 text-white rounded-lg transition-colors"
+                                className="px-3 py-1 text-xs bg-accent hover:bg-accent-hover text-white rounded-lg transition-colors"
                             >
                                 📋 Copy Prompt
                             </button>
                         </div>
-                        <pre className="text-xs text-slate-400 whitespace-pre-wrap max-h-60 overflow-y-auto">
+                        <pre className="text-xs text-text-muted whitespace-pre-wrap max-h-60 overflow-y-auto">
                             {PROMPT_TEMPLATE}
                         </pre>
                     </div>
