@@ -37,8 +37,8 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
         <div
             onClick={() => handleSetClick(set.id)}
             className={`group card-interactive p-3 cursor-pointer mb-2 ${variant === 'recent'
-                    ? 'hover:border-prosody/30'
-                    : 'hover:border-primary/30'
+                ? 'hover:border-prosody/30'
+                : 'hover:border-primary/30'
                 }`}
         >
             <div className="flex justify-between items-start mb-1">
@@ -175,7 +175,7 @@ const Dashboard: React.FC = () => {
     }, []);
 
     return (
-        <PageLayout variant="full" className="relative overflow-hidden bg-bg-surface text-text-secondary" noPadding>
+        <PageLayout variant="full" className="relative overflow-hidden bg-bg-base text-text-secondary" noPadding>
             <FloatingLetters />
 
             {/* Standard Header */}

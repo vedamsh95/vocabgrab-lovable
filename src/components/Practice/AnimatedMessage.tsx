@@ -90,7 +90,7 @@ export const AnimatedMessage: React.FC<AnimatedMessageProps> = ({ message }) => 
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: 0.5 }}
-                            className="flex items-center gap-2 text-[10px] uppercase font-bold tracking-wider text-amber-500/80 bg-black/40 px-3 py-1.5 rounded-full border border-amber-500/20 ml-2 w-fit backdrop-blur-sm hover:bg-black/60 transition-colors cursor-help"
+                            className="flex items-center gap-2 text-[10px] uppercase font-bold tracking-wider text-amber-500/80 bg-bg-elevated px-3 py-1.5 rounded-full border border-amber-500/20 ml-2 w-fit backdrop-blur-sm hover:bg-bg-surface transition-colors cursor-help"
                         >
                             <Activity size={10} />
                             <span>Director Note</span>

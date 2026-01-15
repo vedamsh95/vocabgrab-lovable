@@ -76,7 +76,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                     </div>
                     <button
                         onClick={onOpenSettings}
-                        className="p-3 rounded-xl bg-bg-elevated hover:bg-white/10 border border-border-default text-text-muted hover:text-text-primary transition-all"
+                        className="p-3 rounded-xl bg-bg-elevated hover:bg-bg-surface border border-border-default text-text-muted hover:text-text-primary transition-all"
                         title="Settings"
                     >
                         <Settings size={20} />
@@ -189,7 +189,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                         className={clsx(
                             "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2",
                             scenarioSource === 'presets'
-                                ? "bg-white/10 text-text-primary"
+                                ? "bg-bg-surface text-text-primary border border-border-strong"
                                 : "text-text-muted hover:text-text-primary"
                         )}
                     >
@@ -203,7 +203,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                         className={clsx(
                             "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2",
                             scenarioSource === 'generate'
-                                ? "bg-white/10 text-text-primary"
+                                ? "bg-bg-surface text-text-primary border border-border-strong"
                                 : "text-text-muted hover:text-text-primary"
                         )}
                     >
@@ -214,7 +214,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                         className={clsx(
                             "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2",
                             scenarioSource === 'custom'
-                                ? "bg-white/10 text-text-primary"
+                                ? "bg-bg-surface text-text-primary border border-border-strong"
                                 : "text-text-muted hover:text-text-primary"
                         )}
                     >
@@ -237,7 +237,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                         "p-5 rounded-2xl border-2 text-left transition-all relative overflow-hidden group",
                                         isSelected
                                             ? "border-primary/50 bg-primary-muted shadow-lg shadow-primary/20"
-                                            : "border-border-default bg-bg-elevated hover:border-border-strong hover:bg-white/10"
+                                            : "border-border-default bg-bg-elevated hover:border-border-strong hover:bg-bg-surface"
                                     )}
                                 >
                                     {/* Selected indicator */}

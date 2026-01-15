@@ -183,14 +183,14 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                 "flex-1 glass-panel rounded-2xl p-6 overflow-y-auto relative transition-all duration-300",
                 activeTab !== 'reader' ? "hidden lg:block" : "block"
             )}>
-                <div className="flex items-center justify-between mb-6 sticky top-0 bg-[#02040a]/80 backdrop-blur-md py-2 z-10 border-b border-white/5">
+                <div className="flex items-center justify-between mb-6 sticky top-0 bg-bg-surface/80 backdrop-blur-md py-2 z-10 border-b border-border-default">
                     <Logo size="small" />
                     <div className="flex items-center gap-3">
                         {/* Streak & Daily Goal Display */}
                         <div className="flex items-center gap-4 mr-4">
-                            <div className="flex items-center gap-1 text-orange-400" title="Daily Streak">
+                            <div className="flex items-center gap-1 text-warning" title="Daily Streak">
                                 <div className="relative">
-                                    <Clock size={20} className={clsx(streak.count > 0 ? "fill-orange-500/20" : "")} />
+                                    <Clock size={20} className={clsx(streak.count > 0 ? "fill-warning/20" : "")} />
                                 </div>
                                 <span className="font-bold font-mono">{streak.count}</span>
                             </div>
@@ -199,37 +199,37 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             <div className="flex items-center gap-2 group cursor-help" title={`Daily Goal: ${dailyGoal.currentMinutes}/${dailyGoal.targetMinutes} min`}>
                                 <div className="relative w-6 h-6">
                                     <svg className="w-full h-full -rotate-90">
-                                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="transparent" className="text-white/10" />
+                                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="transparent" className="text-border-subtle" />
                                         <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" fill="transparent"
-                                            className="text-emerald-400 transition-all duration-1000"
+                                            className="text-primary transition-all duration-1000"
                                             strokeDasharray="63"
                                             strokeDashoffset={63 - (63 * progressPercent) / 100}
                                         />
                                     </svg>
                                 </div>
-                                <span className="text-xs font-bold text-slate-400 group-hover:text-emerald-300 transition-colors">
+                                <span className="text-xs font-bold text-text-muted group-hover:text-primary-hover transition-colors">
                                     {dailyGoal.currentMinutes}/{dailyGoal.targetMinutes}m
                                 </span>
                             </div>
                         </div>
 
-                        <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 hidden sm:block">
+                        <div className="p-2 rounded-lg bg-primary/20 text-primary hidden sm:block">
                             {content.mode === 'Conversation' && <MessageCircle size={24} />}
                             {content.mode === 'Story' && <BookOpen size={24} />}
                             {content.mode === 'News' && <Newspaper size={24} />}
                         </div>
                         <div>
-                            <h2 className="text-xl sm:text-2xl font-bold text-white truncate max-w-[200px] sm:max-w-md">{content.title}</h2>
+                            <h2 className="text-xl sm:text-2xl font-bold text-text-primary truncate max-w-[200px] sm:max-w-md">{content.title}</h2>
                             <div className="flex gap-2 mt-1">
                                 <button
                                     onClick={() => { setSelectionMode('sentence'); setSelectedWord(null); }}
-                                    className={clsx("text-xs px-2 py-0.5 rounded transition-colors", selectionMode === 'sentence' ? "bg-white/20 text-white" : "text-slate-500 hover:text-slate-300")}
+                                    className={clsx("text-xs px-2 py-0.5 rounded transition-colors", selectionMode === 'sentence' ? "bg-bg-elevated-hover text-text-primary" : "text-text-secondary hover:text-text-primary")}
                                 >
                                     Sentence Mode
                                 </button>
                                 <button
                                     onClick={() => { setSelectionMode('word'); setSelectedSentence(null); }}
-                                    className={clsx("text-xs px-2 py-0.5 rounded transition-colors", selectionMode === 'word' ? "bg-white/20 text-white" : "text-slate-500 hover:text-slate-300")}
+                                    className={clsx("text-xs px-2 py-0.5 rounded transition-colors", selectionMode === 'word' ? "bg-bg-elevated-hover text-text-primary" : "text-text-secondary hover:text-text-primary")}
                                 >
                                     Word Mode
                                 </button>
@@ -242,7 +242,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                         <div className="flex lg:hidden gap-2">
                             <button
                                 onClick={handleTogglePlay}
-                                className="p-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg"
+                                className="p-2 rounded-full bg-primary hover:bg-primary-hover text-white shadow-lg"
                             >
                                 {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
                             </button>
@@ -252,7 +252,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                         <div className="hidden lg:flex items-center gap-3">
                             <HelpButton feature="reading" />
                             {modelLoading && (
-                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-medium border border-blue-500/20">
+                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-info/10 text-info text-xs font-medium border border-info/20">
                                     <Loader2 size={14} className="animate-spin" />
                                     {modelProgress ? `Loading AI: ${Math.round(modelProgress.progress || 0)}%` : "Loading AI..."}
                                 </div>
@@ -268,12 +268,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}
-                            className="mb-6 flex flex-wrap gap-3 p-3 rounded-xl bg-white/5 border border-white/10 text-xs"
+                            className="mb-6 flex flex-wrap gap-3 p-3 rounded-xl bg-bg-elevated border border-border-default text-xs"
                         >
-                            <span className="flex items-center gap-1.5 text-blue-300"><span className="w-2 h-2 rounded-full bg-blue-400"></span>Subject</span>
-                            <span className="flex items-center gap-1.5 text-red-300"><span className="w-2 h-2 rounded-full bg-red-400"></span>Verb</span>
-                            <span className="flex items-center gap-1.5 text-emerald-300"><span className="w-2 h-2 rounded-full bg-emerald-400"></span>Object/Place</span>
-                            <span className="flex items-center gap-1.5 text-amber-300"><span className="w-2 h-2 rounded-full bg-amber-400"></span>Adj/Adv</span>
+                            <span className="flex items-center gap-1.5 text-info-light"><span className="w-2 h-2 rounded-full bg-info"></span>Subject</span>
+                            <span className="flex items-center gap-1.5 text-error-light"><span className="w-2 h-2 rounded-full bg-error"></span>Verb</span>
+                            <span className="flex items-center gap-1.5 text-primary-light"><span className="w-2 h-2 rounded-full bg-primary"></span>Object/Place</span>
+                            <span className="flex items-center gap-1.5 text-warning-light"><span className="w-2 h-2 rounded-full bg-warning"></span>Adj/Adv</span>
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -308,7 +308,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                                 useProgressStore.getState().addXP(50);
                                 alert("Story Completed! +50 XP");
                             }}
-                            className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl font-bold text-white shadow-lg hover:scale-105 transition-transform flex items-center gap-2"
+                            className="px-8 py-4 bg-gradient-to-r from-primary to-primary-hover rounded-xl font-bold text-white shadow-lg hover:scale-105 transition-transform flex items-center gap-2"
                         >
                             <Check size={24} />
                             Finish Story (+50 XP)
@@ -318,25 +318,25 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
 
                 {/* Floating Control Bar (Desktop) */}
                 <div className="hidden lg:flex sticky bottom-6 left-0 right-0 justify-center z-50 pointer-events-none">
-                    <div className="flex items-center gap-2 p-2 bg-[#0F172A]/80 backdrop-blur-xl border border-white/10 rounded-full shadow-2xl pointer-events-auto transition-all hover:bg-[#0F172A]/90 hover:border-white/20 hover:scale-105">
+                    <div className="flex items-center gap-2 p-2 bg-bg-surface/80 backdrop-blur-xl border border-border-default rounded-full shadow-2xl pointer-events-auto transition-all hover:bg-bg-surface/90 hover:border-border-default hover:scale-105">
                         {/* Play/Pause */}
                         <button
                             onClick={handleTogglePlay}
-                            className="p-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
+                            className="p-3 rounded-full bg-primary hover:bg-primary-hover text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
                             title={isPlaying ? "Pause" : "Listen"}
                         >
                             {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
                         </button>
 
                         {/* Divider */}
-                        <div className="w-px h-6 bg-white/10 mx-1"></div>
+                        <div className="w-px h-6 bg-border-subtle mx-1"></div>
 
                         {/* Auto-TTS */}
                         <button
                             onClick={() => setAutoPlay(!autoPlay)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                autoPlay ? "text-purple-300 bg-purple-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                                autoPlay ? "text-accent-light bg-accent/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
                             )}
                             title="Auto-TTS Mode"
                         >
@@ -352,7 +352,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             onClick={() => setXRayMode(!xRayMode)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                xRayMode ? "text-indigo-300 bg-indigo-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                                xRayMode ? "text-indigo-300 bg-indigo-500/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
                             )}
                             title="X-Ray Grammer"
                         >
@@ -367,12 +367,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                             onClick={() => setIsMissingInkMode(!isMissingInkMode)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                isMissingInkMode ? "text-amber-300 bg-amber-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                                isMissingInkMode ? "text-warning-light bg-warning/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
                             )}
                             title="Missing Ink"
                         >
-                            <div className={clsx("w-5 h-5 border-2 rounded-full flex items-center justify-center transition-colors", isMissingInkMode ? "border-amber-400" : "border-current")}>
-                                <div className={clsx("w-2.5 h-2.5 rounded-full transition-all", isMissingInkMode ? "bg-amber-400" : "bg-transparent")} />
+                            <div className={clsx("w-5 h-5 border-2 rounded-full flex items-center justify-center transition-colors", isMissingInkMode ? "border-warning" : "border-current")}>
+                                <div className={clsx("w-2.5 h-2.5 rounded-full transition-all", isMissingInkMode ? "bg-warning" : "bg-transparent")} />
                             </div>
                             <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black/90 text-xs rounded text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
                                 Missing Ink
@@ -380,14 +380,14 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                         </button>
 
                         {/* Divider */}
-                        <div className="w-px h-6 bg-white/10 mx-1"></div>
+                        <div className="w-px h-6 bg-border-subtle mx-1"></div>
 
                         {/* Focus Mode */}
                         <button
                             onClick={() => setFocusMode(!focusMode)}
                             className={clsx(
                                 "p-2.5 rounded-full transition-all relative group",
-                                focusMode ? "text-blue-300 bg-blue-500/20" : "text-slate-400 hover:text-white hover:bg-white/10"
+                                focusMode ? "text-info-light bg-info/20" : "text-text-muted hover:text-white hover:bg-bg-elevated-hover"
                             )}
                             title="Focus Mode"
                         >

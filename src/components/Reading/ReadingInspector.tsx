@@ -37,7 +37,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[320px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+                    className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 <p className="text-[10px] text-slate-500 font-mono">LIVE LOOKUP</p>
                             </div>
                         </div>
-                        <button onClick={onCloseWord} className="p-2 hover:bg-white/10 rounded-full transition-colors group">
+                        <button onClick={onCloseWord} className="p-2 hover:bg-bg-elevated rounded-full transition-colors group">
                             <X size={18} className="text-slate-500 group-hover:text-white" />
                         </button>
                     </div>
@@ -62,7 +62,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
 
                             <button
                                 onClick={() => speak(selectedWord.word, targetLanguage)}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-emerald-400 text-sm font-medium group"
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-bg-elevated hover:bg-bg-surface border border-border-default transition-all text-primary text-sm font-medium group"
                             >
                                 <Volume2 size={16} className="group-hover:scale-110 transition-transform" />
                                 Listen
@@ -115,7 +115,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[320px] bg-black/40 backdrop-blur-xl border-l border-white/10 p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+                    className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
@@ -127,7 +127,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 <p className="text-[10px] text-slate-500 font-mono">SENTENCE DATA</p>
                             </div>
                         </div>
-                        <button onClick={onCloseSentence} className="p-2 hover:bg-white/10 rounded-full transition-colors group">
+                        <button onClick={onCloseSentence} className="p-2 hover:bg-bg-elevated rounded-full transition-colors group">
                             <X size={18} className="text-slate-500 group-hover:text-white" />
                         </button>
                     </div>
@@ -145,7 +145,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                         <div className="bg-black/20 rounded-2xl p-1 border border-white/10 flex relative">
                             <div
                                 className={clsx(
-                                    "absolute top-1 bottom-1 w-[calc(50%-4px)] bg-white/10 rounded-xl border border-white/10 shadow-sm transition-all duration-300",
+                                    "absolute top-1 bottom-1 w-[calc(50%-4px)] bg-bg-elevated rounded-xl border border-border-default shadow-sm transition-all duration-300",
                                     showLiteral ? "left-[calc(50%+2px)]" : "left-1"
                                 )}
                             />
@@ -213,7 +213,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {selectedSentence.grammarTags.map((tag, i) => (
-                                        <span key={i} className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 border border-white/10 transition-colors cursor-default">
+                                        <span key={i} className="px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-surface text-xs text-text-secondary border border-border-default transition-colors cursor-default">
                                             #{tag}
                                         </span>
                                     ))}
@@ -249,7 +249,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
         return (
             <div
                 key="empty"
-                className="hidden lg:flex w-full lg:w-[320px] h-full items-center justify-center glass-panel rounded-2xl border-l border-white/10 shrink-0 bg-black/20"
+                className="hidden lg:flex w-full lg:w-[320px] h-full items-center justify-center bg-bg-surface rounded-2xl border-l border-border-default shrink-0"
             >
                 <div className="text-center p-8 max-w-[200px]">
                     <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 rotate-12">

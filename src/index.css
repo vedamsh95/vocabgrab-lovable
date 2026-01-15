@@ -115,6 +115,113 @@
 }
 
 @layer base {
+
+    /* ============================================
+       LIGHT MODE (Beige/Creme Edition)
+       ============================================ */
+    [data-theme='light'] {
+        /* === BACKGROUND SURFACES (The "Creme" Base) === */
+        --color-bg-base: #F9F7F2;
+        /* Soft Almond/Creme */
+        --color-bg-surface: #FFFFFF;
+        /* Pure white for cards to pop */
+        --color-bg-elevated: #F1EEE5;
+        /* Slightly deeper beige for depth */
+        --color-bg-overlay: rgba(26, 28, 30, 0.4);
+
+        /* === TEXT (High Legibility) === */
+        --color-text-primary: #1A1C1E;
+        /* Deep Charcoal (warmer than black) */
+        --color-text-secondary: #4A4D55;
+        /* Soft Slate for body text */
+        --color-text-muted: #8E9196;
+        /* Hints and placeholders */
+        --color-text-disabled: #A1A1AA;
+        /* Zinc-400 */
+
+        /* === THE GRADIENT (Blue to Emerald) === */
+        --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+        --gradient-text: linear-gradient(90deg, #2563eb 0%, #059669 100%);
+
+        /* === BRAND / PRIMARY (Emerald) === */
+        --color-primary: #10b981;
+        --color-primary-hover: #059669;
+        --color-primary-active: #047857;
+        --color-primary-muted: rgba(16, 185, 129, 0.15);
+        /* Slightly darker tint for visibility */
+        --color-primary-border: rgba(16, 185, 129, 0.4);
+        /* Stronger border */
+
+        /* === SECONDARY (Slate -> Zinc) === */
+        --color-secondary: #71717A;
+        /* Zinc-500 */
+        --color-secondary-hover: #52525B;
+        /* Zinc-600 */
+        --color-secondary-muted: rgba(113, 113, 122, 0.1);
+
+        /* === ACCENT (Violet -> Purple) === */
+        --color-accent: #7C3AED;
+        /* Violet-600 (Darker for light mode) */
+        --color-accent-hover: #6D28D9;
+        /* Violet-700 */
+        --color-accent-muted: rgba(124, 58, 237, 0.15);
+        --color-accent-border: rgba(124, 58, 237, 0.4);
+
+        /* === SEMANTIC: STATUS (Darker shades for contrast) === */
+        --color-success: #059669;
+        /* Emerald-600 */
+        --color-success-muted: rgba(5, 150, 105, 0.15);
+        --color-success-border: rgba(5, 150, 105, 0.3);
+
+        --color-warning: #D97706;
+        /* Amber-600 */
+        --color-warning-muted: rgba(217, 119, 6, 0.15);
+        --color-warning-border: rgba(217, 119, 6, 0.3);
+
+        --color-error: #DC2626;
+        /* Red-600 */
+        --color-error-muted: rgba(220, 38, 38, 0.15);
+        --color-error-border: rgba(220, 38, 38, 0.3);
+
+        --color-info: #2563EB;
+        /* Blue-600 */
+        --color-info-muted: rgba(37, 99, 235, 0.15);
+        --color-info-border: rgba(37, 99, 235, 0.3);
+
+        /* === BORDERS & DIVIDERS === */
+        --color-border-subtle: #E5E1D8;
+        --color-border-default: #DCD7CC;
+        --color-border-strong: #C9C2B5;
+        --color-border-hover: #B5B0A4;
+
+        /* === GLASS EFFECTS (Frosted Sand) === */
+        --color-glass: rgba(255, 255, 255, 0.75);
+        --color-glass-border: rgba(255, 255, 255, 0.5);
+
+        /* === SOPHISTICATION TINTS (Luxury Accents) === */
+        --color-midnight-navy: #1E293B;
+        --color-champagne-gold: #E7E1D2;
+        --color-mint-frost: #ECFDF5;
+
+        /* === TYPOGRAPHY (3-Tier Stack) === */
+        --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+        --font-serif: 'Fraunces', Georgia, serif;
+        --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    /* Paper Texture Overlay (Light Mode Only) */
+    [data-theme='light'] body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+}
+
+@layer base {
     body {
         @apply bg-bg-base text-text-secondary antialiased selection:bg-primary/30;
     }
@@ -199,6 +306,133 @@
 
     .glass-card {
         @apply bg-glass backdrop-blur-xl border border-glass-border rounded-3xl transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-[1.01];
+    }
+
+    /* ============================================
+       LUXURY LIGHT MODE UTILITIES
+       ============================================ */
+
+    /* === LIQUID GRADIENT BUTTON === */
+    .btn-liquid {
+        background: linear-gradient(135deg, #3b82f6 0%, #10b981 50%, #3b82f6 100%);
+        background-size: 200% auto;
+        color: white;
+        font-weight: 700;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid transparent;
+        transition: all 0.5s ease;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-liquid:hover {
+        background-position: right center;
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        transform: translateY(-1px);
+    }
+
+    .btn-liquid:active {
+        transform: scale(0.98) translateY(0);
+    }
+
+    /* === GLASS-STROKE BUTTON (Light Mode) === */
+    [data-theme='light'] .btn-glass-stroke {
+        background: white;
+        border: 1px solid var(--color-champagne-gold);
+        color: var(--color-midnight-navy);
+        font-weight: 600;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    [data-theme='light'] .btn-glass-stroke:hover {
+        border-color: transparent;
+        border-image: linear-gradient(135deg, #3b82f6, #10b981) 1;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+    }
+
+    /* === FOCUS CARD (Gradient Left Border) === */
+    .card-focus {
+        @apply bg-bg-surface rounded-xl p-4;
+        border-left: 3px solid transparent;
+        border-image: linear-gradient(180deg, #3b82f6, #10b981) 1;
+        border-top: 1px solid var(--color-border-subtle);
+        border-right: 1px solid var(--color-border-subtle);
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .card-focus-empty {
+        @apply bg-transparent rounded-xl p-4;
+        border: 2px dashed var(--color-border-strong);
+    }
+
+    /* === INNER GLOW CARD (Debossed Effect) === */
+    [data-theme='light'] .card-inner-glow {
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow:
+            inset 0 2px 4px rgba(0, 0, 0, 0.06),
+            inset 0 -1px 2px rgba(255, 255, 255, 0.8),
+            0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--color-border-subtle);
+    }
+
+    /* === BLUR ORBS (Background Decoration) === */
+    .blur-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .blur-orb-blue {
+        background: rgba(59, 130, 246, 0.15);
+    }
+
+    .blur-orb-emerald {
+        background: rgba(16, 185, 129, 0.15);
+    }
+
+    /* === TYPOGRAPHY UTILITIES === */
+    .font-display {
+        font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+    }
+
+    .font-serif {
+        font-family: var(--font-serif, 'Fraunces', Georgia, serif);
+    }
+
+    .font-mono {
+        font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    }
+
+    /* Gradient Text (Light Mode Enhanced) */
+    [data-theme='light'] .text-gradient {
+        background: linear-gradient(90deg, #2563eb 0%, #059669 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Midnight Navy Text Override */
+    [data-theme='light'] .text-navy {
+        color: var(--color-midnight-navy);
+    }
+
+    /* Mint Frost Background (Success Highlight) */
+    [data-theme='light'] .bg-mint {
+        background-color: var(--color-mint-frost);
+    }
+
+    /* Champagne Gold (Inactive/Dividers) */
+    [data-theme='light'] .border-champagne {
+        border-color: var(--color-champagne-gold);
+    }
+
+    [data-theme='light'] .bg-champagne {
+        background-color: var(--color-champagne-gold);
     }
 
     /* === BADGES === */

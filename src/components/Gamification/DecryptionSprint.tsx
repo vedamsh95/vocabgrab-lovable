@@ -122,42 +122,42 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     if (showReportCard && finalResults) {
         const percentage = Math.round((finalResults.score / finalResults.total) * 100);
         const grade = percentage >= 90 ? 'S' : percentage >= 80 ? 'A' : percentage >= 70 ? 'B' : percentage >= 60 ? 'C' : 'D';
-        const gradeColor = grade === 'S' ? 'text-purple-400' : grade === 'A' ? 'text-emerald-400' : grade === 'B' ? 'text-blue-400' : grade === 'C' ? 'text-yellow-400' : 'text-red-400';
+        const gradeColor = grade === 'S' ? 'text-accent' : grade === 'A' ? 'text-success' : grade === 'B' ? 'text-info' : grade === 'C' ? 'text-warning' : 'text-error';
 
         return (
-            <div className="bg-black/80 border border-emerald-500/30 rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
+            <div className="bg-bg-surface border border-success/30 rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
                 {/* Background Effect */}
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-purple-500/5" />
+                <div className="absolute inset-0 bg-gradient-to-br from-success/5 via-transparent to-accent/5" />
 
                 <div className="relative z-10">
                     <div className={`text-8xl font-black mb-4 ${gradeColor} drop-shadow-[0_0_30px_currentColor]`}>
                         {grade}
                     </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">System Test Complete</h3>
-                    <p className="text-slate-400 mb-8">Decryption Analysis Report</p>
+                    <h3 className="text-2xl font-bold text-text-primary mb-2">System Test Complete</h3>
+                    <p className="text-text-secondary mb-8">Decryption Analysis Report</p>
 
                     <div className="grid grid-cols-3 gap-4 mb-8 max-w-md mx-auto">
-                        <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-                            <div className="text-3xl font-bold text-emerald-400">{finalResults.score}</div>
-                            <div className="text-xs text-slate-500 uppercase font-mono">Correct</div>
+                        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4">
+                            <div className="text-3xl font-bold text-success">{finalResults.score}</div>
+                            <div className="text-xs text-text-muted uppercase font-mono">Correct</div>
                         </div>
-                        <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-                            <div className="text-3xl font-bold text-white">{finalResults.total}</div>
-                            <div className="text-xs text-slate-500 uppercase font-mono">Total</div>
+                        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4">
+                            <div className="text-3xl font-bold text-text-primary">{finalResults.total}</div>
+                            <div className="text-xs text-text-muted uppercase font-mono">Total</div>
                         </div>
-                        <div className="bg-white/5 border border-white/10 rounded-xl p-4">
-                            <div className="text-3xl font-bold text-blue-400">+{finalResults.timeBonus}</div>
-                            <div className="text-xs text-slate-500 uppercase font-mono">Time Bonus</div>
+                        <div className="bg-bg-elevated border border-border-subtle rounded-xl p-4">
+                            <div className="text-3xl font-bold text-info">+{finalResults.timeBonus}</div>
+                            <div className="text-xs text-text-muted uppercase font-mono">Time Bonus</div>
                         </div>
                     </div>
 
-                    <div className="text-4xl font-bold text-white mb-8">
+                    <div className="text-4xl font-bold text-text-primary mb-8">
                         {percentage}% Accuracy
                     </div>
 
                     <button
                         onClick={handleStart}
-                        className="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_40px_rgba(16,185,129,0.6)] uppercase tracking-wider"
+                        className="px-8 py-4 bg-primary hover:bg-primary-hover text-black font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_40px_rgba(16,185,129,0.6)] uppercase tracking-wider"
                     >
                         Retest System
                     </button>
@@ -168,17 +168,17 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
 
     if (!isActive) {
         return (
-            <div className="bg-black/40 border border-white/10 rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[300px]">
-                <div className="p-4 bg-red-500/10 text-red-500 rounded-full mb-6 border border-red-500/20 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
+            <div className="bg-bg-surface border border-border-subtle rounded-2xl p-8 text-center flex flex-col items-center justify-center min-h-[300px]">
+                <div className="p-4 bg-error/10 text-error rounded-full mb-6 border border-error/20 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
                     <Timer size={48} />
                 </div>
-                <h3 className="text-3xl font-bold text-white mb-2 uppercase tracking-widest font-mono">Decryption Sprint</h3>
-                <p className="text-slate-400 mb-8 max-w-md">
-                    System requires verification. You have <span className="text-red-400 font-bold">{timeLimit} seconds</span> to decrypt {items.length} logic fragments. Speed is essential.
+                <h3 className="text-3xl font-bold text-text-primary mb-2 uppercase tracking-widest font-mono">Decryption Sprint</h3>
+                <p className="text-text-secondary mb-8 max-w-md">
+                    System requires verification. You have <span className="text-error font-bold">{timeLimit} seconds</span> to decrypt {items.length} logic fragments. Speed is essential.
                 </p>
                 <button
                     onClick={handleStart}
-                    className="group relative px-8 py-4 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_40px_rgba(220,38,38,0.6)] uppercase tracking-wider overflow-hidden"
+                    className="group relative px-8 py-4 bg-error hover:bg-error-hover text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_40px_rgba(220,38,38,0.6)] uppercase tracking-wider overflow-hidden"
                 >
                     <span className="relative z-10 flex items-center gap-2">
                         <Zap size={20} className="fill-white" />
@@ -191,10 +191,10 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
     }
 
     return (
-        <div className="bg-black/80 border border-red-500/30 rounded-2xl p-6 relative overflow-hidden min-h-[400px] flex flex-col">
+        <div className="bg-bg-surface border border-error/30 rounded-2xl p-6 relative overflow-hidden min-h-[400px] flex flex-col">
             {/* HUD */}
-            <div className="flex justify-between items-center mb-6 border-b border-red-500/20 pb-4">
-                <div className="flex items-center gap-2 text-red-500 font-mono">
+            <div className="flex justify-between items-center mb-6 border-b border-error/20 pb-4">
+                <div className="flex items-center gap-2 text-error font-mono">
                     <Timer size={20} />
                     <span className="text-2xl font-bold">{formatTime(timeLeft)}s</span>
                 </div>
@@ -204,12 +204,12 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
                             key={i}
                             className={clsx(
                                 "w-2 h-2 rounded-full transition-all duration-300",
-                                i < currentIndex ? "bg-emerald-500" : i === currentIndex ? "bg-white animate-pulse scale-125" : "bg-white/10"
+                                i < currentIndex ? "bg-primary" : i === currentIndex ? "bg-white animate-pulse scale-125" : "bg-bg-elevated"
                             )}
                         />
                     ))}
                 </div>
-                <div className="text-xs font-mono text-red-400/70 uppercase">
+                <div className="text-xs font-mono text-error/70 uppercase">
                     DEFCON 1
                 </div>
             </div>
@@ -225,13 +225,13 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
                         transition={{ duration: 0.15 }}
                         className="w-full text-center"
                     >
-                        <h4 className="text-emerald-500 text-xs font-mono uppercase mb-4 tracking-widest flex items-center justify-center gap-2">
+                        <h4 className="text-primary text-xs font-mono uppercase mb-4 tracking-widest flex items-center justify-center gap-2">
                             <Brain size={14} />
                             LOGIC FRAGMENT {currentIndex + 1}
                         </h4>
 
                         {/* The Question / Prompt */}
-                        <div className="text-xl md:text-2xl font-medium text-white mb-8 leading-snug min-h-[60px] flex items-center justify-center">
+                        <div className="text-xl md:text-2xl font-medium text-text-primary mb-8 leading-snug min-h-[60px] flex items-center justify-center">
                             {currentItem.prompt.includes('___')
                                 ? currentItem.prompt
                                 : `"${currentItem.prompt}"`
@@ -244,10 +244,10 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
                                 <button
                                     key={idx}
                                     onClick={() => handleChoice(idx)}
-                                    className="p-6 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-emerald-500/50 hover:shadow-[0_0_15px_rgba(16,185,129,0.2)] text-slate-200 transition-all group flex flex-col items-center gap-2 relative overflow-hidden"
+                                    className="p-6 rounded-xl border border-border-subtle bg-bg-elevated hover:bg-bg-elevated-hover hover:border-primary/50 hover:shadow-[0_0_15px_rgba(16,185,129,0.2)] text-text-secondary transition-all group flex flex-col items-center gap-2 relative overflow-hidden"
                                 >
-                                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <span className="text-xs font-mono text-slate-500 mb-1 group-hover:text-emerald-400 transition-colors">OPTION_0{idx + 1}</span>
+                                    <div className="absolute inset-0 bg-gradient-to-br from-bg-elevated to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <span className="text-xs font-mono text-text-muted mb-1 group-hover:text-primary transition-colors">OPTION_0{idx + 1}</span>
                                     <span className="text-lg font-bold relative z-10">{opt}</span>
                                 </button>
                             ))}
@@ -268,12 +268,12 @@ const DecryptionSprint: React.FC<DecryptionSprintProps> = ({ items, onComplete, 
                         className="absolute inset-0 flex items-center justify-center bg-black/80 z-20 backdrop-blur-sm"
                     >
                         {feedback === 'correct' ? (
-                            <div className="flex flex-col items-center text-emerald-500">
+                            <div className="flex flex-col items-center text-success">
                                 <Zap size={80} className="drop-shadow-[0_0_30px_rgba(16,185,129,0.8)] mb-4" strokeWidth={1} />
                                 <span className="text-2xl font-bold font-mono tracking-widest uppercase">Decrypted</span>
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center text-red-500">
+                            <div className="flex flex-col items-center text-error">
                                 <AlertTriangle size={80} className="drop-shadow-[0_0_30px_rgba(220,38,38,0.8)] mb-4" strokeWidth={1} />
                                 <span className="text-2xl font-bold font-mono tracking-widest uppercase">Breach</span>
                             </div>

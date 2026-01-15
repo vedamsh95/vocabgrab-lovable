@@ -68,7 +68,7 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ selectedMode, onModeChange 
                                 "relative p-5 rounded-2xl border-2 transition-all duration-300 text-left group overflow-hidden",
                                 isSelected
                                     ? `bg-gradient-to-br ${mode.gradient} ${mode.border} shadow-lg scale-[1.02]`
-                                    : "bg-bg-elevated border-border-default hover:border-border-strong hover:bg-white/10"
+                                    : "bg-bg-elevated border-border-default hover:border-border-strong hover:bg-bg-surface"
                             )}
                         >
                             {/* Background glow effect */}

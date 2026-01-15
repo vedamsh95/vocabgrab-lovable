@@ -122,7 +122,7 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
     return (
         <div className="flex flex-col items-center">
             {gameState === 'idle' ? (
-                <div className="text-center p-10 glass-card max-w-md">
+                <div className="text-center p-10 bg-bg-surface border border-border-default rounded-2xl max-w-md">
                     <Trophy size={48} className="mx-auto text-warning mb-4" />
                     <h2 className="text-2xl font-bold text-text-primary mb-2">Speed Match</h2>
                     <p className="text-text-muted mb-6">Match 6 pairs of words before the time runs out!</p>
@@ -164,7 +164,7 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
                                             ? card.isMatched
                                                 ? "bg-primary-muted text-primary border-2 border-primary"
                                                 : "bg-white text-bg-base border-2 border-white"
-                                            : "bg-bg-elevated text-transparent border-2 border-border-default hover:bg-white/10"
+                                            : "bg-bg-elevated text-transparent border-2 border-border-default hover:bg-bg-surface"
                                     )}
                                 >
                                     {(card.isFlipped || card.isMatched) && card.text}
@@ -177,7 +177,7 @@ const SpeedMatchGame: React.FC<SpeedMatchGameProps> = ({ vocabulary }) => {
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mt-8 text-center glass-card p-8"
+                            className="mt-8 text-center bg-bg-surface border border-border-default rounded-2xl p-8"
                         >
                             <h2 className="text-3xl font-bold text-text-primary mb-2">
                                 {gameState === 'won' ? '🎉 Level Complete!' : '⏰ Time\'s Up!'}

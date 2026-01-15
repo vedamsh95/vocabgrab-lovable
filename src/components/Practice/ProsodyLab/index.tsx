@@ -374,12 +374,12 @@ const ProsodyLab: React.FC = () => {
             />
 
             {/* MOBILE NAVIGATION HEADER */}
-            <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-white/5 border border-white/10 rounded-2xl mb-4 shrink-0">
+            <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-bg-elevated border border-border-default rounded-2xl mb-4 shrink-0">
                 <button
                     onClick={() => setMobileTab('config')}
                     className={clsx(
                         "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        mobileTab === 'config' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                        mobileTab === 'config' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                     )}
                 >
                     <Settings2 size={16} /> <span className="hidden sm:inline">Settings</span>
@@ -406,12 +406,12 @@ const ProsodyLab: React.FC = () => {
 
             {/* LEFT PANEL: Settings & Config (Desktop Fixed, Mobile Absolute/Hidden) */}
             <aside className={clsx(
-                "fixed inset-0 z-30 xl:static xl:flex xl:w-72 xl:flex-col xl:gap-6 xl:shrink-0 bg-slate-950/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
+                "fixed inset-0 z-30 xl:static xl:flex xl:w-72 xl:flex-col xl:gap-6 xl:shrink-0 bg-bg-base/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
                 mobileTab === 'config' ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
             )}>
                 <div className="xl:hidden flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-white">Configuration</h2>
-                    <button onClick={() => setMobileTab('studio')} className="p-2 text-slate-400 hover:text-white">
+                    <h2 className="text-xl font-bold text-text-primary">Configuration</h2>
+                    <button onClick={() => setMobileTab('studio')} className="p-2 text-text-muted hover:text-text-primary">
                         <X size={24} />
                     </button>
                 </div>
@@ -437,7 +437,7 @@ const ProsodyLab: React.FC = () => {
 
             {/* CENTER PANEL: Studio/Audio Workspace (Fluid) */}
             <main className={clsx(
-                "flex-1 flex flex-col glass-panel rounded-3xl border border-white/10 overflow-hidden relative min-w-0",
+                "flex-1 flex flex-col bg-bg-surface rounded-3xl border border-border-default overflow-hidden relative min-w-0",
                 mobileTab === 'studio' ? "flex h-full" : "hidden xl:flex"
             )}>
                 <div className="p-6 md:p-8 max-w-3xl mx-auto w-full flex-1 flex flex-col justify-center">
@@ -452,17 +452,17 @@ const ProsodyLab: React.FC = () => {
 
                     {/* Phrase Card - Centered and Prominent */}
                     <div className="flex-shrink-0 mb-12">
-                        <div className="relative bg-gradient-to-b from-slate-900/80 to-slate-900/40 border border-slate-800 rounded-[2rem] p-8 md:p-12 text-center shadow-2xl backdrop-blur-md">
+                        <div className="relative bg-gradient-to-br from-amber-900/10 to-bg-elevated border border-border-default rounded-[2rem] p-8 md:p-12 text-center shadow-2xl backdrop-blur-md">
                             {status === AudioStatus.GENERATING_TTS ? (
                                 <div className="flex flex-col items-center gap-4 animate-pulse py-4">
-                                    <div className="h-4 w-24 bg-slate-800 rounded-full"></div>
-                                    <div className="h-8 w-3/4 bg-slate-800 rounded-lg"></div>
-                                    <div className="h-4 w-1/2 bg-slate-800 rounded-lg"></div>
+                                    <div className="h-4 w-24 bg-bg-elevated rounded-full"></div>
+                                    <div className="h-8 w-3/4 bg-bg-elevated rounded-lg"></div>
+                                    <div className="h-4 w-1/2 bg-bg-elevated rounded-lg"></div>
                                 </div>
                             ) : (
                                 <div className="animate-in zoom-in duration-300">
-                                    <span className="inline-block px-3 py-1 bg-slate-800/80 text-[10px] font-bold tracking-widest text-slate-400 uppercase rounded-full mb-6 border border-slate-700/50">{language} • {phrase?.difficulty || difficulty}</span>
-                                    <h2 className="text-2xl md:text-5xl font-medium text-slate-100 leading-relaxed tracking-tight break-words">
+                                    <span className="inline-block px-3 py-1 bg-bg-elevated text-[10px] font-bold tracking-widest text-text-muted uppercase rounded-full mb-6 border border-border-subtle">{language} • {phrase?.difficulty || difficulty}</span>
+                                    <h2 className="text-2xl md:text-5xl font-medium text-text-primary leading-relaxed tracking-tight break-words">
                                         "{phrase?.text || 'Ready to practice?'}"
                                     </h2>
                                 </div>
@@ -474,15 +474,15 @@ const ProsodyLab: React.FC = () => {
                     <div className="flex flex-col items-center w-full">
 
                         {/* Visualizer */}
-                        <div className="w-full h-32 mb-10 relative bg-black/20 rounded-2xl border border-white/5 overflow-hidden">
+                        <div className="w-full h-32 mb-10 relative bg-bg-elevated rounded-2xl border border-border-subtle overflow-hidden">
                             <div className="absolute top-3 left-4 z-10 flex gap-3 pointer-events-none">
-                                <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/50 border border-slate-800/50 backdrop-blur-sm transition-opacity ${status === AudioStatus.PLAYING_TTS ? 'opacity-100' : 'opacity-40'}`}>
-                                    <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.PLAYING_TTS ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-slate-500'}`}></div>
-                                    <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Ghost</span>
+                                <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-bg-surface border border-border-default backdrop-blur-sm transition-opacity ${status === AudioStatus.PLAYING_TTS ? 'opacity-100' : 'opacity-40'}`}>
+                                    <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.PLAYING_TTS ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-text-muted'}`}></div>
+                                    <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Ghost</span>
                                 </div>
-                                <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/50 border border-slate-800/50 backdrop-blur-sm transition-opacity ${status === AudioStatus.RECORDING ? 'opacity-100' : 'opacity-40'}`}>
-                                    <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.RECORDING ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : 'bg-slate-500'}`}></div>
-                                    <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Voice</span>
+                                <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-bg-surface border border-border-default backdrop-blur-sm transition-opacity ${status === AudioStatus.RECORDING ? 'opacity-100' : 'opacity-40'}`}>
+                                    <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.RECORDING ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : 'bg-text-muted'}`}></div>
+                                    <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Voice</span>
                                 </div>
                             </div>
                             <Visualizer analyserRef={analyserRef} isRecording={status === AudioStatus.RECORDING} isPlaying={status === AudioStatus.PLAYING_TTS} />
@@ -548,7 +548,7 @@ const ProsodyLab: React.FC = () => {
 
                 {/* Footer Waveform Helper */}
                 {feedback && referenceAudioBuffer && (
-                    <div className="p-4 border-t border-white/5 bg-black/20 animate-in slide-in-from-bottom-5">
+                    <div className="p-4 border-t border-border-default bg-bg-elevated animate-in slide-in-from-bottom-5">
                         <div className="flex items-center justify-between mb-2 px-2">
                             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
                                 <Activity className="w-3 h-3" /> Ghost Trace Overlay
@@ -571,12 +571,12 @@ const ProsodyLab: React.FC = () => {
 
             {/* RIGHT PANEL: Analysis & Feedback (Desktop Fixed, Mobile Absolute/Hidden) */}
             <aside className={clsx(
-                "fixed inset-0 z-30 xl:static xl:flex xl:w-80 xl:flex-col xl:gap-6 xl:shrink-0 bg-slate-950/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
+                "fixed inset-0 z-30 xl:static xl:flex xl:w-80 xl:flex-col xl:gap-6 xl:shrink-0 bg-bg-base/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
                 mobileTab === 'analysis' ? "translate-x-0" : "translate-x-full xl:translate-x-0"
             )}>
                 <div className="xl:hidden flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-white">Results & Feedback</h2>
-                    <button onClick={() => setMobileTab('studio')} className="p-2 text-slate-400 hover:text-white">
+                    <h2 className="text-xl font-bold text-text-primary">Results & Feedback</h2>
+                    <button onClick={() => setMobileTab('studio')} className="p-2 text-text-muted hover:text-text-primary">
                         <X size={24} />
                     </button>
                 </div>

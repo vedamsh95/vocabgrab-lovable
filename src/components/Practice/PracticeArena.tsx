@@ -140,7 +140,7 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                 <button
                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
-                    className="p-2 rounded-lg bg-bg-elevated hover:bg-white/10 text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-surface text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -150,7 +150,7 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                 <button
                     onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                     disabled={currentPage === totalPages}
-                    className="p-2 rounded-lg bg-bg-elevated hover:bg-white/10 text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-surface text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     <ArrowLeft className="w-5 h-5 rotate-180" />
                 </button>
@@ -169,7 +169,7 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-4">
                             <Logo size="small" showText={false} />
-                            <Link to="/dashboard" className="p-2 bg-bg-elevated rounded-full hover:bg-white/10 transition-colors">
+                            <Link to="/dashboard" className="p-2 bg-bg-elevated rounded-full hover:bg-bg-surface transition-colors">
                                 <ArrowLeft className="w-5 h-5 text-text-muted" />
                             </Link>
                             <div>
@@ -182,7 +182,7 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                             <HelpButton feature="practice" />
                             <button
                                 onClick={handleResetAll}
-                                className="p-2 bg-bg-elevated hover:bg-white/10 rounded-full text-text-muted hover:text-text-primary transition-colors"
+                                className="p-2 bg-bg-elevated hover:bg-bg-surface rounded-full text-text-muted hover:text-text-primary transition-colors"
                                 title="Reset All Exercises"
                             >
                                 <RotateCcw className="w-5 h-5" />
@@ -217,7 +217,7 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                         <h2 className="text-sm font-bold text-text-muted uppercase tracking-wider">Skill Exercises</h2>
                         <div className="flex items-center gap-4">
                             <span className="text-xs text-text-muted">{progress} / {getTotalQuestions()} Completed</span>
-                            <button onClick={handleResetAll} className="p-1 hover:bg-white/10 rounded">
+                            <button onClick={handleResetAll} className="p-1 hover:bg-bg-elevated rounded">
                                 <RotateCcw size={14} className="text-text-muted" />
                             </button>
                         </div>
@@ -237,7 +237,7 @@ const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
                                     "flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap",
                                     isActive
                                         ? "bg-primary text-white shadow-lg shadow-primary/20"
-                                        : "bg-bg-elevated text-text-muted hover:bg-white/10 hover:text-text-primary"
+                                        : "bg-bg-elevated text-text-muted hover:bg-bg-surface hover:text-text-primary"
                                 )}
                             >
                                 <Icon size={16} />

@@ -41,7 +41,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
 
     // Container Dimensions
     const containerClasses = clsx(
-        "relative overflow-hidden flex flex-col font-sans text-white mx-auto transition-all duration-300 shadow-2xl",
+        "relative overflow-hidden flex flex-col font-sans text-text-primary mx-auto transition-all duration-300 shadow-2xl",
         {
             'w-[1080px] h-[1350px]': size === 'ig',        // 4:5
             'w-[1080px] h-[1620px]': size === 'poster',    // 2:3
@@ -55,32 +55,32 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
     // Theme Config
     const themes = {
         emerald: {
-            bg: 'bg-[#0f111a]', // Dark bg
-            accent: 'text-emerald-400',
-            border: 'border-emerald-500/30',
-            gradient: 'from-emerald-900/40 to-emerald-500/10',
-            panel: 'bg-emerald-500/5',
+            bg: 'bg-bg-surface', // Adaptive surface
+            accent: 'text-primary',
+            border: 'border-primary/30',
+            gradient: 'from-primary/40 to-primary/10',
+            panel: 'bg-primary/5',
         },
         purple: {
-            bg: 'bg-[#0f111a]',
-            accent: 'text-purple-400',
-            border: 'border-purple-500/30',
-            gradient: 'from-purple-900/40 to-purple-500/10',
-            panel: 'bg-purple-500/5',
+            bg: 'bg-bg-surface',
+            accent: 'text-accent',
+            border: 'border-accent/30',
+            gradient: 'from-accent/40 to-accent/10',
+            panel: 'bg-accent/5',
         },
         blue: {
-            bg: 'bg-[#0f111a]',
-            accent: 'text-blue-400',
-            border: 'border-blue-500/30',
-            gradient: 'from-blue-900/40 to-blue-500/10',
-            panel: 'bg-blue-500/5',
+            bg: 'bg-bg-surface',
+            accent: 'text-info',
+            border: 'border-info/30',
+            gradient: 'from-info/40 to-info/10',
+            panel: 'bg-info/5',
         },
         amber: {
-            bg: 'bg-[#0f111a]',
-            accent: 'text-amber-400',
-            border: 'border-amber-500/30',
-            gradient: 'from-amber-900/40 to-amber-500/10',
-            panel: 'bg-amber-500/5',
+            bg: 'bg-bg-surface',
+            accent: 'text-warning',
+            border: 'border-warning/30',
+            gradient: 'from-warning/40 to-warning/10',
+            panel: 'bg-warning/5',
         },
     };
 
@@ -109,7 +109,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                     <h1 className="text-4xl font-black mb-2 leading-tight">
                         {data.title}
                     </h1>
-                    <p className="text-xl text-slate-400 font-medium max-w-2xl">
+                    <p className="text-xl text-text-muted font-medium max-w-2xl">
                         {data.subtitle}
                     </p>
                 </div>
@@ -117,7 +117,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                 {/* Brand Logo Watermark (Top Right) */}
                 <div className="flex flex-col items-end opacity-80">
                     <div className="flex items-center gap-3 text-3xl font-black tracking-tight">
-                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center`}>
+                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-info flex items-center justify-center`}>
                             <span className="text-white text-xl">V</span>
                         </div>
                         VocabGrab
@@ -133,7 +133,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                     {data.mainList.map((item, idx) => (
                         <div
                             key={idx}
-                            className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-6' : 'items-center justify-between p-5'} rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors relative group`}
+                            className={`flex ${layoutMode === 'detailed' ? 'flex-col items-start gap-4 p-6' : 'items-center justify-between p-5'} rounded-2xl bg-bg-elevated border border-border-subtle hover:border-border-default transition-colors relative group`}
                         >
                             {/* Decorative side bar for detailed mode */}
                             {layoutMode === 'detailed' && (
@@ -145,12 +145,12 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                                 </span>
                                 <div className="flex-1">
                                     <div className="flex items-baseline justify-between gap-4">
-                                        <div className="text-4xl font-bold text-white mb-1">
+                                        <div className="text-4xl font-bold text-text-primary mb-1">
                                             {item.term}
                                         </div>
                                         {/* In compact mode, def is on the right. In detailed, it's here or below? Let's put definition next to word in detailed for flow */}
                                         {layoutMode === 'detailed' && (
-                                            <div className="text-3xl text-slate-300 font-medium text-right">
+                                            <div className="text-3xl text-text-secondary font-medium text-right">
                                                 {item.definition}
                                             </div>
                                         )}
@@ -166,13 +166,13 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                                     {layoutMode === 'detailed' && (
                                         <div className="mt-4 space-y-3 w-full">
                                             {item.contextNotes && (
-                                                <div className="flex items-start gap-2 text-lg text-slate-400">
-                                                    <span className={`text-xs uppercase font-bold tracking-widest px-2 py-1 rounded bg-white/5 ${t.accent} mt-1`}>Context</span>
+                                                <div className="flex items-start gap-2 text-lg text-text-muted">
+                                                    <span className={`text-xs uppercase font-bold tracking-widest px-2 py-1 rounded bg-bg-surface ${t.accent} mt-1`}>Context</span>
                                                     <span className="leading-relaxed">{item.contextNotes}</span>
                                                 </div>
                                             )}
                                             {item.exampleSentence && (
-                                                <div className="p-4 rounded-xl bg-black/20 border border-white/5 italic text-2xl text-slate-200 leading-relaxed">
+                                                <div className="p-4 rounded-xl bg-bg-surface-elevated border border-border-subtle italic text-2xl text-text-primary leading-relaxed">
                                                     "{item.exampleSentence}"
                                                 </div>
                                             )}
@@ -183,7 +183,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
 
                             {/* Compact Mode Definition (Right aligned) */}
                             {layoutMode === 'compact' && (
-                                <div className="text-3xl text-slate-300 font-medium text-right max-w-[40%]">
+                                <div className="text-3xl text-text-secondary font-medium text-right max-w-[40%]">
                                     {item.definition}
                                 </div>
                             )}
@@ -192,7 +192,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
 
                     {/* Overflow warning for compact mode only (Detailed handles pagination upstream) */}
                     {layoutMode === 'compact' && data.mainList.length > 8 && (
-                        <div className="text-center text-3xl text-slate-500 font-medium italic mt-4">
+                        <div className="text-center text-3xl text-text-muted font-medium italic mt-4">
                             + {data.mainList.length - 8} more terms...
                         </div>
                     )}
@@ -204,7 +204,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
             <div className="p-16 pt-8 flex items-end justify-between relative z-10 opacity-70">
                 <div className="max-w-2xl">
                     {data.footerQuote && (
-                        <p className="text-2xl italic font-serif text-slate-400 mb-4">
+                        <p className="text-2xl italic font-serif text-text-muted mb-4">
                             "{data.footerQuote}"
                         </p>
                     )}

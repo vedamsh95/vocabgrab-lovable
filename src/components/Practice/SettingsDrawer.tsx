@@ -88,7 +88,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                             </div>
                             <button
                                 onClick={onClose}
-                                className="p-2 rounded-lg hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors"
+                                className="p-2 rounded-lg hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-colors"
                             >
                                 <X size={20} />
                             </button>

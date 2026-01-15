@@ -41,28 +41,28 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
     return (
         <div className="flex flex-col gap-6 w-full h-full overflow-hidden">
             {/* Branding Card */}
-            <div className="glass-panel p-6 rounded-3xl border border-white/10 shrink-0">
+            <div className="bg-bg-surface p-6 rounded-3xl border border-border-default shrink-0">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
                         <div className="bg-emerald-500/20 p-2 rounded-lg text-emerald-400">
                             <Activity className="w-6 h-6" />
                         </div>
                         <div>
-                            <h1 className="text-xl font-bold text-slate-200">Prosody</h1>
-                            <p className="text-slate-500 text-xs font-medium">Coach</p>
+                            <h1 className="text-xl font-bold text-text-primary">Prosody</h1>
+                            <p className="text-text-muted text-xs font-medium">Coach</p>
                         </div>
                     </div>
                     {/* Settings Button (Visible here for desktop, sidebar context) */}
                     <button
                         onClick={onOpenSettings}
-                        className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white transition-colors"
+                        className="p-2 hover:bg-bg-elevated rounded-lg text-text-muted hover:text-text-primary transition-colors"
                         title="API Settings"
                     >
                         <Settings2 className="w-5 h-5" />
                     </button>
                 </div>
-                <div className="mt-4 flex items-center justify-center gap-2 p-2 bg-slate-900/50 rounded-lg border border-white/5">
-                    <span className="text-xs text-slate-500 flex items-center gap-1.5">
+                <div className="mt-4 flex items-center justify-center gap-2 p-2 bg-bg-elevated rounded-lg border border-border-subtle">
+                    <span className="text-xs text-text-muted flex items-center gap-1.5">
                         Powered by
                         <span className={`font-bold ${settings.provider === 'Groq' ? 'text-orange-500' : 'text-emerald-500'}`}>
                             {settings.provider}
@@ -72,25 +72,25 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
             </div>
 
             {/* Configuration Card */}
-            <div className="glass-panel p-5 rounded-3xl border border-white/10 flex-1 flex flex-col gap-5 overflow-y-auto min-h-0">
+            <div className="bg-bg-surface p-5 rounded-3xl border border-border-default flex-1 flex flex-col gap-5 overflow-y-auto min-h-0">
 
                 <div className="space-y-1">
-                    <label className="text-xs text-slate-400 font-semibold uppercase tracking-wider ml-1">Language</label>
+                    <label className="text-xs text-text-muted font-semibold uppercase tracking-wider ml-1">Language</label>
                     <select
                         value={language}
                         onChange={(e) => setLanguage(e.target.value as Language)}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all hover:border-slate-700"
+                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-border-strong"
                     >
                         {['English', 'Spanish', 'French', 'German', 'Japanese', 'Hindi'].map(l => <option key={l}>{l}</option>)}
                     </select>
                 </div>
 
                 <div className="space-y-1">
-                    <label className="text-xs text-slate-400 font-semibold uppercase tracking-wider ml-1">Difficulty</label>
+                    <label className="text-xs text-text-muted font-semibold uppercase tracking-wider ml-1">Difficulty</label>
                     <select
                         value={difficulty}
                         onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all hover:border-slate-700"
+                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-border-strong"
                     >
                         <option value="Rookie">Rookie</option>
                         <option value="Intermediate">Intermediate</option>
@@ -119,7 +119,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                     <select
                         value={topic}
                         onChange={(e) => setTopic(e.target.value as Topic)}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all hover:border-slate-700"
+                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-border-strong"
                     >
                         <option value="General">General</option>
                         <option value="Business">Business</option>

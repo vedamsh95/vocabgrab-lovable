@@ -97,28 +97,28 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
     if (!currentSentence) {
         return (
             <div className="text-center p-10">
-                <p className="text-slate-400">No example sentences found in this set.</p>
+                <p className="text-text-muted">No example sentences found in this set.</p>
             </div>
         );
     }
 
     return (
         <div className="max-w-2xl mx-auto">
-            <div className="glass-card p-8 mb-8 text-center">
-                <h3 className="text-slate-400 text-sm uppercase tracking-wider mb-4">Build the Sentence</h3>
-                <p className="text-2xl font-bold text-white mb-2">
-                    Using: <span className="text-emerald-400">"{currentSentence.word}"</span>
+            <div className="bg-bg-surface border border-border-default rounded-2xl p-8 mb-8 text-center">
+                <h3 className="text-text-muted text-sm uppercase tracking-wider mb-4">Build the Sentence</h3>
+                <p className="text-2xl font-bold text-text-primary mb-2">
+                    Using: <span className="text-primary">"{currentSentence.word}"</span>
                 </p>
-                <p className="text-slate-400 text-sm mb-4">({currentSentence.translation})</p>
+                <p className="text-text-muted text-sm mb-4">({currentSentence.translation})</p>
 
-                <div className="h-1 w-20 bg-emerald-500/30 mx-auto rounded-full my-4" />
+                <div className="h-1 w-20 bg-primary/30 mx-auto rounded-full my-4" />
 
                 {/* Answer Area */}
-                <div className="min-h-[80px] bg-white/5 rounded-xl p-4 flex flex-wrap gap-2 justify-center items-center border-2 border-dashed border-white/10 transition-colors duration-300"
+                <div className="min-h-[80px] bg-bg-elevated rounded-xl p-4 flex flex-wrap gap-2 justify-center items-center border-2 border-dashed border-border-default transition-colors duration-300"
                     style={{ borderColor: status === 'correct' ? '#10b981' : status === 'incorrect' ? '#ef4444' : '' }}
                 >
                     {builtSentence.length === 0 && (
-                        <span className="text-slate-500 text-sm">Tap words to build the sentence</span>
+                        <span className="text-text-disabled text-sm">Tap words to build the sentence</span>
                     )}
                     {builtSentence.map((wordObj, i) => (
                         <motion.button
@@ -141,8 +141,8 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
                     >
                         {showAnswer ? (
                             <div>
-                                <p className="text-slate-400 text-xs uppercase mb-1">Correct Sentence</p>
-                                <p className="text-white font-medium">{currentSentence.exampleSentence}</p>
+                                <p className="text-text-muted text-xs uppercase mb-1">Correct Sentence</p>
+                                <p className="text-text-primary font-medium">{currentSentence.exampleSentence}</p>
                             </div>
                         ) : (
                             <p className="text-red-400 text-sm">Incorrect order. Try again!</p>
@@ -158,7 +158,7 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
                         layoutId={wordObj.id}
                         key={wordObj.id}
                         onClick={() => handleWordClick(wordObj, i, 'pool')}
-                        className="px-3 py-1.5 bg-white/10 text-white rounded-lg font-medium hover:bg-white/20 border border-white/10"
+                        className="px-3 py-1.5 bg-bg-elevated text-text-primary rounded-lg font-medium hover:bg-bg-surface border border-border-default"
                     >
                         {wordObj.text}
                     </motion.button>
@@ -178,7 +178,7 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
                     <div className="flex gap-3">
                         <button
                             onClick={revealAnswer}
-                            className="px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-medium transition-colors"
+                            className="px-6 py-3 rounded-xl bg-bg-elevated hover:bg-bg-surface text-text-secondary font-medium transition-colors border border-border-default"
                         >
                             Reveal Answer
                         </button>
@@ -195,7 +195,7 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 

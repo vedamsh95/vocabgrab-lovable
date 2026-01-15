@@ -52,7 +52,7 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
     const emojiOptions = ['🎭', '🦊', '🐺', '🎩', '👤', '🌟', '⚡', '🔥', '💎', '🎯'];
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-base/90 backdrop-blur-md">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -328,7 +328,7 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
                 </div>
 
                 {/* Footer Tip */}
-                <div className="px-6 py-4 border-t border-white/5 bg-black/20">
+                <div className="px-6 py-4 border-t border-border-default bg-bg-elevated">
                     <div className="flex items-center gap-2 text-xs text-slate-500">
                         <Sparkles size={12} className="text-purple-400" />
                         <span>Your persona affects how the AI judges your performance and what tactical options you'll receive.</span>

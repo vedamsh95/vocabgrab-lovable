@@ -25,10 +25,10 @@ const SpotPatternCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
                     {card.front.content.split('\n\n').map((example, i) => (
                         <div
                             key={i}
-                            className="p-4 sm:p-5 bg-white/10 rounded-2xl text-left border border-white/5 hover:bg-white/15 transition-colors"
+                            className="p-4 sm:p-5 bg-bg-elevated rounded-2xl text-left border border-border-subtle hover:bg-bg-elevated-hover transition-colors"
                         >
                             {example.split('\n').map((line, j) => (
-                                <p key={j} className={j === 1 ? 'text-white/60 text-sm sm:text-base mt-2' : 'font-semibold text-lg sm:text-xl text-white'}>
+                                <p key={j} className={j === 1 ? 'text-text-muted text-sm sm:text-base mt-2' : 'font-semibold text-lg sm:text-xl text-text-primary'}>
                                     {line}
                                 </p>
                             ))}
@@ -43,13 +43,13 @@ const SpotPatternCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
             {/* Pattern reveal */}
             <RevealWrapper isRevealed={isRevealed}>
                 <div className="mt-8 space-y-5 text-center">
-                    <div className="p-5 sm:p-6 bg-cyan-500/15 border-2 border-cyan-400/40 rounded-2xl max-w-md mx-auto">
-                        <p className="text-xl sm:text-2xl text-cyan-300 font-bold">
+                    <div className="p-5 sm:p-6 bg-info/15 border-2 border-info/40 rounded-2xl max-w-md mx-auto">
+                        <p className="text-xl sm:text-2xl text-info font-bold">
                             🎯 {card.back.content}
                         </p>
                     </div>
                     {card.back.tip && (
-                        <div className="px-5 py-4 rounded-2xl bg-white/10 text-white/70 text-base sm:text-lg max-w-md mx-auto">
+                        <div className="px-5 py-4 rounded-2xl bg-bg-elevated text-text-muted text-base sm:text-lg max-w-md mx-auto">
                             💡 {card.back.tip}
                         </div>
                     )}

@@ -32,8 +32,8 @@ const VocabularyStudio: React.FC = () => {
             <PageLayout variant="centered">
                 <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
                     <div className="max-w-xl">
-                        <h1 className="text-3xl font-bold text-white mb-4">No Study Set Selected</h1>
-                        <Link to="/import" className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4">
+                        <h1 className="text-3xl font-bold text-text-primary mb-4">No Study Set Selected</h1>
+                        <Link to="/import" className="text-primary hover:text-primary-hover underline underline-offset-4">
                             Select or Import a Set
                         </Link>
                     </div>
@@ -53,12 +53,12 @@ const VocabularyStudio: React.FC = () => {
 
             <div className="space-y-6">
                 {/* Navigation Tabs */}
-                <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl w-max">
+                <div className="flex items-center gap-1 bg-bg-elevated p-1 rounded-xl w-max">
                     <button
                         onClick={() => handleTabChange('lexicon')}
                         className={clsx(
                             "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            activeTab === 'lexicon' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                            activeTab === 'lexicon' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                         )}
                     >
                         <Table size={16} />
@@ -68,7 +68,7 @@ const VocabularyStudio: React.FC = () => {
                         onClick={() => handleTabChange('flashcards')}
                         className={clsx(
                             "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            activeTab === 'flashcards' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                            activeTab === 'flashcards' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                         )}
                     >
                         <Layers size={16} />
@@ -78,7 +78,7 @@ const VocabularyStudio: React.FC = () => {
                         onClick={() => handleTabChange('practice')}
                         className={clsx(
                             "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            activeTab === 'practice' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                            activeTab === 'practice' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                         )}
                     >
                         <Zap size={16} />

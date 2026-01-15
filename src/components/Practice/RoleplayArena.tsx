@@ -470,12 +470,12 @@ const RoleplayArena: React.FC = () => {
         <div className="h-[calc(100vh-140px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 xl:p-6 max-w-[1600px] mx-auto overflow-hidden relative">
 
             {/* MOBILE NAVIGATION HEADER */}
-            <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-white/5 border border-white/10 rounded-2xl mb-2 shrink-0">
+            <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-bg-elevated border border-border-default rounded-2xl mb-2 shrink-0">
                 <button
                     onClick={() => setActiveMobileTab('settings')}
                     className={clsx(
                         "flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        activeMobileTab === 'settings' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                        activeMobileTab === 'settings' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                     )}
                 >
                     <Target size={16} /> <span className="hidden sm:inline">Intel</span>
@@ -484,7 +484,7 @@ const RoleplayArena: React.FC = () => {
                     onClick={() => setActiveMobileTab('chat')}
                     className={clsx(
                         "flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        activeMobileTab === 'chat' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                        activeMobileTab === 'chat' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                     )}
                 >
                     <MessageSquare size={16} /> <span className="hidden sm:inline">Chat</span>
@@ -493,7 +493,7 @@ const RoleplayArena: React.FC = () => {
                     onClick={() => setActiveMobileTab('lessons')}
                     className={clsx(
                         "flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        activeMobileTab === 'lessons' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "text-slate-400 hover:text-white"
+                        activeMobileTab === 'lessons' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
                     )}
                 >
                     <BookOpen size={16} /> <span className="hidden sm:inline">Lessons</span>
@@ -559,7 +559,7 @@ const RoleplayArena: React.FC = () => {
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
                     {messages.length === 0 && (
-                        <div className="h-full flex flex-col items-center justify-center text-slate-500 opacity-50">
+                        <div className="h-full flex flex-col items-center justify-center text-text-muted opacity-50">
                             <MessageSquare size={48} className="mb-4" />
                             <p>Start the conversation!</p>
                         </div>
@@ -583,7 +583,7 @@ const RoleplayArena: React.FC = () => {
                             <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                                 <Bot size={14} />
                             </div>
-                            <div className="bg-white/5 border border-white/10 p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
+                            <div className="bg-bg-elevated border border-border-default p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
                                 <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                                 <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                                 <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
@@ -609,7 +609,7 @@ const RoleplayArena: React.FC = () => {
                     <motion.div
                         layout
                         className={clsx(
-                            "rounded-full bg-black/40 backdrop-blur-xl border border-white/10 p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300",
+                            "rounded-full bg-bg-surface/90 backdrop-blur-xl border border-border-default p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300",
                             (isRecording || input.trim()) ? "shadow-emerald-500/10 border-emerald-500/20" : ""
                         )}
                     >
@@ -619,19 +619,19 @@ const RoleplayArena: React.FC = () => {
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder={`Say something in ${targetLanguage}...`}
-                            className="flex-1 bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm md:text-base selection:bg-emerald-500/30"
+                            className="flex-1 bg-transparent text-text-primary placeholder-text-muted focus:outline-none text-sm md:text-base selection:bg-primary/30"
                             disabled={isLoading || isRecording || isTranscribing}
                         />
 
                         {/* Controls Group */}
-                        <div className="flex items-center gap-1 bg-white/5 rounded-full p-1 border border-white/5">
+                        <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
                             <button
                                 onClick={handleToggleRecording}
                                 className={clsx(
                                     "w-9 h-9 rounded-full transition-all flex items-center justify-center relative overflow-hidden",
                                     isRecording
                                         ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
-                                        : "hover:bg-white/10 text-slate-400 hover:text-white"
+                                        : "hover:bg-bg-elevated text-text-muted hover:text-text-primary"
                                 )}
                                 title={isRecording ? "Stop Recording" : "Speak"}
                                 disabled={isLoading || isTranscribing}
@@ -647,8 +647,8 @@ const RoleplayArena: React.FC = () => {
                                 className={clsx(
                                     "w-9 h-9 rounded-full transition-all flex items-center justify-center",
                                     isLoading || !input.trim()
-                                        ? "text-slate-600 cursor-not-allowed"
-                                        : "bg-emerald-500 text-white hover:bg-emerald-400 shadow-lg shadow-emerald-500/30"
+                                        ? "text-text-disabled cursor-not-allowed"
+                                        : "bg-primary text-white hover:bg-primary/80 shadow-lg shadow-primary/30"
                                 )}
                             >
                                 <Send size={18} />
@@ -657,7 +657,7 @@ const RoleplayArena: React.FC = () => {
                     </motion.div>
                 </div>
                 {isTranscribing && sttProgress && (
-                    <div className="mt-2 text-xs text-slate-400 text-center animate-pulse">
+                    <div className="mt-2 text-xs text-text-muted text-center animate-pulse">
                         {sttProgress.status === 'progress'
                             ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
                             : sttProgress.status}
@@ -670,12 +670,12 @@ const RoleplayArena: React.FC = () => {
 
             {/* Right Sidebar: Lesson Panel or Mission Control */}
             <div className={clsx(
-                "w-full xl:w-80 flex flex-col gap-6 shrink-0 glass-panel rounded-3xl border border-white/10 overflow-hidden bg-black/20 transition-all duration-300",
+                "w-full xl:w-80 flex flex-col gap-6 shrink-0 bg-bg-surface rounded-3xl border border-border-default overflow-hidden transition-all duration-300",
                 activeMobileTab === 'lessons' ? "flex h-full overflow-y-auto" : "hidden xl:flex"
             )}>
-                <div className="p-4 border-b border-white/5 flex items-center gap-2 bg-white/5">
-                    {roleplayMode === 'stress' ? <Activity size={18} className="text-red-400" /> : <BookOpen size={18} className="text-emerald-400" />}
-                    <h2 className="font-bold text-white text-sm uppercase tracking-wider">
+                <div className="p-4 border-b border-border-default flex items-center gap-2 bg-bg-elevated">
+                    {roleplayMode === 'stress' ? <Activity size={18} className="text-error" /> : <BookOpen size={18} className="text-primary" />}
+                    <h2 className="font-bold text-text-primary text-sm uppercase tracking-wider">
                         {roleplayMode === 'stress' ? 'Mission Control' : 'Lesson Panel'}
                     </h2>
                 </div>
@@ -686,10 +686,10 @@ const RoleplayArena: React.FC = () => {
                         <div className="space-y-6">
                             {/* Persona Sync Meter */}
                             <div className="space-y-2">
-                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                                     <User size={14} /> Persona Sync
                                 </h3>
-                                <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
                                     <motion.div
                                         className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
                                         initial={{ width: 0 }}
@@ -697,7 +697,7 @@ const RoleplayArena: React.FC = () => {
                                         transition={{ duration: 0.5 }}
                                     />
                                 </div>
-                                <div className="text-center font-mono text-xs text-slate-500">
+                                <div className="text-center font-mono text-xs text-text-muted">
                                     {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
                                 </div>
                             </div>
@@ -714,13 +714,13 @@ const RoleplayArena: React.FC = () => {
 
                             {/* Director Feedback */}
                             {latestFeedback?.director_feedback && (
-                                <div className="p-3 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-xs text-yellow-200">
+                                <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
                                     <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
                                 </div>
                             )}
 
                             {/* End Mission Button */}
-                            <div className="pt-6 border-t border-white/10">
+                            <div className="pt-6 border-t border-border-default">
                                 <button
                                     onClick={handleEndMission}
                                     disabled={isAnalyzing || messages.length < 2}
@@ -743,13 +743,13 @@ const RoleplayArena: React.FC = () => {
                         <div className="space-y-6">
                             {/* Sentiment Gauge */}
                             <div className="space-y-2">
-                                <div className="flex justify-between text-xs text-slate-400 uppercase font-bold tracking-wider">
+                                <div className="flex justify-between text-xs text-text-muted uppercase font-bold tracking-wider">
                                     <span>Hostile</span>
                                     <span>Neutral</span>
                                     <span>Friendly</span>
                                 </div>
-                                <div className="h-2 bg-white/10 rounded-full overflow-hidden relative">
-                                    <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white/20 -translate-x-1/2" />
+                                <div className="h-2 bg-bg-elevated rounded-full overflow-hidden relative">
+                                    <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-border-default -translate-x-1/2" />
                                     <motion.div
                                         className={clsx(
                                             "h-full transition-all duration-500",
@@ -762,7 +762,7 @@ const RoleplayArena: React.FC = () => {
                                         }}
                                     />
                                 </div>
-                                <div className="text-center font-mono text-xs text-slate-500">
+                                <div className="text-center font-mono text-xs text-text-muted">
                                     Score: {latestFeedback?.sentiment_score || 0}
                                 </div>
                             </div>
@@ -770,7 +770,7 @@ const RoleplayArena: React.FC = () => {
                             {/* Native Hacks (Cheats) */}
                             {stressContext?.native_hacks && stressContext.native_hacks.length > 0 && (
                                 <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                    <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                                         <Zap size={14} /> Native Hacks
                                     </h3>
                                     <div className="grid grid-cols-1 gap-2">
@@ -780,7 +780,7 @@ const RoleplayArena: React.FC = () => {
                                                 onClick={() => setInput(hack)}
                                                 className="text-left p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 transition-colors group"
                                             >
-                                                <div className="font-bold text-purple-200 text-sm group-hover:text-white transition-colors">
+                                                <div className="font-bold text-purple-600 text-sm group-hover:text-purple-700 transition-colors">
                                                     {hack}
                                                 </div>
                                             </button>
@@ -790,13 +790,13 @@ const RoleplayArena: React.FC = () => {
                             )}
 
                             {!stressContext?.native_hacks && (
-                                <div className="text-xs text-slate-500 text-center italic p-4">
+                                <div className="text-xs text-text-muted text-center italic p-4">
                                     No security hacks available for this mission. Good luck.
                                 </div>
                             )}
 
                             {/* End Mission Button */}
-                            <div className="pt-6 border-t border-white/10">
+                            <div className="pt-6 border-t border-border-default">
                                 <button
                                     onClick={handleEndMission}
                                     disabled={isAnalyzing || messages.length < 2}
@@ -817,7 +817,7 @@ const RoleplayArena: React.FC = () => {
                     ) : (
                         // STANDARD MODE PANEL
                         !latestFeedback ? (
-                            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 opacity-50">
+                            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted opacity-50">
                                 <Lightbulb size={48} className="mb-4" />
                                 <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
                             </div>
@@ -831,7 +831,7 @@ const RoleplayArena: React.FC = () => {
                                 >
                                     {/* Grammar Correction */}
                                     <div className="space-y-2">
-                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                                             <CheckCircle size={14} /> Grammar Check
                                         </h3>
                                         <div className={clsx(
@@ -849,19 +849,19 @@ const RoleplayArena: React.FC = () => {
                                                 "Perfect grammar! 🎉"
                                             )}
                                         </div>
-                                        <p className="text-xs text-slate-400 leading-relaxed">
+                                        <p className="text-xs text-text-muted leading-relaxed">
                                             {latestFeedback.explanation}
                                         </p>
                                     </div>
 
                                     {/* Better Ways to Say It */}
                                     <div className="space-y-2">
-                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                                             <MessageCircle size={14} /> Better Phrasing
                                         </h3>
                                         <div className="space-y-2">
                                             {(latestFeedback.better_ways_to_say || []).map((phrase, i) => (
-                                                <div key={i} className="p-3 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-200">
+                                                <div key={i} className="p-3 rounded-xl bg-bg-elevated border border-border-default text-sm text-text-secondary">
                                                     {phrase}
                                                 </div>
                                             ))}
@@ -870,16 +870,16 @@ const RoleplayArena: React.FC = () => {
 
                                     {/* Pragmatic Analysis */}
                                     <div className="space-y-2">
-                                        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                                        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
                                             <Sparkles size={14} /> Tone Analysis
                                         </h3>
-                                        <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-200 leading-relaxed">
+                                        <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-700 leading-relaxed">
                                             {latestFeedback.pragmatic_analysis}
                                         </div>
                                     </div>
 
                                     {/* End Session Button (Standard Mode) */}
-                                    <div className="pt-6 border-t border-white/10">
+                                    <div className="pt-6 border-t border-border-default">
                                         <button
                                             onClick={handleEndMission}
                                             disabled={isAnalyzing || messages.length < 2}
@@ -898,7 +898,7 @@ const RoleplayArena: React.FC = () => {
                                     </div>
 
                                     {/* End Session Button (Standard Mode) */}
-                                    <div className="pt-6 border-t border-white/10">
+                                    <div className="pt-6 border-t border-border-default">
                                         <button
                                             onClick={handleEndMission}
                                             disabled={isAnalyzing || messages.length < 2}
@@ -923,7 +923,7 @@ const RoleplayArena: React.FC = () => {
                 {/* Stress Mode Info Modal */}
                 <AnimatePresence>
                     {showStressInfo && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-bg-base/90 backdrop-blur-md">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
@@ -991,7 +991,7 @@ const RoleplayArena: React.FC = () => {
             <AnimatePresence>
                 {
                     missionReport && (
-                        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-black/90 backdrop-blur-lg">
+                        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
@@ -1079,10 +1079,10 @@ const RoleplayArena: React.FC = () => {
                                 </div>
 
                                 {/* Footer Actions */}
-                                <div className="p-6 border-t border-white/5 bg-black/20 flex gap-3">
+                                <div className="p-6 border-t border-border-default bg-bg-elevated flex gap-3">
                                     <button
                                         onClick={() => { setMissionReport(null); /* Could reset chat here */ }}
-                                        className="flex-1 py-3 rounded-xl font-bold bg-white/10 text-white hover:bg-white/20 transition-colors"
+                                        className="flex-1 py-3 rounded-xl font-bold bg-bg-elevated text-text-primary hover:bg-bg-surface transition-colors border border-border-default"
                                     >
                                         Dismiss
                                     </button>
