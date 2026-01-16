@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Book, Upload, Sparkles, LayoutGrid } from 'lucide-react';
+import { Home, Book, Upload, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { VocabGrabIcon } from '../Common/VocabGrabIcon';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -88,10 +89,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenDrawer }
                 className="relative group flex flex-col items-center justify-center gap-1 flex-1 touch-target"
             >
                 <motion.div
-                    className="p-2 rounded-2xl bg-primary text-white shadow-lg shadow-primary/30"
+                    className="p-1 rounded-2xl bg-transparent active:scale-95 transition-transform"
                     whileTap={{ scale: 0.95 }}
                 >
-                    <LayoutGrid className="w-6 h-6" />
+                    <VocabGrabIcon size={32} className="shadow-lg shadow-black/20" />
                 </motion.div>
                 <span className="text-[10px] font-bold text-primary whitespace-nowrap">
                     More
