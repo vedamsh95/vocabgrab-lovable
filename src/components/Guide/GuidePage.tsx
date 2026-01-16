@@ -1,26 +1,21 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Upload, Dumbbell, Layers, Save, ArrowRight, Sparkles, Settings } from 'lucide-react';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
-
 const GuidePage: React.FC = () => {
     return (
         <PageLayout variant="centered">
             <PageHeader
                 title="Welcome to LangApp"
                 subtitle="Platform Guide"
-                showLogo
             />
-
             <div className="max-w-5xl mx-auto py-8">
                 <div className="text-center max-w-2xl mx-auto mb-16">
                     <p className="text-xl text-text-muted leading-relaxed">
                         A completely open, AI-powered language learning platform where <strong className="text-text-primary">you</strong> control the content.
                     </p>
                 </div>
-
                 <div className="space-y-16">
                     {/* Step 0: Setup & Dashboard */}
                     <section className="flex flex-col md:flex-row gap-8 items-center">
@@ -64,7 +59,6 @@ const GuidePage: React.FC = () => {
                             <div className="w-full h-10 bg-info rounded-lg opacity-50"></div>
                         </div>
                     </section>
-
                     {/* Step 1: AI Generator */}
                     <section className="flex flex-col md:flex-row-reverse gap-8 items-center">
                         <div className="flex-1">
@@ -96,7 +90,6 @@ const GuidePage: React.FC = () => {
                             </div>
                         </div>
                     </section>
-
                     {/* Step 2: Import */}
                     <section className="flex flex-col md:flex-row gap-8 items-center">
                         <div className="flex-1">
@@ -126,7 +119,6 @@ const GuidePage: React.FC = () => {
                             </pre>
                         </div>
                     </section>
-
                     {/* Step 3: Library & Sorting */}
                     <section className="flex flex-col md:flex-row-reverse gap-8 items-center">
                         <div className="flex-1">
@@ -154,7 +146,6 @@ const GuidePage: React.FC = () => {
                             </div>
                         </div>
                     </section>
-
                     {/* Step 4: Practice */}
                     <section className="flex flex-col md:flex-row gap-8 items-center">
                         <div className="flex-1">
@@ -179,7 +170,6 @@ const GuidePage: React.FC = () => {
                             </div>
                         </div>
                     </section>
-
                     {/* Step 5: Reading Lounge */}
                     <section className="flex flex-col md:flex-row-reverse gap-8 items-center">
                         <div className="flex-1">
@@ -205,7 +195,6 @@ const GuidePage: React.FC = () => {
                             </div>
                         </div>
                     </section>
-
                     {/* Step 6: Backup */}
                     <section className="flex flex-col md:flex-row gap-8 items-center">
                         <div className="flex-1">
@@ -223,7 +212,6 @@ const GuidePage: React.FC = () => {
                             </ul>
                         </div>
                     </section>
-
                     <div className="pt-12 text-center">
                         <Link to="/dashboard" className="btn-primary px-8 py-4 text-lg inline-flex items-center gap-3">
                             Start Learning <ArrowRight />
@@ -234,5 +222,4 @@ const GuidePage: React.FC = () => {
         </PageLayout>
     );
 };
-
 export default GuidePage;

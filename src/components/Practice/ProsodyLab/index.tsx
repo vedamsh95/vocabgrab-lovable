@@ -13,6 +13,8 @@ import WaveformComparison from './WaveformComparison';
 import SettingsModal from './SettingsModal';
 import ConfigurationPanel from './ConfigurationPanel';
 import AnalysisPanel from './AnalysisPanel';
+import { PageLayout } from '../../Layout/PageLayout';
+import { PageHeader } from '../../Layout/PageHeader';
 
 const DEFAULT_SETTINGS: AppSettings = {
     provider: 'Gemini',
@@ -363,234 +365,241 @@ const ProsodyLab: React.FC = () => {
     };
 
     return (
-        <div className="h-full flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 md:p-6 max-w-[1600px] mx-auto overflow-hidden relative">
-
-            {/* Global Settings Modal (API Keys) */}
-            <SettingsModal
-                isOpen={isSettingsOpen}
-                onClose={() => setIsSettingsOpen(false)}
-                currentSettings={settings}
-                onSave={setSettings}
+        <PageLayout variant="full" noPadding className="h-screen pb-32 lg:pb-0 overflow-hidden">
+            <PageHeader
+                title="Prosody Lab"
+                subtitle="Master your pronunciation"
+                backUrl="/dashboard"
             />
+            <div className="h-[calc(100%-64px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 md:p-6 max-w-[1600px] mx-auto relative">
 
-            {/* MOBILE NAVIGATION HEADER */}
-            <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-bg-elevated border border-border-default rounded-2xl mb-4 shrink-0">
-                <button
-                    onClick={() => setMobileTab('config')}
-                    className={clsx(
-                        "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        mobileTab === 'config' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
-                    )}
-                >
-                    <Settings2 size={16} /> <span className="hidden sm:inline">Settings</span>
-                </button>
-                <button
-                    onClick={() => setMobileTab('studio')}
-                    className={clsx(
-                        "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        mobileTab === 'studio' ? "bg-prosody text-white shadow-lg shadow-prosody/20" : "text-text-muted hover:text-text-primary"
-                    )}
-                >
-                    <Activity size={16} /> <span className="hidden sm:inline">Studio</span>
-                </button>
-                <button
-                    onClick={() => setMobileTab('analysis')}
-                    className={clsx(
-                        "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
-                        mobileTab === 'analysis' ? "bg-prosody text-white shadow-lg shadow-prosody/20" : "text-text-muted hover:text-text-primary"
-                    )}
-                >
-                    <BarChart3 size={16} /> <span className="hidden sm:inline">Analysis</span>
-                </button>
-            </div>
+                {/* Global Settings Modal (API Keys) */}
+                <SettingsModal
+                    isOpen={isSettingsOpen}
+                    onClose={() => setIsSettingsOpen(false)}
+                    currentSettings={settings}
+                    onSave={setSettings}
+                />
 
-            {/* LEFT PANEL: Settings & Config (Desktop Fixed, Mobile Absolute/Hidden) */}
-            <aside className={clsx(
-                "fixed inset-0 z-30 xl:static xl:flex xl:w-72 xl:flex-col xl:gap-6 xl:shrink-0 bg-bg-base/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
-                mobileTab === 'config' ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
-            )}>
-                <div className="xl:hidden flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-text-primary">Configuration</h2>
-                    <button onClick={() => setMobileTab('studio')} className="p-2 text-text-muted hover:text-text-primary">
-                        <X size={24} />
+                {/* MOBILE NAVIGATION HEADER */}
+                <div className="xl:hidden flex items-center justify-between gap-2 p-1 bg-bg-elevated border border-border-default rounded-2xl mb-4 shrink-0">
+                    <button
+                        onClick={() => setMobileTab('config')}
+                        className={clsx(
+                            "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            mobileTab === 'config' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
+                        )}
+                    >
+                        <Settings2 size={16} /> <span className="hidden sm:inline">Settings</span>
+                    </button>
+                    <button
+                        onClick={() => setMobileTab('studio')}
+                        className={clsx(
+                            "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            mobileTab === 'studio' ? "bg-prosody text-white shadow-lg shadow-prosody/20" : "text-text-muted hover:text-text-primary"
+                        )}
+                    >
+                        <Activity size={16} /> <span className="hidden sm:inline">Studio</span>
+                    </button>
+                    <button
+                        onClick={() => setMobileTab('analysis')}
+                        className={clsx(
+                            "flex-1 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2",
+                            mobileTab === 'analysis' ? "bg-prosody text-white shadow-lg shadow-prosody/20" : "text-text-muted hover:text-text-primary"
+                        )}
+                    >
+                        <BarChart3 size={16} /> <span className="hidden sm:inline">Analysis</span>
                     </button>
                 </div>
 
-                <ConfigurationPanel
-                    settings={settings}
-                    language={language}
-                    setLanguage={setLanguage}
-                    difficulty={difficulty}
-                    setDifficulty={setDifficulty}
-                    speakingPace={speakingPace}
-                    setSpeakingPace={setSpeakingPace}
-                    topic={topic}
-                    setTopic={setTopic}
-                    customText={customText}
-                    setCustomText={setCustomText}
-                    status={status}
-                    handleGeneratePhrase={handleGeneratePhrase}
-                    hasService={!!aiService}
-                    onOpenSettings={() => setIsSettingsOpen(true)}
-                />
-            </aside>
-
-            {/* CENTER PANEL: Studio/Audio Workspace (Fluid) */}
-            <main className={clsx(
-                "flex-1 flex flex-col bg-bg-surface rounded-3xl border border-border-default overflow-hidden relative min-w-0",
-                mobileTab === 'studio' ? "flex h-full" : "hidden xl:flex"
-            )}>
-                <div className="p-6 md:p-8 max-w-3xl mx-auto w-full flex-1 flex flex-col justify-center">
-
-                    {/* Error Toast */}
-                    {errorMsg && (
-                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-4">
-                            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                            <p className="text-sm font-medium">{errorMsg}</p>
-                        </div>
-                    )}
-
-                    {/* Phrase Card - Centered and Prominent */}
-                    <div className="flex-shrink-0 mb-12">
-                        <div className="relative bg-gradient-to-br from-amber-900/10 to-bg-elevated border border-border-default rounded-[2rem] p-8 md:p-12 text-center shadow-2xl backdrop-blur-md">
-                            {status === AudioStatus.GENERATING_TTS ? (
-                                <div className="flex flex-col items-center gap-4 animate-pulse py-4">
-                                    <div className="h-4 w-24 bg-bg-elevated rounded-full"></div>
-                                    <div className="h-8 w-3/4 bg-bg-elevated rounded-lg"></div>
-                                    <div className="h-4 w-1/2 bg-bg-elevated rounded-lg"></div>
-                                </div>
-                            ) : (
-                                <div className="animate-in zoom-in duration-300">
-                                    <span className="inline-block px-3 py-1 bg-bg-elevated text-[10px] font-bold tracking-widest text-text-muted uppercase rounded-full mb-6 border border-border-subtle">{language} • {phrase?.difficulty || difficulty}</span>
-                                    <h2 className="text-2xl md:text-5xl font-medium text-text-primary leading-relaxed tracking-tight break-words">
-                                        "{phrase?.text || 'Ready to practice?'}"
-                                    </h2>
-                                </div>
-                            )}
-                        </div>
+                {/* LEFT PANEL: Settings & Config (Desktop Fixed, Mobile Absolute/Hidden) */}
+                <aside className={clsx(
+                    "fixed inset-0 z-30 xl:static xl:flex xl:w-72 xl:flex-col xl:gap-6 xl:shrink-0 bg-bg-base/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
+                    mobileTab === 'config' ? "translate-x-0" : "-translate-x-full xl:translate-x-0"
+                )}>
+                    <div className="xl:hidden flex items-center justify-between mb-6">
+                        <h2 className="text-xl font-bold text-text-primary">Configuration</h2>
+                        <button onClick={() => setMobileTab('studio')} className="p-2 text-text-muted hover:text-text-primary">
+                            <X size={24} />
+                        </button>
                     </div>
 
-                    {/* Action Area */}
-                    <div className="flex flex-col items-center w-full">
+                    <ConfigurationPanel
+                        settings={settings}
+                        language={language}
+                        setLanguage={setLanguage}
+                        difficulty={difficulty}
+                        setDifficulty={setDifficulty}
+                        speakingPace={speakingPace}
+                        setSpeakingPace={setSpeakingPace}
+                        topic={topic}
+                        setTopic={setTopic}
+                        customText={customText}
+                        setCustomText={setCustomText}
+                        status={status}
+                        handleGeneratePhrase={handleGeneratePhrase}
+                        hasService={!!aiService}
+                        onOpenSettings={() => setIsSettingsOpen(true)}
+                    />
+                </aside>
 
-                        {/* Visualizer */}
-                        <div className="w-full h-32 mb-10 relative bg-bg-elevated rounded-2xl border border-border-subtle overflow-hidden">
-                            <div className="absolute top-3 left-4 z-10 flex gap-3 pointer-events-none">
-                                <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-bg-surface border border-border-default backdrop-blur-sm transition-opacity ${status === AudioStatus.PLAYING_TTS ? 'opacity-100' : 'opacity-40'}`}>
-                                    <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.PLAYING_TTS ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-text-muted'}`}></div>
-                                    <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Ghost</span>
-                                </div>
-                                <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-bg-surface border border-border-default backdrop-blur-sm transition-opacity ${status === AudioStatus.RECORDING ? 'opacity-100' : 'opacity-40'}`}>
-                                    <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.RECORDING ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : 'bg-text-muted'}`}></div>
-                                    <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Voice</span>
-                                </div>
+                {/* CENTER PANEL: Studio/Audio Workspace (Fluid) */}
+                <main className={clsx(
+                    "flex-1 flex flex-col bg-bg-surface rounded-3xl border border-border-default overflow-hidden relative min-w-0",
+                    mobileTab === 'studio' ? "flex h-full" : "hidden xl:flex"
+                )}>
+                    <div className="p-6 md:p-8 max-w-3xl mx-auto w-full flex-1 flex flex-col justify-center">
+
+                        {/* Error Toast */}
+                        {errorMsg && (
+                            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-4">
+                                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                                <p className="text-sm font-medium">{errorMsg}</p>
                             </div>
-                            <Visualizer analyserRef={analyserRef} isRecording={status === AudioStatus.RECORDING} isPlaying={status === AudioStatus.PLAYING_TTS} />
+                        )}
+
+                        {/* Phrase Card - Centered and Prominent */}
+                        <div className="flex-shrink-0 mb-12">
+                            <div className="relative bg-gradient-to-br from-amber-900/10 to-bg-elevated border border-border-default rounded-[2rem] p-8 md:p-12 text-center shadow-2xl backdrop-blur-md">
+                                {status === AudioStatus.GENERATING_TTS ? (
+                                    <div className="flex flex-col items-center gap-4 animate-pulse py-4">
+                                        <div className="h-4 w-24 bg-bg-elevated rounded-full"></div>
+                                        <div className="h-8 w-3/4 bg-bg-elevated rounded-lg"></div>
+                                        <div className="h-4 w-1/2 bg-bg-elevated rounded-lg"></div>
+                                    </div>
+                                ) : (
+                                    <div className="animate-in zoom-in duration-300">
+                                        <span className="inline-block px-3 py-1 bg-bg-elevated text-[10px] font-bold tracking-widest text-text-muted uppercase rounded-full mb-6 border border-border-subtle">{language} • {phrase?.difficulty || difficulty}</span>
+                                        <h2 className="text-2xl md:text-5xl font-medium text-text-primary leading-relaxed tracking-tight break-words">
+                                            "{phrase?.text || 'Ready to practice?'}"
+                                        </h2>
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
-                        {/* Primary Controls */}
-                        <div className="flex items-center gap-8 md:gap-12 mb-10">
-                            {/* Listen Button */}
-                            <button
-                                onClick={playReference}
-                                disabled={status !== AudioStatus.IDLE || !phrase}
-                                className={`group flex flex-col items-center gap-2 transition-all ${status !== AudioStatus.IDLE && status !== AudioStatus.PLAYING_TTS ? 'opacity-30 grayscale' : ''}`}
-                            >
-                                <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center group-hover:bg-bg-surface group-hover:border-prosody/50 group-hover:text-prosody transition-all shadow-lg hover:scale-105 active:scale-95">
-                                    <Volume2 className={`w-6 h-6 md:w-7 md:h-7 ${status === AudioStatus.PLAYING_TTS ? 'text-prosody animate-pulse' : 'text-text-muted'}`} />
-                                </div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted group-hover:text-prosody">Listen</span>
-                            </button>
+                        {/* Action Area */}
+                        <div className="flex flex-col items-center w-full">
 
-                            {/* Record Button (Hero) */}
-                            {status === AudioStatus.RECORDING ? (
-                                <button onClick={stopRecording} className="group flex flex-col items-center gap-3">
-                                    <div className="relative">
-                                        <span className="absolute inset-0 rounded-full bg-red-500 opacity-20 animate-ping"></span>
-                                        <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-[0_0_40px_rgba(239,68,68,0.4)] border-4 border-bg-surface transition-transform transform scale-110">
-                                            <StopCircle className="w-8 h-8 md:w-10 md:h-10 text-white fill-current" />
+                            {/* Visualizer */}
+                            <div className="w-full h-32 mb-10 relative bg-bg-elevated rounded-2xl border border-border-subtle overflow-hidden">
+                                <div className="absolute top-3 left-4 z-10 flex gap-3 pointer-events-none">
+                                    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-bg-surface border border-border-default backdrop-blur-sm transition-opacity ${status === AudioStatus.PLAYING_TTS ? 'opacity-100' : 'opacity-40'}`}>
+                                        <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.PLAYING_TTS ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]' : 'bg-text-muted'}`}></div>
+                                        <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Ghost</span>
+                                    </div>
+                                    <div className={`flex items-center gap-1.5 px-2 py-1 rounded-full bg-bg-surface border border-border-default backdrop-blur-sm transition-opacity ${status === AudioStatus.RECORDING ? 'opacity-100' : 'opacity-40'}`}>
+                                        <div className={`w-1.5 h-1.5 rounded-full ${status === AudioStatus.RECORDING ? 'bg-red-500 shadow-[0_0_8px_#ef4444]' : 'bg-text-muted'}`}></div>
+                                        <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Voice</span>
+                                    </div>
+                                </div>
+                                <Visualizer analyserRef={analyserRef} isRecording={status === AudioStatus.RECORDING} isPlaying={status === AudioStatus.PLAYING_TTS} />
+                            </div>
+
+                            {/* Primary Controls */}
+                            <div className="flex items-center gap-8 md:gap-12 mb-10">
+                                {/* Listen Button */}
+                                <button
+                                    onClick={playReference}
+                                    disabled={status !== AudioStatus.IDLE || !phrase}
+                                    className={`group flex flex-col items-center gap-2 transition-all ${status !== AudioStatus.IDLE && status !== AudioStatus.PLAYING_TTS ? 'opacity-30 grayscale' : ''}`}
+                                >
+                                    <div className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center group-hover:bg-bg-surface group-hover:border-prosody/50 group-hover:text-prosody transition-all shadow-lg hover:scale-105 active:scale-95">
+                                        <Volume2 className={`w-6 h-6 md:w-7 md:h-7 ${status === AudioStatus.PLAYING_TTS ? 'text-prosody animate-pulse' : 'text-text-muted'}`} />
+                                    </div>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted group-hover:text-prosody">Listen</span>
+                                </button>
+
+                                {/* Record Button (Hero) */}
+                                {status === AudioStatus.RECORDING ? (
+                                    <button onClick={stopRecording} className="group flex flex-col items-center gap-3">
+                                        <div className="relative">
+                                            <span className="absolute inset-0 rounded-full bg-red-500 opacity-20 animate-ping"></span>
+                                            <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-[0_0_40px_rgba(239,68,68,0.4)] border-4 border-bg-surface transition-transform transform scale-110">
+                                                <StopCircle className="w-8 h-8 md:w-10 md:h-10 text-white fill-current" />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <span className="text-xs font-bold text-red-500 uppercase tracking-wider animate-pulse">Running...</span>
-                                </button>
-                            ) : (
-                                <button
-                                    onClick={startRecording}
-                                    disabled={status !== AudioStatus.IDLE}
-                                    className={`group flex flex-col items-center gap-3 ${status !== AudioStatus.IDLE ? 'opacity-30 blur-[1px]' : ''}`}
-                                >
-                                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-bg-surface hover:bg-bg-elevated flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.15)] transition-all transform hover:scale-105 active:scale-95 border border-border-default">
-                                        <Mic className="w-8 h-8 md:w-10 md:h-10 text-text-primary" />
-                                    </div>
-                                    <span className="text-xs font-bold text-text-muted uppercase tracking-wider group-hover:text-text-primary">Record</span>
-                                </button>
-                            )}
+                                        <span className="text-xs font-bold text-red-500 uppercase tracking-wider animate-pulse">Running...</span>
+                                    </button>
+                                ) : (
+                                    <button
+                                        onClick={startRecording}
+                                        disabled={status !== AudioStatus.IDLE}
+                                        className={`group flex flex-col items-center gap-3 ${status !== AudioStatus.IDLE ? 'opacity-30 blur-[1px]' : ''}`}
+                                    >
+                                        <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-bg-surface hover:bg-bg-elevated flex items-center justify-center shadow-[0_0_30px_rgba(255,255,255,0.15)] transition-all transform hover:scale-105 active:scale-95 border border-border-default">
+                                            <Mic className="w-8 h-8 md:w-10 md:h-10 text-text-primary" />
+                                        </div>
+                                        <span className="text-xs font-bold text-text-muted uppercase tracking-wider group-hover:text-text-primary">Record</span>
+                                    </button>
+                                )}
 
-                            {/* Playback User */}
-                            <div className="flex flex-col items-center gap-2">
-                                <button
-                                    onClick={playUserRecording}
-                                    disabled={!userAudioBuffer || status !== AudioStatus.IDLE}
-                                    className={`group w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center group-hover:bg-bg-surface group-hover:border-border-strong group-hover:text-text-primary transition-all shadow-lg hover:scale-105 active:scale-95 ${!userAudioBuffer || status !== AudioStatus.IDLE ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
-                                >
-                                    <Play className="w-6 h-6 md:w-7 md:h-7 text-text-muted ml-1 group-hover:text-text-primary" />
-                                </button>
-                                <button
-                                    onClick={() => setSlowPlayback(!slowPlayback)}
-                                    className={`text-[9px] font-bold px-2 py-0.5 rounded border transition-colors ${slowPlayback ? 'bg-prosody/20 text-prosody border-prosody/50' : 'bg-bg-elevated text-text-muted border-border-default hover:border-border-strong'}`}
-                                >
-                                    <span className="flex items-center gap-1">{slowPlayback ? '0.75x' : '1.0x'}</span>
-                                </button>
+                                {/* Playback User */}
+                                <div className="flex flex-col items-center gap-2">
+                                    <button
+                                        onClick={playUserRecording}
+                                        disabled={!userAudioBuffer || status !== AudioStatus.IDLE}
+                                        className={`group w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center group-hover:bg-bg-surface group-hover:border-border-strong group-hover:text-text-primary transition-all shadow-lg hover:scale-105 active:scale-95 ${!userAudioBuffer || status !== AudioStatus.IDLE ? 'opacity-30 grayscale cursor-not-allowed' : ''}`}
+                                    >
+                                        <Play className="w-6 h-6 md:w-7 md:h-7 text-text-muted ml-1 group-hover:text-text-primary" />
+                                    </button>
+                                    <button
+                                        onClick={() => setSlowPlayback(!slowPlayback)}
+                                        className={`text-[9px] font-bold px-2 py-0.5 rounded border transition-colors ${slowPlayback ? 'bg-prosody/20 text-prosody border-prosody/50' : 'bg-bg-elevated text-text-muted border-border-default hover:border-border-strong'}`}
+                                    >
+                                        <span className="flex items-center gap-1">{slowPlayback ? '0.75x' : '1.0x'}</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                {/* Footer Waveform Helper */}
-                {feedback && referenceAudioBuffer && (
-                    <div className="p-4 border-t border-border-default bg-bg-elevated animate-in slide-in-from-bottom-5">
-                        <div className="flex items-center justify-between mb-2 px-2">
-                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                <Activity className="w-3 h-3" /> Ghost Trace Overlay
-                            </h3>
-                            <button onClick={playOverlayComparison} className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors">
-                                Play Overlay
-                            </button>
+                    {/* Footer Waveform Helper */}
+                    {feedback && referenceAudioBuffer && (
+                        <div className="p-4 border-t border-border-default bg-bg-elevated animate-in slide-in-from-bottom-5">
+                            <div className="flex items-center justify-between mb-2 px-2">
+                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                    <Activity className="w-3 h-3" /> Ghost Trace Overlay
+                                </h3>
+                                <button onClick={playOverlayComparison} className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors">
+                                    Play Overlay
+                                </button>
+                            </div>
+                            <div className="h-16 w-full">
+                                <WaveformComparison
+                                    referenceBuffer={referenceAudioBuffer}
+                                    userBuffer={userAudioBuffer}
+                                    analysis={feedback.waveformAnalysis}
+                                    targetPace={speakingPace}
+                                />
+                            </div>
                         </div>
-                        <div className="h-16 w-full">
-                            <WaveformComparison
-                                referenceBuffer={referenceAudioBuffer}
-                                userBuffer={userAudioBuffer}
-                                analysis={feedback.waveformAnalysis}
-                                targetPace={speakingPace}
-                            />
-                        </div>
+                    )}
+                </main>
+
+                {/* RIGHT PANEL: Analysis & Feedback (Desktop Fixed, Mobile Absolute/Hidden) */}
+                <aside className={clsx(
+                    "fixed inset-0 z-30 xl:static xl:flex xl:w-80 xl:flex-col xl:gap-6 xl:shrink-0 bg-bg-base/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
+                    mobileTab === 'analysis' ? "translate-x-0" : "translate-x-full xl:translate-x-0"
+                )}>
+                    <div className="xl:hidden flex items-center justify-between mb-6">
+                        <h2 className="text-xl font-bold text-text-primary">Results & Feedback</h2>
+                        <button onClick={() => setMobileTab('studio')} className="p-2 text-text-muted hover:text-text-primary">
+                            <X size={24} />
+                        </button>
                     </div>
-                )}
-            </main>
 
-            {/* RIGHT PANEL: Analysis & Feedback (Desktop Fixed, Mobile Absolute/Hidden) */}
-            <aside className={clsx(
-                "fixed inset-0 z-30 xl:static xl:flex xl:w-80 xl:flex-col xl:gap-6 xl:shrink-0 bg-bg-base/95 xl:bg-transparent backdrop-blur-xl xl:backdrop-blur-none p-6 xl:p-0 transition-transform duration-300 ease-in-out overflow-y-auto pb-24 xl:overflow-visible xl:pb-0",
-                mobileTab === 'analysis' ? "translate-x-0" : "translate-x-full xl:translate-x-0"
-            )}>
-                <div className="xl:hidden flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-bold text-text-primary">Results & Feedback</h2>
-                    <button onClick={() => setMobileTab('studio')} className="p-2 text-text-muted hover:text-text-primary">
-                        <X size={24} />
-                    </button>
-                </div>
+                    <AnalysisPanel
+                        status={status}
+                        feedback={feedback}
+                        selectedWord={selectedWord}
+                        setSelectedWord={setSelectedWord}
+                        playSingleWord={playSingleWord}
+                    />
+                </aside>
 
-                <AnalysisPanel
-                    status={status}
-                    feedback={feedback}
-                    selectedWord={selectedWord}
-                    setSelectedWord={setSelectedWord}
-                    playSingleWord={playSingleWord}
-                />
-            </aside>
-
-        </div>
+            </div>
+        </PageLayout>
     );
 };
 
