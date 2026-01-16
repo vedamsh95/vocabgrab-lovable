@@ -94,34 +94,35 @@ const JsonImporter: React.FC = () => {
       <PageHeader
         title="Import Studio"
         subtitle="Create new study sets from JSON or AI."
-        actions={
-          <div className="flex bg-bg-elevated p-1 rounded-lg border border-border-default">
-            <button
-              onClick={() => setMode('json')}
-              className={clsx(
-                "px-4 py-1.5 rounded-md text-sm font-medium transition-all",
-                mode === 'json' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-              )}
-            >
-              JSON Paste
-            </button>
-            <button
-              onClick={() => setMode('ai')}
-              className={clsx(
-                "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
-                mode === 'ai' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-              )}
-            >
-              <Sparkles size={14} />
-              AI Generator
-            </button>
-            <div className="w-px h-6 bg-border-default mx-1" />
-            <HelpButton feature="import" />
-          </div>
-        }
       />
 
       <div className="flex-1 w-full flex flex-col gap-6 p-4 lg:p-6 pb-32">
+
+        {/* Mode Toggle (Moved from Header) */}
+        <div className="flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2">
+          <button
+            onClick={() => setMode('json')}
+            className={clsx(
+              "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center",
+              mode === 'json' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+            )}
+          >
+            <FileJson size={18} className="mr-2" />
+            JSON Paste
+          </button>
+          <button
+            onClick={() => setMode('ai')}
+            className={clsx(
+              "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
+              mode === 'ai' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+            )}
+          >
+            <Sparkles size={14} />
+            AI Generator
+          </button>
+          <div className="w-px h-6 bg-border-default mx-1" />
+          <HelpButton feature="import" />
+        </div>
 
         {mode === 'ai' ? (
           <AIGenerator onSuccess={() => setSuccess(true)} />
