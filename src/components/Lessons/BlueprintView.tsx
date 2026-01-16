@@ -1,16 +1,18 @@
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, ArrowLeft, LayoutGrid, MessageSquare, Sparkles, Shield, Flag, Swords } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, LayoutGrid, MessageSquare, Sparkles, Shield, Flag, Swords, ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson } from '../../types/schema';
-import Logo from '../Common/Logo';
+
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
+import { PageLayout } from '../Layout/PageLayout';
+import { PageHeader } from '../Layout/PageHeader';
 
 
 interface LessonGroup {
@@ -131,45 +133,48 @@ const BlueprintView: React.FC = () => {
     if (groups.length === 0) {
         // Educational Empty State
         return (
-            <div className="min-h-screen bg-bg-surface text-text-secondary p-6 md:p-12 flex flex-col items-center justify-center text-center">
-                <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
-                    <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
-                        <LayoutGrid size={48} className="text-primary" />
-                    </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-text-primary mb-6">
-                        No Blueprints Yet?
-                    </h1>
-                    <p className="text-xl text-text-muted mb-10 leading-relaxed">
-                        A <span className="text-primary font-bold">Blueprint</span> is an immersive scenario (like ordering at a cafe or a business meeting).
-                        It deconstructs the language, teaches you the "hacks", and lets you roleplay with AI.
-                    </p>
-                    <div className="flex justify-center gap-4">
-                        <button onClick={() => navigate('/import?mode=ai')} className="btn-primary px-8 py-4 text-lg shadow-lg shadow-primary/20 transition-all hover:scale-105 flex items-center gap-2">
-                            <Sparkles size={20} /> Generate First Blueprint
-                        </button>
+            <PageLayout variant="centered">
+                <PageHeader
+                    title="Immersion Blueprints"
+                    subtitle="Scenario-based learning plans"
+                    actions={<Link to="/import?mode=ai" className="text-primary hover:underline">Generate New</Link>}
+                />
+                <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 bg-transparent">
+                    <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
+                        <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
+                            <LayoutGrid size={48} className="text-primary" />
+                        </div>
+                        <h1 className="text-4xl md:text-5xl font-black text-text-primary mb-6">
+                            No Blueprints Yet?
+                        </h1>
+                        <p className="text-xl text-text-muted mb-10 leading-relaxed">
+                            A <span className="text-primary font-bold">Blueprint</span> is an immersive scenario (like ordering at a cafe or a business meeting).
+                            It deconstructs the language, teaches you the "hacks", and lets you roleplay with AI.
+                        </p>
+                        <div className="flex justify-center gap-4">
+                            <button onClick={() => navigate('/import?mode=ai')} className="btn-primary px-8 py-4 text-lg shadow-lg shadow-primary/20 transition-all hover:scale-105 flex items-center gap-2">
+                                <Sparkles size={20} /> Generate First Blueprint
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </PageLayout>
         );
     }
 
     return (
-        <div className="min-h-screen bg-bg-surface text-text-secondary p-6 md:p-12 overflow-y-auto pb-32">
-            <header className="max-w-7xl mx-auto mb-16">
-                <div className="flex items-center gap-4 mb-6">
-                    <Logo size="small" />
-                </div>
-                <div>
-                    <h1 className="text-4xl md:text-5xl font-black text-text-primary mb-2 tracking-tight">
-                        Immersion Blueprints
-                    </h1>
-                    <p className="text-lg text-text-muted max-w-2xl">
-                        Deep dive into real-world scenarios. Deconstruct the language, learn the rules, and activate your skills.
-                    </p>
-                </div>
+        <PageLayout variant="centered">
+            <PageHeader
+                title="Immersion Blueprints"
+                subtitle="Deep dive into real-world scenarios"
+                backUrl="/library"
+            />
+
+            <header className="max-w-7xl mx-auto mb-16 hidden"> {/* Hide old header but keep structure if needed later? No, remove. */}
+                {/* Removed old header */}
             </header>
 
-            <div className="max-w-7xl mx-auto space-y-20">
+            <div className="space-y-20 pb-20">
                 {groups.map((group, groupIdx) => (
                     <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-8 duration-1000" style={{ animationDelay: `${groupIdx * 100}ms` }}>
                         <div className="flex items-end justify-between border-b border-border-default pb-4 mb-8">
@@ -226,7 +231,8 @@ const BlueprintView: React.FC = () => {
                     </section>
                 ))}
             </div>
-        </div>
+
+        </PageLayout >
     );
 };
 

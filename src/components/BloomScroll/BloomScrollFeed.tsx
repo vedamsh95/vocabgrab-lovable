@@ -280,8 +280,8 @@ const BloomScrollFeed: React.FC = () => {
                 </div>
             </div>
 
-            {/* Navigation Controls - Larger and more prominent */}
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+            {/* Navigation Controls - Larger and more prominent - Raised for Dock Safety */}
+            <div className="fixed bottom-32 lg:bottom-6 left-1/2 -translate-x-1/2 z-50">
                 <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-bg-surface/90 backdrop-blur-lg border border-border-default shadow-xl">
                     {/* Previous Button */}
                     <button

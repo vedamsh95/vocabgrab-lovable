@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import CheatCodeView from './CheatCodeView';
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
-import { ArrowLeft, Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
-import Logo from '../Common/Logo';
+import { Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
+import { PageLayout } from '../Layout/PageLayout';
+import { PageHeader } from '../Layout/PageHeader';
 
 interface LessonGroup {
     sourceTitle: string;
@@ -64,52 +65,41 @@ const CheatCodePage: React.FC = () => {
 
     if (groups.length === 0) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center text-center p-6 bg-bg-surface">
-                <div className="max-w-xl animate-in fade-in zoom-in duration-700">
-                    <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
-                        <Brain size={48} className="text-primary" />
+            <PageLayout variant="centered">
+                <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+                    <div className="max-w-xl animate-in fade-in zoom-in duration-700">
+                        <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
+                            <Brain size={48} className="text-primary" />
+                        </div>
+                        <h1 className="text-4xl font-black text-text-primary mb-6 tracking-tight">
+                            SYSTEM OFFLINE
+                        </h1>
+                        <p className="text-xl text-text-muted mb-10 leading-relaxed font-mono">
+                            No cheat codes detected in the active protocol.
+                            Import a study set with grammar hacks to unlock this terminal.
+                        </p>
+
+                        <button
+                            onClick={() => navigate('/import?mode=ai')}
+                            className="px-8 py-4 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-lg shadow-lg shadow-primary/20 transition-all hover:scale-105 flex items-center gap-2 mx-auto"
+                        >
+                            <Sparkles size={20} /> Generate Cheat Code
+                        </button>
                     </div>
-                    <h1 className="text-4xl font-black text-text-primary mb-6 tracking-tight">
-                        SYSTEM OFFLINE
-                    </h1>
-                    <p className="text-xl text-text-muted mb-10 leading-relaxed font-mono">
-                        No cheat codes detected in the active protocol.
-                        Import a study set with grammar hacks to unlock this terminal.
-                    </p>
-
-                    <button
-                        onClick={() => navigate('/import?mode=ai')}
-                        className="px-8 py-4 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-lg shadow-lg shadow-primary/20 transition-all hover:scale-105 flex items-center gap-2 mx-auto"
-                    >
-                        <Sparkles size={20} /> Generate Cheat Code
-                    </button>
-
-                    <button onClick={() => navigate('/library')} className="mt-6 text-text-muted hover:text-text-primary text-sm block mx-auto">
-                        Return to Library
-                    </button>
                 </div>
-            </div>
+            </PageLayout>
         );
     }
 
     return (
-        <div className="min-h-screen bg-bg-surface text-text-secondary p-6 md:p-12 overflow-y-auto">
-            <header className="max-w-7xl mx-auto mb-12 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <Logo size="small" />
-                    <div>
-                        <h1 className="text-3xl font-bold text-text-primary tracking-tight flex items-center gap-2">
-                            <span className="text-primary">⚡</span> Cheat Code Anthology
-                        </h1>
-                        <p className="text-text-muted">Master the hidden rules of the language.</p>
-                    </div>
-                </div>
-                <button onClick={() => navigate('/library')} className="p-3 rounded-full bg-white/5 hover:bg-white/10 transition-colors">
-                    <ArrowLeft size={20} />
-                </button>
-            </header>
+        <PageLayout variant="centered">
+            <PageHeader
+                title="Cheat Code Anthology"
+                subtitle="Master the hidden rules"
+                backUrl="/library"
+            />
 
-            <div className="max-w-7xl mx-auto space-y-16 pb-20">
+            <div className="space-y-16 pb-20">
                 {groups.map((group, groupIdx) => (
                     <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${groupIdx * 100} ms` }}>
                         <div className="flex items-center gap-3 mb-6 border-b border-border-subtle pb-4">
@@ -226,7 +216,8 @@ const CheatCodePage: React.FC = () => {
                     </section>
                 ))}
             </div>
-        </div>
+
+        </PageLayout >
     );
 };
 
