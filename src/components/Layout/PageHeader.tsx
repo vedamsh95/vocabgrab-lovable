@@ -38,10 +38,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             "bg-transparent", // User requested transparent header for entire website
             className
         ))}>
-            <div className="w-full h-14 md:h-16 grid grid-cols-3 items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="w-full h-20 md:h-24 flex md:grid md:grid-cols-3 justify-between items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto gap-2">
 
                 {/* Left Section: Back Button + Title */}
-                <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                <div className="flex items-center gap-2 md:gap-3 min-w-0 order-1 flex-1 md:flex-none">
                     {/* Back Button */}
                     {(backUrl || useBackHistory) && (
                         backUrl ? (
@@ -76,13 +76,20 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                     </div>
                 </div>
 
-                {/* Center Section: Logo */}
-                <div className="flex items-center justify-center">
-                    <Logo size="small" showText={false} />
+                {/* Center Section: Logo (Mobile: Right, Order 3) */}
+                <div className="flex items-center justify-end md:justify-center order-3 md:order-none">
+                    {/* Mobile Logo */}
+                    <div className="md:hidden scale-110 transform origin-right">
+                        <Logo size="small" showText={false} />
+                    </div>
+                    {/* Desktop Logo */}
+                    <div className="hidden md:block scale-125 transform origin-center">
+                        <Logo size="medium" showText={false} />
+                    </div>
                 </div>
 
-                {/* Right Section: Actions */}
-                <div className="flex items-center justify-end gap-2 md:gap-3">
+                {/* Right Section: Actions (Mobile: Center, Order 2) */}
+                <div className="flex items-center justify-center md:justify-end gap-2 md:gap-3 order-2 md:order-none">
                     {actions}
                 </div>
             </div>
