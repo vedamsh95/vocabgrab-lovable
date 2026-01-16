@@ -38,7 +38,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             "bg-transparent", // User requested transparent header for entire website
             className
         ))}>
-            <div className="w-full h-14 md:h-16 grid grid-cols-3 items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="w-full h-14 md:h-24 grid grid-cols-3 items-center px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
                 {/* Left Section: Back Button + Title */}
                 <div className="flex items-center gap-2 md:gap-3 min-w-0">
@@ -78,7 +78,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
                 {/* Center Section: Logo */}
                 <div className="flex items-center justify-center">
-                    <Logo size="small" showText={false} />
+                    {/* Mobile Logo */}
+                    <div className="md:hidden">
+                        <Logo size="small" showText={false} />
+                    </div>
+                    {/* Desktop Logo */}
+                    <div className="hidden md:block scale-125 transform origin-center">
+                        <Logo size="medium" showText={false} />
+                    </div>
                 </div>
 
                 {/* Right Section: Actions */}

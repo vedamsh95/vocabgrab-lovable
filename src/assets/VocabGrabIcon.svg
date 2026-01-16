@@ -1,0 +1,27 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&display=swap');
+            .icon-text { font-family: 'Quantico', sans-serif; font-weight: 700; }
+            .icon-sub { font-family: 'Quantico', sans-serif; font-weight: 400; opacity: 0.8; }
+        </style>
+    </defs>
+
+    <!-- Background -->
+    <rect x="0" y="0" width="64" height="64" rx="14" fill="#0a0c14" />
+
+    <!-- Content Group -->
+    <g transform="translate(10, 8)">
+        <!-- V Group -->
+        <g transform="translate(0, 0)">
+            <text class="icon-text" fill="#0a0c14" stroke="#10b981" stroke-width="1.2" font-size="32" x="11" y="32" text-anchor="middle">V</text>
+            <text class="icon-sub" fill="#F9F7F2" font-size="8" x="11" y="44" text-anchor="middle">В</text>
+        </g>
+
+        <!-- G Group -->
+        <g transform="translate(22, 0)">
+            <text class="icon-text" fill="#10b981" stroke="#0a0c14" stroke-width="1.2" font-size="32" x="11" y="32" text-anchor="middle">G</text>
+            <text class="icon-sub" fill="#F9F7F2" font-size="8" x="11" y="44" text-anchor="middle">Γ</text>
+        </g>
+    </g>
+</svg>

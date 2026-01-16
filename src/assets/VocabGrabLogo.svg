@@ -1,0 +1,62 @@
+<svg width="220" height="60" viewBox="0 0 260 70" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&display=swap');
+            .logo-text { font-family: 'Quantico', sans-serif; font-weight: 700; }
+            .sub-char { font-family: 'Quantico', sans-serif; font-weight: 400; opacity: 0.8; }
+        </style>
+    </defs>
+
+    <!-- "Vocab" Group -->
+    <g transform="translate(5, 45)">
+        <!-- V -->
+        <g transform="translate(0, 0)">
+            <text class="logo-text" fill="#0a0c14" stroke="#10b981" stroke-width="1.5" font-size="42">V</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">В</text>
+        </g>
+        <!-- o -->
+        <g transform="translate(25.6, 0)">
+            <text class="logo-text" fill="#0a0c14" stroke="#10b981" stroke-width="1.5" font-size="42">o</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">Ô</text>
+        </g>
+        <!-- c -->
+        <g transform="translate(51.2, 0)">
+            <text class="logo-text" fill="#0a0c14" stroke="#10b981" stroke-width="1.5" font-size="42">c</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">K</text>
+        </g>
+        <!-- a -->
+        <g transform="translate(73.6, 0)">
+            <text class="logo-text" fill="#0a0c14" stroke="#10b981" stroke-width="1.5" font-size="42">a</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">అ</text>
+        </g>
+        <!-- b -->
+        <g transform="translate(99.2, 0)">
+            <text class="logo-text" fill="#0a0c14" stroke="#10b981" stroke-width="1.5" font-size="42">b</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">B</text>
+        </g>
+    </g>
+
+    <!-- "Grab" Group -->
+    <g transform="translate(135, 45)">
+        <!-- G -->
+        <g transform="translate(-3.2, 0)">
+            <text class="logo-text" fill="#10b981" stroke="#0a0c14" stroke-width="1.5" font-size="42">G</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">Γ</text>
+        </g>
+        <!-- r -->
+        <g transform="translate(22.4, 0)">
+            <text class="logo-text" fill="#10b981" stroke="#0a0c14" stroke-width="1.5" font-size="42">r</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">Р</text>
+        </g>
+        <!-- a -->
+        <g transform="translate(36.8, 0)">
+            <text class="logo-text" fill="#10b981" stroke="#0a0c14" stroke-width="1.5" font-size="42">a</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">ア</text>
+        </g>
+        <!-- b -->
+        <g transform="translate(57.6, 0)">
+            <text class="logo-text" fill="#10b981" stroke="#0a0c14" stroke-width="1.5" font-size="42">b</text>
+            <text class="sub-char" fill="#F9F7F2" font-size="10" x="10" y="18" text-anchor="middle">比</text>
+        </g>
+    </g>
+</svg>
