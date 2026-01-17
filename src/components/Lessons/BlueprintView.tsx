@@ -115,15 +115,15 @@ const BlueprintView: React.FC = () => {
     if (activeLesson) {
         return (
             <div className="h-screen flex flex-col bg-bg-surface relative">
-                <div className="absolute top-6 left-6 z-[60]">
-                    <button
-                        onClick={() => setActiveLesson(null)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-full bg-bg-elevated hover:bg-bg-surface text-text-primary backdrop-blur-md border border-border-subtle transition-all hover:pl-3"
-                    >
-                        <ArrowLeft size={16} /> <span className="text-sm font-bold">Campaign Map</span>
-                    </button>
-                </div>
                 <div className="flex-1 overflow-y-auto">
+                    <div className="p-6 pb-0">
+                        <button
+                            onClick={() => setActiveLesson(null)}
+                            className="flex items-center gap-2 px-4 py-2 rounded-full bg-bg-elevated hover:bg-bg-surface text-text-primary border border-border-subtle transition-all hover:pl-3 w-fit"
+                        >
+                            <ArrowLeft size={16} /> <span className="text-sm font-bold">Campaign Map</span>
+                        </button>
+                    </div>
                     <LessonDetail lesson={activeLesson} index={activeLessonIndex} targetLanguage={activeSet?.targetLanguage} />
                 </div>
             </div>

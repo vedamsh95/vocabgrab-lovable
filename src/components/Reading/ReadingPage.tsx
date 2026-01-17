@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
-import { BookOpen, MessageCircle, Newspaper, ArrowLeft, LayoutGrid, Sparkles } from 'lucide-react';
+import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles } from 'lucide-react';
 import Logo from '../Common/Logo';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
@@ -65,17 +65,11 @@ const ReadingPage: React.FC = () => {
                     backUrl="/dashboard"
                 />
                 <div className="relative h-full flex flex-col">
-                    <div className="absolute top-4 left-4 z-50">
-                        <button
-                            onClick={() => setSelectedId(null)}
-                            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-surface/50 backdrop-blur-md border border-border-default text-text-secondary hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold"
-                        >
-                            <ArrowLeft size={16} />
-                            Back to Anthology
-                        </button>
-                    </div>
                     <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
-                        <ReadingLounge content={selectedSection} />
+                        <ReadingLounge
+                            content={selectedSection}
+                            onBack={() => setSelectedId(null)}
+                        />
                     </ErrorBoundary>
                 </div>
             </PageLayout>

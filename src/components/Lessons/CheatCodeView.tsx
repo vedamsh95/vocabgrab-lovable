@@ -145,9 +145,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
             {/* Top Bar / Terminal Header */}
             <div className="p-4 border-b border-border-default bg-bg-elevated flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
                 <div className="flex items-center gap-4">
-                    <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-lg transition-colors text-text-muted hover:text-text-primary">
-                        ← Exit Protocol
-                    </button>
+                    {/* Button Removed from Header */}
                     <div>
                         <div className="flex items-center gap-2">
                             <Terminal size={16} className="text-primary" />
@@ -198,6 +196,9 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                 {/* Main Content Area */}
                 <div className="flex-1 overflow-y-auto p-8 relative">
                     <div className="max-w-4xl mx-auto pb-20">
+                        <button onClick={onClose} className="mb-6 flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-elevated border border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold">
+                            ← Exit Protocol
+                        </button>
                         <AnimatePresence mode="wait">
                             {activeSection === 'hook' && (
                                 <motion.div key="hook" {...fadeIn} className="space-y-8">
