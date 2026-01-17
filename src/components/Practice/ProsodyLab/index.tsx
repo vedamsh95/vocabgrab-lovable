@@ -445,7 +445,7 @@ const ProsodyLab: React.FC = () => {
 
                 {/* CENTER PANEL: Studio/Audio Workspace (Fluid) */}
                 <main className={clsx(
-                    "flex-1 flex flex-col bg-bg-surface rounded-3xl border border-border-default overflow-hidden relative min-w-0",
+                    "flex-1 flex flex-col bg-bg-surface rounded-3xl border border-border-default overflow-y-auto relative min-w-0 change-scroll",
                     mobileTab === 'studio' ? "flex h-full" : "hidden xl:flex"
                 )}>
                     <div className="p-6 md:p-8 max-w-3xl mx-auto w-full flex-1 flex flex-col justify-center">
