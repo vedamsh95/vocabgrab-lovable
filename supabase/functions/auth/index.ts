@@ -24,6 +24,10 @@ const auth = betterAuth({
             clientSecret: Deno.env.get("GOOGLE_CLIENT_SECRET")!,
         },
     },
+    trustedOrigins: [
+        "http://localhost:5173",
+        "https://vocab-grab.vercel.app"
+    ],
 });
 
 Deno.serve(async (req) => {
