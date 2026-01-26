@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { auth } from '../../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, ArrowRight, Github, Loader2, Key, ShieldCheck } from 'lucide-react';
-import { clsx } from 'clsx';
 import { VocabGrabLogo } from '../Common/VocabGrabLogo';
 
 const AuthPage: React.FC = () => {

@@ -7,8 +7,6 @@ import {
     SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO,
     type SocialSimArchetypeId
 } from '../lib/prompts';
-import { logAIGeneration } from '../lib/analyticsStorage';
-import { calculateCost } from '../lib/pricingUtils';
 import type { StandardScenario, StressScenario, SocialSimScenario } from '../lib/presetScenarios';
 import { aiService } from '../lib/aiService';
 
@@ -44,16 +42,12 @@ export const useScenarioGenerator = () => {
         const { mode, targetLanguage, nativeLanguage, theme, intensity, archetype, difficulty, socialContext } = params;
 
         // Select the appropriate system prompt based on mode
-        let systemPrompt: string;
         switch (mode) {
             case 'standard':
-                systemPrompt = SYSTEM_PROMPT_GENERATE_STANDARD_SCENARIO;
                 break;
             case 'stress':
-                systemPrompt = SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO;
                 break;
             case 'social_sim':
-                systemPrompt = SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO;
                 break;
             default:
                 setError('Invalid mode selected');
