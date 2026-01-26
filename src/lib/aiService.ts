@@ -5,7 +5,14 @@ interface ScenarioParams {
     scenario?: string;
     topic?: string;
     targetLanguage: string;
-    userLevel: string;
+    nativeLanguage?: string; // Added
+    userLevel?: string;
+    mode?: string; // Added
+    intensity?: number; // Added
+    theme?: string; // Added
+    socialContext?: string; // Added
+    archetype?: string; // Added
+    difficulty?: string; // Added
 }
 
 export const aiService = {

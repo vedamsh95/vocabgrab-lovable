@@ -148,7 +148,7 @@ const Dashboard: React.FC = () => {
     const navigate = useNavigate();
     const [sets, setSets] = useState<StudySet[]>([]);
     const [activeSet, setActiveSetState] = useState<StudySet | null>(null);
-    const [userName, setUserName] = useState<string>('Agent');
+    const [userName] = useState<string>('Agent');
 
     // Check for streak via store (mock for now, or could link to backend)
 
