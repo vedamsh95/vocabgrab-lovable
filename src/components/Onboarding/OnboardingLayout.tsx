@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { clsx } from 'clsx';
+import { useNavigate } from 'react-router-dom';
+
 // import { supabase } from '../../lib/supabaseClient';
 import OnboardingCanvas from './OnboardingCanvas';
 import type { OnboardingData } from './types';
@@ -13,7 +13,7 @@ import StepPortal from './Steps/StepPortal';     // Step 1: Language
 import StepChronology from './Steps/StepChronology'; // Step 2: DOB
 import StepDrive from './Steps/StepDrive';       // Step 3: Motivation
 import StepRitual from './Steps/StepRitual';     // Step 4: Time
-import StepStamp from './Steps/StepStamp';       // Step 5: Final Stamp
+
 
 const OnboardingLayout: React.FC = () => {
     const [currentStep, setCurrentStep] = useState(0);
