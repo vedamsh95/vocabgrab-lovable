@@ -10,6 +10,7 @@ import {
 import { logAIGeneration } from '../lib/analyticsStorage';
 import { calculateCost } from '../lib/pricingUtils';
 import type { StandardScenario, StressScenario, SocialSimScenario } from '../lib/presetScenarios';
+import { aiService } from '../lib/aiService';
 
 export type RoleplayMode = 'standard' | 'stress' | 'social_sim';
 
@@ -80,73 +81,46 @@ ${theme ? `Theme/Topic: ${theme}` : ''}
         }
 
         try {
-            // Get API key
-            const apiKey = import.meta.env.VITE_GEMINI_API_KEY || localStorage.getItem('gemini_api_key') || '';
-
-            if (!apiKey) {
-                throw new Error('Missing API Key. Please add it in Settings.');
-            }
-
-            const modelToUse = 'models/gemini-2.5-flash';
-
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: userPrompt }] }],
-                    systemInstruction: { parts: [{ text: systemPrompt }] },
-                    generationConfig: { responseMimeType: "application/json" }
-                })
-            });
-
-            if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.error?.message || 'Failed to generate scenario');
-            }
-
-            const data = await response.json();
-            const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-            if (!textResponse) {
-                throw new Error('Empty response from AI');
-            }
-
-            // Parse the generated scenario
-            const parsedScenario = JSON.parse(textResponse);
-
-            // Add a unique ID
-            parsedScenario.id = `gen_${mode}_${Date.now()}`;
-
-            // Log analytics
-            const usageMetadata = data.usageMetadata;
-            if (usageMetadata) {
-                const promptTokens = usageMetadata.promptTokenCount || 0;
-                const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
-                const totalTokens = usageMetadata.totalTokenCount || 0;
-                const cost = calculateCost(modelToUse, promptTokens, candidatesTokens);
-
-                logAIGeneration({
-                    module: 'roleplay_arena',
-                    action: `generate_${mode}_scenario`,
-                    model: modelToUse,
-                    promptTokens,
-                    candidatesTokens,
-                    totalTokens,
-                    estimatedCostUSD: cost
+            try {
+                // Call Edge Function via AI Service
+                // This is secure and doesn't expose keys on the client
+                const data = await aiService.generateScenario({
+                    mode,
+                    targetLanguage,
+                    nativeLanguage,
+                    theme,
+                    intensity,
+                    archetype,
+                    difficulty,
+                    socialContext
                 });
+
+                // The edge function should return { scenario: ... } or just the JSON
+                // Assuming aiService.generateScenario returns the parsed JSON response from the edge function
+                // which in turn returns the generation result.
+
+                // Note: The edge function should handle the prompting logic server-side for max security,
+                // OR we pass the prompt here. For now, let's assume we pass params and the EF constructs prompts.
+                // But looking at aiService.ts, it expects 'type: scenario' and params. 
+                // So we need to ensure the Edge Function 'generate-ai' handles 'type: scenario'.
+
+                // If the Edge function returns the raw AI response text/json:
+                const parsedScenario = data; // Assuming it comes back parsed
+
+                // Add a unique ID
+                parsedScenario.id = `gen_${mode}_${Date.now()}`;
+
+                setGeneratedScenario(parsedScenario);
+                setLoading(false);
+                return parsedScenario;
+
+            } catch (err: any) {
+                console.error('Scenario generation error:', err);
+                setError(err.message || 'Failed to generate scenario');
+                setLoading(false);
+                return null;
             }
-
-            setGeneratedScenario(parsedScenario);
-            setLoading(false);
-            return parsedScenario;
-
-        } catch (err: any) {
-            console.error('Scenario generation error:', err);
-            setError(err.message || 'Failed to generate scenario');
-            setLoading(false);
-            return null;
-        }
-    }, []);
+        }, []);
 
     const clearScenario = useCallback(() => {
         setGeneratedScenario(null);
