@@ -17,14 +17,14 @@ interface ScenarioParams {
 
 export const aiService = {
     generateScenario: async (params: ScenarioParams) => {
-        const session = await auth.getSession();
-        if (!session) throw new Error("Unauthorized");
+        const { data } = await auth.getSession();
+        if (!data?.session?.token) throw new Error("Unauthorized");
 
         const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-ai`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${session.token}` // Or rely on cookie if using that pattern, but usually Edge Functions need Bearer
+                'Authorization': `Bearer ${data.session.token}`
             },
             body: JSON.stringify({
                 type: 'scenario',
