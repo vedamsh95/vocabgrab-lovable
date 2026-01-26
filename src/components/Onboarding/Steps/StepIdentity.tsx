@@ -3,15 +3,7 @@ import type { StepProps } from '../types';
 
 const StepIdentity: React.FC<StepProps> = ({ data, updateData }) => {
 
-    // Mock Transliteration Logic
-    const getTransliteration = (text: string, lang: string) => {
-        if (!text) return "...";
-        // Simple mock mapping for demo purposes
-        if (lang === 'Japanese') return text.split('').map(c => c.toUpperCase() + 'u').join(' • ');
-        if (lang === 'Korean') return "김 " + text;
-        if (lang === 'German') return "Herr/Frau " + text;
-        return text;
-    };
+
 
     return (
         <div className="bg-bg-surface/80 backdrop-blur-xl border border-border-default p-8 rounded-3xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-700">

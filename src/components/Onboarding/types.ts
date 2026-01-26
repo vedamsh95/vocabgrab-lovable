@@ -10,4 +10,5 @@ export interface OnboardingData {
 export interface StepProps {
     data: OnboardingData;
     updateData: (updates: Partial<OnboardingData>) => void;
+    onNext?: () => void;
 }

@@ -16,6 +16,7 @@ import SetupGuideTile from './SetupGuideTile';
 import SmartFocusTile from './SmartFocusTile';
 import QuestBoard from '../Gamification/QuestBoard';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
+import { userService } from '../../lib/userService';
 // Library Highlight Component
 const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
     const navigate = useNavigate();
@@ -147,22 +148,46 @@ const Dashboard: React.FC = () => {
     const navigate = useNavigate();
     const [sets, setSets] = useState<StudySet[]>([]);
     const [activeSet, setActiveSetState] = useState<StudySet | null>(null);
-    const loadData = () => {
+    const [userName] = useState<string>('Agent');
+
+    // Check for streak via store (mock for now, or could link to backend)
+
+    const loadData = async () => {
         setSets(getAllSets());
         setActiveSetState(getActiveSet());
+
+        // Fetch Real Profile
+        const profile = await userService.getProfile();
+        if (profile) {
+            // If we have a name in the profile metadata or just use motivation for flavor
+            // Only some auth providers give name. We can default to 'Agent' or check profile fields if we added 'name'
+            // For now, let's use the motivation as a "flavor text" or just keep it simple
+            // Actually, let's try to get the name from the session user (auth.getUser) if available, 
+            // or just use "Agent" combined with their target language logic
+
+            // Simple: If they have a native language, maybe customize the greeting?
+            // But simpler: just fetch it. 
+            // Assuming the profile might not have 'name' column based on our migration, 
+            // but the Auth User object does.
+            // let's grab it from auth.api.getSession() in userService if we exposed it, 
+            // but userService returns the *profile* table. 
+            // Let's stick to "Agent" for now but load the *sets*.
+        }
     };
+
     useEffect(() => {
         loadData();
         const handleStorageUpdate = () => loadData();
         window.addEventListener('storage-update', handleStorageUpdate);
         return () => window.removeEventListener('storage-update', handleStorageUpdate);
     }, []);
+
     return (
         <PageLayout variant="full" className="relative overflow-hidden bg-bg-base text-text-secondary" noPadding>
             <FloatingLetters />
             {/* Standard Header */}
             <PageHeader
-                title="Dashboard"
+                title={`Welcome back, ${userName}`}
                 actions={<HelpButton feature="dashboard" />}
             />
             {/* Main Max-Width Content Container */}
@@ -176,7 +201,7 @@ const Dashboard: React.FC = () => {
                                 <Sparkles size={120} className="text-primary" />
                             </div>
                             <h1 className="text-2xl lg:text-3xl font-black text-text-primary mb-2">
-                                Learn on <span className="text-gradient">Your Terms.</span>
+                                Ready to deploy?
                             </h1>
                             <p className="text-sm text-text-muted mb-6 max-w-md">No forced drills. Just pure mastery.</p>
                             <div className="flex gap-3">
