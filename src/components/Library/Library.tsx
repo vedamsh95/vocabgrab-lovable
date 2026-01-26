@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, Plus, BookOpen, List, Brain, GraduationCap, Download, Upload, HelpCircle, Play, Book, CheckSquare, Square, Layers, Edit2, Sparkles, Share2 } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId, deleteStudySet, addStudySet, updateStudySet } from '../../lib/storage';
+import { studySetService } from '../../lib/studySetService';
 import type { StudySet } from '../../types/schema';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
@@ -27,11 +28,27 @@ const Library: React.FC = () => {
     const [exportingSet, setExportingSet] = useState<StudySet | null>(null);
     // File Input Ref
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const loadData = () => {
-        setSets(getAllSets());
+    const loadData = async () => {
+        // Load local sets (legacy support)
+        const localSets = getAllSets();
+
+        // Load cloud sets
+        try {
+            const cloudSets = await studySetService.getUserSets();
+            // Merge logic: prefer cloud, but keep local only if unique IDs? 
+            // For now, let's just use cloudSets if available, or merge.
+            // Simple approach: Concat and dedupe by ID
+            const merged = [...cloudSets, ...localSets.filter(l => !cloudSets.find(c => c.id === l.id))];
+            setSets(merged);
+        } catch (err) {
+            console.error("Failed to load cloud sets", err);
+            setSets(localSets);
+        }
+
         const active = getActiveSet();
         setActiveSetIdState(active ? active.id : null);
     };
+
     useEffect(() => {
         loadData();
         const handleStorageUpdate = () => loadData();

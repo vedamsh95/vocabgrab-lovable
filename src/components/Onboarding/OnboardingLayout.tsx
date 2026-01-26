@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { userService } from '../../lib/userService';
 
 // import { supabase } from '../../lib/supabaseClient';
 import OnboardingCanvas from './OnboardingCanvas';
@@ -12,6 +13,7 @@ import StepIdentity from './Steps/StepIdentity'; // Step 0: Name First
 import StepPortal from './Steps/StepPortal';     // Step 1: Language
 import StepChronology from './Steps/StepChronology'; // Step 2: DOB
 import StepDrive from './Steps/StepDrive';       // Step 3: Motivation
+
 import StepRitual from './Steps/StepRitual';     // Step 4: Time
 
 
@@ -31,13 +33,29 @@ const OnboardingLayout: React.FC = () => {
         setData(prev => ({ ...prev, ...updates }));
     };
 
-    const nextStep = () => {
-        if (currentStep < 5) {
+    const nextStep = async () => {
+        if (currentStep < 4) {
             setCurrentStep(prev => prev + 1);
         } else {
-            // Save and Redirect (Mock for now)
-            console.log("Onboarding Complete:", data);
-            navigate('/dashboard');
+            // Save Profile Data
+            console.log("Saving Profile...", data);
+            try {
+                await userService.updateProfile({
+                    nativeLanguage: data.nativeLanguage,
+                    targetLanguage: data.targetLanguage,
+                    birthDate: data.birthDate,
+                    motivation: data.motivation,
+                    timeCommitment: data.timeCommitment,
+                    // Map name to user table if API supports it, but here we focus on profile table
+                });
+                console.log("Profile Saved Successfully");
+                navigate('/dashboard');
+            } catch (err) {
+                console.error("Failed to save profile", err);
+                // Optionally show error toast
+                // For now, force navigate or retry
+                navigate('/dashboard');
+            }
         }
     };
 
@@ -91,12 +109,22 @@ const OnboardingLayout: React.FC = () => {
                                 Back
                             </button>
                         )}
-                        <button
-                            onClick={nextStep}
-                            className="flex-1 px-8 py-3 rounded-xl bg-primary text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-primary/20"
-                        >
-                            {currentStep === 4 ? 'Initialize System' : 'Continue'}
-                        </button>
+                        {currentStep < 4 && (
+                            <button
+                                onClick={nextStep}
+                                className="flex-1 px-8 py-3 rounded-xl bg-primary text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-primary/20"
+                            >
+                                Continue
+                            </button>
+                        )}
+                        {currentStep === 4 && (
+                            <button
+                                onClick={nextStep}
+                                className="flex-1 px-8 py-3 rounded-xl bg-emerald-500 text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20"
+                            >
+                                Complete Verification
+                            </button>
+                        )}
                     </div>
                 </div>
 
