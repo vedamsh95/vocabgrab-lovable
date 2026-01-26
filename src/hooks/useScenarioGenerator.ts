@@ -81,46 +81,33 @@ ${theme ? `Theme/Topic: ${theme}` : ''}
         }
 
         try {
-            try {
-                // Call Edge Function via AI Service
-                // This is secure and doesn't expose keys on the client
-                const data = await aiService.generateScenario({
-                    mode,
-                    targetLanguage,
-                    nativeLanguage,
-                    theme,
-                    intensity,
-                    archetype,
-                    difficulty,
-                    socialContext
-                });
+            // Call Edge Function via AI Service
+            // This is secure and doesn't expose keys on the client
+            const data = await aiService.generateScenario({
+                mode,
+                targetLanguage,
+                nativeLanguage,
+                theme,
+                intensity,
+                archetype,
+                difficulty,
+                socialContext
+            });
 
-                // The edge function should return { scenario: ... } or just the JSON
-                // Assuming aiService.generateScenario returns the parsed JSON response from the edge function
-                // which in turn returns the generation result.
+            const parsedScenario = data;
+            parsedScenario.id = `gen_${mode}_${Date.now()}`;
 
-                // Note: The edge function should handle the prompting logic server-side for max security,
-                // OR we pass the prompt here. For now, let's assume we pass params and the EF constructs prompts.
-                // But looking at aiService.ts, it expects 'type: scenario' and params. 
-                // So we need to ensure the Edge Function 'generate-ai' handles 'type: scenario'.
+            setGeneratedScenario(parsedScenario);
+            setLoading(false);
+            return parsedScenario;
 
-                // If the Edge function returns the raw AI response text/json:
-                const parsedScenario = data; // Assuming it comes back parsed
-
-                // Add a unique ID
-                parsedScenario.id = `gen_${mode}_${Date.now()}`;
-
-                setGeneratedScenario(parsedScenario);
-                setLoading(false);
-                return parsedScenario;
-
-            } catch (err: any) {
-                console.error('Scenario generation error:', err);
-                setError(err.message || 'Failed to generate scenario');
-                setLoading(false);
-                return null;
-            }
-        }, []);
+        } catch (err: any) {
+            console.error('Scenario generation error:', err);
+            setError(err.message || 'Failed to generate scenario');
+            setLoading(false);
+            return null;
+        }
+    }, [aiService]);
 
     const clearScenario = useCallback(() => {
         setGeneratedScenario(null);
