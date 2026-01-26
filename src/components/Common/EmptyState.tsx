@@ -24,6 +24,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
                 className="max-w-md w-full bg-bg-base/50 border border-border-default rounded-3xl p-8 backdrop-blur-xl flex flex-col items-center gap-6"
             >
                 <div className="w-20 h-20 rounded-full bg-bg-elevated flex items-center justify-center text-text-muted mb-2">
+                    {/* @ts-ignore */}
                     <Icon size={40} />
                 </div>
 

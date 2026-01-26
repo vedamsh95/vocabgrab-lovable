@@ -1,7 +1,7 @@
 import React from 'react';
 import type { StepProps } from '../types';
 import { clsx } from 'clsx';
-import { Briefcase, Plane, Heart, BookOpen, Globe } from 'lucide-react';
+import { Briefcase, Plane, Heart, Globe } from 'lucide-react';
 
 const StepDrive: React.FC<StepProps> = ({ data, updateData }) => {
 

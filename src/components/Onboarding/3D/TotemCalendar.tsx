@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Torus, Sphere } from '@react-three/drei';
-import { Group, Mesh } from 'three';
+import type { Mesh } from 'three';
+
 
 export const TotemCalendar: React.FC = () => {
     const outerRing = useRef<Mesh>(null);

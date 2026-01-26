@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import type { StepProps } from '../types';
 import LangIDCard from '../LangIDCard';
@@ -31,7 +31,7 @@ const StepStamp: React.FC<StepProps> = ({ data }) => {
             opacity: 1,
             transition: {
                 delay: 1.0, // Waits 1s
-                type: "spring",
+                type: "spring" as const,
                 stiffness: 300,
                 damping: 15
             }
