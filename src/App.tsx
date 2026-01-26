@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, Outlet } from 'react-router-dom';
 import Dashboard from './components/Dashboard/Dashboard';
 import JsonImporter from './components/Import/JsonImporter';
 import VocabularyStudio from './components/Vocabulary/VocabularyStudio';
@@ -17,28 +17,46 @@ import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ErrorBoundary } from './components/Common/ErrorBoundary';
 
-function AppRoutes() {
+import AuthPage from './components/Auth/AuthPage';
+import ProtectedRoute from './components/Layout/ProtectedRoute';
+import OnboardingLayout from './components/Onboarding/OnboardingLayout';
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
+    </Router>
+  );
+}
+
+function AppContent() {
   const location = useLocation();
   const checkStreak = useProgressStore(state => state.checkStreak);
+
+  // We check for fullscreen routes here to avoid rendering the AppLayout dock
+  const isFullScreen = location.pathname.startsWith('/onboarding') || location.pathname === '/login';
 
   useEffect(() => {
     checkStreak();
   }, [checkStreak]);
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="w-full h-full"
-      >
-        <Routes location={location}>
+    <Routes location={location}>
+      {/* Public Routes */}
+      <Route path="/login" element={<AuthPage />} />
+
+      {/* Protected Routes */}
+      <Route element={<ProtectedRoute />}>
+        {/* Layout Wrapper -> Inside Protected because Layout has sensitive data/nav */}
+        <Route element={
+          isFullScreen ? <Outlet /> : (
+            <AppLayout>
+              <Outlet />
+            </AppLayout>
+          )
+        }>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={
             <ErrorBoundary label="Dashboard">
@@ -111,39 +129,16 @@ function AppRoutes() {
               <BloomPackImporter />
             </ErrorBoundary>
           } />
+
+          {/* Onboarding is also protected (must be signed in to set profile) */}
           <Route path="/onboarding" element={
             <ErrorBoundary label="Onboarding">
               <OnboardingLayout />
             </ErrorBoundary>
           } />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
-
-import OnboardingLayout from './components/Onboarding/OnboardingLayout';
-
-function App() {
-  return (
-    <Router>
-      <AppContent />
-    </Router>
-  );
-}
-
-function AppContent() {
-  const location = useLocation();
-  const isFullScreen = location.pathname.startsWith('/onboarding');
-
-  return (
-    isFullScreen ? (
-      <AppRoutes />
-    ) : (
-      <AppLayout>
-        <AppRoutes />
-      </AppLayout>
-    )
+        </Route> {/* End Layout Wrapper */}
+      </Route> {/* End ProtectedRoute */}
+    </Routes>
   );
 }
 

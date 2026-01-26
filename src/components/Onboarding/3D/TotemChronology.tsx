@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Torus, Text } from '@react-three/drei';
-import { Group } from 'three';
+import { Torus } from '@react-three/drei';
+import type { Group } from 'three';
+
 
 export const TotemChronology: React.FC = () => {
     const ref = useRef<Group>(null);

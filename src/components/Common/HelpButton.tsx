@@ -173,6 +173,7 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
                             <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-bg-surface">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 rounded-lg bg-primary-muted text-primary">
+                                        {/* @ts-ignore */}
                                         <content.icon size={20} />
                                     </div>
                                     <h2 className="text-xl font-bold text-text-primary">{content.title}</h2>
