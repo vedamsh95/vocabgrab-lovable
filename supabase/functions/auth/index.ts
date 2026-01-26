@@ -42,5 +42,17 @@ Deno.serve(async (req) => {
     // We might need to inject standard CORS headers into the response if Better Auth doesn't?
     // Usually Better Auth handles it if trustedOrigins is set. 
     // But to be safe, we can try to rely on Better Auth first.
-    return await auth.handler(req);
+    const response = await auth.handler(req);
+    const cors = createCorsHeaders(req);
+
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(cors)) {
+        headers.set(key, value);
+    }
+
+    return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+    });
 });
