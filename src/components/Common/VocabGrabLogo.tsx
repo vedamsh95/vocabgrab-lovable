@@ -4,9 +4,10 @@ import { twMerge } from 'tailwind-merge';
 interface VocabGrabLogoProps {
     className?: string;
     size?: 'small' | 'medium' | 'large';
+    type?: 'full' | 'icon'; // Added type prop
 }
 
-export const VocabGrabLogo: React.FC<VocabGrabLogoProps> = ({ className, size = 'medium' }) => {
+export const VocabGrabLogo: React.FC<VocabGrabLogoProps> = ({ className, size = 'medium', type = 'full' }) => {
     // Size mapping
     const dimensions = {
         small: { width: 140, height: 40 },
@@ -14,7 +15,12 @@ export const VocabGrabLogo: React.FC<VocabGrabLogoProps> = ({ className, size = 
         large: { width: 320, height: 90 }
     };
 
-    const { width, height } = dimensions[size];
+    // Adjust dimensions if icon only
+    const activeDimensions = type === 'icon'
+        ? { width: dimensions[size].height, height: dimensions[size].height } // Square if icon
+        : dimensions[size];
+
+    const { width, height } = activeDimensions;
 
     // Colors
     const darkColor = '#0a0c14';
@@ -70,32 +76,49 @@ export const VocabGrabLogo: React.FC<VocabGrabLogoProps> = ({ className, size = 
             </defs>
 
             {/* "Vocab" Group */}
-            <g transform="translate(5, 45)">
-                {vocabData.map((item, i) => (
-                    <g key={`v-${i}`} transform={`translate(${item.x * 32}, 0)`}>
-                        {/* Main Letter */}
-                        <text
-                            className="logo-text"
-                            fill={darkColor}
-                            stroke={accentColor}
-                            strokeWidth="1.5"
-                            fontSize="42"
-                        >
-                            {item.char}
-                        </text>
-                        {/* Sub Character */}
-                        <text
-                            className="sub-char"
-                            fontSize="10"
-                            x="10"
-                            y="18"
-                            textAnchor="middle"
-                        >
-                            {item.sub}
-                        </text>
-                    </g>
-                ))}
-            </g>
+            {type === 'full' && (
+                <g transform="translate(5, 45)">
+                    {vocabData.map((item, i) => (
+                        <g key={`v-${i}`} transform={`translate(${item.x * 32}, 0)`}>
+                            {/* Main Letter */}
+                            <text
+                                className="logo-text"
+                                fill={darkColor}
+                                stroke={accentColor}
+                                strokeWidth="1.5"
+                                fontSize="42"
+                            >
+                                {item.char}
+                            </text>
+                            {/* Sub Character */}
+                            <text
+                                className="sub-char"
+                                fontSize="10"
+                                x="10"
+                                y="18"
+                                textAnchor="middle"
+                            >
+                                {item.sub}
+                            </text>
+                        </g>
+                    ))}
+                </g>
+            )}
+
+            {/* Icon Only Mode (Simple V) */}
+            {type === 'icon' && (
+                <g transform="translate(10, 45)">
+                    <text
+                        className="logo-text"
+                        fill={darkColor}
+                        stroke={accentColor}
+                        strokeWidth="1.5"
+                        fontSize="42"
+                    >
+                        V
+                    </text>
+                </g>
+            )}
 
             {/* "Grab" Group */}
             <g transform="translate(135, 45)">

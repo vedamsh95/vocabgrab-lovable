@@ -111,19 +111,39 @@ function AppRoutes() {
               <BloomPackImporter />
             </ErrorBoundary>
           } />
+          <Route path="/onboarding" element={
+            <ErrorBoundary label="Onboarding">
+              <OnboardingLayout />
+            </ErrorBoundary>
+          } />
         </Routes>
       </motion.div>
     </AnimatePresence>
   );
 }
 
+import OnboardingLayout from './components/Onboarding/OnboardingLayout';
+
 function App() {
   return (
     <Router>
+      <AppContent />
+    </Router>
+  );
+}
+
+function AppContent() {
+  const location = useLocation();
+  const isFullScreen = location.pathname.startsWith('/onboarding');
+
+  return (
+    isFullScreen ? (
+      <AppRoutes />
+    ) : (
       <AppLayout>
         <AppRoutes />
       </AppLayout>
-    </Router>
+    )
   );
 }
 
