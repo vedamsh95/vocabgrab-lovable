@@ -21,7 +21,7 @@ const AuthPage: React.FC = () => {
 
         try {
             if (mode === 'signup') {
-                const { data, error } = await auth.signUp.email({
+                const { error } = await auth.signUp.email({
                     email,
                     password,
                     name,
@@ -30,7 +30,7 @@ const AuthPage: React.FC = () => {
                 // Redirect to Onboarding to finish profile
                 navigate('/onboarding');
             } else {
-                const { data, error } = await auth.signIn.email({
+                const { error } = await auth.signIn.email({
                     email,
                     password,
                 });

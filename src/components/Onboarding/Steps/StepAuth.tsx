@@ -2,21 +2,19 @@ import React, { useState } from 'react';
 import type { StepProps } from '../types';
 import { auth } from '../../../lib/auth';
 import { Lock, Mail, Loader2, Github, AlertCircle } from 'lucide-react';
-import { clsx } from 'clsx';
-import { useNavigate } from 'react-router-dom';
 
 const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const navigate = useNavigate();
+    // Removed unused navigate
 
     const handleSignUp = async () => {
         setIsLoading(true);
         setError(null);
         try {
-            const { data: authData, error: authError } = await auth.signUp.email({
+            const { error: authError } = await auth.signUp.email({
                 email,
                 password,
                 name: data.name,
