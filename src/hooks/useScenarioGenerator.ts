@@ -2,9 +2,6 @@
 
 import { useState, useCallback } from 'react';
 import {
-    SYSTEM_PROMPT_GENERATE_STANDARD_SCENARIO,
-    SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO,
-    SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO,
     type SocialSimArchetypeId
 } from '../lib/prompts';
 import type { StandardScenario, StressScenario, SocialSimScenario } from '../lib/presetScenarios';
@@ -41,38 +38,7 @@ export const useScenarioGenerator = () => {
 
         const { mode, targetLanguage, nativeLanguage, theme, intensity, archetype, difficulty, socialContext } = params;
 
-        // Select the appropriate system prompt based on mode
-        switch (mode) {
-            case 'standard':
-                break;
-            case 'stress':
-                break;
-            case 'social_sim':
-                break;
-            default:
-                setError('Invalid mode selected');
-                setLoading(false);
-                return null;
-        }
 
-        // Build the user prompt with input parameters
-        let userPrompt = `
-Generate a roleplay scenario with the following parameters:
-
-Target Language: ${targetLanguage}
-Native Language: ${nativeLanguage}
-Intensity: ${intensity}/10
-${theme ? `Theme/Topic: ${theme}` : ''}
-`;
-
-        if (mode === 'standard') {
-            userPrompt += `\nDifficulty: ${difficulty || 'Intermediate'}`;
-        }
-
-        if (mode === 'social_sim') {
-            userPrompt += `\nArchetype: ${archetype || 'diplomat'}`;
-            userPrompt += `\nSocial Context: ${socialContext || 'workplace'}`;
-        }
 
         try {
             // Call Edge Function via AI Service
