@@ -1,10 +1,12 @@
 
-import { corsHeaders } from "../_shared/cors.ts";
+import { createCorsHeaders } from "../_shared/cors.ts";
 import { GoogleGenerativeAI } from "npm:@google/generative-ai";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { SYSTEM_PROMPT_GENERATE_STANDARD_SCENARIO, SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO, SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO } from "./prompts.ts";
 
 Deno.serve(async (req) => {
+  const corsHeaders = createCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
