@@ -87,6 +87,9 @@ const OnboardingLayout: React.FC = () => {
                 // Non-blocking error, profile is what matters for persistence
             }
 
+            // Force token refresh so ProtectedRoute sees the new metadata
+            await supabase.auth.refreshSession();
+
             console.log("Profile Saved Successfully");
             // Hard reload to ensure ProtectedRoute picks up the new status
             window.location.href = redirectPath;
