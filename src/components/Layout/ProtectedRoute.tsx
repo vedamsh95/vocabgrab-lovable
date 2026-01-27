@@ -11,6 +11,7 @@ interface ProfileStatus {
 }
 
 const ProtectedRoute: React.FC = () => {
+    // Start true, but we try to flip it fast
     const [isLoading, setIsLoading] = useState(true);
     const [session, setSession] = useState<Session | null>(null);
     const [profileStatus, setProfileStatus] = useState<ProfileStatus | null>(null);
@@ -21,15 +22,28 @@ const ProtectedRoute: React.FC = () => {
 
         const checkAuth = async () => {
             try {
-                // 1. Check session
+                // 1. Check session (Fast, local storage)
                 const { data: { session: currentSession } } = await supabase.auth.getSession();
 
-                if (mounted) {
-                    setSession(currentSession);
-                }
+                if (!mounted) return;
 
                 if (currentSession?.user) {
-                    // 2. Check profile
+                    setSession(currentSession);
+
+                    // OPTIMIZATION: Check Metadata FIRST (Zero Latency)
+                    const metadata = currentSession.user.user_metadata;
+                    if (metadata?.onboarding_completed) {
+                        setProfileStatus({
+                            exists: true,
+                            onboardingCompleted: true,
+                            emailVerified: currentSession.user.email_confirmed_at != null
+                        });
+                        setIsLoading(false);
+                        return; // Exit early, no DB call needed
+                    }
+
+                    // Fallback: Check Profile DB (Only if metadata is missing/stale)
+                    console.log("Metadata missing flag, checking DB...");
                     const { data: profile, error } = await supabase
                         .from('profiles')
                         .select('onboarding_completed')
@@ -39,14 +53,20 @@ const ProtectedRoute: React.FC = () => {
                     if (error) console.error('Profile fetch error:', error);
 
                     if (mounted) {
+                        const isCompleted = profile?.onboarding_completed ?? false;
                         setProfileStatus({
                             exists: !!profile,
-                            onboardingCompleted: profile?.onboarding_completed ?? false,
+                            onboardingCompleted: isCompleted,
                             emailVerified: currentSession.user.email_confirmed_at != null
                         });
+
+                        // Sync Metadata for next time if DB says complete
+                        if (isCompleted) {
+                            supabase.auth.updateUser({ data: { onboarding_completed: true } });
+                        }
                     }
                 } else {
-                    if (mounted) setProfileStatus(null);
+                    if (mounted) setSession(null);
                 }
             } catch (e) {
                 console.error("Auth check failed", e);
@@ -59,26 +79,8 @@ const ProtectedRoute: React.FC = () => {
 
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
             if (!mounted) return;
-
             setSession(newSession);
-
-            if (newSession?.user) {
-                const { data: profile } = await supabase
-                    .from('profiles')
-                    .select('onboarding_completed')
-                    .eq('id', newSession.user.id)
-                    .maybeSingle();
-
-                if (mounted) {
-                    setProfileStatus({
-                        exists: !!profile,
-                        onboardingCompleted: profile?.onboarding_completed ?? false,
-                        emailVerified: newSession.user.email_confirmed_at != null
-                    });
-                }
-            } else {
-                setProfileStatus(null);
-            }
+            setIsLoading(false); // Auth state change means we know who they are
         });
 
         return () => {
@@ -110,7 +112,11 @@ const ProtectedRoute: React.FC = () => {
     // Session exists but onboarding not complete → redirect to onboarding
     // Exception: if already on /onboarding, don't redirect (avoid loop)
     const isOnboardingRoute = location.pathname.startsWith('/onboarding');
-    if (!isOnboardingRoute && profileStatus && !profileStatus.onboardingCompleted) {
+
+    // Safety check: if we have a session but profileStatus is null (shouldn't happen due to logic above, but typescript), assume not complete
+    const isOnboardingCompleted = profileStatus?.onboardingCompleted || session.user.user_metadata?.onboarding_completed;
+
+    if (!isOnboardingRoute && !isOnboardingCompleted) {
         return <Navigate to="/onboarding" replace />;
     }
 
