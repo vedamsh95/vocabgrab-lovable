@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { StepProps } from '../types';
-import { auth } from '../../../lib/auth';
+import { supabase } from '../../../lib/auth';
 import { Lock, Mail, Loader2, Github, AlertCircle } from 'lucide-react';
 
 const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
@@ -8,31 +8,41 @@ const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    // Removed unused navigate
 
     const handleSignUp = async () => {
         setIsLoading(true);
         setError(null);
         try {
-            const { error: authError } = await auth.signUp.email({
+            const { error: authError } = await supabase.auth.signUp({
                 email,
                 password,
-                name: data.name,
+                options: {
+                    data: { name: data.name }
+                }
             });
 
             if (authError) {
                 setError(authError.message || "Failed to sign up");
             } else {
-                // Success!
-                // We might want to save the expanded profile data here too, 
-                // but for now let's just assume auth is the gate.
-                updateData({ ...data }); // Trigger any side effects if needed
+                updateData({ ...data });
                 if (onNext) onNext();
             }
         } catch (err: any) {
             setError(err.message || "An unexpected error occurred");
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const handleGitHubSignIn = async () => {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'github',
+            options: {
+                redirectTo: `${window.location.origin}/onboarding`
+            }
+        });
+        if (error) {
+            setError(error.message);
         }
     };
 
@@ -80,17 +90,6 @@ const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
                     </div>
                 )}
 
-                {/* Main Action is usually handled by parent "Initialize System" button, 
-                    but since we have inputs here, we might want to override that button or sync state.
-                    For simplicity, we'll expose a "Connect" button here or bind the inputs to parent state 
-                    if we wanted parent to trigger it. 
-                    Actually, Better Auth is async. Let's make the "Initialize System" button in parent 
-                    call a function passed to this step, OR make this step have its own primary action.
-                */}
-
-                {/* For now, we'll let the user click "Sign Up" inside the card, 
-                    and then "Initialize System" (Next) acts as "Go to Dashboard" if auth is done.
-                */}
                 <button
                     onClick={handleSignUp}
                     disabled={isLoading || !email || !password}
@@ -106,11 +105,13 @@ const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
                 </div>
 
                 <div className="flex gap-4">
-                    <button className="flex-1 py-3 rounded-xl bg-bg-elevated border border-border-default hover:bg-bg-elevated-hover transition-colors flex items-center justify-center gap-2 text-text-primary">
+                    <button
+                        onClick={handleGitHubSignIn}
+                        className="flex-1 py-3 rounded-xl bg-bg-elevated border border-border-default hover:bg-bg-elevated-hover transition-colors flex items-center justify-center gap-2 text-text-primary"
+                    >
                         <Github size={20} />
                         <span className="text-sm font-bold">GitHub</span>
                     </button>
-                    {/* Add Google etc */}
                 </div>
 
             </div>

@@ -12,47 +12,23 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // 1. SECURITY: Validate Auth Token
+    // 1. SECURITY: Validate Supabase Auth JWT
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       throw new Error("Unauthorized: Missing Authorization header");
     }
 
-    // Create a Supabase client with the Auth context of the user
-    // We use the Anon Key + User Token 
+    // Create a Supabase client with the user's JWT
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
       { global: { headers: { Authorization: authHeader } } }
     );
 
-    // Verify the user
+    // Verify the user via Supabase Auth
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
     if (authError || !user) {
-      // Fallback: If using Better Auth (custom tables), standard Supabase Auth getUser might fail if tokens aren't synced.
-      // If we are fully on Better Auth, we need to validate the Better Auth session.
-      // However, since we might not have the Better Auth secret here easily, 
-      // lets assume for now we might rely on the client passing a valid format.
-      // BUT, for true security, if using Better Auth, we should query the `session` table directly via Service Role if we have the token.
-
-      // Let's check if the token matches a session in our DB.
-      const token = authHeader.replace('Bearer ', '');
-      // Connect via Service Role to check session table
-      const adminClient = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-      );
-
-      // Basic Better Auth session check: Token is in `session.token` ? (Or hashed? Better Auth usually hashes)
-      // If we can't easily validate Better Auth token here without their library, 
-      // we might implement a basic check or strictly require Supabase Auth.
-      // Given we installed Better Auth, likely the user is authenticated there.
-      // Checking the `session` table:
-      const { data: sessionData } = await adminClient.from('session').select('*').eq('token', token).single();
-      if (!sessionData) {
-        throw new Error("Unauthorized: Invalid Session");
-      }
-      // Session valid!
+      throw new Error("Unauthorized: Invalid token");
     }
 
     const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext } = await req.json();

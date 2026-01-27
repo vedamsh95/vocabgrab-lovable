@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { auth } from '../../lib/auth';
+import { supabase } from '../../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, ArrowRight, Github, Loader2, Key, ShieldCheck } from 'lucide-react';
 import { VocabGrabLogo } from '../Common/VocabGrabLogo';
@@ -21,27 +21,39 @@ const AuthPage: React.FC = () => {
 
         try {
             if (mode === 'signup') {
-                const { error } = await auth.signUp.email({
+                const { error } = await supabase.auth.signUp({
                     email,
                     password,
-                    name,
+                    options: {
+                        data: { name }
+                    }
                 });
                 if (error) throw error;
-                // Redirect to Onboarding to finish profile
                 navigate('/onboarding');
             } else {
-                const { error } = await auth.signIn.email({
+                const { error } = await supabase.auth.signInWithPassword({
                     email,
                     password,
                 });
                 if (error) throw error;
-                // Redirect to Dashboard
                 navigate('/dashboard');
             }
         } catch (err: any) {
             setError(err.message || "Authentication failed");
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const handleGitHubSignIn = async () => {
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'github',
+            options: {
+                redirectTo: `${window.location.origin}/dashboard`
+            }
+        });
+        if (error) {
+            setError(error.message);
         }
     };
 
@@ -189,7 +201,7 @@ const AuthPage: React.FC = () => {
 
                         <div className="mt-4 grid grid-cols-2 gap-3">
                             <button
-                                onClick={() => auth.signIn.social({ provider: 'github' })}
+                                onClick={handleGitHubSignIn}
                                 className="flex items-center justify-center w-full px-4 py-3 border border-white/10 rounded-xl shadow-sm bg-white/5 text-sm font-medium text-text-secondary hover:bg-white/10 transition-colors gap-2"
                             >
                                 <Github className="h-4 w-4" />

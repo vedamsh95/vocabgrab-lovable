@@ -1,5 +1,5 @@
 
-import { auth } from "./auth";
+import { supabase } from "./auth";
 
 interface UserProfile {
     id?: string;
@@ -14,7 +14,7 @@ interface UserProfile {
 
 export const userService = {
     getProfile: async (): Promise<UserProfile | null> => {
-        const session = await auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
         if (!session) return null;
 
         try {
@@ -22,8 +22,7 @@ export const userService = {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
-                    // Pass session token if needed, usually browser cookie handles it for same-domain or auth header
-                    // 'Authorization': \`Bearer \${session.token}\` 
+                    'Authorization': `Bearer ${session.access_token}`
                 },
             });
             if (!response.ok) throw new Error("Failed to fetch profile");
@@ -35,13 +34,14 @@ export const userService = {
     },
 
     updateProfile: async (data: UserProfile) => {
-        const session = await auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
         if (!session) throw new Error("Unauthorized");
 
         const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/user-profile`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.access_token}`
             },
             body: JSON.stringify(data)
         });

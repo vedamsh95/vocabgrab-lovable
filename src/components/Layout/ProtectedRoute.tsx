@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { auth } from '../../lib/auth';
+import { supabase } from '../../lib/auth';
 import { Loader2 } from 'lucide-react';
+import type { Session } from '@supabase/supabase-js';
 
 const ProtectedRoute: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
-    const [session, setSession] = useState<any>(null);
+    const [session, setSession] = useState<Session | null>(null);
 
     useEffect(() => {
+        // Check initial session
         const checkSession = async () => {
             try {
-                const { data } = await auth.getSession();
-                setSession(data);
+                const { data: { session } } = await supabase.auth.getSession();
+                setSession(session);
             } catch (e) {
                 console.error("Session check failed", e);
             } finally {
@@ -19,6 +21,13 @@ const ProtectedRoute: React.FC = () => {
             }
         };
         checkSession();
+
+        // Listen for auth state changes
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setSession(session);
+        });
+
+        return () => subscription.unsubscribe();
     }, []);
 
     if (isLoading) {
