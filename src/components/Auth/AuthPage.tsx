@@ -17,11 +17,30 @@ const AuthPage: React.FC = () => {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const navigate = useNavigate();
 
+    const validatePassword = (pwd: string) => {
+        if (pwd.length < 8) return "Password must be at least 8 characters long";
+        if (!/[A-Z]/.test(pwd)) return "Password must contain at least one uppercase letter";
+        if (!/[a-z]/.test(pwd)) return "Password must contain at least one lowercase letter";
+        if (!/[0-9]/.test(pwd)) return "Password must contain at least one number";
+        if (!/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) return "Password must contain at least one symbol (!@#$...)";
+        return null;
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
         setSuccessMessage(null);
+
+        // Client-side Password Validation
+        if (mode === 'signup') {
+            const passwordError = validatePassword(password);
+            if (passwordError) {
+                setError(passwordError);
+                setIsLoading(false);
+                return;
+            }
+        }
 
         try {
             if (mode === 'signup') {
