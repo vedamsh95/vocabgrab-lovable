@@ -2,22 +2,26 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/auth';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, Github, Loader2, Key, ShieldCheck } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Github, Loader2, User, Eye, EyeOff } from 'lucide-react';
 import { VocabGrabLogo } from '../Common/VocabGrabLogo';
+import FloatingScripts from '../Common/FloatingScripts';
 
 const AuthPage: React.FC = () => {
     const [mode, setMode] = useState<'signin' | 'signup'>('signin');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [name, setName] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
+        setSuccessMessage(null);
 
         try {
             if (mode === 'signup') {
@@ -25,11 +29,12 @@ const AuthPage: React.FC = () => {
                     email,
                     password,
                     options: {
-                        data: { name }
+                        data: { name },
+                        emailRedirectTo: `${window.location.origin}/auth/callback`
                     }
                 });
                 if (error) throw error;
-                navigate('/onboarding');
+                setSuccessMessage("Check your email! We've sent you a verification link to get started.");
             } else {
                 const { error } = await supabase.auth.signInWithPassword({
                     email,
@@ -39,7 +44,7 @@ const AuthPage: React.FC = () => {
                 navigate('/dashboard');
             }
         } catch (err: any) {
-            setError(err.message || "Authentication failed");
+            setError(err.message || "Something went wrong. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -49,7 +54,7 @@ const AuthPage: React.FC = () => {
         const { error } = await supabase.auth.signInWithOAuth({
             provider: 'github',
             options: {
-                redirectTo: `${window.location.origin}/dashboard`
+                redirectTo: `${window.location.origin}/auth/callback`
             }
         });
         if (error) {
@@ -60,177 +65,237 @@ const AuthPage: React.FC = () => {
     const toggleMode = () => {
         setMode(prev => prev === 'signin' ? 'signup' : 'signin');
         setError(null);
+        setSuccessMessage(null);
     };
 
     return (
-        <div className="min-h-screen w-full bg-[#0a0a0a] relative overflow-hidden flex items-center justify-center p-4">
-            {/* Ambient Background */}
+        <div className="min-h-screen w-full bg-gradient-to-br from-[#0D1117] via-[#161B22] to-[#1A1D23] relative overflow-hidden flex items-center justify-center p-4">
+            {/* Floating Language Scripts Background */}
+            <FloatingScripts density={50} />
+
+            {/* Warm Ambient Gradient Orbs */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] animate-pulse-slow"></div>
-                <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-accent/10 rounded-full blur-[100px] animate-pulse-slow delay-1000"></div>
-                {/* Noise overlay using Data URI to avoid external dependencies */}
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%221%22/%3E%3C/svg%3E')] opacity-20 brightness-100 contrast-150"></div>
+                <div className="absolute top-[-30%] left-[-20%] w-[700px] h-[700px] bg-gradient-to-br from-purple-600/20 to-pink-500/10 rounded-full blur-[150px] animate-pulse-slow"></div>
+                <div className="absolute bottom-[-30%] right-[-20%] w-[600px] h-[600px] bg-gradient-to-tr from-amber-500/15 to-orange-400/10 rounded-full blur-[120px] animate-pulse-slow delay-1000"></div>
+                <div className="absolute top-[40%] right-[20%] w-[300px] h-[300px] bg-blue-500/10 rounded-full blur-[80px]"></div>
             </div>
 
             {/* Main Card */}
             <motion.div
                 initial={{ opacity: 0, y: 20, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
                 className="w-full max-w-md relative z-10"
             >
                 {/* Brand Header */}
                 <div className="text-center mb-8">
-                    <div className="flex justify-center mb-4">
-                        <div className="p-4 rounded-2xl bg-bg-elevated/50 backdrop-blur-md border border-white/5 shadow-2xl ring-1 ring-white/10">
+                    <motion.div
+                        className="flex justify-center mb-6"
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: 0.2, duration: 0.5 }}
+                    >
+                        <div className="p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl">
                             <VocabGrabLogo className="h-10 text-primary" />
                         </div>
-                    </div>
-                    <h1 className="text-3xl font-serif text-white tracking-tight mb-2">
-                        {mode === 'signin' ? 'Welcome Back' : 'Join the Agency'}
-                    </h1>
-                    <p className="text-text-muted text-sm">
+                    </motion.div>
+
+                    <motion.h1
+                        className="text-3xl font-serif text-white tracking-tight mb-2"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 }}
+                    >
+                        {mode === 'signin' ? 'Welcome Back' : 'Start Your Journey'}
+                    </motion.h1>
+
+                    <motion.p
+                        className="text-gray-400 text-sm"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.4 }}
+                    >
                         {mode === 'signin'
-                            ? 'Enter your credentials to access the terminal.'
-                            : 'Initialize your operative profile.'}
-                    </p>
+                            ? 'Continue your language learning adventure'
+                            : 'Join thousands of learners exploring new languages'}
+                    </motion.p>
                 </div>
 
-                {/* Glass Panel */}
-                <div className="bg-bg-elevated/40 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl ring-1 ring-white/5 relative overflow-hidden group">
-                    {/* Subtle Edge Glow */}
-                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-50"></div>
-                    <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-black/40 to-transparent opacity-50"></div>
+                {/* Glass Panel Form */}
+                <motion.div
+                    className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3, duration: 0.5 }}
+                >
+                    {/* Top edge highlight */}
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
 
-                    <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
-
-                        <AnimatePresence initial={false} mode="popLayout">
-                            {mode === 'signup' && (
-                                <motion.div
-                                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    animate={{ opacity: 1, height: 'auto', marginBottom: 20 }}
-                                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                                    className="overflow-hidden"
-                                >
-                                    <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-text-muted uppercase tracking-wider ml-1">Codename</label>
-                                        <div className="relative group/input">
-                                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                                <ShieldCheck className="h-4 w-4 text-text-muted group-focus-within/input:text-primary transition-colors" />
+                    {successMessage ? (
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="text-center py-8"
+                        >
+                            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                                <Mail className="w-8 h-8 text-emerald-400" />
+                            </div>
+                            <h3 className="text-xl font-medium text-white mb-2">Check Your Email</h3>
+                            <p className="text-gray-400 text-sm mb-6">{successMessage}</p>
+                            <button
+                                onClick={() => setSuccessMessage(null)}
+                                className="text-primary hover:text-primary-hover text-sm font-medium"
+                            >
+                                Back to sign in
+                            </button>
+                        </motion.div>
+                    ) : (
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <AnimatePresence initial={false} mode="popLayout">
+                                {mode === 'signup' && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        className="overflow-hidden"
+                                    >
+                                        <div className="space-y-1.5 pb-4">
+                                            <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Your Name</label>
+                                            <div className="relative group">
+                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                    <User className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
+                                                </div>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    value={name}
+                                                    onChange={(e) => setName(e.target.value)}
+                                                    className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
+                                                    placeholder="What should we call you?"
+                                                />
                                             </div>
-                                            <input
-                                                type="text"
-                                                required
-                                                value={name}
-                                                onChange={(e) => setName(e.target.value)}
-                                                className="block w-full pl-11 pr-4 py-3.5 bg-black/20 border border-white/10 rounded-xl text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
-                                                placeholder="Agent Name"
-                                            />
                                         </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Email</label>
+                                <div className="relative group">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <Mail className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
                                     </div>
+                                    <input
+                                        type="email"
+                                        required
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
+                                        placeholder="hello@example.com"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-medium text-gray-400 uppercase tracking-wider">Password</label>
+                                <div className="relative group">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <Lock className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
+                                    </div>
+                                    <input
+                                        type={showPassword ? 'text' : 'password'}
+                                        required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        className="block w-full pl-11 pr-12 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
+                                        placeholder="••••••••"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword(!showPassword)}
+                                        className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 hover:text-gray-300 transition-colors"
+                                    >
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {error && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm"
+                                >
+                                    {error}
                                 </motion.div>
                             )}
-                        </AnimatePresence>
 
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-text-muted uppercase tracking-wider ml-1">Identity</label>
-                            <div className="relative group/input">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Mail className="h-4 w-4 text-text-muted group-focus-within/input:text-primary transition-colors" />
-                                </div>
-                                <input
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className="block w-full pl-11 pr-4 py-3.5 bg-black/20 border border-white/10 rounded-xl text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
-                                    placeholder="agent@quantico.com"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-text-muted uppercase tracking-wider ml-1">Clearance</label>
-                            <div className="relative group/input">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Key className="h-4 w-4 text-text-muted group-focus-within/input:text-primary transition-colors" />
-                                </div>
-                                <input
-                                    type="password"
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="block w-full pl-11 pr-4 py-3.5 bg-black/20 border border-white/10 rounded-xl text-white placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
-                                    placeholder="••••••••"
-                                />
-                            </div>
-                        </div>
-
-                        {error && (
-                            <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2"
-                            >
-                                <Lock className="h-3 w-3" />
-                                {error}
-                            </motion.div>
-                        )}
-
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="w-full flex items-center justify-center py-4 px-4 border border-transparent rounded-xl shadow-lg shadow-primary/20 text-sm font-bold text-white bg-primary hover:bg-primary-hover hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed group/btn relative overflow-hidden"
-                        >
-                            <span className="relative z-10 flex items-center gap-2">
-                                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                                {mode === 'signin' ? 'Access System' : 'Initialize Profile'}
-                                {!isLoading && <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />}
-                            </span>
-                            {/* Glossy sheen */}
-                            <div className="absolute inset-0 -translate-x-full group-hover/btn:animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent z-0"></div>
-                        </button>
-                    </form>
-
-                    <div className="mt-8">
-                        <div className="relative flex justify-center text-sm">
-                            <span className="px-4 bg-transparent text-text-muted/60 text-xs uppercase tracking-widest">
-                                Or Authenticate With
-                            </span>
-                        </div>
-
-                        <div className="mt-4 grid grid-cols-2 gap-3">
                             <button
-                                onClick={handleGitHubSignIn}
-                                className="flex items-center justify-center w-full px-4 py-3 border border-white/10 rounded-xl shadow-sm bg-white/5 text-sm font-medium text-text-secondary hover:bg-white/10 transition-colors gap-2"
+                                type="submit"
+                                disabled={isLoading}
+                                className="w-full flex items-center justify-center py-4 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-primary to-purple-500 hover:from-primary-hover hover:to-purple-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/25 group"
                             >
-                                <Github className="h-4 w-4" />
-                                GitHub
+                                <span className="flex items-center gap-2">
+                                    {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                                    {mode === 'signin' ? 'Sign In' : 'Create Account'}
+                                    {!isLoading && <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />}
+                                </span>
                             </button>
-                            {/* Placeholder for Google */}
-                            <button
-                                disabled
-                                className="flex items-center justify-center w-full px-4 py-3 border border-white/10 rounded-xl shadow-sm bg-white/5 text-sm font-medium text-text-muted cursor-not-allowed gap-2 opacity-50"
-                            >
-                                <span className="font-bold">G</span>
-                                Google
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                        </form>
+                    )}
+
+                    {!successMessage && (
+                        <>
+                            <div className="mt-8">
+                                <div className="relative flex justify-center text-sm">
+                                    <span className="px-4 text-gray-500 text-xs">
+                                        Or continue with
+                                    </span>
+                                </div>
+
+                                <div className="mt-4">
+                                    <button
+                                        onClick={handleGitHubSignIn}
+                                        className="w-full flex items-center justify-center px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white transition-all gap-2"
+                                    >
+                                        <Github className="h-5 w-5" />
+                                        GitHub
+                                    </button>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </motion.div>
 
                 {/* Toggle Mode */}
-                <div className="mt-8 text-center">
-                    <p className="text-text-muted text-sm">
-                        {mode === 'signin' ? "Don't have clearance yet?" : "Already have an operative ID?"}
+                <motion.div
+                    className="mt-8 text-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                >
+                    <p className="text-gray-400 text-sm">
+                        {mode === 'signin' ? "New here?" : "Already have an account?"}
                         <button
                             onClick={toggleMode}
-                            className="ml-2 font-bold text-primary hover:text-primary-hover transition-colors focus:outline-none focus:underline"
+                            className="ml-2 font-semibold text-primary hover:text-primary-hover transition-colors"
                         >
-                            {mode === 'signin' ? 'Enlist Now' : 'Sign In'}
+                            {mode === 'signin' ? 'Create Account' : 'Sign In'}
                         </button>
                     </p>
-                </div>
+                </motion.div>
+
+                {/* Trust indicators */}
+                <motion.div
+                    className="mt-6 text-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6 }}
+                >
+                    <p className="text-gray-600 text-xs">
+                        🌍 Learn any language. Connect with the world.
+                    </p>
+                </motion.div>
             </motion.div>
         </div>
     );
