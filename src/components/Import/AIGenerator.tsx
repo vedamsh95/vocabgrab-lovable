@@ -128,7 +128,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             setModels(availableModels);
 
-            const preferred = availableModels.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
+            const preferred = availableModels.find((m: any) => m.name.includes('gemini-2.5-flash')) ||
+                availableModels.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
                 availableModels.find((m: any) => m.name.includes('flash')) ||
                 availableModels[0];
 
