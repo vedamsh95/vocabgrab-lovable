@@ -1,45 +1,28 @@
-
-import { supabase } from "./auth";
+import { getAllSets, addStudySet } from "./storage";
 import type { StudySet } from "../types/schema";
 
 export const studySetService = {
     getUserSets: async (): Promise<StudySet[]> => {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) return [];
-
-        try {
-            const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/study-sets`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${session.access_token}`
-                },
-            });
-            if (!response.ok) throw new Error("Failed to fetch sets");
-            return await response.json();
-        } catch (e) {
-            console.error(e);
-            return [];
-        }
+        // Return from LocalStorage to match the rest of the app
+        return Promise.resolve(getAllSets());
     },
 
     createSet: async (set: Partial<StudySet>): Promise<StudySet> => {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) throw new Error("Unauthorized");
+        // Add to LocalStorage
+        // Note: addStudySet expects a full StudySet, but usually the partial has the required fields in this context.
+        // We might need to cast or ensure ID/dates are present if the caller doesn't provide them.
+        // However, looking at usages, JsonImporter creates the full object.
+        // If other callers pass partial, we might need safe-guarding, but for now we trust the client flow or let storage handle it.
 
-        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/study-sets`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${session.access_token}`
-            },
-            body: JSON.stringify(set)
-        });
+        // Since addStudySet is synchronous and void, we wrap it.
+        // Warning: storage.ts addStudySet expects 'StudySet', but this signature says 'Partial<StudySet>'.
+        // We should check if we need to generate ID.
 
-        if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.error || "Failed to create set");
-        }
-        return await response.json();
+        if (!set.id) throw new Error("Set ID required for local storage");
+
+        addStudySet(set as StudySet);
+        return Promise.resolve(set as StudySet);
     }
+
+    // Todo: Add delete/update wrappers if needed by other components
 };

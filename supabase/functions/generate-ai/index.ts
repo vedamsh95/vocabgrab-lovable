@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
     const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice } = body;
 
     // 2. Get model from app_config
+    // Updated to gemini-2.5-flash on 2025-01-27
     let modelName = "gemini-2.5-flash"; // Default fallback
     try {
       const { data: configRow } = await supabaseClient
