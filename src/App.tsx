@@ -23,6 +23,7 @@ import AuthPage from './components/Auth/AuthPage';
 import AuthCallback from './components/Auth/AuthCallback';
 import ProtectedRoute from './components/Layout/ProtectedRoute';
 import OnboardingLayout from './components/Onboarding/OnboardingLayout';
+import ProfilePage from './components/Profile/ProfilePage';
 
 function App() {
   return (
@@ -136,6 +137,12 @@ function AppContent() {
           <Route path="/onboarding" element={
             <ErrorBoundary label="Onboarding">
               <OnboardingLayout />
+            </ErrorBoundary>
+          } />
+
+          <Route path="/profile" element={
+            <ErrorBoundary label="Profile">
+              <ProfilePage />
             </ErrorBoundary>
           } />
         </Route> {/* End Layout Wrapper */}
