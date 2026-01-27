@@ -44,16 +44,22 @@ const DockItem: React.FC<{ to: string; icon: React.ReactNode; label: string; isA
     )
 };
 
+import { supabase } from '../../lib/auth';
+
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const location = useLocation();
     // Only apply strict full-screen layout for the main feed, not the importer
     const isBloomMode = location.pathname === '/bloom';
     const [isDockExpanded, setIsDockExpanded] = React.useState(true);
     const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+    const [isAdmin, setIsAdmin] = React.useState(false);
     const isDraggingRef = React.useRef(false);
 
     React.useEffect(() => {
         loadDictionary();
+        supabase.auth.getUser().then(({ data }) => {
+             setIsAdmin(data.user?.user_metadata?.is_admin === true);
+        });
     }, []);
 
     // Theme Logic
@@ -117,11 +123,13 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/blueprints'} />
                             <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname === '/roleplay'} />
                             <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
-                            <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
+                            {isAdmin && (
+                                <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
+                            )}
                             <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
                             <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
                             <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
-                            <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
+                            <DockItem to="/import" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
 
                             <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
 

@@ -24,15 +24,28 @@ const JsonImporter: React.FC = () => {
   const [success, setSuccess] = useState(false);
   const [showSyntax, setShowSyntax] = useState(false);
   const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('vocab');
-  const [mode, setMode] = useState<'json' | 'ai'>('json');
+  // Default to AI, will adjust based on params/admin status
+  const [mode, setMode] = useState<'json' | 'ai'>('ai');
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const modeParam = searchParams.get('mode');
-    if (modeParam === 'ai') {
-      setMode('ai');
-    } else {
-      setMode('json');
-    }
+    // Check admin status
+    // Using supabase.auth directly or props if passed down. 
+    // Since this is a page, we fetch it.
+    import('../../lib/auth').then(({ supabase }) => {
+      supabase.auth.getUser().then(({ data }) => {
+        const isMetaAdmin = data.user?.user_metadata?.is_admin === true;
+        setIsAdmin(isMetaAdmin);
+
+        // Allow JSON mode only if admin
+        const modeParam = searchParams.get('mode');
+        if (isMetaAdmin && modeParam === 'json') {
+          setMode('json');
+        } else {
+          setMode('ai');
+        }
+      });
+    });
   }, [searchParams]);
 
   const handleImport = () => {
@@ -88,41 +101,43 @@ const JsonImporter: React.FC = () => {
         activeTab === 'cheat_codes' ? SYSTEM_PROMPT_CHEAT_CODES : SYSTEM_PROMPT_BLUEPRINTS;
     navigator.clipboard.writeText(prompt);
   };
-
+  // Returning JSX
   return (
     <PageLayout variant="centered">
       <PageHeader
         title="Import Studio"
-        subtitle="Create new study sets from JSON or AI."
+        subtitle="Create new study sets from AI Generation." // Changed default subtitle
       />
 
       <div className="flex-1 w-full flex flex-col gap-6 p-4 lg:p-6 pb-32">
 
-        {/* Mode Toggle (Moved from Header) */}
-        <div className="flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2">
-          <button
-            onClick={() => setMode('json')}
-            className={clsx(
-              "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center",
-              mode === 'json' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-            )}
-          >
-            <FileJson size={18} className="mr-2" />
-            JSON Paste
-          </button>
-          <button
-            onClick={() => setMode('ai')}
-            className={clsx(
-              "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
-              mode === 'ai' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-            )}
-          >
-            <Sparkles size={14} />
-            AI Generator
-          </button>
-          <div className="w-px h-6 bg-border-default mx-1" />
-          <HelpButton feature="import" />
-        </div>
+        {/* Mode Toggle - Only for Admins */}
+        {isAdmin && (
+          <div className="flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2">
+            <button
+              onClick={() => setMode('json')}
+              className={clsx(
+                "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center",
+                mode === 'json' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+              )}
+            >
+              <FileJson size={18} className="mr-2" />
+              JSON Paste
+            </button>
+            <button
+              onClick={() => setMode('ai')}
+              className={clsx(
+                "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
+                mode === 'ai' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+              )}
+            >
+              <Sparkles size={14} />
+              AI Generator
+            </button>
+            <div className="w-px h-6 bg-border-default mx-1" />
+            <HelpButton feature="import" />
+          </div>
+        )}
 
         {mode === 'ai' ? (
           <AIGenerator onSuccess={() => setSuccess(true)} />
