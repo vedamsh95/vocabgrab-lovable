@@ -13,7 +13,7 @@ import StepPortal from './Steps/StepPortal';     // Step 1: Language
 import StepChronology from './Steps/StepChronology'; // Step 2: DOB
 import StepDrive from './Steps/StepDrive';       // Step 3: Motivation
 import StepRitual from './Steps/StepRitual';     // Step 4: Time
-
+import StepSuccess from './Steps/StepSuccess';     // Step 5: Success
 
 const OnboardingLayout: React.FC = () => {
     const [currentStep, setCurrentStep] = useState(0);
@@ -32,63 +32,86 @@ const OnboardingLayout: React.FC = () => {
         setData(prev => ({ ...prev, ...updates }));
     };
 
-    const nextStep = async () => {
-        if (currentStep < 4) {
+    const nextStep = () => {
+        if (currentStep < 5) {
             setCurrentStep(prev => prev + 1);
-        } else {
-            // Final step - Save Profile Data
-            setIsSaving(true);
-            console.log("Saving Profile...", data);
-
-            try {
-                const { data: { session } } = await supabase.auth.getSession();
-                if (!session?.user) {
-                    throw new Error("No authenticated user");
-                }
-
-                // Upsert profile with onboarding_completed = true
-                const { error } = await supabase
-                    .from('profiles')
-                    .upsert({
-                        id: session.user.id,
-                        native_language: data.nativeLanguage,
-                        target_language: data.targetLanguage,
-                        birth_date: data.birthDate || null,
-                        motivation: data.motivation,
-                        time_commitment: data.timeCommitment,
-                        level: 'beginner',
-                        preferences: {},
-                        onboarding_completed: true,
-                        email_verified: session.user.email_confirmed_at != null,
-                        updated_at: new Date().toISOString()
-                    });
-
-                if (error) {
-                    console.error("Failed to save profile:", error);
-                    throw error;
-                }
-
-                // Also update user metadata with name
-                await supabase.auth.updateUser({
-                    data: { name: data.name }
-                });
-
-                console.log("Profile Saved Successfully");
-                // Hard reload to ensure ProtectedRoute picks up the new status
-                window.location.href = '/dashboard';
-            } catch (err) {
-                console.error("Failed to save profile", err);
-                // Even on error, try to go to dashboard
-                navigate('/dashboard');
-            } finally {
-                setIsSaving(false);
-            }
         }
     };
 
     const prevStep = () => {
         if (currentStep > 0) setCurrentStep(prev => prev - 1);
     };
+
+    const handleComplete = async (redirectPath: string) => {
+        setIsSaving(true);
+        console.log("Saving Profile...", data);
+
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session?.user) {
+                throw new Error("No authenticated user");
+            }
+
+            // Upsert profile with onboarding_completed = true
+            const { error } = await supabase
+                .from('profiles')
+                .upsert({
+                    id: session.user.id,
+                    native_language: data.nativeLanguage,
+                    target_language: data.targetLanguage,
+                    birth_date: data.birthDate || null,
+                    motivation: data.motivation,
+                    time_commitment: data.timeCommitment,
+                    level: 'beginner',
+                    preferences: {},
+                    onboarding_completed: true,
+                    email_verified: session.user.email_confirmed_at != null,
+                    updated_at: new Date().toISOString()
+                });
+
+            if (error) {
+                console.error("Failed to save profile:", error);
+                throw error;
+            }
+
+            // Also update user metadata with name
+            await supabase.auth.updateUser({
+                data: { name: data.name }
+            });
+
+            console.log("Profile Saved Successfully");
+            // Hard reload to ensure ProtectedRoute picks up the new status
+            window.location.href = redirectPath;
+        } catch (err) {
+            console.error("Failed to save profile", err);
+            // Even on error, try to go to dashboard
+            navigate('/dashboard');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    // Render Success Step Full Screen
+    if (currentStep === 5) {
+        return (
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key="success"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="relative w-full h-screen bg-[#0a0a0a] overflow-hidden"
+                >
+                    <StepSuccess
+                        data={data}
+                        onStartJourney={() => handleComplete('/dashboard')}
+                        onOpenGuide={() => handleComplete('/guide?onboarding=true')}
+                        isSaving={isSaving}
+                    />
+                </motion.div>
+            </AnimatePresence>
+        );
+    }
 
     return (
         <div className="relative w-full h-screen bg-[#0a0a0a] overflow-hidden text-text-primary font-sans">
@@ -154,14 +177,7 @@ const OnboardingLayout: React.FC = () => {
                                 disabled={isSaving}
                                 className="flex-1 px-8 py-3 rounded-xl bg-emerald-500 text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
                             >
-                                {isSaving ? (
-                                    <>
-                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        Saving...
-                                    </>
-                                ) : (
-                                    'Complete Verification'
-                                )}
+                                Complete Verification
                             </button>
                         )}
                     </div>
