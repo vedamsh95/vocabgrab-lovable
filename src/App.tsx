@@ -20,6 +20,7 @@ import { useProgressStore } from './store/useProgressStore';
 import { ErrorBoundary } from './components/Common/ErrorBoundary';
 
 import AuthPage from './components/Auth/AuthPage';
+import AuthCallback from './components/Auth/AuthCallback';
 import ProtectedRoute from './components/Layout/ProtectedRoute';
 import OnboardingLayout from './components/Onboarding/OnboardingLayout';
 
@@ -46,6 +47,7 @@ function AppContent() {
     <Routes location={location}>
       {/* Public Routes */}
       <Route path="/login" element={<AuthPage />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
 
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
