@@ -45,7 +45,7 @@ const DockProfileMenu: React.FC = () => {
                     <>
                         {/* Backdrop to close */}
                         <div
-                            className="fixed inset-0 z-40"
+                            className="fixed inset-0 z-[140]"
                             onClick={() => setIsOpen(false)}
                         />
 
@@ -54,7 +54,7 @@ const DockProfileMenu: React.FC = () => {
                             initial={{ opacity: 0, y: 10, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                            className="absolute bottom-full right-0 mb-4 w-48 bg-bg-surface border border-border-default rounded-2xl shadow-xl overflow-hidden z-50 p-1.5"
+                            className="absolute bottom-full right-0 mb-4 w-48 bg-bg-surface border border-border-default rounded-2xl shadow-xl overflow-hidden z-[150] p-1.5"
                         >
                             <div className="flex flex-col gap-0.5">
                                 {menuItems.map((item, index) => (
