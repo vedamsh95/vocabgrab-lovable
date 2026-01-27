@@ -4,6 +4,7 @@ import { GAUNTLET_PHASES } from '../types/tactical_gauntlet';
 import type { GauntletPhaseType, GauntletState, GauntletTurn, StrategicOption } from '../types/tactical_gauntlet';
 import type { RoleplayMission, TacticalGauntletData } from '../types/schema';
 import { SYSTEM_PROMPT_TACTICAL_GAUNTLET } from '../lib/prompts';
+import { aiService } from '../lib/aiService';
 
 // Initial State Definition
 const INITIAL_STATE: GauntletState = {
@@ -103,59 +104,73 @@ export const useTacticalGauntlet = (
 
         setState(prev => ({ ...prev, loading: true, error: null }));
 
-        // Dynamic Key Retrieval
-        const apiKey = import.meta.env.VITE_GEMINI_API_KEY || localStorage.getItem('gemini_api_key') || '';
-
-        if (!apiKey) {
-            console.error("API Key missing. Checked VITE_GEMINI_API_KEY and localStorage 'gemini_api_key'.");
-            setState((prev: GauntletState) => ({ ...prev, loading: false, error: "Missing API Key. Please add it in Settings." }));
-            return;
-        }
+        // Dual Mode Logic
+        const customKey = localStorage.getItem('gemini_api_key');
+        // If Custom Key exists, use Direct Client Fetch. Otherwise use Edge Function (Server).
 
         try {
-            const prompt = `
-                CURRENT TASK:
-                Target Language: ${targetLanguage}
-                Native Language: ${nativeLanguage}
-                Current Phase: ${phase}
-                
-                SCENARIO CONTEXT:
-                ${JSON.stringify(scenarioContext, null, 2)}
+            let phaseData;
 
-                CONVERSATION HISTORY:
-                ${history.map((h: GauntletTurn) => `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${h.selected_option_id}"`).join('\n')}
+            if (customKey) {
+                // --- CUSTOM KEY MODE (Direct Gemini API) ---
+                const prompt = `
+                    CURRENT TASK:
+                    Target Language: ${targetLanguage}
+                    Native Language: ${nativeLanguage}
+                    Current Phase: ${phase}
+                    
+                    SCENARIO CONTEXT:
+                    ${JSON.stringify(scenarioContext, null, 2)}
+    
+                    CONVERSATION HISTORY:
+                    ${history.map((h: GauntletTurn) => `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${h.selected_option_id}"`).join('\n')}
+    
+                    PREVIOUS USER CHOICE (Trigger for this phase):
+                    ${lastChoice ? JSON.stringify(lastChoice) : "None (Start of interaction)"}
+                `;
 
-                PREVIOUS USER CHOICE (Trigger for this phase):
-                ${lastChoice ? JSON.stringify(lastChoice) : "None (Start of interaction)"}
-            `;
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${customKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: prompt }]
+                        }],
+                        systemInstruction: {
+                            parts: [{ text: SYSTEM_PROMPT_TACTICAL_GAUNTLET }]
+                        },
+                        generationConfig: {
+                            responseMimeType: "application/json"
+                        }
+                    })
+                });
 
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: prompt }]
-                    }],
-                    systemInstruction: {
-                        parts: [{ text: SYSTEM_PROMPT_TACTICAL_GAUNTLET }]
-                    },
-                    generationConfig: {
-                        responseMimeType: "application/json"
-                    }
-                })
-            });
+                if (!response.ok) {
+                    const errData = await response.json();
+                    throw new Error(errData.error?.message || "Gemini API Error");
+                }
 
-            if (!response.ok) {
-                const errData = await response.json();
-                throw new Error(errData.error?.message || "Gemini API Error");
+                const data = await response.json();
+                const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!textResponse) throw new Error("Empty response from AI");
+                phaseData = JSON.parse(textResponse);
+
+            } else {
+                // --- SERVER MODE (Edge Function) ---
+                console.log("Gauntlet: Using Edge Function");
+                phaseData = await aiService.generateTacticalGauntlet({
+                    targetLanguage,
+                    nativeLanguage,
+                    phase,
+                    scenarioContext,
+                    history,
+                    lastChoice
+                });
             }
 
-            const data = await response.json();
-            const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-            if (!textResponse) throw new Error("Empty response from AI");
-
-            const phaseData = JSON.parse(textResponse);
+            // Normalizing Data (Edge returns object, Custom parsed to object)
+            // Ensure phaseData is valid
+            if (!phaseData || !phaseData.options) throw new Error("Invalid format from AI");
 
             const turn: GauntletTurn = {
                 phase,
@@ -183,13 +198,11 @@ export const useTacticalGauntlet = (
                     ...prev.turns,
                     [phase]: turn
                 },
-                // If it's a replay/fork, we might need to truncate history, but for now we append
-                // Logic for history management happens in specific handlers
             }));
 
         } catch (err: any) {
             console.error("Gauntlet Generation Error:", err);
-            setState(prev => ({ ...prev, loading: false, error: "Failed to generate phase. The Director is silent." }));
+            setState(prev => ({ ...prev, loading: false, error: err.message || "Failed to generate phase." }));
         }
     }, [scenarioContext, targetLanguage, offlineData, loadPhaseFromData]);
 

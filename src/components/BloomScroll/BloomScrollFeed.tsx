@@ -7,6 +7,7 @@ import { useBloomStore } from '../../store/useBloomStore';
 import BloomCardRenderer from './BloomCardRenderer';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Link } from 'react-router-dom';
+import { supabase } from '../../lib/auth';
 
 const BloomScrollFeed: React.FC = () => {
     const {
@@ -152,6 +153,24 @@ const BloomScrollFeed: React.FC = () => {
         );
     }
 
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    useEffect(() => {
+        // Check admin status for UI visibility
+        supabase.auth.getUser().then(({ data }) => {
+            const isMetaAdmin = data.user?.user_metadata?.is_admin === true;
+            setIsAdmin(isMetaAdmin);
+
+            // Allow double check against admins table if needed, but metadata is usually sufficient for UI hiding
+            if (!isMetaAdmin && data.user) {
+                supabase.from('admins').select('user_id').eq('user_id', data.user.id).maybeSingle()
+                    .then(({ data: admin }) => {
+                        if (admin) setIsAdmin(true);
+                    });
+            }
+        });
+    }, []);
+
     if (cards.length === 0) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-bg-surface p-6">
@@ -161,15 +180,17 @@ const BloomScrollFeed: React.FC = () => {
                     </div>
                     <h2 className="text-2xl font-bold text-text-primary">No Cards Yet!</h2>
                     <p className="text-text-muted">
-                        Create some study sets in the Library or import a BloomScroll pack to get started.
+                        Create some study sets in the Library{isAdmin ? ' or import a BloomScroll pack' : ''} to get started.
                     </p>
-                    <Link
-                        to="/bloom/import"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-hover transition-all"
-                    >
-                        <Upload size={20} />
-                        Import Pack
-                    </Link>
+                    {isAdmin && (
+                        <Link
+                            to="/bloom/import"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-medium hover:bg-primary-hover transition-all"
+                        >
+                            <Upload size={20} />
+                            Import Pack
+                        </Link>
+                    )}
                 </div>
             </div>
         );

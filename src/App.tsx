@@ -14,6 +14,7 @@ import GuidePage from './components/Guide/GuidePage';
 import CostAnalyticsPage from './components/Analytics/CostAnalyticsPage';
 import BloomScrollFeed from './components/BloomScroll/BloomScrollFeed';
 import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
+import AdminRoute from './components/Layout/AdminRoute';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
@@ -71,11 +72,6 @@ function AppContent() {
               <Library />
             </ErrorBoundary>
           } />
-          <Route path="/import" element={
-            <ErrorBoundary label="Import">
-              <JsonImporter />
-            </ErrorBoundary>
-          } />
 
           <Route path="/study" element={
             <ErrorBoundary label="Vocabulary Studio">
@@ -117,21 +113,30 @@ function AppContent() {
               <ProsodyLab />
             </ErrorBoundary>
           } />
-          <Route path="/analytics" element={
-            <ErrorBoundary label="Analytics">
-              <CostAnalyticsPage />
-            </ErrorBoundary>
-          } />
           <Route path="/bloom" element={
             <ErrorBoundary label="BloomScroll">
               <BloomScrollFeed />
             </ErrorBoundary>
           } />
-          <Route path="/bloom/import" element={
-            <ErrorBoundary label="BloomScroll Import">
-              <BloomPackImporter />
-            </ErrorBoundary>
-          } />
+
+          {/* Admin Only Routes */}
+          <Route element={<AdminRoute />}>
+            <Route path="/import" element={
+              <ErrorBoundary label="Import">
+                <JsonImporter />
+              </ErrorBoundary>
+            } />
+            <Route path="/analytics" element={
+              <ErrorBoundary label="Analytics">
+                <CostAnalyticsPage />
+              </ErrorBoundary>
+            } />
+            <Route path="/bloom/import" element={
+              <ErrorBoundary label="BloomScroll Import">
+                <BloomPackImporter />
+              </ErrorBoundary>
+            } />
+          </Route>
 
           {/* Onboarding is also protected (must be signed in to set profile) */}
           <Route path="/onboarding" element={
