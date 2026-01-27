@@ -118,14 +118,14 @@ function AppContent() {
               <BloomScrollFeed />
             </ErrorBoundary>
           } />
+          <Route path="/import" element={
+            <ErrorBoundary label="Import">
+              <JsonImporter />
+            </ErrorBoundary>
+          } />
 
           {/* Admin Only Routes */}
           <Route element={<AdminRoute />}>
-            <Route path="/import" element={
-              <ErrorBoundary label="Import">
-                <JsonImporter />
-              </ErrorBoundary>
-            } />
             <Route path="/analytics" element={
               <ErrorBoundary label="Analytics">
                 <CostAnalyticsPage />
