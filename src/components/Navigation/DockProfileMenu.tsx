@@ -23,7 +23,7 @@ const DockProfileMenu: React.FC = () => {
             // But we actually want it slightly to the right or left? 
             // In the dock, let's center it above the icon.
             setMenuPosition({
-                top: rect.top - 16, // Increased padding above button (16px)
+                top: rect.top - 40, // Increased padding above button (40px) to clear dock completely
                 left: rect.left + rect.width / 2
             });
         }
