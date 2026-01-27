@@ -74,10 +74,11 @@ const OnboardingLayout: React.FC = () => {
                 });
 
                 console.log("Profile Saved Successfully");
-                navigate('/dashboard');
+                // Hard reload to ensure ProtectedRoute picks up the new status
+                window.location.href = '/dashboard';
             } catch (err) {
                 console.error("Failed to save profile", err);
-                // Show error but still navigate (they can update later)
+                // Even on error, try to go to dashboard
                 navigate('/dashboard');
             } finally {
                 setIsSaving(false);
