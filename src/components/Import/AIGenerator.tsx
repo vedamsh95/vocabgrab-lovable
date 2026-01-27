@@ -927,12 +927,12 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             <div className="flex gap-3">
                                 <button
                                     onClick={handleGenerate}
-                                    disabled={isLoading || !topic || !apiKey}
+                                    disabled={isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey)))}
                                     className={clsx(
                                         "flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg",
-                                        isLoading || !topic || !apiKey
+                                        isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey)))
                                             ? "bg-bg-elevated text-text-disabled cursor-not-allowed"
-                                            : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
+                                            : "bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
                                     )}
                                 >
                                     {isLoading ? (
