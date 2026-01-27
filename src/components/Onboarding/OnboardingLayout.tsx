@@ -74,10 +74,18 @@ const OnboardingLayout: React.FC = () => {
                 throw error;
             }
 
-            // Also update user metadata with name
-            await supabase.auth.updateUser({
-                data: { name: data.name }
+            // Update user metadata for instant access (Performance Fix)
+            const { error: metadataError } = await supabase.auth.updateUser({
+                data: {
+                    name: data.name,
+                    onboarding_completed: true
+                }
             });
+
+            if (metadataError) {
+                console.error("Failed to update user metadata:", metadataError);
+                // Non-blocking error, profile is what matters for persistence
+            }
 
             console.log("Profile Saved Successfully");
             // Hard reload to ensure ProtectedRoute picks up the new status
