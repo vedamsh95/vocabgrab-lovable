@@ -30,23 +30,49 @@ const auth = betterAuth({
     ],
 });
 
-import { createCorsHeaders } from "../_shared/cors.ts";
+// Inline CORS helper to avoid _shared import issues
+const ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "https://vocab-grab.vercel.app",
+];
 
-Deno.serve(async (req) => {
-    // Handle CORS preflight explicitly
-    if (req.method === "OPTIONS") {
-        return new Response("ok", { headers: createCorsHeaders(req) });
+function getCorsHeaders(req: Request): Record<string, string> {
+    const origin = req.headers.get("Origin") || req.headers.get("origin");
+
+    if (origin && ALLOWED_ORIGINS.includes(origin)) {
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+            "Access-Control-Allow-Credentials": "true",
+        };
     }
 
-    // Let Better Auth handle the request
-    // We might need to inject standard CORS headers into the response if Better Auth doesn't?
-    // Usually Better Auth handles it if trustedOrigins is set. 
-    // But to be safe, we can try to rely on Better Auth first.
+    // Block unknown origins for credentialed requests
+    return {
+        "Access-Control-Allow-Origin": ALLOWED_ORIGINS[0],
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+        "Access-Control-Allow-Credentials": "true",
+    };
+}
+
+Deno.serve(async (req) => {
+    const corsHeaders = getCorsHeaders(req);
+
+    // Handle CORS preflight
+    if (req.method === "OPTIONS") {
+        return new Response(null, {
+            status: 204,
+            headers: corsHeaders
+        });
+    }
+
+    // Let Better Auth handle the request, then inject CORS headers
     const response = await auth.handler(req);
-    const cors = createCorsHeaders(req);
 
     const headers = new Headers(response.headers);
-    for (const [key, value] of Object.entries(cors)) {
+    for (const [key, value] of Object.entries(corsHeaders)) {
         headers.set(key, value);
     }
 
@@ -56,3 +82,4 @@ Deno.serve(async (req) => {
         headers,
     });
 });
+
