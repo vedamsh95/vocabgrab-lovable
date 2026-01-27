@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { userService } from '../../lib/userService';
+import { supabase } from '../../lib/auth';
 
-// import { supabase } from '../../lib/supabaseClient';
 import OnboardingCanvas from './OnboardingCanvas';
 import type { OnboardingData } from './types';
 import LangIDCard from './LangIDCard';
@@ -13,12 +12,12 @@ import StepIdentity from './Steps/StepIdentity'; // Step 0: Name First
 import StepPortal from './Steps/StepPortal';     // Step 1: Language
 import StepChronology from './Steps/StepChronology'; // Step 2: DOB
 import StepDrive from './Steps/StepDrive';       // Step 3: Motivation
-
 import StepRitual from './Steps/StepRitual';     // Step 4: Time
 
 
 const OnboardingLayout: React.FC = () => {
     const [currentStep, setCurrentStep] = useState(0);
+    const [isSaving, setIsSaving] = useState(false);
     const navigate = useNavigate();
     const [data, setData] = useState<OnboardingData>({
         nativeLanguage: 'English',
@@ -37,24 +36,51 @@ const OnboardingLayout: React.FC = () => {
         if (currentStep < 4) {
             setCurrentStep(prev => prev + 1);
         } else {
-            // Save Profile Data
+            // Final step - Save Profile Data
+            setIsSaving(true);
             console.log("Saving Profile...", data);
+
             try {
-                await userService.updateProfile({
-                    nativeLanguage: data.nativeLanguage,
-                    targetLanguage: data.targetLanguage,
-                    birthDate: data.birthDate,
-                    motivation: data.motivation,
-                    timeCommitment: data.timeCommitment,
-                    // Map name to user table if API supports it, but here we focus on profile table
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session?.user) {
+                    throw new Error("No authenticated user");
+                }
+
+                // Upsert profile with onboarding_completed = true
+                const { error } = await supabase
+                    .from('profiles')
+                    .upsert({
+                        id: session.user.id,
+                        native_language: data.nativeLanguage,
+                        target_language: data.targetLanguage,
+                        birth_date: data.birthDate || null,
+                        motivation: data.motivation,
+                        time_commitment: data.timeCommitment,
+                        level: 'beginner',
+                        preferences: {},
+                        onboarding_completed: true,
+                        email_verified: session.user.email_confirmed_at != null,
+                        updated_at: new Date().toISOString()
+                    });
+
+                if (error) {
+                    console.error("Failed to save profile:", error);
+                    throw error;
+                }
+
+                // Also update user metadata with name
+                await supabase.auth.updateUser({
+                    data: { name: data.name }
                 });
+
                 console.log("Profile Saved Successfully");
                 navigate('/dashboard');
             } catch (err) {
                 console.error("Failed to save profile", err);
-                // Optionally show error toast
-                // For now, force navigate or retry
+                // Show error but still navigate (they can update later)
                 navigate('/dashboard');
+            } finally {
+                setIsSaving(false);
             }
         }
     };
@@ -102,10 +128,14 @@ const OnboardingLayout: React.FC = () => {
                         </motion.div>
                     </AnimatePresence>
 
-                    {/* Navigation Contols */}
+                    {/* Navigation Controls */}
                     <div className="mt-12 flex gap-4 pl-4">
                         {currentStep > 0 && (
-                            <button onClick={prevStep} className="px-6 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-colors text-sm font-bold uppercase tracking-wide">
+                            <button
+                                onClick={prevStep}
+                                disabled={isSaving}
+                                className="px-6 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-colors text-sm font-bold uppercase tracking-wide disabled:opacity-50"
+                            >
                                 Back
                             </button>
                         )}
@@ -120,9 +150,17 @@ const OnboardingLayout: React.FC = () => {
                         {currentStep === 4 && (
                             <button
                                 onClick={nextStep}
-                                className="flex-1 px-8 py-3 rounded-xl bg-emerald-500 text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20"
+                                disabled={isSaving}
+                                className="flex-1 px-8 py-3 rounded-xl bg-emerald-500 text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
                             >
-                                Complete Verification
+                                {isSaving ? (
+                                    <>
+                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        Saving...
+                                    </>
+                                ) : (
+                                    'Complete Verification'
+                                )}
                             </button>
                         )}
                     </div>
