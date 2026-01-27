@@ -1,41 +1,130 @@
 
 import { supabase } from "./auth";
 
-interface ScenarioParams {
-    scenario?: string;
-    topic?: string;
+interface BaseGenerationParams {
     targetLanguage: string;
     nativeLanguage?: string;
-    userLevel?: string;
-    mode?: string;
-    intensity?: number;
+    difficulty?: string;
+    topic?: string;
     theme?: string;
+}
+
+interface ScenarioParams extends BaseGenerationParams {
+    mode?: 'standard' | 'stress' | 'social_sim';
+    intensity?: number;
     socialContext?: string;
     archetype?: string;
-    difficulty?: string;
+}
+
+interface ContentParams extends BaseGenerationParams {
+    imageData?: string; // Base64 encoded image for multimodal
+}
+
+interface InfographicParams extends BaseGenerationParams {
+    items: { term: string; definition: string }[];
+    title: string;
+}
+
+interface TacticalParams extends BaseGenerationParams {
+    phase: string; // 'HOOK' | 'ASK' | 'RESISTANCE' | 'PRESSURE' | 'CLOSE'
+    scenarioContext: any;
+    history: any[];
+    lastChoice?: any;
+}
+
+type ContentType = 'vocab' | 'reading' | 'cheat_codes' | 'blueprints' | 'scenario' | 'prosody_phrase' | 'prosody_tts' | 'prosody_analysis' | 'infographic' | 'tactical_gauntlet';
+
+async function callGenerateAI<T extends BaseGenerationParams>(type: ContentType, params: T) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error("Unauthorized");
+
+    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-ai`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+            type,
+            ...params
+        })
+    });
+
+    if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || "AI generation failed");
+    }
+    return await response.json();
 }
 
 export const aiService = {
+    /**
+     * Generate a roleplay scenario (standard, stress, or social_sim)
+     */
     generateScenario: async (params: ScenarioParams) => {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.access_token) throw new Error("Unauthorized");
+        return callGenerateAI('scenario', params);
+    },
 
-        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-ai`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${session.access_token}`
-            },
-            body: JSON.stringify({
-                type: 'scenario',
-                ...params
-            })
-        });
+    /**
+     * Generate vocabulary content with flashcards and exercises
+     */
+    generateVocab: async (params: ContentParams) => {
+        return callGenerateAI('vocab', params);
+    },
 
-        if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.error || "AI generation failed");
-        }
-        return await response.json();
+    /**
+     * Generate a reading passage with grammar analysis
+     */
+    generateReading: async (params: ContentParams) => {
+        return callGenerateAI('reading', params);
+    },
+
+    /**
+     * Generate "Cheat Codes" - grammar hacks and contrastive analysis
+     */
+    generateCheatCodes: async (params: ContentParams) => {
+        return callGenerateAI('cheat_codes', params);
+    },
+
+    /**
+     * Generate "Blueprints" - immersive scenario-based lessons
+     */
+    generateBlueprints: async (params: ContentParams) => {
+        return callGenerateAI('blueprints', params);
+    },
+
+    /**
+     * Generate a Prosody Practice Phrase
+     */
+    generateProsodyPhrase: async (params: BaseGenerationParams) => {
+        return callGenerateAI('prosody_phrase', params);
+    },
+
+    /**
+     * Generate TTS Audio (Returns { audioContent: base64 })
+     */
+    generateProsodyTTS: async (params: BaseGenerationParams & { text: string, pace?: string }) => {
+        return callGenerateAI('prosody_tts', params);
+    },
+
+    /**
+     * Analyze Pronunciation (Takes Audio Blob Base64)
+     */
+    analyzePronunciation: async (params: BaseGenerationParams & { text: string, audioData: string }) => {
+        return callGenerateAI('prosody_analysis', params);
+    },
+
+    /**
+     * Generate Infographic Content
+     */
+    generateInfographic: async (params: InfographicParams) => {
+        return callGenerateAI('infographic', params);
+    },
+
+    /**
+     * Generate Tactical Gauntlet Phase
+     */
+    generateTacticalGauntlet: async (params: TacticalParams) => {
+        return callGenerateAI('tactical_gauntlet', params);
     }
 };

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap, ImagePlus, X } from 'lucide-react';
+import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap, ImagePlus, X, Shield } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
 import { calculateCost } from '../../lib/pricingUtils';
+import { supabase } from '../../lib/auth';
+import { aiService } from '../../lib/aiService';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
 
@@ -65,6 +67,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     // Image Upload State
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
+    // Admin mode state
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [useCustomKey, setUseCustomKey] = useState(false);
+
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -78,7 +84,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
     const clearImage = () => setSelectedImage(null);
 
-    // Load API Key from local storage
+    // Load API Key from local storage and check admin status
     useEffect(() => {
         const storedKey = localStorage.getItem('gemini_api_key');
         const storedGroqKey = localStorage.getItem('groq_api_key');
@@ -89,6 +95,15 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         if (storedGroqKey) {
             setGroqKey(storedGroqKey);
         }
+
+        // Check if user is admin
+        const checkAdminStatus = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user?.user_metadata?.is_admin === true) {
+                setIsAdmin(true);
+            }
+        };
+        checkAdminStatus();
     }, []);
 
     const handleSaveKey = () => {
@@ -129,11 +144,18 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     // handleKeyChange and handleKeyBlur removed as they are now inline
 
     const handleGenerate = async () => {
-        const activeKey = provider === 'gemini' ? apiKey : groqKey;
-        if (!activeKey) {
-            setError(`Please enter a valid ${provider === 'gemini' ? 'Gemini' : 'Groq'} API Key.`);
-            return;
+        // Decide whether to use Edge Function or Direct API
+        const shouldUseEdgeFunction = !isAdmin || !useCustomKey;
+
+        if (!shouldUseEdgeFunction) {
+            // Admin + Custom Key Mode: Validate Key
+            const activeKey = provider === 'gemini' ? apiKey : groqKey;
+            if (!activeKey) {
+                setError(`Please enter a valid ${provider === 'gemini' ? 'Gemini' : 'Groq'} API Key.`);
+                return;
+            }
         }
+
         if (!topic) {
             setError("Please enter a topic.");
             return;
@@ -142,134 +164,161 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         setIsLoading(true);
         setError(null);
         setGeneratedJson(null);
-        handleSaveKey();
+        if (!shouldUseEdgeFunction) handleSaveKey();
 
         try {
-            let systemPrompt = mode === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-                mode === 'reading' ? SYSTEM_PROMPT_READING :
-                    mode === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES;
+            let parsed: any;
 
-            // Universal Language Injection
-            systemPrompt = systemPrompt
-                .replace(/\${targetLanguage}/g, targetLanguage)
-                .replace(/\${sourceLanguage}/g, sourceLanguage);
+            if (shouldUseEdgeFunction) {
+                // EDGE FUNCTION PATH
+                const params = {
+                    targetLanguage,
+                    nativeLanguage: sourceLanguage,
+                    difficulty,
+                    topic,
+                    theme: topic,
+                    imageData: selectedImage ? selectedImage.split(',')[1] : undefined
+                };
 
-            // Inject advanced constraints into system prompt
-            if (mode === 'vocab') {
-                systemPrompt = systemPrompt.replace(/Generate \d+-\d+ vocab items/, `Generate ${vocabCount} vocab items`);
-            } else if (mode === 'reading') {
-                systemPrompt += `\nGenerate a story with approximately ${readingLength} sentences.`;
-            } else if (mode === 'cheat_codes') {
-                systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
-            }
-
-            const userPrompt = `
-            Topic: ${topic}
-            Source Language (User's Native Language): ${sourceLanguage}
-            Target Language: ${targetLanguage}
-            Difficulty: ${difficulty}
-            Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'blueprints' ? 'Learning Blueprint' : 'Cheat Code Sheet'}
-            Learning Style: ${mode === 'blueprints' ? learningStyle : 'General'}
-            Tone: ${tone}
-            Scenario Context: ${scenarioType}
-            `;
-
-            let text = '';
-
-            if (provider === 'gemini') {
-                const modelToUse = selectedModel || 'models/gemini-1.5-flash';
-
-                // Prepare parts
-                const parts: any[] = [
-                    { text: systemPrompt + (selectedImage ? "\n" + SYSTEM_PROMPT_MULTIMODAL_CONTEXT : "") },
-                    { text: userPrompt }
-                ];
-
-                if (selectedImage) {
-                    // Extract base64 data and mime type
-                    const base64Data = selectedImage.split(',')[1];
-                    const mimeType = selectedImage.split(';')[0].split(':')[1];
-
-                    parts.push({
-                        inlineData: {
-                            mimeType: mimeType,
-                            data: base64Data
-                        }
-                    });
+                switch (mode) {
+                    case 'vocab':
+                        parsed = await aiService.generateVocab(params);
+                        break;
+                    case 'reading':
+                        parsed = await aiService.generateReading(params);
+                        break;
+                    case 'cheat_codes':
+                        parsed = await aiService.generateCheatCodes(params);
+                        break;
+                    case 'blueprints':
+                        parsed = await aiService.generateBlueprints(params);
+                        break;
                 }
-
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${activeKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: parts
-                        }],
-                        generationConfig: { responseMimeType: "application/json" }
-                    })
-                });
-
-                if (!response.ok) {
-                    const errData = await response.json();
-                    throw new Error(errData.error?.message || "Failed to generate content");
-                }
-
-                const data = await response.json();
-                text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                // Log token usage for analytics
-                const usageMetadata = data.usageMetadata;
-                if (usageMetadata) {
-                    const promptTokens = usageMetadata.promptTokenCount || 0;
-                    const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
-                    const totalTokens = usageMetadata.totalTokenCount || 0;
-                    const cost = calculateCost(modelToUse, promptTokens, candidatesTokens);
-
-                    logAIGeneration({
-                        module: 'ai_generator',
-                        action: `generate_${mode}`,
-                        model: modelToUse,
-                        promptTokens,
-                        candidatesTokens,
-                        totalTokens,
-                        estimatedCostUSD: cost
-                    });
-                }
-
             } else {
-                // Groq API
-                const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${activeKey}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        messages: [
-                            { role: 'system', content: systemPrompt },
-                            { role: 'user', content: userPrompt }
-                        ],
-                        model: selectedGroqModel,
-                        response_format: { type: "json_object" }
-                    })
-                });
+                // DIRECT API PATH (Legacy/Admin)
+                const activeKey = provider === 'gemini' ? apiKey : groqKey;
+                let systemPrompt = mode === 'vocab' ? SYSTEM_PROMPT_VOCAB :
+                    mode === 'reading' ? SYSTEM_PROMPT_READING :
+                        mode === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES;
 
-                if (!response.ok) {
-                    const errData = await response.json();
-                    throw new Error(errData.error?.message || "Groq API Error");
+                // Universal Language Injection
+                systemPrompt = systemPrompt
+                    .replace(/\${targetLanguage}/g, targetLanguage)
+                    .replace(/\${sourceLanguage}/g, sourceLanguage);
+
+                // Inject advanced constraints into system prompt
+                if (mode === 'vocab') {
+                    systemPrompt = systemPrompt.replace(/Generate \d+-\d+ vocab items/, `Generate ${vocabCount} vocab items`);
+                } else if (mode === 'reading') {
+                    systemPrompt += `\nGenerate a story with approximately ${readingLength} sentences.`;
+                } else if (mode === 'cheat_codes') {
+                    systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
                 }
 
-                const data = await response.json();
-                text = data.choices?.[0]?.message?.content;
+                const userPrompt = `
+                Topic: ${topic}
+                Source Language (User's Native Language): ${sourceLanguage}
+                Target Language: ${targetLanguage}
+                Difficulty: ${difficulty}
+                Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'blueprints' ? 'Learning Blueprint' : 'Cheat Code Sheet'}
+                Learning Style: ${mode === 'blueprints' ? learningStyle : 'General'}
+                Tone: ${tone}
+                Scenario Context: ${scenarioType}
+                `;
+
+                let text = '';
+
+                if (provider === 'gemini') {
+                    const modelToUse = selectedModel || 'models/gemini-1.5-flash';
+
+                    // Prepare parts
+                    const parts: any[] = [
+                        { text: systemPrompt + (selectedImage ? "\n" + SYSTEM_PROMPT_MULTIMODAL_CONTEXT : "") },
+                        { text: userPrompt }
+                    ];
+
+                    if (selectedImage) {
+                        const base64Data = selectedImage.split(',')[1];
+                        const mimeType = selectedImage.split(';')[0].split(':')[1];
+                        parts.push({
+                            inlineData: {
+                                mimeType: mimeType,
+                                data: base64Data
+                            }
+                        });
+                    }
+
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelToUse}:generateContent?key=${activeKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: parts }],
+                            generationConfig: { responseMimeType: "application/json" }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.error?.message || "Failed to generate content");
+                    }
+
+                    const data = await response.json();
+                    text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                    // Log token usage
+                    const usageMetadata = data.usageMetadata;
+                    if (usageMetadata) {
+                        const promptTokens = usageMetadata.promptTokenCount || 0;
+                        const candidatesTokens = usageMetadata.candidatesTokenCount || 0;
+                        const totalTokens = usageMetadata.totalTokenCount || 0;
+                        const cost = calculateCost(modelToUse, promptTokens, candidatesTokens);
+
+                        logAIGeneration({
+                            module: 'ai_generator',
+                            action: `generate_${mode}`,
+                            model: modelToUse,
+                            promptTokens,
+                            candidatesTokens,
+                            totalTokens,
+                            estimatedCostUSD: cost
+                        });
+                    }
+
+                } else {
+                    // Groq API
+                    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${activeKey}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            messages: [
+                                { role: 'system', content: systemPrompt },
+                                { role: 'user', content: userPrompt }
+                            ],
+                            model: selectedGroqModel,
+                            response_format: { type: "json_object" }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.error?.message || "Groq API Error");
+                    }
+
+                    const data = await response.json();
+                    text = data.choices?.[0]?.message?.content;
+                }
+
+                if (!text) throw new Error("No content generated");
+
+                const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
+                const jsonString = jsonMatch ? jsonMatch[1] : text;
+                parsed = JSON.parse(jsonString);
             }
 
-            if (!text) throw new Error("No content generated");
-
-            const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
-            const jsonString = jsonMatch ? jsonMatch[1] : text;
-            let parsed = JSON.parse(jsonString);
-
-            // Unwrap Blueprints wrapper
+            // Common Validation & Normalization
             if (parsed.generation_schema?.blueprint_module) {
                 parsed = parsed.generation_schema.blueprint_module;
             } else if (parsed.blueprint_module) {
@@ -277,10 +326,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             }
 
             if (!parsed.title && !parsed.courseTitle && !parsed.cheat_code_module?.title && !parsed.generation_schema?.cheat_code_module?.title) {
-                throw new Error("Generated JSON is missing required fields (title, courseTitle, or cheat_code_module.title)");
+                throw new Error("Generated JSON is missing required fields");
             }
 
-            // Inject difficulty if missing
             if (!parsed.difficulty) parsed.difficulty = difficulty;
 
             setGeneratedJson(JSON.stringify(parsed, null, 2));
@@ -297,8 +345,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         try {
             const parsed = JSON.parse(generatedJson);
-
-            // Handle Lesson Mode Mapping
             let newSet: StudySet;
 
             if (mode === 'blueprints') {
@@ -308,14 +354,12 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     targetLanguage: parsed.targetLanguage || targetLanguage,
                     difficulty: parsed.proficiencyLevel || difficulty,
                     createdAt: new Date().toISOString(),
-                    // Blueprints specific (formerly lessons)
                     blueprints: parsed.blueprints || parsed.lessons || [],
                     courseInfo: {
                         overview: parsed.overview || '',
                         proficiencyLevel: parsed.proficiencyLevel || difficulty,
                         learningStyle: learningStyle
                     },
-                    // Empty others
                     vocabulary: [],
                     flashcards: [],
                     exercises: { fillInBlanks: [], multipleChoice: [] },
@@ -356,137 +400,164 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                 {/* Header Area: Promo & API Key - Side by Side on desktop, only API Key on mobile */}
                 <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 md:gap-6">
-                    {/* Promo Tile Removed as per user request (Double Header) */}
 
-                    {/* API Key Section */}
-                    <div className="bg-bg-surface p-4 md:p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col gap-4 md:gap-6 justify-center">
-                        <div className="flex mb-2">
-                            <div className="bg-bg-elevated p-1 rounded-lg border border-border-default flex gap-1">
-                                <button
-                                    onClick={() => setProvider('gemini')}
-                                    className={clsx(
-                                        "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                                        provider === 'gemini' ? "bg-info text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-                                    )}
-                                >
-                                    <Cpu size={16} /> Gemini
-                                </button>
-                                <button
-                                    onClick={() => setProvider('groq')}
-                                    className={clsx(
-                                        "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                                        provider === 'groq' ? "bg-warning text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-                                    )}
-                                >
-                                    <Zap size={16} /> Groq
-                                </button>
-                            </div>
+                    {/* Admin Toggle */}
+                    {isAdmin && (
+                        <div className="flex justify-end">
+                            <button
+                                onClick={() => setUseCustomKey(!useCustomKey)}
+                                className="flex items-center gap-2 text-xs font-medium text-text-muted hover:text-primary transition-colors bg-bg-surface px-3 py-1.5 rounded-lg border border-border-default"
+                            >
+                                <Shield size={14} />
+                                {useCustomKey ? "Using Custom Key Profile" : "Switch to Custom Key"}
+                            </button>
                         </div>
+                    )}
 
-                        <div className="space-y-4">
-                            <div className="flex items-center gap-4">
-                                <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-primary/20 text-primary" : "bg-warning/20 text-warning")}>
-                                    <Key size={24} />
-                                </div>
-                                <div className="flex-1">
-                                    <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">
-                                        {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
-                                    </label>
-                                    <input
-                                        type="password"
-                                        value={provider === 'gemini' ? apiKey : groqKey}
-                                        onChange={(e) => {
-                                            if (provider === 'gemini') setApiKey(e.target.value);
-                                            else setGroqKey(e.target.value);
-                                        }}
-                                        onBlur={() => {
-                                            handleSaveKey();
-                                            if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
-                                        }}
-                                        placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
-                                        className="w-full bg-transparent border-b border-border-default pb-2 text-text-primary focus:ring-0 focus:border-primary placeholder:text-text-muted font-mono text-base transition-colors"
-                                        autoComplete="new-password"
-                                    />
+                    {/* API Key Section - Only shown when Custom Key is active */}
+                    {useCustomKey && (
+                        <div className="bg-bg-surface p-4 md:p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col gap-4 md:gap-6 justify-center">
+                            <div className="flex mb-2">
+                                <div className="bg-bg-elevated p-1 rounded-lg border border-border-default flex gap-1">
+                                    <button
+                                        onClick={() => setProvider('gemini')}
+                                        className={clsx(
+                                            "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                                            provider === 'gemini' ? "bg-info text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+                                        )}
+                                    >
+                                        <Cpu size={16} /> Gemini
+                                    </button>
+                                    <button
+                                        onClick={() => setProvider('groq')}
+                                        className={clsx(
+                                            "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                                            provider === 'groq' ? "bg-warning text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+                                        )}
+                                    >
+                                        <Zap size={16} /> Groq
+                                    </button>
                                 </div>
                             </div>
 
-                            {(provider === 'gemini' ? apiKey : groqKey) && (
-                                <div className="flex items-center gap-4 pt-2">
-                                    <div className="p-3 bg-info/20 rounded-xl text-info">
-                                        {provider === 'gemini' ? <Cpu size={24} /> : <Zap size={24} />}
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-4">
+                                    <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-primary/20 text-primary" : "bg-warning/20 text-warning")}>
+                                        <Key size={24} />
                                     </div>
                                     <div className="flex-1">
-                                        <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
-                                        {provider === 'gemini' ? (
-                                            isLoadingModels ? (
-                                                <div className="flex items-center gap-2 text-xs text-slate-500">
-                                                    <Loader2 size={12} className="animate-spin" />
-                                                    Fetching available models...
-                                                </div>
-                                            ) : models.length > 0 ? (
+                                        <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">
+                                            {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
+                                        </label>
+                                        <input
+                                            type="password"
+                                            value={provider === 'gemini' ? apiKey : groqKey}
+                                            onChange={(e) => {
+                                                if (provider === 'gemini') setApiKey(e.target.value);
+                                                else setGroqKey(e.target.value);
+                                            }}
+                                            onBlur={() => {
+                                                handleSaveKey();
+                                                if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
+                                            }}
+                                            placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
+                                            className="w-full bg-transparent border-b border-border-default pb-2 text-text-primary focus:ring-0 focus:border-primary placeholder:text-text-muted font-mono text-base transition-colors"
+                                            autoComplete="new-password"
+                                        />
+                                    </div>
+                                </div>
+
+                                {(provider === 'gemini' ? apiKey : groqKey) && (
+                                    <div className="flex items-center gap-4 pt-2">
+                                        <div className="p-3 bg-info/20 rounded-xl text-info">
+                                            {provider === 'gemini' ? <Cpu size={24} /> : <Zap size={24} />}
+                                        </div>
+                                        <div className="flex-1">
+                                            <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
+                                            {provider === 'gemini' ? (
+                                                isLoadingModels ? (
+                                                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                                                        <Loader2 size={12} className="animate-spin" />
+                                                        Fetching available models...
+                                                    </div>
+                                                ) : models.length > 0 ? (
+                                                    <select
+                                                        value={selectedModel}
+                                                        onChange={(e) => setSelectedModel(e.target.value)}
+                                                        className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
+                                                    >
+                                                        {models.map(m => (
+                                                            <option key={m.name} value={m.name} className="bg-bg-surface">
+                                                                {m.displayName || m.name.replace('models/', '')}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
+                                                        <button
+                                                            onClick={() => fetchModels(apiKey)}
+                                                            className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                                                        >
+                                                            <RefreshCw size={10} /> Check Models
+                                                        </button>
+                                                    </div>
+                                                )
+                                            ) : (
                                                 <select
-                                                    value={selectedModel}
-                                                    onChange={(e) => setSelectedModel(e.target.value)}
+                                                    value={selectedGroqModel}
+                                                    onChange={(e) => setSelectedGroqModel(e.target.value)}
                                                     className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
                                                 >
-                                                    {models.map(m => (
-                                                        <option key={m.name} value={m.name} className="bg-bg-surface">
-                                                            {m.displayName || m.name.replace('models/', '')}
+                                                    {GROQ_MODELS.map(m => (
+                                                        <option key={m.id} value={m.id} className="bg-[#0a0c14]">
+                                                            {m.name}
                                                         </option>
                                                     ))}
                                                 </select>
-                                            ) : (
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
-                                                    <button
-                                                        onClick={() => fetchModels(apiKey)}
-                                                        className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
-                                                    >
-                                                        <RefreshCw size={10} /> Check Models
-                                                    </button>
-                                                </div>
-                                            )
-                                        ) : (
-                                            <select
-                                                value={selectedGroqModel}
-                                                onChange={(e) => setSelectedGroqModel(e.target.value)}
-                                                className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
-                                            >
-                                                {GROQ_MODELS.map(m => (
-                                                    <option key={m.id} value={m.id} className="bg-[#0a0c14]">
-                                                        {m.name}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        )}
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
 
-                            <div className="pt-2 flex justify-end">
-                                {provider === 'gemini' && !apiKey && (
-                                    <a
-                                        href="https://aistudio.google.com/app/apikey"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-primary hover:text-primary-hover text-sm font-medium flex items-center gap-1 hover:underline"
-                                    >
-                                        Get Gemini Key <ChevronDown size={14} className="-rotate-90" />
-                                    </a>
-                                )}
-                                {provider === 'groq' && !groqKey && (
-                                    <a
-                                        href="https://console.groq.com/keys"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-warning hover:text-warning-hover text-sm font-medium flex items-center gap-1 hover:underline"
-                                    >
-                                        Get Groq Key <ChevronDown size={14} className="-rotate-90" />
-                                    </a>
-                                )}
+                                <div className="pt-2 flex justify-end">
+                                    {provider === 'gemini' && !apiKey && (
+                                        <a
+                                            href="https://aistudio.google.com/app/apikey"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-primary hover:text-primary-hover text-sm font-medium flex items-center gap-1 hover:underline"
+                                        >
+                                            Get Gemini Key <ChevronDown size={14} className="-rotate-90" />
+                                        </a>
+                                    )}
+                                    {provider === 'groq' && !groqKey && (
+                                        <a
+                                            href="https://console.groq.com/keys"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-warning hover:text-warning-hover text-sm font-medium flex items-center gap-1 hover:underline"
+                                        >
+                                            Get Groq Key <ChevronDown size={14} className="-rotate-90" />
+                                        </a>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    )}
+
+                    {/* Default Server Mode Banner */}
+                    {!useCustomKey && (
+                        <div className="bg-bg-surface p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col items-center justify-center text-center gap-2">
+                            <div className="p-3 bg-primary/10 rounded-full text-primary mb-2">
+                                <Sparkles size={24} />
+                            </div>
+                            <h3 className="font-bold text-text-primary">AI Generator Ready</h3>
+                            <p className="text-sm text-text-muted max-w-md">
+                                Using optimized server-side models. No API key required.
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 {/* Help Guide Accordion - Full Width Strip */}

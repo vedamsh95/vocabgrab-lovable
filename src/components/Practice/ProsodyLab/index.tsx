@@ -5,6 +5,8 @@ import { clsx } from 'clsx';
 import { AudioStatus, type FeedbackResult, type PracticePhrase, type WordMetric, type Language, type Difficulty, type Topic, type SpeakingPace, type AppSettings } from './types';
 import { GeminiService } from '../../../services/geminiService';
 import { GroqService } from '../../../services/groqService';
+import { EdgeAIService } from '../../../services/edgeAIService';
+import { supabase } from '../../../lib/auth';
 import type { AIService } from '../../../services/aiService';
 import * as AudioUtils from '../../../utils/audioUtils';
 import * as AudioAnalysis from '../../../utils/audioAnalysis';
@@ -29,6 +31,8 @@ const ProsodyLab: React.FC = () => {
         return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
     });
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
+    const [useCustomKey, setUseCustomKey] = useState(false);
 
     // Mobile Navigation State
     const [mobileTab, setMobileTab] = useState<'config' | 'studio' | 'analysis'>('studio');
@@ -61,6 +65,13 @@ const ProsodyLab: React.FC = () => {
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
     const activeSourcesRef = useRef<AudioBufferSourceNode[]>([]);
+
+    // Admin Check
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setIsAdmin(!!session?.user?.user_metadata?.is_admin);
+        });
+    }, []);
 
     // Initialize Audio & AI Service
     useEffect(() => {
@@ -95,13 +106,21 @@ const ProsodyLab: React.FC = () => {
     }, []);
 
     // Re-init service when settings change
+    // Re-init service when settings or mode change
     useEffect(() => {
         initService(settings);
-        localStorage.setItem('prosody_settings', JSON.stringify(settings));
-    }, [settings]);
+    }, [settings, isAdmin, useCustomKey]);
 
     const initService = (cfg: AppSettings) => {
+        setErrorMsg(null);
         try {
+            // DUAL MODE: Use Edge Function by default unless Admin explicitly uses Custom Key
+            if (!isAdmin || (isAdmin && !useCustomKey)) {
+                setAiService(new EdgeAIService());
+                return;
+            }
+
+            // Custom Key Logic
             if (cfg.provider === 'Gemini') {
                 setAiService(new GeminiService(cfg.geminiKey));
             } else {
@@ -370,6 +389,22 @@ const ProsodyLab: React.FC = () => {
                 title="Prosody Lab"
                 subtitle="Master your pronunciation"
                 backUrl="/dashboard"
+                actions={isAdmin && (
+                    <div className="flex items-center gap-2 bg-bg-elevated p-1 rounded-lg border border-border-default">
+                        <button
+                            onClick={() => setUseCustomKey(false)}
+                            className={clsx("px-3 py-1 text-[10px] font-bold uppercase rounded-md transition-colors", !useCustomKey ? "bg-primary/20 text-primary" : "text-text-muted hover:text-text-primary")}
+                        >
+                            Server
+                        </button>
+                        <button
+                            onClick={() => setUseCustomKey(true)}
+                            className={clsx("px-3 py-1 text-[10px] font-bold uppercase rounded-md transition-colors", useCustomKey ? "bg-primary/20 text-primary " : "text-text-muted hover:text-text-primary")}
+                        >
+                            Custom
+                        </button>
+                    </div>
+                )}
             />
             <div className="h-[calc(100%-64px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 md:p-6 max-w-[1600px] mx-auto relative">
 
