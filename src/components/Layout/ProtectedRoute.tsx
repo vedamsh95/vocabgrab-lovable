@@ -17,64 +17,74 @@ const ProtectedRoute: React.FC = () => {
     const location = useLocation();
 
     useEffect(() => {
+        let mounted = true;
+
         const checkAuth = async () => {
             try {
                 // 1. Check session
-                const { data: { session } } = await supabase.auth.getSession();
-                setSession(session);
+                const { data: { session: currentSession } } = await supabase.auth.getSession();
 
-                if (session?.user) {
-                    // 2. Check if email is verified
-                    const emailVerified = session.user.email_confirmed_at != null;
+                if (mounted) {
+                    setSession(currentSession);
+                }
 
-                    // 3. Check profile and onboarding status
+                if (currentSession?.user) {
+                    // 2. Check profile
                     const { data: profile, error } = await supabase
                         .from('profiles')
                         .select('onboarding_completed')
-                        .eq('id', session.user.id)
-                        .single();
+                        .eq('id', currentSession.user.id)
+                        .maybeSingle();
 
-                    if (error && error.code !== 'PGRST116') {
-                        // PGRST116 = "no rows returned" which is expected for new users
-                        console.error('Profile fetch error:', error);
+                    if (error) console.error('Profile fetch error:', error);
+
+                    if (mounted) {
+                        setProfileStatus({
+                            exists: !!profile,
+                            onboardingCompleted: profile?.onboarding_completed ?? false,
+                            emailVerified: currentSession.user.email_confirmed_at != null
+                        });
                     }
-
-                    setProfileStatus({
-                        exists: !!profile,
-                        onboardingCompleted: profile?.onboarding_completed ?? false,
-                        emailVerified
-                    });
+                } else {
+                    if (mounted) setProfileStatus(null);
                 }
             } catch (e) {
                 console.error("Auth check failed", e);
             } finally {
-                setIsLoading(false);
+                if (mounted) setIsLoading(false);
             }
         };
 
         checkAuth();
 
-        // Listen for auth state changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-            setSession(session);
-            if (session?.user) {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+            if (!mounted) return;
+
+            setSession(newSession);
+
+            if (newSession?.user) {
                 const { data: profile } = await supabase
                     .from('profiles')
                     .select('onboarding_completed')
-                    .eq('id', session.user.id)
-                    .single();
+                    .eq('id', newSession.user.id)
+                    .maybeSingle();
 
-                setProfileStatus({
-                    exists: !!profile,
-                    onboardingCompleted: profile?.onboarding_completed ?? false,
-                    emailVerified: session.user.email_confirmed_at != null
-                });
+                if (mounted) {
+                    setProfileStatus({
+                        exists: !!profile,
+                        onboardingCompleted: profile?.onboarding_completed ?? false,
+                        emailVerified: newSession.user.email_confirmed_at != null
+                    });
+                }
             } else {
                 setProfileStatus(null);
             }
         });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            mounted = false;
+            subscription.unsubscribe();
+        };
     }, []);
 
     if (isLoading) {
