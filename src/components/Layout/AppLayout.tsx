@@ -8,6 +8,7 @@ import { loadDictionary } from '../../lib/dictionary';
 import { MobileBottomNav } from './MobileBottomNav';
 import { AppDrawerModal } from './AppDrawerModal';
 import { VocabGrabIcon } from '../Common/VocabGrabIcon';
+import DockProfileMenu from '../Navigation/DockProfileMenu';
 
 
 function cn(...inputs: ClassValue[]) {
@@ -122,8 +123,11 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
                             <DockItem to="/import?mode=ai" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
 
-                            {/* Hide Button */}
                             <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
+
+                            {/* Profile Menu (Includes Help & Logout) */}
+                            <DockProfileMenu />
+
                             <button
                                 onClick={() => setIsDockExpanded(false)}
                                 className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors"
