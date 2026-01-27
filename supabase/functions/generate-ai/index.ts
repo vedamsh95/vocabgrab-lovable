@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
     const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice } = body;
 
     // 2. Get model from app_config
-    let modelName = "gemini-2.0-flash-exp"; // Default fallback
+    let modelName = "gemini-2.5-flash"; // Default fallback
     try {
       const { data: configRow } = await supabaseClient
         .from('app_config')
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       const ttsPrompt = `${styleInstruction} in ${targetLanguage || 'English'}: ${inputText}`;
 
       const ttsModel = genAI.getGenerativeModel({
-        model: 'gemini-2.0-flash-exp', // Ensure we use a model supporting Audio gen
+        model: 'gemini-2.5-flash', // Ensure we use a model supporting Audio gen
         generationConfig: {
           responseModalities: ["AUDIO"],
           speechConfig: {
