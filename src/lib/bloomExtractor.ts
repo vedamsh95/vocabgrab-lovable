@@ -321,9 +321,9 @@ function extractFromReading(set: StudySet): BloomCard[] {
 // MAIN EXTRACTION FUNCTION
 // ==========================================
 
-export function extractAllBloomCards(): BloomCard[] {
+export function extractAllBloomCards(userId: string): BloomCard[] {
     try {
-        const allSets = getAllSets();
+        const allSets = getAllSets(userId);
 
         if (!allSets || !Array.isArray(allSets)) {
             console.warn('No study sets found for BloomScroll extraction');
