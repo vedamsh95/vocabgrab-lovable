@@ -1,5 +1,6 @@
 // BloomScroll Zustand Store
 
+import { supabase } from '../lib/auth'; // Import supabase
 import { create } from 'zustand';
 import type { BloomCard } from '../types/schema';
 import { extractAllBloomCards } from '../lib/bloomExtractor';
@@ -56,7 +57,7 @@ interface BloomStore {
     useSRSScheduling: boolean;
 
     // Actions
-    loadCards: () => void;
+    loadCards: () => Promise<void>; // Make async
     nextCard: () => void;
     prevCard: () => void;
     goToIndex: (index: number) => void;
@@ -81,12 +82,27 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
     languageFilter: null,
     useSRSScheduling: true, // SRS scheduling enabled by default
 
-    loadCards: () => {
+    loadCards: async () => {
         set({ isLoading: true });
 
         try {
-            // 1. Extract from study sets
-            const extractedCards = extractAllBloomCards() || [];
+            // Get current user
+            const { data: { user } } = await supabase.auth.getUser();
+            const userId = user?.id;
+
+            if (!userId) {
+                console.warn('BloomScroll: No user logged in');
+                set({
+                    cards: [],
+                    schedulerStats: null,
+                    currentIndex: 0,
+                    isLoading: false
+                });
+                return;
+            }
+
+            // 1. Extract from study sets with userId
+            const extractedCards = extractAllBloomCards(userId) || [];
 
             // 2. Get cards from imported packs
             const packs = getBloomPacks() || [];
