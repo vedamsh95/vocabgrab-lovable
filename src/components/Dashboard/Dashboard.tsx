@@ -16,14 +16,10 @@ import SetupGuideTile from './SetupGuideTile';
 import SmartFocusTile from './SmartFocusTile';
 import QuestBoard from '../Gamification/QuestBoard';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
-import { userService } from '../../lib/userService';
+import { supabase } from '../../lib/auth';
 // Library Highlight Component
-const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
+const LibraryHighlights: React.FC<{ sets: StudySet[], onSelect: (id: string) => void }> = ({ sets, onSelect }) => {
     const navigate = useNavigate();
-    const handleSetClick = (id: string) => {
-        setActiveSetId(id);
-        navigate('/study?tab=practice');
-    };
     const recentSets = [...sets].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 2);
     const lastUsedSets = [...sets]
         .filter(s => s.lastUsed)
@@ -31,7 +27,7 @@ const LibraryHighlights: React.FC<{ sets: StudySet[] }> = ({ sets }) => {
         .slice(0, 2);
     const Item = ({ set, variant }: { set: StudySet, variant: 'recent' | 'added' }) => (
         <div
-            onClick={() => handleSetClick(set.id)}
+            onClick={() => onSelect(set.id)}
             className={`group card-interactive p-3 cursor-pointer mb-2 ${variant === 'recent'
                 ? 'hover:border-prosody/30'
                 : 'hover:border-primary/30'
@@ -148,30 +144,25 @@ const Dashboard: React.FC = () => {
     const navigate = useNavigate();
     const [sets, setSets] = useState<StudySet[]>([]);
     const [activeSet, setActiveSetState] = useState<StudySet | null>(null);
+    const [userId, setUserId] = useState<string | null>(null);
     const [userName] = useState<string>('Agent');
 
     // Check for streak via store (mock for now, or could link to backend)
 
     const loadData = async () => {
-        setSets(getAllSets());
-        setActiveSetState(getActiveSet());
+        // 1. Get current user
+        const { data: { user } } = await supabase.auth.getUser();
+        const currentUserId = user?.id;
 
-        // Fetch Real Profile
-        const profile = await userService.getProfile();
-        if (profile) {
-            // If we have a name in the profile metadata or just use motivation for flavor
-            // Only some auth providers give name. We can default to 'Agent' or check profile fields if we added 'name'
-            // For now, let's use the motivation as a "flavor text" or just keep it simple
-            // Actually, let's try to get the name from the session user (auth.getUser) if available, 
-            // or just use "Agent" combined with their target language logic
+        if (currentUserId) {
+            setUserId(currentUserId);
+            setSets(getAllSets(currentUserId));
+            setActiveSetState(getActiveSet(currentUserId));
 
-            // Simple: If they have a native language, maybe customize the greeting?
-            // But simpler: just fetch it. 
-            // Assuming the profile might not have 'name' column based on our migration, 
-            // but the Auth User object does.
-            // let's grab it from auth.api.getSession() in userService if we exposed it, 
-            // but userService returns the *profile* table. 
-            // Let's stick to "Agent" for now but load the *sets*.
+            // Set User Name if available
+            if (user?.user_metadata?.full_name || user?.user_metadata?.first_name) {
+                // Not using useState updater to avoid complexity for now, or just use Agent
+            }
         }
     };
 
@@ -181,6 +172,13 @@ const Dashboard: React.FC = () => {
         window.addEventListener('storage-update', handleStorageUpdate);
         return () => window.removeEventListener('storage-update', handleStorageUpdate);
     }, []);
+
+    const handleSetSelect = (id: string) => {
+        if (userId) {
+            setActiveSetId(id, userId);
+            navigate('/study?tab=practice'); // Default to practice, SmartFocus might override this path
+        }
+    };
 
     return (
         <PageLayout variant="full" className="relative overflow-hidden bg-bg-base text-text-secondary" noPadding>
@@ -215,7 +213,11 @@ const Dashboard: React.FC = () => {
                         </div>
                         {/* Smart Focus */}
                         <ErrorBoundary label="Smart Focus" compact>
-                            <SmartFocusTile activeSet={activeSet} allSets={sets} />
+                            <SmartFocusTile
+                                activeSet={activeSet}
+                                allSets={sets}
+                                onActivateSet={(id) => handleSetSelect(id)}
+                            />
                         </ErrorBoundary>
                         {/* Features Tiles */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -262,7 +264,7 @@ const Dashboard: React.FC = () => {
                     </div>
                     {/* LEFT COLUMN (Library) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
-                        <LibraryHighlights sets={sets} />
+                        <LibraryHighlights sets={sets} onSelect={handleSetSelect} />
                     </div>
                     {/* RIGHT COLUMN (Stats) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-3 lg:order-3">

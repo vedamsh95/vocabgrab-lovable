@@ -3,14 +3,14 @@ import { motion } from 'framer-motion';
 import { Target, Zap, Clock, Sparkles, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { StudySet } from '../../types/schema';
-import { setActiveSetId } from '../../lib/storage';
 
 interface SmartFocusTileProps {
     activeSet: StudySet | null;
     allSets: StudySet[];
+    onActivateSet: (id: string) => void;
 }
 
-const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets }) => {
+const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets, onActivateSet }) => {
     const navigate = useNavigate();
 
     // Determine the smartest action
@@ -25,7 +25,7 @@ const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets }) =
                     title: "Start Learning",
                     subtitle: `Dive into "${newest.title}"`,
                     icon: <Sparkles size={20} className="text-accent" />,
-                    action: () => { setActiveSetId(newest.id); navigate('/practice'); },
+                    action: () => { onActivateSet(newest.id); },
                     colorClass: 'bg-accent hover:bg-accent-hover shadow-accent/30'
                 };
             } else {
@@ -51,7 +51,7 @@ const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets }) =
                 title: "Time to Review",
                 subtitle: `It's been ${Math.floor(daysSince)} days. Keep the memory fresh!`,
                 icon: <Clock size={20} className="text-warning" />,
-                action: () => navigate('/practice'),
+                action: () => navigate('/study?tab=practice'),
                 colorClass: 'bg-warning hover:bg-warning/80 shadow-warning/30'
             };
         }
@@ -62,7 +62,7 @@ const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets }) =
             title: "Continue Learning",
             subtitle: `Master "${activeSet.title}"`,
             icon: <Zap size={20} className="text-warning" />,
-            action: () => navigate('/practice'),
+            action: () => navigate('/study?tab=practice'),
             colorClass: 'bg-warning hover:bg-warning/80 shadow-warning/30'
         };
     };
