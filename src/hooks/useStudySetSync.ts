@@ -64,7 +64,7 @@ export const useStudySetSync = (userId: string | undefined) => {
                 const cloud = cloudMap.get(id);
                 // Parse cloud content because it's JSONB
                 const cloudContent = cloud ? (typeof cloud.content === 'string' ? JSON.parse(cloud.content) : cloud.content) : null;
-                const cloudItem = cloud ? { ...cloudContent, id: cloud.id, userId: cloud.user_id, isSynced: true, lastModified: cloud.updated_at } : null;
+                const cloudItem = cloud ? { ...cloudContent, id: cloud.id, userId: cloud.user_id, title: cloud.title, isSynced: true, lastModified: cloud.updated_at } : null;
 
                 const local = localMap.get(id);
 
@@ -75,8 +75,19 @@ export const useStudySetSync = (userId: string | undefined) => {
 
                     if (localTime > cloudTime) {
                         // Local is newer -> Push to Cloud
-                        mergedSets.push({ ...local, isSynced: true });
-                        upsertQueue.push(convertToRow(local, userId));
+                        let mergedLocal = { ...local, isSynced: true };
+
+                        // Auto-Recovery: If local title is missing (due to previous bug), try to recover from cloud
+                        if (!mergedLocal.title && cloudItem?.title) {
+                            mergedLocal.title = cloudItem.title;
+                        }
+                        // Fallback: Prevent sync crash if title is still missing
+                        if (!mergedLocal.title) {
+                            mergedLocal.title = "Untitled Set";
+                        }
+
+                        mergedSets.push(mergedLocal);
+                        upsertQueue.push(convertToRow(mergedLocal, userId));
                     } else {
                         // Cloud is newer -> Pull to Local
                         mergedSets.push({ ...cloudItem });
@@ -88,6 +99,10 @@ export const useStudySetSync = (userId: string | undefined) => {
                     // Local only
                     if (local.isSynced) {
                         // Marked for sync -> Push to Cloud
+                        // Ensure title exists before pushing
+                        if (!local.title) {
+                            local.title = "Untitled Set";
+                        }
                         upsertQueue.push(convertToRow(local, userId));
                         mergedSets.push({ ...local, isSynced: true });
                     } else {
