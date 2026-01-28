@@ -138,6 +138,9 @@ export interface GrammarLesson {
 
 export interface StudySet {
     id: string;
+    userId?: string; // Owner ID for namespacing
+    isSynced?: boolean; // Cloud sync status
+    lastModified?: string; // ISO Date for conflict resolution
     title: string;
     targetLanguage: string;
     difficulty?: string;

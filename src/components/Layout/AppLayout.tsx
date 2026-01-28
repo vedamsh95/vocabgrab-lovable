@@ -9,6 +9,7 @@ import { MobileBottomNav } from './MobileBottomNav';
 import { AppDrawerModal } from './AppDrawerModal';
 import { VocabGrabIcon } from '../Common/VocabGrabIcon';
 import DockProfileMenu from '../Navigation/DockProfileMenu';
+import { initializeStorage } from '../../lib/storage';
 
 
 function cn(...inputs: ClassValue[]) {
@@ -58,7 +59,10 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     React.useEffect(() => {
         loadDictionary();
         supabase.auth.getUser().then(({ data }) => {
-             setIsAdmin(data.user?.user_metadata?.is_admin === true);
+            if (data.user) {
+                initializeStorage(data.user.id);
+                setIsAdmin(data.user.user_metadata?.is_admin === true);
+            }
         });
     }, []);
 
