@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, Clock, Eye, EyeOff, BarChart3, CheckCircle } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, Clock, Eye, EyeOff, BarChart3, CheckCircle, Share2 } from 'lucide-react';
 import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
@@ -14,6 +14,7 @@ import { lookupWord } from '../../lib/dictionary';
 import { InteractiveSegment } from './InteractiveSegment';
 import { ReadingInspector } from './ReadingInspector';
 import { ReadingLab } from './ReadingLab';
+import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 
 interface ReadingLoungeProps {
     content: ReadingContent;
@@ -34,6 +35,26 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
     // --- State: Gamification ---
     const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
     const [, setElapsedTime] = useState(0);
+    const [showShareModal, setShowShareModal] = useState(false);
+
+    const getShareableContent = (): ShareableContent => {
+        const rawContent = content.content || [];
+        // Randomly select 5 items
+        const shuffled = [...rawContent].sort(() => 0.5 - Math.random());
+        const selected = shuffled.slice(0, 5);
+
+        const items = selected.map((s: any) => ({
+            sentence: s.sentence,
+            translation: s.translation,
+            smartLesson: s.formationNote || s.smartLesson?.construction || "Analysis Unavailable"
+        }));
+
+        return {
+            type: 'reading',
+            title: content.title,
+            items: items.length > 0 ? items : [{ sentence: "No content", translation: "-", smartLesson: "-" }]
+        };
+    };
 
     // Timer: Track active reading time
     useEffect(() => {
@@ -360,6 +381,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setShowShareModal(true)}
+                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30 mr-2"
+                            >
+                                <Share2 size={14} /> Share
+                            </button>
 
                             <div className="flex bg-bg-elevated rounded-lg p-1 border border-border-subtle">
                                 <button
@@ -492,7 +519,13 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
             </div>
 
             {/* Mobile Nav Removed - Replaced by Top Tabs */}
-
+            {showShareModal && (
+                <InfographicModal
+                    isOpen={showShareModal}
+                    onClose={() => setShowShareModal(false)}
+                    content={getShareableContent()}
+                />
+            )}
         </div>
     );
 };

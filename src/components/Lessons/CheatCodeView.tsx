@@ -2,9 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search } from 'lucide-react';
+import { Terminal, Shield, Cpu, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search, Share2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
+import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
@@ -83,15 +84,18 @@ const NavButton = ({ active, onClick, icon, label }: { active: boolean, onClick:
     </button>
 );
 
-const SectionHeader = ({ title, subtitle, icon }: { title: string, subtitle: string, icon: React.ReactNode }) => (
-    <div className="flex items-center gap-4 mb-8 border-b border-border-subtle pb-6">
-        <div className="w-12 h-12 rounded-xl bg-bg-elevated flex items-center justify-center text-primary border border-border-subtle">
-            {icon}
+const SectionHeader = ({ title, subtitle, icon, actions }: { title: string, subtitle: string, icon: React.ReactNode, actions?: React.ReactNode }) => (
+    <div className="flex items-center justify-between mb-8 border-b border-border-subtle pb-6">
+        <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-bg-elevated flex items-center justify-center text-primary border border-border-subtle">
+                {icon}
+            </div>
+            <div>
+                <h2 className="text-2xl font-bold text-text-primary tracking-tight">{title}</h2>
+                <p className="text-text-muted text-sm font-mono uppercase tracking-wider">{subtitle}</p>
+            </div>
         </div>
-        <div>
-            <h2 className="text-2xl font-bold text-text-primary tracking-tight">{title}</h2>
-            <p className="text-text-muted text-sm font-mono uppercase tracking-wider">{subtitle}</p>
-        </div>
+        {actions}
     </div>
 );
 
@@ -138,6 +142,27 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
     const totalInteractive = lesson.pedagogy?.inductive_discovery?.examples?.length || 0;
     // Decrypted if: NO pattern data (legacy) OR all examples verified
     const isFullyDecrypted = !hasPatternData || (verifiedExamples.length > 0 && verifiedExamples.length === totalInteractive);
+
+    const [showShareModal, setShowShareModal] = useState(false);
+
+    const getShareableContent = (): ShareableContent => {
+        const toolbox = lesson.pedagogy?.the_toolbox;
+        if (!toolbox) return { type: 'cheatcode', title: lesson.title, items: [] };
+
+        const tools = [
+            toolbox.tool_1, toolbox.tool_2, toolbox.tool_3, toolbox.tool_4, toolbox.tool_5
+        ].filter(Boolean).map((t: any) => ({
+            toolName: t.name,
+            formula: t.structure_formula,
+            example: t.example
+        }));
+
+        return {
+            type: 'cheatcode',
+            title: lesson.title,
+            items: tools
+        };
+    };
 
 
     return (
@@ -332,7 +357,19 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
 
                             {activeSection === 'toolbox' && (
                                 <motion.div key="tools" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="THE TOOLBOX" subtitle="Mental Algorithms" icon={<Cpu />} />
+                                    <SectionHeader
+                                        title="THE TOOLBOX"
+                                        subtitle="Mental Algorithms"
+                                        icon={<Cpu />}
+                                        actions={
+                                            <button
+                                                onClick={() => setShowShareModal(true)}
+                                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30"
+                                            >
+                                                <Share2 size={14} /> Share Tools
+                                            </button>
+                                        }
+                                    />
 
                                     {lesson.pedagogy?.the_toolbox ? (
                                         <div className="flex flex-col space-y-6">
@@ -680,7 +717,17 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div >
+
+            {
+                showShareModal && (
+                    <InfographicModal
+                        isOpen={showShareModal}
+                        onClose={() => setShowShareModal(false)}
+                        content={getShareableContent()}
+                    />
+                )
+            }
+        </div>
     );
 };
 
