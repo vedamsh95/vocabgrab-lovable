@@ -154,7 +154,8 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
         ].filter(Boolean).map((t: any) => ({
             toolName: t.name,
             formula: t.structure_formula,
-            example: t.example
+            example: t.example,
+            usageScenario: t.usage_scenario
         }));
 
         return {

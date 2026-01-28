@@ -9,8 +9,8 @@ import { clsx } from 'clsx';
 export type ShareableContent =
     | { type: 'vocab'; title: string; items: { term: string; definition: string; exampleSentence?: string; contextNotes?: string; }[] }
     | { type: 'blueprint'; title: string; items: { sentence: string; translation: string; breakdown: string }[] }
-    | { type: 'cheatcode'; title: string; items: { toolName: string; formula: string; example: string }[] }
-    | { type: 'reading'; title: string; items: { sentence: string; translation: string; smartLesson: string }[] };
+    | { type: 'cheatcode'; title: string; items: { toolName: string; formula: string; example: string; usageScenario?: string }[] }
+    | { type: 'reading'; title: string; items: { sentence: string; translation: string; formationNote: string; grammarTags?: string[]; nuanceNote?: string }[] };
 
 interface InfographicModalProps {
     isOpen: boolean;
@@ -86,7 +86,9 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
             return {
                 term: r.sentence,
                 definition: r.translation,
-                exampleSentence: r.smartLesson,
+                exampleSentence: r.formationNote || r.smartLesson, // Core Formula
+                tagsList: r.grammarTags,
+                secondaryNote: r.nuanceNote,
                 tag: 'Reading Focus'
             };
         } else {
@@ -96,6 +98,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
                 term: c.toolName,
                 definition: c.formula,
                 exampleSentence: c.example,
+                contextNotes: c.usageScenario, // Usage Scenario
                 tag: 'Cheat Code'
             };
         }
