@@ -372,24 +372,27 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     grammarLessons: []
                 };
             } else {
+                // Extract Cheat Code content with safe checks to prevent TS/Build errors
+                const standardNav = parsed.generation_schema?.cheat_code_module;
+                const flatNav = parsed.cheat_code_module;
+                const legacyFallback = (parsed.title && parsed.pedagogy) ? parsed : null;
+
+                const cheatCodeContent = standardNav ? [standardNav] :
+                    flatNav ? [flatNav] :
+                        legacyFallback ? [legacyFallback] : [];
+
                 newSet = {
                     ...parsed,
-                    title: parsed.title || parsed.courseTitle || parsed.cheat_code_module?.title || parsed.generation_schema?.cheat_code_module?.title || topic,
+                    title: parsed.title || parsed.courseTitle || standardNav?.title || flatNav?.title || topic,
                     id: uuidv4(),
                     createdAt: new Date().toISOString(),
                     vocabulary: parsed.vocabulary || [],
                     flashcards: parsed.flashcards || [],
                     exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
                     readingSections: parsed.readingSections || [],
-                    grammarLessons:
-                        // 1. STANDARD PATH: Prompt request validation (wrapped in generation_schema)
-                        (parsed.generation_schema?.cheat_code_module ? [parsed.generation_schema.cheat_code_module] : []) ||
-                        // 2. ROBUSTNESS FALLBACK: Handle "flat" objects if AI omits wrapper (Common LLM quirk)
-                        (parsed.cheat_code_module ? [parsed.cheat_code_module] : []) ||
-                        (parsed.title && parsed.pedagogy ? [parsed] : []) ||
-                        [],
+                    grammarLessons: parsed.grammarLessons || cheatCodeContent,
                     difficulty: parsed.difficulty || difficulty,
-                    targetLanguage: parsed.targetLanguage || parsed.target_language || parsed.cheat_code_module?.target_language || parsed.generation_schema?.cheat_code_module?.target_language || targetLanguage
+                    targetLanguage: parsed.targetLanguage || parsed.target_language || standardNav?.target_language || flatNav?.target_language || targetLanguage
                 };
             }
 
