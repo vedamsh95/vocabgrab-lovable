@@ -1042,23 +1042,32 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         { emoji: '⚽', text: "Football commentary adjectives" },
                                         { emoji: '🪵', text: "Carpentry tools and actions" }
                                     ] : mode === 'reading' ? [
-                                        { emoji: '🕵️', text: "Noir detective monologue in Berlin" },
-                                        { emoji: '☕', text: "Gossip between two baristas" },
-                                        { emoji: '🚀', text: "Sci-fi ship log: Engine failure" },
-                                        { emoji: '🧛', text: "Vampire explaining history to a teen" },
-                                        { emoji: '🦉', text: "A fable about a wise owl and a smartphone" }
+                                        { emoji: '🌃', text: "The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang" },
+                                        { emoji: '📰', text: "The Editorial Sting: A news report on a political scandal with hidden bias" },
+                                        { emoji: '😏', text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'" },
+                                        { emoji: '⚖️', text: "The Legal X-Ray: A complex rental contract deconstructed" },
+                                        { emoji: '👻', text: "The Ghost Story: Atmospheric inversions to build tension" },
+                                        { emoji: '💌', text: "The Lost Letter: Old-fashioned, formal literary hacks" }
                                     ] : mode === 'cheat_codes' ? [
-                                        { emoji: '🧠', text: "Hacking the Subjunctive Mood" },
-                                        { emoji: '🤏', text: "The 'I would like' pattern (Politeness)" },
-                                        { emoji: '🔄', text: "Passive Voice: Who did what?" },
-                                        { emoji: '📍', text: "Prepositions: Motion vs. Location" },
-                                        { emoji: '⏳', text: "Future Tense without 'Will'" }
+                                        { emoji: '🌀', text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter" },
+                                        { emoji: '🧩', text: "The Word-Order Tetris: Why does the German verb jump to the end?" },
+                                        { emoji: '🔮', text: "The Particle Mystery: These tiny Japanese particles (wa/ga) change everything" },
+                                        { emoji: '⏳', text: "The Time-Travel Dial: Talking about 'what would have happened'" },
+                                        { emoji: '🎲', text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'" },
+                                        { emoji: '🤖', text: "The Ghost in the Machine: Why does my literal translation sound robotic?" },
+                                        { emoji: '🔓', text: "The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk" },
+                                        { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" }
                                     ] : [ // Blueprints
-                                        { emoji: '🗼', text: "Full immersion: Surviving Tokyo" },
-                                        { emoji: '🤝', text: "Business German Bootcamp: The Meeting" },
-                                        { emoji: '💘', text: "Flirting 101: The First Date" },
-                                        { emoji: '🚓', text: "Explaining a traffic violation to police" },
-                                        { emoji: '🥐', text: "Mastering the French Bakery Queue" }
+                                        { emoji: '🏠', text: "The Hostile Landlord: Recover your security deposit" },
+                                        { emoji: '🛍️', text: "The Ginza Return: Return a luxury item in Tokyo without a receipt" },
+                                        { emoji: '🍾', text: "The Passive-Aggressive Roommate: Confront about bottles in the kitchen" },
+                                        { emoji: '🛂', text: "The Border Checkpoint: Convince the officer with only a digital ID" },
+                                        { emoji: '💰', text: "The Salary Standoff: Negotiate a 15% raise" },
+                                        { emoji: '🍝', text: "The Overbearing Nonna: Refuse a third plate of pasta politely" },
+                                        { emoji: '🇫🇷', text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP" },
+                                        { emoji: '🧵', text: "The Market Haggle: Get an antique rug in Cairo for 40% less" },
+                                        { emoji: '💔', text: "The Dating Minefield: End a first date in Madrid gracefully" },
+                                        { emoji: '🎉', text: "The VIP Shortcut: Convince a Seoul bouncer your friend is inside" }
                                     ]).map((example, i) => (
                                         <button
                                             key={i}
