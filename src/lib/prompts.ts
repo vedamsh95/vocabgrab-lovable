@@ -172,7 +172,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           "objectives": ["Goal 1 (Functional)", "Goal 2 (Grammatical)", "Goal 3 (Cultural)"],
           
           "immersion": {
-            "prompt_instruction": "Generate a 'Conversation'. It must be 15-20 lines long. It must have conflict or tension (not just polite agreement). Include 'Director Notes' (toneNote) for every line to guide the actor.",
+            "prompt_instruction": "Generate a 'Conversation'. It must be 8-12 lines long. It must have conflict or tension (not just polite agreement). Include 'Director Notes' (toneNote) for every line to guide the actor.",
             "settingDescription": "Set the scene vividly. Smells, sounds, lighting.",
             "culturalContext": "Explain the Social Dynamic here(Native vs Textbook). Which is better? What is the unspoken rule?",
             "dialogueScript": [
