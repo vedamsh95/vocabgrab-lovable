@@ -40,7 +40,7 @@ const Library: React.FC = () => {
         });
     }, []);
 
-    const { sets, isSyncing, syncError, triggerSync } = useStudySetSync(userId);
+    const { sets, isSyncing, syncError, triggerSync, toggleSync } = useStudySetSync(userId);
 
     // Active Set State Sync
     useEffect(() => {
@@ -397,13 +397,29 @@ const Library: React.FC = () => {
                                                     <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-teal-500/20 flex items-center justify-center text-primary text-xs font-bold relative">
                                                         {set.targetLanguage.substring(0, 2).toUpperCase()}
                                                         {set.isSynced ? (
-                                                            <div className="absolute -bottom-1 -right-1 bg-bg-base rounded-full p-0.5" title="Synced to Cloud">
-                                                                <Cloud size={12} className="text-primary" />
-                                                            </div>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    if (window.confirm("Desync this set? It will be removed from the cloud but kept on this device.")) {
+                                                                        toggleSync(set.id, false);
+                                                                    }
+                                                                }}
+                                                                className="absolute -bottom-1 -right-1 bg-bg-base rounded-full p-1 shadow-sm hover:scale-110 transition-transform z-20"
+                                                                title="Synced to Cloud (Click to Desync)"
+                                                            >
+                                                                <Cloud size={14} className="text-primary" />
+                                                            </button>
                                                         ) : (
-                                                            <div className="absolute -bottom-1 -right-1 bg-bg-base rounded-full p-0.5" title="Local Only">
-                                                                <CloudOff size={12} className="text-text-muted" />
-                                                            </div>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    toggleSync(set.id, true);
+                                                                }}
+                                                                className="absolute -bottom-1 -right-1 bg-bg-base rounded-full p-1 shadow-sm hover:scale-110 transition-transform z-20 group-hover/cloud:text-primary"
+                                                                title="Local Only (Click to Sync)"
+                                                            >
+                                                                <CloudOff size={14} className="text-text-muted hover:text-primary" />
+                                                            </button>
                                                         )}
                                                     </div>
                                                     {activeSetId === set.id && (

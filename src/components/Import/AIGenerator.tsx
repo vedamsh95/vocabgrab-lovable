@@ -70,6 +70,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     // Admin mode state
     const [isAdmin, setIsAdmin] = useState(false);
     const [useCustomKey, setUseCustomKey] = useState(false);
+    const [userId, setUserId] = useState<string | undefined>();
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -101,6 +102,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             const { data: { session } } = await supabase.auth.getSession();
             if (session?.user?.user_metadata?.is_admin === true) {
                 setIsAdmin(true);
+            }
+            if (session?.user) {
+                setUserId(session.user.id);
             }
         };
         checkAdminStatus();
@@ -386,7 +390,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 };
             }
 
-            addStudySet(newSet);
+            addStudySet(newSet, userId);
             onSuccess();
             setTopic('');
             setGeneratedJson(null);
