@@ -218,6 +218,105 @@ function extractPitfalls(set: StudySet): BloomCard[] {
     return cards;
 }
 
+/**
+ * Type 6: Blueprints (Immersion & Deconstruction)
+ * Extracts Native Phrases and Grammar Hacks
+ */
+function extractFromBlueprints(set: StudySet): BloomCard[] {
+    const cards: BloomCard[] = [];
+
+    for (const blueprint of set.blueprints || []) {
+        // 6a. Native Phrases (Deconstruction)
+        if (blueprint.deconstruction?.nativePhrases) {
+            for (const phrase of blueprint.deconstruction.nativePhrases) {
+                cards.push({
+                    id: genId(),
+                    type: 'dialogue_slice',
+                    front: {
+                        icon: '💬',
+                        title: 'NATIVE PHRASE',
+                        content: phrase.phrase,
+                        subtext: 'How locals say it'
+                    },
+                    back: {
+                        content: phrase.translation,
+                        tip: `Logic: ${phrase.logic.the_unspoken_rule}`,
+                        audioText: phrase.phrase
+                    },
+                    interaction: 'tap_reveal',
+                    language: set.targetLanguage,
+                    sourceSetId: set.id,
+                    sourceType: 'blueprint_phrase',
+                    srsId: `bp_phrase_${set.id}_${phrase.phrase.slice(0, 20)}`
+                });
+            }
+        }
+
+        // 6b. Grammar Hacks (Deconstruction)
+        if (blueprint.deconstruction?.grammarHacks) {
+            for (const hack of blueprint.deconstruction.grammarHacks) {
+                cards.push({
+                    id: genId(),
+                    type: 'pro_tip',
+                    front: {
+                        icon: '⚡',
+                        title: 'GRAMMAR HACK',
+                        content: hack.ruleName,
+                        subtext: 'A shortcut for fluency'
+                    },
+                    back: {
+                        content: hack.nativeShortcut,
+                        tip: hack.explanation
+                    },
+                    interaction: 'tap_reveal',
+                    language: set.targetLanguage,
+                    sourceSetId: set.id,
+                    sourceType: 'blueprint_hack',
+                    srsId: `bp_hack_${set.id}_${hack.ruleName.slice(0, 20)}`
+                });
+            }
+        }
+    }
+
+    return cards;
+}
+
+/**
+ * Type 7: Reading (Smart Lessons & Sentences)
+ */
+function extractFromReading(set: StudySet): BloomCard[] {
+    const cards: BloomCard[] = [];
+
+    for (const section of set.readingSections || []) {
+        for (const sentence of section.content || []) {
+            // 7a. Smart Lessons (Pro Tips)
+            if (sentence.smartLesson) {
+                cards.push({
+                    id: genId(),
+                    type: 'pro_tip',
+                    front: {
+                        icon: '🧠',
+                        title: 'SMART LESSON',
+                        content: sentence.smartLesson.construction,
+                        subtext: 'Pattern Recognition'
+                    },
+                    back: {
+                        content: sentence.smartLesson.situation,
+                        tip: sentence.smartLesson.constructionNote
+                    },
+                    interaction: 'tap_reveal',
+                    language: set.targetLanguage,
+                    sourceSetId: set.id,
+                    sourceType: 'reading_smart_lesson',
+                    srsId: `read_smart_${set.id}_${sentence.id}`
+                });
+            }
+        }
+    }
+
+    return cards;
+}
+
 // ==========================================
 // MAIN EXTRACTION FUNCTION
 // ==========================================
@@ -253,6 +352,10 @@ export function extractAllBloomCards(): BloomCard[] {
                 cards.push(...extractGrammarTips(set));
                 // 5. Pitfalls (Read/learn)
                 cards.push(...extractPitfalls(set));
+                // 6. Blueprints (Native Phrases & Grammar Hacks)
+                cards.push(...extractFromBlueprints(set));
+                // 7. Reading (Smart Lessons)
+                cards.push(...extractFromReading(set));
 
             } catch (setError) {
                 console.error(`Error extracting from set ${set.id}:`, setError);
