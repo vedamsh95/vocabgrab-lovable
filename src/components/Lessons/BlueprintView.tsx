@@ -14,6 +14,7 @@ import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 
+import { supabase } from '../../lib/auth';
 
 interface LessonGroup {
     sourceTitle: string;
@@ -67,8 +68,12 @@ const BlueprintView: React.FC = () => {
     const [activeLessonIndex, setActiveLessonIndex] = useState(0);
     const [activeSet, setActiveSet] = useState<any | null>(null);
 
-    const loadData = () => {
-        const currentSet = getActiveSet();
+
+
+    const loadData = async () => {
+        const { data } = await supabase.auth.getUser();
+        const uid = data.user?.id;
+        const currentSet = getActiveSet(uid);
         setActiveSet(currentSet);
 
         if (!currentSet) {

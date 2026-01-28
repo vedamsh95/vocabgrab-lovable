@@ -9,9 +9,19 @@ import { clsx } from 'clsx';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 
+import { supabase } from '../../lib/auth';
+
 const ReadingPage: React.FC = () => {
-    const activeSet = getActiveSet();
-    const readingSections = (activeSet?.readingSections || []).filter(s => s && s.content);
+    const [activeSet, setActiveSet] = useState<any>(null);
+
+    React.useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            const uid = data.user?.id;
+            setActiveSet(getActiveSet(uid));
+        });
+    }, []);
+
+    const readingSections = (activeSet?.readingSections || []).filter((s: any) => s && s.content);
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
     // If only one section exists, default to it (optional UX choice, but grid is safer for transparency)
@@ -23,7 +33,7 @@ const ReadingPage: React.FC = () => {
     // Auto-select if only 1 and not explicitly navigating back? 
     // To enable "Back to Menu", we need state.
 
-    const selectedSection = readingSections.find(s => s.id === selectedId);
+    const selectedSection = readingSections.find((s: any) => s.id === selectedId);
 
     if (readingSections.length === 0) {
         return (
@@ -92,7 +102,7 @@ const ReadingPage: React.FC = () => {
             </header>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {readingSections.map((section) => (
+                {readingSections.map((section: any) => (
                     <button
                         key={section.id}
                         onClick={() => setSelectedId(section.id)}

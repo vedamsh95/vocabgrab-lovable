@@ -10,6 +10,8 @@ import { clsx } from 'clsx';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 
+import { supabase } from '../../lib/auth';
+
 interface LessonGroup {
     sourceTitle: string;
     lessons: CheatCodeLesson[];
@@ -22,37 +24,41 @@ const CheatCodePage: React.FC = () => {
 
     // Initial Data Load
     useEffect(() => {
-        const activeSet = getActiveSet();
-        if (!activeSet) {
-            // navigate('/library'); // Removed: Show empty state instead
-            return;
-        }
+        supabase.auth.getUser().then(({ data }) => {
+            const uid = data.user?.id;
+            const activeSet = getActiveSet(uid);
 
-        const allSets = getAllSets();
-        const loadedGroups: LessonGroup[] = [];
+            if (!activeSet) {
+                // navigate('/library'); // Removed: Show empty state instead
+                return;
+            }
 
-        if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
-            // It's a nested set - group by children
-            activeSet.childSetIds.forEach(childId => {
-                const child = allSets.find(s => s.id === childId);
-                if (child && child.grammarLessons && child.grammarLessons.length > 0) {
+            const allSets = getAllSets();
+            const loadedGroups: LessonGroup[] = [];
+
+            if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
+                // It's a nested set - group by children
+                activeSet.childSetIds.forEach(childId => {
+                    const child = allSets.find(s => s.id === childId);
+                    if (child && child.grammarLessons && child.grammarLessons.length > 0) {
+                        loadedGroups.push({
+                            sourceTitle: child.title,
+                            lessons: child.grammarLessons || [] // Schema update ensures this type usually
+                        });
+                    }
+                });
+            } else {
+                // Single set
+                if (activeSet.grammarLessons && activeSet.grammarLessons.length > 0) {
                     loadedGroups.push({
-                        sourceTitle: child.title,
-                        lessons: child.grammarLessons || [] // Schema update ensures this type usually
+                        sourceTitle: activeSet.title,
+                        lessons: activeSet.grammarLessons
                     });
                 }
-            });
-        } else {
-            // Single set
-            if (activeSet.grammarLessons && activeSet.grammarLessons.length > 0) {
-                loadedGroups.push({
-                    sourceTitle: activeSet.title,
-                    lessons: activeSet.grammarLessons
-                });
             }
-        }
 
-        setGroups(loadedGroups);
+            setGroups(loadedGroups);
+        });
     }, [navigate]);
 
     if (activeLesson) {
