@@ -16,6 +16,8 @@ export interface InfographicData {
         tag?: string;
         exampleSentence?: string;
         contextNotes?: string;
+        tagsList?: string[];      // New: Grammar Tags
+        secondaryNote?: string;   // New: Director's Note
     }[];
     footerQuote?: string;
     sourceType?: 'vocab' | 'blueprint' | 'cheatcode' | 'reading';
@@ -173,15 +175,36 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                                     {/* Detailed Mode Extras */}
                                     {layoutMode === 'detailed' && (
                                         <div className="mt-4 space-y-3 w-full">
+                                            {/* Grammar Tags (Pills) */}
+                                            {item.tagsList && item.tagsList.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 mb-2">
+                                                    {item.tagsList.map((tag, i) => (
+                                                        <span key={i} className={`text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-md bg-bg-surface border border-border-subtle ${t.accent} opacity-80`}>
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+
                                             {item.contextNotes && (
                                                 <div className="flex items-start gap-2 text-lg text-text-muted">
                                                     <span className={`text-xs uppercase font-bold tracking-widest px-2 py-1 rounded bg-bg-surface ${t.accent} mt-1`}>Context</span>
                                                     <span className="leading-relaxed">{item.contextNotes}</span>
                                                 </div>
                                             )}
+                                            {/* Core Logic / Formula */}
                                             {item.exampleSentence && (
                                                 <div className="p-4 rounded-xl bg-bg-surface-elevated border border-border-subtle italic text-2xl text-text-primary leading-relaxed">
                                                     "{item.exampleSentence}"
+                                                </div>
+                                            )}
+                                            {/* Director's Note / Nuance */}
+                                            {item.secondaryNote && (
+                                                <div className="relative mt-2 p-4 bg-[#fff9e6] text-slate-800 rounded-xl shadow-sm -rotate-1">
+                                                    <div className="text-[10px] font-bold text-amber-900/40 uppercase tracking-widest mb-1">Director's Note</div>
+                                                    <div className="text-lg font-medium font-serif leading-snug">
+                                                        "{item.secondaryNote}"
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>

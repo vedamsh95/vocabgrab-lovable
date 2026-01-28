@@ -46,13 +46,15 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
         const items = selected.map((s: any) => ({
             sentence: s.sentence,
             translation: s.translation,
-            smartLesson: s.formationNote || s.smartLesson?.construction || "Analysis Unavailable"
+            formationNote: s.formationNote || s.smartLesson?.construction || "Analysis Unavailable",
+            grammarTags: s.grammarTags || [],
+            nuanceNote: s.nuanceNote
         }));
 
         return {
             type: 'reading',
             title: content.title,
-            items: items.length > 0 ? items : [{ sentence: "No content", translation: "-", smartLesson: "-" }]
+            items: items.length > 0 ? items : [{ sentence: "No content", translation: "-", formationNote: "-" }]
         };
     };
 

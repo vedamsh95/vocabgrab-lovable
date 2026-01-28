@@ -246,10 +246,9 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'>('immersion');
     const [showShareModal, setShowShareModal] = useState(false);
 
-    // Helper to extract shareable content
     const getShareableContent = (): ShareableContent => {
-        const rawPhrases = lesson.deconstruction?.nativePhrases || [];
-        const items = (Array.isArray(rawPhrases) ? rawPhrases : []).map((p: any) => ({
+        const raw = lesson.deconstruction?.nativePhrases;
+        const items = (Array.isArray(raw) ? raw : ((raw as any)?.items || [])).map((p: any) => ({
             sentence: p.phrase,
             translation: p.translation,
             breakdown: p.logic?.the_unspoken_rule || "Native Logic"

@@ -139,8 +139,8 @@ const Library: React.FC = () => {
     const getShareableContent = (set: StudySet): ShareableContent => {
         // Priority 1: Blueprints (Complex Deconstruction)
         if (set.blueprints && set.blueprints.length > 0) {
-            const rawPhrases = set.blueprints[0].deconstruction?.nativePhrases || [];
-            const items = (Array.isArray(rawPhrases) ? rawPhrases : []).map((p: any) => ({
+            const raw = set.blueprints[0].deconstruction?.nativePhrases;
+            const items = (Array.isArray(raw) ? raw : ((raw as any)?.items || [])).map((p: any) => ({
                 sentence: p.phrase,
                 translation: p.translation,
                 breakdown: p.logic?.the_unspoken_rule || "Native Logic" // Fallback
@@ -161,7 +161,8 @@ const Library: React.FC = () => {
                 ].filter(Boolean).map((t: any) => ({
                     toolName: t.name,
                     formula: t.structure_formula,
-                    example: t.example
+                    example: t.example,
+                    usageScenario: t.usage_scenario
                 }));
                 return {
                     type: 'cheatcode',
@@ -181,13 +182,15 @@ const Library: React.FC = () => {
             const items = selected.map((s: any) => ({
                 sentence: s.sentence,
                 translation: s.translation,
-                smartLesson: s.formationNote || s.smartLesson?.construction || "Analysis Unavailable"
+                formationNote: s.formationNote || s.smartLesson?.construction || "Analysis Unavailable",
+                grammarTags: s.grammarTags || [],
+                nuanceNote: s.nuanceNote
             }));
 
             return {
                 type: 'reading',
                 title: set.title,
-                items: items.length > 0 ? items : [{ sentence: "No content", translation: "-", smartLesson: "-" }]
+                items: items.length > 0 ? items : [{ sentence: "No content", translation: "-", formationNote: "-" }]
             };
         }
 
