@@ -127,12 +127,52 @@ export const useStudySetSync = (userId: string | undefined) => {
         }
     }, [userId]);
 
+    const toggleSync = useCallback(async (setId: string, shouldSync: boolean) => {
+        if (!userId) return;
+
+        // 1. Update Local State & Storage immediately (Optimistic)
+        const currentSets = getAllSets(userId);
+        const updatedSets = currentSets.map(s => s.id === setId ? { ...s, isSynced: shouldSync } : s);
+        overwriteAllSets(userId, updatedSets);
+        setSets(updatedSets);
+
+        // 2. Perform Cloud Action
+        try {
+            if (shouldSync) {
+                // Syncing: Push to cloud
+                const set = updatedSets.find(s => s.id === setId);
+                if (set) {
+                    // Check limit before pushing? 
+                    // For single toggle, we trust the database trigger or error, but let's be safe
+                    const { count } = await supabase.from('study_sets').select('*', { count: 'exact', head: true }).eq('user_id', userId);
+                    if ((count || 0) >= SYNC_LIMIT) {
+                        throw new Error(`Cloud storage full (${SYNC_LIMIT} sets). Desync other sets first.`);
+                    }
+
+                    const { error } = await supabase.from('study_sets').upsert(convertToRow(set, userId));
+                    if (error) throw error;
+                }
+            } else {
+                // Desyncing: Remove from cloud
+                const { error } = await supabase.from('study_sets').delete().match({ id: setId, user_id: userId });
+                if (error) throw error;
+            }
+        } catch (err: any) {
+            console.error("Toggle sync failed:", err);
+            setSyncError(err.message);
+            // Revert on error
+            overwriteAllSets(userId, currentSets);
+            setSets(currentSets);
+        }
+    }, [userId]);
+
     return {
         sets,
         isSyncing,
         lastSyncTime,
         syncError,
-        triggerSync
+        triggerSync,
+        toggleSync
     };
 };
 

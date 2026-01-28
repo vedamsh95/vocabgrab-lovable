@@ -24,7 +24,7 @@ const CheatCodePage: React.FC = () => {
     useEffect(() => {
         const activeSet = getActiveSet();
         if (!activeSet) {
-            navigate('/library');
+            // navigate('/library'); // Removed: Show empty state instead
             return;
         }
 
