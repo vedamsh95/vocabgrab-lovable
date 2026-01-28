@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Code, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search } from 'lucide-react';
+import { Terminal, Shield, Cpu, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import EmptyState from '../Common/EmptyState';
@@ -168,29 +168,18 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                     <MobileNavTab active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={14} />} label="Pain Point" />
                     <MobileNavTab active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={14} />} label="Patterns" />
                     <MobileNavTab active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={14} />} label="Toolbox" />
-                    <MobileNavTab
-                        active={activeSection === 'syntax'}
-                        onClick={() => setActiveSection('syntax')}
-                        icon={<Code size={14} />}
-                        label="Architect"
-                    />
                     <MobileNavTab active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={14} />} label="Traps" />
                     <MobileNavTab active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={14} />} label="Test" />
                 </div>
+
 
                 {/* Desktop Navigation Sidebar */}
                 <div className="w-64 border-r border-border-default p-4 space-y-2 bg-bg-elevated overflow-y-auto hidden md:block shrink-0">
                     <NavButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={16} />} label="01. The Pain Point" />
                     <NavButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={16} />} label="02. Pattern Rec." />
                     <NavButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={16} />} label="03. The Toolbox" />
-                    <NavButton
-                        active={activeSection === 'syntax'}
-                        onClick={() => setActiveSection('syntax')}
-                        icon={<Code size={16} />}
-                        label={lesson.pedagogy?.morphology_focus ? "04. Decompilation" : "04. Architecture"}
-                    />
-                    <NavButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={16} />} label="05. Logic Traps" />
-                    <NavButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={16} />} label="06. System Test" />
+                    <NavButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={16} />} label="04. Logic Traps" />
+                    <NavButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={16} />} label="05. System Test" />
                 </div>
 
                 {/* Main Content Area */}
@@ -369,7 +358,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                                                                     : "bg-bg-elevated text-text-muted border-border-default hover:bg-bg-surface hover:text-text-primary"
                                                             )}
                                                         >
-                                                            {tool.name}
+                                                            Tool {index + 1}
                                                             {/* SOTA: Signal Bar */}
                                                             {tool.frequency_level !== undefined && (
                                                                 <span className="ml-2 flex gap-0.5" title={`Frequency Level: ${tool.frequency_level}/5`}>
@@ -691,7 +680,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div>
+        </div >
     );
 };
 
