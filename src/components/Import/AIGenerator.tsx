@@ -1036,11 +1036,16 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                                 <div className="space-y-3">
                                     {(mode === 'vocab' ? [
-                                        { emoji: '🏥', text: "Medical terms for a zombie outbreak" },
-                                        { emoji: '🍕', text: "A1 Verbs for ordering pizza" },
-                                        { emoji: '💼', text: "Office slang for 'I'm tired'" },
-                                        { emoji: '⚽', text: "Football commentary adjectives" },
-                                        { emoji: '🪵', text: "Carpentry tools and actions" }
+                                        { emoji: '🏥', text: "The ER Vocabulary Kit: Medical terms for a foreign emergency room" },
+                                        { emoji: '🍳', text: "The Kitchen Arsenal: Cooking verbs and utensil names for any recipe" },
+                                        { emoji: '🔧', text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'" },
+                                        { emoji: '💼', text: "The Corporate Mask: Office jargon for 'I'm drowning in work'" },
+                                        { emoji: '🌿', text: "The Nature Whisperer: Flora, fauna, and weather for poetic conversations" },
+                                        { emoji: '🎭', text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics" },
+                                        { emoji: '🛒', text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases" },
+                                        { emoji: '🚗', text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary" },
+                                        { emoji: '👗', text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases" },
+                                        { emoji: '🍷', text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary" }
                                     ] : mode === 'reading' ? [
                                         { emoji: '🌃', text: "The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang" },
                                         { emoji: '📰', text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing" },
