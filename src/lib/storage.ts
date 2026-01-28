@@ -157,9 +157,13 @@ export const addStudySet = (newSet: StudySet, userId?: string): void => {
     if (!userId) return; // Guard: No anonymous writes
     try {
         const sets = getAllSets(userId);
+
+        // Normalize the new set immediately to prevent bad data from entering storage
+        const normalizedNewSet = normalizeStudySet(newSet);
+
         // Ensure ownership fields
         const setWithMeta = {
-            ...newSet,
+            ...normalizedNewSet,
             userId,
             lastModified: new Date().toISOString(),
             isSynced: newSet.isSynced ?? false

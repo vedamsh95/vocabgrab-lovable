@@ -384,6 +384,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     grammarLessons: parsed.grammarLessons ||
                         (parsed.cheat_code_module ? [parsed.cheat_code_module] : []) ||
                         (parsed.generation_schema?.cheat_code_module ? [parsed.generation_schema.cheat_code_module] : []) ||
+                        (parsed.title && parsed.analogy && parsed.hacks ? [parsed] : []) || // Fallback for implicit single-lesson objects
                         [],
                     difficulty: parsed.difficulty || difficulty,
                     targetLanguage: parsed.targetLanguage || parsed.target_language || parsed.cheat_code_module?.target_language || parsed.generation_schema?.cheat_code_module?.target_language || targetLanguage
