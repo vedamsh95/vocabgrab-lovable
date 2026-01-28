@@ -214,7 +214,14 @@ const Dashboard: React.FC = () => {
                     </div>
 
                     {/* Smart Focus */}
-                    <SmartFocusTile activeSet={activeSet} allSets={sets} />
+                    <SmartFocusTile
+                        activeSet={activeSet}
+                        allSets={sets}
+                        onActivateSet={(id) => {
+                            setActiveSetId(id);
+                            navigate('/study?tab=practice');
+                        }}
+                    />
 
                     {/* Features Tiles */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
