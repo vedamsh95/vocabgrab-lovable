@@ -37,13 +37,58 @@ export const initializeStorage = (userId: string) => {
     }
 };
 
+
+// Helper to normalize legacy data structures
+const normalizeStudySet = (set: StudySet): StudySet => {
+    const anySet = set as any;
+
+    // 1. Fix Cheat Codes / Grammar Lessons
+    // Legacy AI output sometimes stored this as 'cheat_code_module' (single object)
+    if (!set.grammarLessons || set.grammarLessons.length === 0) {
+        if (anySet.cheat_code_module) {
+            // Check if it really resembles a lesson (has title/content)
+            set.grammarLessons = Array.isArray(anySet.cheat_code_module)
+                ? anySet.cheat_code_module
+                : [anySet.cheat_code_module];
+        } else if (anySet.grammar_lessons) {
+            set.grammarLessons = anySet.grammar_lessons; // Snake case handling
+        } else if (anySet.cheat_codes) {
+            set.grammarLessons = anySet.cheat_codes;
+        }
+    }
+
+    // 2. Ensure arrays are initialized (Prevent "cannot read property of undefined")
+    set.vocabulary = set.vocabulary || [];
+    set.flashcards = set.flashcards || []; // Often optional but good to have
+    set.readingSections = set.readingSections || [];
+    set.grammarLessons = set.grammarLessons || [];
+    set.blueprints = set.blueprints || [];
+    set.childSetIds = set.childSetIds || [];
+
+    // 3. Ensure exercises object exists
+    if (!set.exercises) {
+        set.exercises = { fillInBlanks: [], multipleChoice: [] };
+    } else {
+        set.exercises.fillInBlanks = set.exercises.fillInBlanks || [];
+        set.exercises.multipleChoice = set.exercises.multipleChoice || [];
+    }
+
+    return set;
+};
+
 // Get all sets for a specific user
 export const getAllSets = (userId?: string): StudySet[] => {
     if (!userId) return [];
     try {
         const key = getStorageKey(userId);
         const stored = localStorage.getItem(key);
-        return stored ? JSON.parse(stored) : [];
+        if (!stored) return [];
+
+        const parsed = JSON.parse(stored);
+        if (!Array.isArray(parsed)) return [];
+
+        // Apply normalization on read
+        return parsed.map(normalizeStudySet);
     } catch (e) {
         console.error("Failed to load sets", e);
         return [];
