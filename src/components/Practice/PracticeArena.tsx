@@ -21,8 +21,10 @@ import { TranslationClient } from '../../lib/translationClient';
 
 type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp';
 
-const PracticeArena: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
-    const activeSet = getActiveSet();
+import type { StudySet } from '../../types/schema';
+
+const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ embedded, activeSet: propSet }) => {
+    const activeSet = propSet || getActiveSet();
     const [activeTab, setActiveTab] = useState<Tab>('vocab');
     const [progress, setProgress] = useState(0);
     const addXP = useProgressStore(state => state.addXP);

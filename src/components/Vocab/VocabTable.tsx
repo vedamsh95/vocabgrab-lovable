@@ -8,8 +8,10 @@ import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
 import MorphologyViewer from '../Grammar/MorphologyViewer';
 
-const VocabTable: React.FC<{ embedded?: boolean }> = ({ embedded }) => {
-    const activeSet = getActiveSet();
+import type { StudySet } from '../../types/schema';
+
+const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ embedded, activeSet: propSet }) => {
+    const activeSet = propSet || getActiveSet();
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
 

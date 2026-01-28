@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Table, Layers, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -13,8 +13,17 @@ import { ErrorBoundary } from '../Common/ErrorBoundary';
 
 type Tab = 'lexicon' | 'flashcards' | 'practice';
 
+import { supabase } from '../../lib/auth';
+
 const VocabularyStudio: React.FC = () => {
-    const activeSet = getActiveSet();
+    const [activeSet, setActiveSet] = useState<any>(null); // Use state to trigger re-render
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            const uid = data.user?.id;
+            setActiveSet(getActiveSet(uid));
+        });
+    }, []);
     const [searchParams, setSearchParams] = useSearchParams();
 
     // Initialize tab from URL or default to lexicon
@@ -90,17 +99,17 @@ const VocabularyStudio: React.FC = () => {
                 <div className="animate-in fade-in duration-500">
                     {activeTab === 'lexicon' && (
                         <ErrorBoundary label="Vocabulary Table" showRetry>
-                            <VocabTable embedded />
+                            <VocabTable embedded activeSet={activeSet} />
                         </ErrorBoundary>
                     )}
                     {activeTab === 'flashcards' && (
                         <ErrorBoundary label="Flashcard Deck" showRetry>
-                            <FlashcardDeck embedded />
+                            <FlashcardDeck embedded activeSet={activeSet} />
                         </ErrorBoundary>
                     )}
                     {activeTab === 'practice' && (
                         <ErrorBoundary label="Practice Arena" showRetry>
-                            <PracticeArena embedded />
+                            <PracticeArena embedded activeSet={activeSet} />
                         </ErrorBoundary>
                     )}
                 </div>
