@@ -1043,11 +1043,15 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         { emoji: '🪵', text: "Carpentry tools and actions" }
                                     ] : mode === 'reading' ? [
                                         { emoji: '🌃', text: "The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang" },
-                                        { emoji: '📰', text: "The Editorial Sting: A news report on a political scandal with hidden bias" },
+                                        { emoji: '📰', text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing" },
+                                        { emoji: '🍱', text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure" },
                                         { emoji: '😏', text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'" },
                                         { emoji: '⚖️', text: "The Legal X-Ray: A complex rental contract deconstructed" },
+                                        { emoji: '👨‍🍳', text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures" },
+                                        { emoji: '💭', text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts" },
+                                        { emoji: '🤖', text: "The Technical Briefing: Dense subordinate clauses and passive voice" },
                                         { emoji: '👻', text: "The Ghost Story: Atmospheric inversions to build tension" },
-                                        { emoji: '💌', text: "The Lost Letter: Old-fashioned, formal literary hacks" }
+                                        { emoji: '💌', text: "The Lost Letter: Old-fashioned literary hacks we never see in texts" }
                                     ] : mode === 'cheat_codes' ? [
                                         { emoji: '🌀', text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter" },
                                         { emoji: '🧩', text: "The Word-Order Tetris: Why does the German verb jump to the end?" },
@@ -1055,6 +1059,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         { emoji: '⏳', text: "The Time-Travel Dial: Talking about 'what would have happened'" },
                                         { emoji: '🎲', text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'" },
                                         { emoji: '🤖', text: "The Ghost in the Machine: Why does my literal translation sound robotic?" },
+                                        { emoji: '🎯', text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'" },
+                                        { emoji: '🔄', text: "The Vowel Swap Hack: How one letter flips a statement into a command" },
                                         { emoji: '🔓', text: "The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk" },
                                         { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" }
                                     ] : [ // Blueprints
