@@ -6,16 +6,19 @@ import type { InfographicData } from './SmartSheetRenderer';
 import { downloadSmartSheet } from '../../lib/infographicUtils';
 import { clsx } from 'clsx';
 
+export type ShareableContent =
+    | { type: 'vocab'; title: string; items: { term: string; definition: string; exampleSentence?: string; contextNotes?: string; }[] }
+    | { type: 'blueprint'; title: string; items: { sentence: string; translation: string; breakdown: string }[] }
+    | { type: 'cheatcode'; title: string; items: { toolName: string; formula: string; example: string }[] }
+    | { type: 'reading'; title: string; items: { sentence: string; translation: string; smartLesson: string }[] };
+
 interface InfographicModalProps {
     isOpen: boolean;
     onClose: () => void;
-    librarySet: {
-        title: string;
-        items: { term: string; definition: string; exampleSentence?: string; contextNotes?: string; }[];
-    };
+    content: ShareableContent;
 }
 
-export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onClose, librarySet }) => {
+export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onClose, content }) => {
     const [layoutMode, setLayoutMode] = useState<'compact' | 'detailed'>('compact');
     const [format, setFormat] = useState<'ig' | 'poster' | 'tall'>('ig');
     const [currentPage, setCurrentPage] = useState(1);
@@ -35,21 +38,68 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
         setCurrentPage(1);
     };
 
+    // Auto-set layout for Reading (needs detailed view for single-item focus)
+    React.useEffect(() => {
+        if (content.type === 'reading') {
+            setLayoutMode('detailed');
+        } else {
+            // Optional: Reset to compact for others? Or keep user preference? 
+            // Better to leave as is or default to compact for list types
+            setLayoutMode('compact');
+        }
+    }, [content.type]);
+
     // Pagination Logic
     const config = {
         ig: { compact: 8, detailed: 4 },
         poster: { compact: 10, detailed: 5 },
         tall: { compact: 20, detailed: 10 }
     };
-    const itemsPerPage = config[format][layoutMode];
 
-    // Standardize to always use library items
-    const allItems = librarySet.items.map(item => ({
-        term: item.term,
-        definition: item.definition,
-        exampleSentence: item.exampleSentence,
-        contextNotes: item.contextNotes
-    }));
+    // Override for rich content types (Blueprints/CheatCodes need more space)
+    // Override for rich content types (Blueprints/CheatCodes need more space)
+    const isRichContent = content.type === 'blueprint' || content.type === 'cheatcode' || content.type === 'reading';
+    const itemsPerPage = isRichContent
+        ? (content.type === 'reading' ? 1 : layoutMode === 'compact' ? 2 : 1) // Reading = 1 (Focus), Others = 2 (Compact)
+        : config[format][layoutMode];
+
+    // Standardize data mapping
+    const allItems = content.items.map(item => {
+        if (content.type === 'vocab') {
+            const v = item as any; // TS inference helper
+            return {
+                term: v.term,
+                definition: v.definition,
+                exampleSentence: v.exampleSentence,
+                contextNotes: v.contextNotes
+            };
+        } else if (content.type === 'blueprint') {
+            const b = item as any;
+            return {
+                term: b.sentence,
+                definition: b.translation,
+                exampleSentence: b.breakdown, // Using the "Example" box for detailed breakdown
+                tag: 'Deconstruction'
+            };
+        } else if (content.type === 'reading') {
+            const r = item as any;
+            return {
+                term: r.sentence,
+                definition: r.translation,
+                exampleSentence: r.smartLesson,
+                tag: 'Reading Focus'
+            };
+        } else {
+            // CheatCode
+            const c = item as any;
+            return {
+                term: c.toolName,
+                definition: c.formula,
+                exampleSentence: c.example,
+                tag: 'Cheat Code'
+            };
+        }
+    });
 
     const totalPages = Math.ceil(allItems.length / itemsPerPage);
     const slicedItems = allItems.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -59,10 +109,11 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
 
     const currentData: InfographicData = {
         theme: activeTheme,
-        title: librarySet.title,
-        subtitle: `${librarySet.items.length} Terms ${totalPages > 1 ? `• Part ${currentPage}` : ''}`,
+        title: content.title,
+        subtitle: `${content.items.length} Items • ${content.type === 'vocab' ? 'Vocabulary' : content.type === 'blueprint' ? 'Blueprints' : content.type === 'cheatcode' ? 'Cheat Codes' : 'Reading Focus'} ${totalPages > 1 ? `• Part ${currentPage}` : ''}`,
         mainList: slicedItems,
-        footerQuote: "Knowledge is power. Share it."
+        footerQuote: "Knowledge is power. Share it.",
+        sourceType: content.type // Pass source type to renderer
     };
 
     return (
@@ -191,7 +242,7 @@ export const InfographicModal: React.FC<InfographicModalProps> = ({ isOpen, onCl
 
                             {/* Action Button */}
                             <button
-                                onClick={() => downloadSmartSheet(rendererRef as React.RefObject<HTMLElement>, `VocabGrab-${librarySet.title}`)}
+                                onClick={() => downloadSmartSheet(rendererRef as React.RefObject<HTMLElement>, `VocabGrab-${content.title}`)}
                                 className="w-full py-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]"
                             >
                                 <Download size={20} />

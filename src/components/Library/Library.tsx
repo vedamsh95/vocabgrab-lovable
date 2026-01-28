@@ -12,7 +12,7 @@ import { clsx } from 'clsx';
 import HelpButton from '../Common/HelpButton';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
-import { InfographicModal } from '../Infographics/InfographicModal';
+import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 const Library: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'sets' | 'collections'>('sets');
     const [showNameModal, setShowNameModal] = useState(false);
@@ -133,6 +133,75 @@ const Library: React.FC = () => {
         document.body.appendChild(downloadAnchorNode);
         downloadAnchorNode.click();
         downloadAnchorNode.remove();
+    };
+
+    // Helper: Determine Smart Sheet Content Type
+    const getShareableContent = (set: StudySet): ShareableContent => {
+        // Priority 1: Blueprints (Complex Deconstruction)
+        if (set.blueprints && set.blueprints.length > 0) {
+            const rawPhrases = set.blueprints[0].deconstruction?.nativePhrases || [];
+            const items = (Array.isArray(rawPhrases) ? rawPhrases : []).map((p: any) => ({
+                sentence: p.phrase,
+                translation: p.translation,
+                breakdown: p.logic?.the_unspoken_rule || "Native Logic" // Fallback
+            }));
+            return {
+                type: 'blueprint',
+                title: set.title,
+                items: items.length > 0 ? items : [{ sentence: "No phrases", translation: "Check content", breakdown: "---" }]
+            };
+        }
+
+        // Priority 2: Cheat Codes (Toolbox)
+        if (set.grammarLessons && set.grammarLessons.length > 0) {
+            const toolbox = set.grammarLessons[0].pedagogy?.the_toolbox;
+            if (toolbox) {
+                const tools = [
+                    toolbox.tool_1, toolbox.tool_2, toolbox.tool_3, toolbox.tool_4, toolbox.tool_5
+                ].filter(Boolean).map((t: any) => ({
+                    toolName: t.name,
+                    formula: t.structure_formula,
+                    example: t.example
+                }));
+                return {
+                    type: 'cheatcode',
+                    title: set.title,
+                    items: tools
+                };
+            }
+        }
+
+        // Priority 3: Reading (Perspective Shift) - Random 5 Sentences
+        if (set.readingSections && set.readingSections.length > 0) {
+            const content = set.readingSections[0].content || [];
+            // Randomly select 5 items
+            const shuffled = [...content].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 5);
+
+            const items = selected.map((s: any) => ({
+                sentence: s.sentence,
+                translation: s.translation,
+                smartLesson: s.formationNote || s.smartLesson?.construction || "Analysis Unavailable"
+            }));
+
+            return {
+                type: 'reading',
+                title: set.title,
+                items: items.length > 0 ? items : [{ sentence: "No content", translation: "-", smartLesson: "-" }]
+            };
+        }
+
+        // Fallback: Vocabulary
+        return {
+            type: 'vocab',
+            title: set.title,
+            items: set.vocabulary.map(v => ({
+                term: v.word,
+                definition: v.translation,
+                exampleSentence: v.exampleSentence,
+                contextNotes: v.contextNotes
+            }))
+        };
     };
     const handleRestore = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -713,15 +782,7 @@ const Library: React.FC = () => {
                 <InfographicModal
                     isOpen={!!exportingSet}
                     onClose={() => setExportingSet(null)}
-                    librarySet={{
-                        title: exportingSet.title,
-                        items: exportingSet.vocabulary.map(v => ({
-                            term: v.word,
-                            definition: v.translation,
-                            exampleSentence: v.exampleSentence,
-                            contextNotes: v.contextNotes
-                        }))
-                    }}
+                    content={getShareableContent(exportingSet)}
                 />
             )}
         </PageLayout >

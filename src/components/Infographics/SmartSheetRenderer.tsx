@@ -18,6 +18,7 @@ export interface InfographicData {
         contextNotes?: string;
     }[];
     footerQuote?: string;
+    sourceType?: 'vocab' | 'blueprint' | 'cheatcode' | 'reading';
 }
 
 interface SmartSheetRendererProps {
@@ -87,6 +88,13 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
     const t = themes[data.theme] || themes.emerald;
     const HeaderIcon = (data.icon && IconMap[data.icon]) ? IconMap[data.icon] : BookOpen;
 
+    const typeLabel = {
+        'vocab': 'Vocabulary Set',
+        'blueprint': 'Blueprint Deconstruction',
+        'cheatcode': 'Cheat Code Tools',
+        'reading': 'Reading Focus'
+    }[data.sourceType || 'vocab'];
+
     return (
         <div
             ref={ref}
@@ -103,7 +111,7 @@ export const SmartSheetRenderer = forwardRef<HTMLDivElement, SmartSheetRendererP
                     <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border ${t.border} ${t.panel} mb-4`}>
                         <HeaderIcon className={`w-4 h-4 ${t.accent}`} />
                         <span className={`text-sm font-bold uppercase tracking-widest ${t.accent}`}>
-                            Vocabulary Set
+                            {typeLabel}
                         </span>
                     </div>
                     <h1 className="text-4xl font-black mb-2 leading-tight">

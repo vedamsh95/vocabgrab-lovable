@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, LayoutGrid, MessageSquare, Sparkles, Shield, Flag, Swords, ArrowLeft } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, LayoutGrid, MessageSquare, Sparkles, Shield, Flag, Swords, ArrowLeft, Share2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson } from '../../types/schema';
 
@@ -13,6 +13,7 @@ import { ErrorBoundary } from '../Common/ErrorBoundary';
 import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 
 import { supabase } from '../../lib/auth';
 
@@ -243,6 +244,23 @@ const BlueprintView: React.FC = () => {
 
 const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string }> = ({ lesson, index, targetLanguage }) => {
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'>('immersion');
+    const [showShareModal, setShowShareModal] = useState(false);
+
+    // Helper to extract shareable content
+    const getShareableContent = (): ShareableContent => {
+        const rawPhrases = lesson.deconstruction?.nativePhrases || [];
+        const items = (Array.isArray(rawPhrases) ? rawPhrases : []).map((p: any) => ({
+            sentence: p.phrase,
+            translation: p.translation,
+            breakdown: p.logic?.the_unspoken_rule || "Native Logic"
+        }));
+
+        return {
+            type: 'blueprint',
+            title: lesson.title,
+            items: items.length > 0 ? items : [{ sentence: "No phrases extracted", translation: "Check lesson content", breakdown: "---" }]
+        };
+    };
 
     // Reset tab when lesson changes
     React.useEffect(() => {
@@ -253,9 +271,17 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
         <div className="max-w-5xl mx-auto p-4 md:p-8 lg:p-12 pb-32 animate-in fade-in duration-500">
             {/* Lesson Header */}
             <header className="mb-10">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bg-elevated border border-border-default text-xs font-mono text-text-muted mb-4">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                    Chapter {index + 1}
+                <div className="flex items-center justify-between mb-4">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bg-elevated border border-border-default text-xs font-mono text-text-muted">
+                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                        Chapter {index + 1}
+                    </div>
+                    <button
+                        onClick={() => setShowShareModal(true)}
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30"
+                    >
+                        <Share2 size={14} /> Share Blueprint
+                    </button>
                 </div>
                 <h1 className="text-2xl md:text-4xl lg:text-5xl font-black text-text-primary mb-4 md:mb-6 leading-tight tracking-tight">
                     {lesson.title}
@@ -338,6 +364,16 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                     </ErrorBoundary>
                 )}
             </div>
+
+            {
+                showShareModal && (
+                    <InfographicModal
+                        isOpen={showShareModal}
+                        onClose={() => setShowShareModal(false)}
+                        content={getShareableContent()}
+                    />
+                )
+            }
         </div>
     );
 };
