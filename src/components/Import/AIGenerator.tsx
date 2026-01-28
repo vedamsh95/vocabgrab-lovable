@@ -353,16 +353,21 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             let newSet: StudySet;
 
             if (mode === 'blueprints') {
+                // STANDARD: Prompt produces generation_schema.blueprint_module
+                const blueprintModule = parsed.generation_schema?.blueprint_module ||
+                    parsed.blueprint_module ||
+                    parsed; // Flat fallback
+
                 newSet = {
                     id: uuidv4(),
-                    title: parsed.courseTitle || topic,
-                    targetLanguage: parsed.targetLanguage || targetLanguage,
-                    difficulty: parsed.proficiencyLevel || difficulty,
+                    title: blueprintModule.courseTitle || parsed.courseTitle || topic,
+                    targetLanguage: blueprintModule.targetLanguage || parsed.targetLanguage || targetLanguage,
+                    difficulty: blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
                     createdAt: new Date().toISOString(),
-                    blueprints: parsed.blueprints || parsed.lessons || [],
+                    blueprints: blueprintModule.lessons || parsed.blueprints || parsed.lessons || [],
                     courseInfo: {
-                        overview: parsed.overview || '',
-                        proficiencyLevel: parsed.proficiencyLevel || difficulty,
+                        overview: blueprintModule.overview || parsed.overview || '',
+                        proficiencyLevel: blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
                         learningStyle: learningStyle
                     },
                     vocabulary: [],
