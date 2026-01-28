@@ -381,10 +381,12 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     flashcards: parsed.flashcards || [],
                     exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
                     readingSections: parsed.readingSections || [],
-                    grammarLessons: parsed.grammarLessons ||
-                        (parsed.cheat_code_module ? [parsed.cheat_code_module] : []) ||
+                    grammarLessons:
+                        // 1. STANDARD PATH: Prompt request validation (wrapped in generation_schema)
                         (parsed.generation_schema?.cheat_code_module ? [parsed.generation_schema.cheat_code_module] : []) ||
-                        (parsed.title && parsed.analogy && parsed.hacks ? [parsed] : []) || // Fallback for implicit single-lesson objects
+                        // 2. ROBUSTNESS FALLBACK: Handle "flat" objects if AI omits wrapper (Common LLM quirk)
+                        (parsed.cheat_code_module ? [parsed.cheat_code_module] : []) ||
+                        (parsed.title && parsed.pedagogy ? [parsed] : []) ||
                         [],
                     difficulty: parsed.difficulty || difficulty,
                     targetLanguage: parsed.targetLanguage || parsed.target_language || parsed.cheat_code_module?.target_language || parsed.generation_schema?.cheat_code_module?.target_language || targetLanguage
