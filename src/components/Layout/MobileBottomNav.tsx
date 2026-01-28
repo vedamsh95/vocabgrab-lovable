@@ -68,19 +68,19 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenDrawer }
                 to="/library"
                 icon={<Book className="w-6 h-6" />}
                 label="Library"
-                isActive={location.pathname === '/library'}
+                isActive={location.pathname.startsWith('/library')}
             />
             <MobileNavItem
                 to="/import?mode=ai"
                 icon={<Upload className="w-6 h-6" />}
                 label="Import"
-                isActive={location.pathname === '/import'}
+                isActive={location.pathname.startsWith('/import')}
             />
             <MobileNavItem
                 to="/bloom"
                 icon={<Sparkles className="w-6 h-6" />}
                 label="Bloom"
-                isActive={location.pathname === '/bloom'}
+                isActive={location.pathname.startsWith('/bloom')}
             />
 
             {/* App Drawer Button - Emerald Primary */}

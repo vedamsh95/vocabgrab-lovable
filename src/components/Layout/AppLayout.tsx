@@ -121,19 +121,19 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             className="bg-bg-surface/90 backdrop-blur-xl border border-border-default px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/20 overflow-x-auto max-w-[95vw] no-scrollbar"
                         >
                             <DockItem to="/dashboard" icon={<VocabGrabIcon size={24} className="rounded-md" />} label="Home" isActive={location.pathname === '/dashboard'} />
-                            <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname === '/study'} />
-                            <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname === '/reading'} />
-                            <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname === '/cheat-codes'} />
-                            <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname === '/blueprints'} />
-                            <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname === '/roleplay'} />
-                            <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname === '/prosody'} />
+                            <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname.startsWith('/study')} />
+                            <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname.startsWith('/reading')} />
+                            <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname.startsWith('/cheat-codes')} />
+                            <DockItem to="/blueprints" icon={<GraduationCap className="w-6 h-6" />} label="Blueprints" isActive={location.pathname.startsWith('/blueprints')} />
+                            <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname.startsWith('/roleplay')} />
+                            <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname.startsWith('/prosody')} />
                             {isAdmin && (
-                                <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname === '/analytics'} />
+                                <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname.startsWith('/analytics')} />
                             )}
-                            <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname === '/bloom'} />
+                            <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname.startsWith('/bloom')} />
                             <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
-                            <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname === '/library'} />
-                            <DockItem to="/import" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname === '/import'} />
+                            <DockItem to="/library" icon={<Book className="w-6 h-6" />} label="Library" isActive={location.pathname.startsWith('/library')} />
+                            <DockItem to="/import" icon={<Upload className="w-6 h-6" />} label="Import" isActive={location.pathname.startsWith('/import')} />
 
                             <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
 
