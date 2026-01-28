@@ -166,7 +166,7 @@ export const overwriteAllSets = (userId: string, sets: StudySet[]) => {
 };
 
 // Legacy shim not supported - components must be updated
-export const saveStudySet = (set: StudySet) => { console.warn("Legacy saveStudySet called without userId"); };
+export const saveStudySet = (_set: StudySet) => { console.warn("Legacy saveStudySet called without userId"); };
 
 export const updateCheatCodeProgress = (topicId: string, userId?: string): void => {
     if (!userId) return;

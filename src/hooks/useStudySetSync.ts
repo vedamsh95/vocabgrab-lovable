@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/auth';
-import { getAllSets, overwriteAllSets, updateStudySet } from '../lib/storage';
+import { getAllSets, overwriteAllSets } from '../lib/storage';
 import type { StudySet } from '../types/schema';
 
 // Limit sync to 100 sets to prevent abuse/perf issues
