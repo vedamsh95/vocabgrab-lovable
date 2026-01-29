@@ -18,8 +18,22 @@ interface SmartSentenceProps {
 }
 
 const SmartSentence: React.FC<SmartSentenceProps> = ({ sentence, className, translationClient }) => {
-    const activeSet = getActiveSet();
-    const vocabList = activeSet?.vocabulary || [];
+    const [userId, setUserId] = useState<string | undefined>();
+    const [activeSet, setActiveSet] = useState<any | null>(null);
+
+    React.useEffect(() => {
+        import('../../lib/auth').then(({ supabase }) => {
+            supabase.auth.getUser().then(({ data }) => {
+                const uid = data.user?.id;
+                setUserId(uid);
+                if (uid) {
+                    setActiveSet(getActiveSet(uid));
+                }
+            });
+        });
+    }, []);
+
+    const vocabList: { word: string; translation: string; grammarTip?: string; morphology?: MorphologySegment[] }[] = activeSet?.vocabulary || [];
 
     // Split sentence into words but keep punctuation
     const tokens = sentence.split(/([ .,;?!]+)/).filter(Boolean);
@@ -39,6 +53,7 @@ const SmartSentence: React.FC<SmartSentenceProps> = ({ sentence, className, tran
                         vocabItem={vocabItem}
                         sentenceContext={sentence}
                         translationClient={translationClient}
+                        userId={userId}
                     />
                 );
             })}
@@ -51,15 +66,16 @@ interface SmartWordProps {
     vocabItem?: { word: string; translation: string; grammarTip?: string; morphology?: MorphologySegment[] };
     sentenceContext: string;
     translationClient?: TranslationClient | null;
+    userId?: string;
 }
 
-const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext, translationClient }) => {
+const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext, translationClient, userId }) => {
     const [isPopoverOpen, setIsPopoverOpen] = useState(false);
     const [dictionaryEntry, setDictionaryEntry] = useState<DictionaryEntry | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isAdded, setIsAdded] = useState(false);
     const { speak } = useTTS();
-    const activeSet = getActiveSet();
+    const activeSet = userId ? getActiveSet(userId) : null;
 
     const handleOpen = async () => {
         setIsPopoverOpen(!isPopoverOpen);
@@ -100,9 +116,9 @@ const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext,
     };
 
     const handleAddToDeck = () => {
-        if (!dictionaryEntry) return;
+        if (!dictionaryEntry || !userId) return;
 
-        const activeSet = getActiveSet();
+        const activeSet = getActiveSet(userId);
         if (!activeSet) return;
 
         const newItem = {
@@ -118,7 +134,7 @@ const SmartWord: React.FC<SmartWordProps> = ({ word, vocabItem, sentenceContext,
             vocabulary: [...(activeSet.vocabulary || []), newItem]
         };
 
-        updateStudySet(updatedSet);
+        updateStudySet(updatedSet, userId);
         setIsAdded(true);
 
         // Close popover after a short delay

@@ -22,7 +22,9 @@ export interface GamificationState {
     };
 }
 
-const STORAGE_KEY = 'lang_app_gamification';
+const STORAGE_KEY_PREFIX = 'lang_app_gamification_';
+
+const getStorageKey = (userId: string) => `${STORAGE_KEY_PREFIX}${userId}`;
 
 const DEFAULT_STATE: GamificationState = {
     xp: 0,
@@ -44,20 +46,22 @@ const QUEST_TEMPLATES: Omit<Quest, 'id' | 'current' | 'completed' | 'date'>[] = 
     { type: 'xp_gain', target: 200, description: "Earn 200 XP", xpReward: 50 }
 ];
 
-export const getGamificationState = (): GamificationState => {
+export const getGamificationState = (userId?: string): GamificationState => {
+    if (!userId) return DEFAULT_STATE;
     try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        if (!stored) return checkDailyReset(DEFAULT_STATE);
-        return checkDailyReset(JSON.parse(stored));
+        const stored = localStorage.getItem(getStorageKey(userId));
+        if (!stored) return checkDailyReset(DEFAULT_STATE, userId);
+        return checkDailyReset(JSON.parse(stored), userId);
     } catch (e) {
         console.error("Failed to load gamification state", e);
         return DEFAULT_STATE;
     }
 };
 
-const saveState = (state: GamificationState) => {
+const saveState = (state: GamificationState, userId: string) => {
+    if (!userId) return;
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(getStorageKey(userId), JSON.stringify(state));
         // Dispatch event for UI updates
         window.dispatchEvent(new Event('gamification-update'));
     } catch (e) {
@@ -67,7 +71,7 @@ const saveState = (state: GamificationState) => {
 
 const getToday = () => new Date().toISOString().split('T')[0];
 
-const checkDailyReset = (state: GamificationState): GamificationState => {
+const checkDailyReset = (state: GamificationState, userId: string): GamificationState => {
     const today = getToday();
 
     // Check if new day for Quests
@@ -85,24 +89,19 @@ const checkDailyReset = (state: GamificationState): GamificationState => {
             });
         });
 
-        // Check Streak Logic
-        // If lastActionDate was NOT yesterday and NOT today, streak is broken
-        // But we don't reset strictly on load, we check during "action".
-        // Actually, for display purposes, if it's been > 1 day, streak is at risk.
-        // We'll update the streak logic purely on action to be forgiving.
-
         state.dailyQuests = {
             date: today,
             quests: newQuests
         };
-        saveState(state);
+        saveState(state, userId);
     }
 
     return state;
 };
 
-export const addXP = (amount: number) => {
-    const state = getGamificationState();
+export const addXP = (amount: number, userId?: string) => {
+    if (!userId) return;
+    const state = getGamificationState(userId);
     state.xp += amount;
 
     // Update Streak
@@ -122,8 +121,7 @@ export const addXP = (amount: number) => {
             // First day ever
             state.streak.current = 1;
         } else {
-            // Broken streak (unless lastDate was today, which is caught by initial check)
-            // If lastActionDate was BEFORE yesterday, reset.
+            // Broken streak
             state.streak.current = 1;
         }
 
@@ -133,12 +131,13 @@ export const addXP = (amount: number) => {
         state.streak.lastActionDate = today;
     }
 
-    saveState(state);
-    updateQuestProgress('xp_gain', amount); // Auto-update XP quests
+    saveState(state, userId);
+    updateQuestProgress('xp_gain', amount, userId); // Auto-update XP quests
 };
 
-export const updateQuestProgress = (type: Quest['type'], amount: number = 1) => {
-    const state = getGamificationState();
+export const updateQuestProgress = (type: Quest['type'], amount: number = 1, userId?: string) => {
+    if (!userId) return;
+    const state = getGamificationState(userId);
     let updated = false;
 
     state.dailyQuests.quests.forEach(q => {
@@ -147,13 +146,12 @@ export const updateQuestProgress = (type: Quest['type'], amount: number = 1) => 
             if (q.current >= q.target) {
                 q.completed = true;
                 state.xp += q.xpReward; // Bonus XP for quest
-                // Could emit a 'Quest Completed' toast event here
             }
             updated = true;
         }
     });
 
     if (updated) {
-        saveState(state);
+        saveState(state, userId);
     }
 };

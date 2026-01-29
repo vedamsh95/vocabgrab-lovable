@@ -37,13 +37,22 @@ function App() {
 function AppContent() {
   const location = useLocation();
   const checkStreak = useProgressStore(state => state.checkStreak);
+  const setUser = useProgressStore(state => state.setUser);
 
   // We check for fullscreen routes here to avoid rendering the AppLayout dock
   const isFullScreen = location.pathname.startsWith('/onboarding') || location.pathname === '/login';
 
   useEffect(() => {
-    checkStreak();
-  }, [checkStreak]);
+    // Dynamically import to avoid circular deps
+    import('./lib/auth').then(({ supabase }) => {
+      supabase.auth.getUser().then(({ data }) => {
+        if (data.user?.id) {
+          setUser(data.user.id);
+          checkStreak();
+        }
+      });
+    });
+  }, [checkStreak, setUser]);
 
   return (
     <Routes location={location}>

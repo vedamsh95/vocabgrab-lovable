@@ -21,7 +21,9 @@ const VocabularyStudio: React.FC = () => {
     useEffect(() => {
         supabase.auth.getUser().then(({ data }) => {
             const uid = data.user?.id;
-            setActiveSet(getActiveSet(uid));
+            if (uid) {
+                setActiveSet(getActiveSet(uid));
+            }
         });
     }, []);
     const [searchParams, setSearchParams] = useSearchParams();

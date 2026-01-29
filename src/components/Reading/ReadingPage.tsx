@@ -17,7 +17,9 @@ const ReadingPage: React.FC = () => {
     React.useEffect(() => {
         supabase.auth.getUser().then(({ data }) => {
             const uid = data.user?.id;
-            setActiveSet(getActiveSet(uid));
+            if (uid) {
+                setActiveSet(getActiveSet(uid));
+            }
         });
     }, []);
 

@@ -77,7 +77,7 @@ const normalizeStudySet = (set: StudySet): StudySet => {
 };
 
 // Get all sets for a specific user
-export const getAllSets = (userId?: string): StudySet[] => {
+export const getAllSets = (userId: string): StudySet[] => {
     if (!userId) return [];
     try {
         const key = getStorageKey(userId);
@@ -96,7 +96,7 @@ export const getAllSets = (userId?: string): StudySet[] => {
 };
 
 // Get active set (Generic, lookup in user's list)
-export const getActiveSet = (userId?: string): StudySet | null => {
+export const getActiveSet = (userId: string): StudySet | null => {
     if (!userId) return null;
     try {
         const sets = getAllSets(userId);
@@ -129,18 +129,16 @@ export const getActiveSet = (userId?: string): StudySet | null => {
     }
 };
 
-export const setActiveSetId = (id: string | null, userId?: string): void => {
+export const setActiveSetId = (id: string | null, userId: string): void => {
     if (id) {
         localStorage.setItem(ACTIVE_SET_KEY, id);
-        if (userId) {
-            // Update lastUsed
-            const sets = getAllSets(userId);
-            const index = sets.findIndex(s => s.id === id);
-            if (index !== -1) {
-                sets[index].lastUsed = new Date().toISOString();
-                sets[index].lastModified = new Date().toISOString(); // Touch modification
-                saveSetsToStorage(userId, sets);
-            }
+        // Update lastUsed
+        const sets = getAllSets(userId);
+        const index = sets.findIndex(s => s.id === id);
+        if (index !== -1) {
+            sets[index].lastUsed = new Date().toISOString();
+            sets[index].lastModified = new Date().toISOString(); // Touch modification
+            saveSetsToStorage(userId, sets);
         }
     } else {
         localStorage.removeItem(ACTIVE_SET_KEY);
@@ -153,7 +151,7 @@ const saveSetsToStorage = (userId: string, sets: StudySet[]) => {
     window.dispatchEvent(new Event('storage-update'));
 };
 
-export const addStudySet = (newSet: StudySet, userId?: string): void => {
+export const addStudySet = (newSet: StudySet, userId: string): void => {
     if (!userId) return; // Guard: No anonymous writes
     try {
         const sets = getAllSets(userId);
@@ -177,7 +175,7 @@ export const addStudySet = (newSet: StudySet, userId?: string): void => {
     }
 };
 
-export const updateStudySet = (updatedSet: StudySet, userId?: string, touchTimestamp = true): void => {
+export const updateStudySet = (updatedSet: StudySet, userId: string, touchTimestamp = true): void => {
     if (!userId) return;
     try {
         const sets = getAllSets(userId);
@@ -194,7 +192,7 @@ export const updateStudySet = (updatedSet: StudySet, userId?: string, touchTimes
     }
 };
 
-export const deleteStudySet = (id: string, userId?: string): void => {
+export const deleteStudySet = (id: string, userId: string): void => {
     if (!userId) return;
     try {
         const sets = getAllSets(userId);
@@ -202,7 +200,7 @@ export const deleteStudySet = (id: string, userId?: string): void => {
         saveSetsToStorage(userId, updatedSets);
 
         if (localStorage.getItem(ACTIVE_SET_KEY) === id) {
-            setActiveSetId(null);
+            setActiveSetId(null, userId);
         }
     } catch (e) {
         console.error("Failed to delete set", e);
@@ -217,7 +215,7 @@ export const overwriteAllSets = (userId: string, sets: StudySet[]) => {
 // Legacy shim not supported - components must be updated
 export const saveStudySet = (_set: StudySet) => { console.warn("Legacy saveStudySet called without userId"); };
 
-export const updateCheatCodeProgress = (topicId: string, userId?: string): void => {
+export const updateCheatCodeProgress = (topicId: string, userId: string): void => {
     if (!userId) return;
     const sets = getAllSets(userId);
     let updated = false;

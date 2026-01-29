@@ -21,11 +21,15 @@ const CheatCodePage: React.FC = () => {
     const navigate = useNavigate();
     const [groups, setGroups] = useState<LessonGroup[]>([]);
     const [activeLesson, setActiveLesson] = useState<CheatCodeLesson | null>(null);
+    const [userId, setUserId] = useState<string | undefined>(undefined);
 
     // Initial Data Load
     useEffect(() => {
         supabase.auth.getUser().then(({ data }) => {
             const uid = data.user?.id;
+            if (!uid) return;
+            setUserId(uid);
+
             const activeSet = getActiveSet(uid);
 
             if (!activeSet) {
@@ -33,7 +37,7 @@ const CheatCodePage: React.FC = () => {
                 return;
             }
 
-            const allSets = getAllSets();
+            const allSets = getAllSets(uid);
             const loadedGroups: LessonGroup[] = [];
 
             if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
@@ -64,7 +68,7 @@ const CheatCodePage: React.FC = () => {
     if (activeLesson) {
         return (
             <ErrorBoundary label="Cheat Code Viewer" showRetry onRetry={() => setActiveLesson(null)}>
-                <CheatCodeView lesson={activeLesson} onClose={() => setActiveLesson(null)} />
+                <CheatCodeView lesson={activeLesson} onClose={() => setActiveLesson(null)} userId={userId} />
             </ErrorBoundary>
         );
     }

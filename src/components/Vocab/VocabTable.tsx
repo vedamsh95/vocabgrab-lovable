@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Volume2, ChevronDown, ChevronUp, ArrowLeft, Search, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
+import { supabase } from '../../lib/auth';
 import { clsx } from 'clsx';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
@@ -11,13 +12,21 @@ import MorphologyViewer from '../Grammar/MorphologyViewer';
 import type { StudySet } from '../../types/schema';
 
 const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ embedded, activeSet: propSet }) => {
-    const activeSet = propSet || getActiveSet();
+    const [userId, setUserId] = useState<string | undefined>();
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 25;
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            if (data.user) setUserId(data.user.id);
+        });
+    }, []);
+
+    const activeSet = propSet || (userId ? getActiveSet(userId) : null);
 
     if (!activeSet) {
         return (

@@ -74,6 +74,11 @@ const BlueprintView: React.FC = () => {
     const loadData = async () => {
         const { data } = await supabase.auth.getUser();
         const uid = data.user?.id;
+        if (!uid) {
+            setGroups([]);
+            return;
+        }
+
         const currentSet = getActiveSet(uid);
         setActiveSet(currentSet);
 
@@ -82,7 +87,7 @@ const BlueprintView: React.FC = () => {
             return;
         }
 
-        const allSets = getAllSets();
+        const allSets = getAllSets(uid);
         const loadedGroups: LessonGroup[] = [];
 
         if (currentSet.childSetIds && currentSet.childSetIds.length > 0) {

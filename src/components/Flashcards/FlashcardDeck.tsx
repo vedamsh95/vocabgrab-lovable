@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, RotateCcw, Check, X, Layers, Volume2, ArrowRightLeft, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
+import { supabase } from '../../lib/auth';
 import Logo from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
@@ -11,13 +12,21 @@ import { clsx } from 'clsx';
 import type { StudySet } from '../../types/schema';
 
 const FlashcardDeck: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ embedded, activeSet: propSet }) => {
-    const activeSet = propSet || getActiveSet();
+    const [userId, setUserId] = useState<string | undefined>();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isFlipped, setIsFlipped] = useState(false);
     const [completed, setCompleted] = useState(false);
     const [score, setScore] = useState({ correct: 0, incorrect: 0 });
     const [invertCards, setInvertCards] = useState(false);
     const { speak } = useTTS();
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            if (data.user) setUserId(data.user.id);
+        });
+    }, []);
+
+    const activeSet = propSet || (userId ? getActiveSet(userId) : null);
 
     if (!activeSet) {
         return (

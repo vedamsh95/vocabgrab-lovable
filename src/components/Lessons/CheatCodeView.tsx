@@ -99,7 +99,7 @@ const SectionHeader = ({ title, subtitle, icon, actions }: { title: string, subt
     </div>
 );
 
-const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> = ({ lesson, onClose }) => {
+const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; userId?: string }> = ({ lesson, onClose, userId }) => {
     const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'toolbox' | 'syntax' | 'contrast' | 'practice'>('hook');
 
     // Animation variants
@@ -108,10 +108,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void }> 
     // SRS: Mark as reviewed when opened (Simple "Immersive" trigger)
     // In a stricter system, we'd wait for 50% scroll or interaction
     useEffect(() => {
-        if (lesson.topic_id) {
-            updateCheatCodeProgress(lesson.topic_id);
+        if (lesson.topic_id && userId) {
+            updateCheatCodeProgress(lesson.topic_id, userId);
         }
-    }, [lesson.topic_id]);
+    }, [lesson.topic_id, userId]);
 
     // Pattern Detective State
     const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
