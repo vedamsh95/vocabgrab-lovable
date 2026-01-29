@@ -23,6 +23,7 @@ import SettingsDrawer from './SettingsDrawer';
 import MissionIntelPanel from './MissionIntelPanel';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import { supabase } from '../../lib/auth';
 
 
 interface ScenarioItem {
@@ -126,6 +127,13 @@ const RoleplayArena: React.FC = () => {
     const [register, setRegister] = useState(90);
     const [targetLanguage, setTargetLanguage] = useState('Spanish');
     const [nativeLanguage, setNativeLanguage] = useState('English');
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setIsAdmin(!!session?.user?.user_metadata?.is_admin);
+        });
+    }, []);
 
     // Initial check for custom scenario
     useEffect(() => {
@@ -191,11 +199,16 @@ const RoleplayArena: React.FC = () => {
     const { isRecording, startRecording, stopRecording } = useAudioRecorder();
     const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
 
+    // Determine active provider and key based on Admin status
+    // Non-admins are FORCED to use 'gemini' (backend) with explicit empty key
+    const currentProvider = isAdmin ? provider : 'gemini';
+    const currentKey = isAdmin ? (provider === 'groq' ? groqKey : geminiKey) : '';
+
     // RESTORED HOOK
     const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport, completedObjectives, setCompletedObjectives } = useRoleplay({
-        apiKey: provider === 'groq' ? groqKey : geminiKey,
+        apiKey: currentKey,
         model: selectedModel,
-        provider
+        provider: currentProvider
     });
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -463,6 +476,7 @@ const RoleplayArena: React.FC = () => {
                     onModelChange={setSelectedModel}
                     geminiModels={geminiModels}
                     isLoadingModels={isLoadingModels}
+                    isAdmin={isAdmin}
                 />
             </>
         );
@@ -551,6 +565,7 @@ const RoleplayArena: React.FC = () => {
                     onModelChange={setSelectedModel}
                     geminiModels={geminiModels}
                     isLoadingModels={isLoadingModels}
+                    isAdmin={isAdmin}
                 />
 
                 {/* Main Workspace (Middle) */}
