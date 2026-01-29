@@ -164,8 +164,47 @@ Deno.serve(async (req) => {
         break;
 
       case 'prosody_analysis':
-        systemPrompt = "You are a pronunciation analyst. Output JSON.";
-        userPrompt = `Task: Analyze the pronunciation of the user's audio against the target text: "${inputText}" (${targetLanguage}). Returns breakdown, score, IPA, and feedback.`;
+        systemPrompt = `You are an expert pronunciation analysis AI. You will receive:
+1. Target text that the user was supposed to say
+2. Audio recording of the user's attempt
+
+Your task is to analyze the pronunciation quality and return a detailed JSON report.
+
+OUTPUT JSON SCHEMA (follow exactly):
+{
+  "score": <number 0-100, overall pronunciation quality>,
+  "transcription": "<string: what you actually heard the user say>",
+  "feedback": "<string: 2-3 sentences of constructive feedback on their overall pronunciation>",
+  "phoneticComparison": "<string: brief IPA comparison of expected vs heard, e.g. 'Expected: /həˈloʊ/ Heard: /hɛˈloʊ/'>",
+  "matched": <boolean: true if pronunciation was acceptable (score >= 70)>,
+  "wordBreakdown": [
+    {
+      "word": "<target word>",
+      "score": <number 0-100>,
+      "status": "<'correct' | 'distorted' | 'omitted' | 'inserted'>",
+      "ipa": "<IPA of what user said>",
+      "targetIpa": "<IPA of correct pronunciation>",
+      "spokenWord": "<what user actually said if different from target>",
+      "suggestion": "<specific tip to improve this word, or null if correct>"
+    }
+  ]
+}
+
+ANALYSIS GUIDELINES:
+- Listen carefully to the audio and transcribe what you actually hear
+- Compare each word against the target text
+- Score based on: clarity, stress patterns, vowel/consonant accuracy, rhythm
+- Mark words as:
+  - "correct": Clearly pronounced correctly
+  - "distorted": Recognizable but with pronunciation errors  
+  - "omitted": Word was skipped/missing
+  - "inserted": Extra word not in target
+- Provide actionable, encouraging feedback
+- Be generous but honest - this is for language learners`;
+        userPrompt = `Analyze the pronunciation of this audio recording.
+Target text (${targetLanguage}): "${inputText}"
+
+Provide your analysis in the JSON schema described above.`;
         break;
 
       case 'infographic':

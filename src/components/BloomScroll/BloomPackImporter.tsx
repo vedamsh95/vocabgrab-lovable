@@ -1,9 +1,10 @@
 // BloomScroll JSON Pack Importer
 // Allows importing LLM-generated content packs
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Upload, CheckCircle, XCircle, Trash2, Package, FileJson, Sparkles } from 'lucide-react';
 import { getBloomPacks, saveBloomPack, deleteBloomPack } from '../../lib/bloomStorage';
+import { supabase } from '../../lib/auth';
 import type { BloomCard, BloomPack, BloomCardType } from '../../types/schema';
 import { sanitizeRecursive } from '../../utils/sanitizer';
 
@@ -166,13 +167,24 @@ function processImportedCards(rawCards: unknown[], language: string): BloomCard[
 }
 
 const BloomPackImporter: React.FC = () => {
+    const [userId, setUserId] = useState<string | null>(null);
     const [jsonInput, setJsonInput] = useState('');
     const [packName, setPackName] = useState('');
     const [language, setLanguage] = useState('');
     const [validation, setValidation] = useState<ValidationResult | null>(null);
     const [importing, setImporting] = useState(false);
-    const [packs, setPacks] = useState<BloomPack[]>(() => getBloomPacks());
+    const [packs, setPacks] = useState<BloomPack[]>([]);
     const [showPacks, setShowPacks] = useState(false);
+
+    // Get userId on mount
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data: { user } }) => {
+            if (user?.id) {
+                setUserId(user.id);
+                setPacks(getBloomPacks(user.id));
+            }
+        });
+    }, []);
 
     const handleValidate = () => {
         try {
@@ -190,7 +202,7 @@ const BloomPackImporter: React.FC = () => {
     };
 
     const handleImport = () => {
-        if (!validation?.valid || !packName || !language) return;
+        if (!validation?.valid || !packName || !language || !userId) return;
 
         setImporting(true);
 
@@ -211,8 +223,8 @@ const BloomPackImporter: React.FC = () => {
                 createdAt: new Date().toISOString()
             };
 
-            saveBloomPack(pack);
-            setPacks(getBloomPacks());
+            saveBloomPack(pack, userId);
+            setPacks(getBloomPacks(userId));
 
             // Reset form
             setJsonInput('');
@@ -229,9 +241,10 @@ const BloomPackImporter: React.FC = () => {
     };
 
     const handleDeletePack = (packId: string) => {
+        if (!userId) return;
         if (confirm('Are you sure you want to delete this pack?')) {
-            deleteBloomPack(packId);
-            setPacks(getBloomPacks());
+            deleteBloomPack(packId, userId);
+            setPacks(getBloomPacks(userId));
         }
     };
 

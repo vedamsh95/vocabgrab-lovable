@@ -211,6 +211,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 onClose={() => setIsDrawerOpen(false)}
                 theme={theme}
                 onToggleTheme={toggleTheme}
+                isAdmin={isAdmin}
             />
         </div >
     );

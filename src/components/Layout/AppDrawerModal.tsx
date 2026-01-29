@@ -1,9 +1,10 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, X, Sun, Moon } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BookOpen, Layers, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, X, Sun, Moon, User, HelpCircle, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { supabase } from '../../lib/auth';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -14,6 +15,7 @@ interface AppDrawerModalProps {
     onClose: () => void;
     theme: 'dark' | 'light';
     onToggleTheme: () => void;
+    isAdmin: boolean;
 }
 
 interface DrawerItemProps {
@@ -44,8 +46,15 @@ const DrawerItem: React.FC<DrawerItemProps> = ({ to, icon, label, isActive, onCl
     );
 };
 
-export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({ isOpen, onClose, theme, onToggleTheme }) => {
+export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({ isOpen, onClose, theme, onToggleTheme, isAdmin }) => {
     const location = useLocation();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        await supabase.auth.signOut();
+        onClose();
+        navigate('/login');
+    };
 
     return (
         <AnimatePresence>
@@ -128,13 +137,51 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({ isOpen, onClose,
                                 isActive={location.pathname === '/prosody'}
                                 onClick={onClose}
                             />
-                            <DrawerItem
-                                to="/analytics"
-                                icon={<BarChart3 className="w-6 h-6" />}
-                                label="Analytics"
-                                isActive={location.pathname === '/analytics'}
-                                onClick={onClose}
-                            />
+                            {isAdmin && (
+                                <DrawerItem
+                                    to="/analytics"
+                                    icon={<BarChart3 className="w-6 h-6" />}
+                                    label="Analytics"
+                                    isActive={location.pathname === '/analytics'}
+                                    onClick={onClose}
+                                />
+                            )}
+                        </div>
+
+                        {/* Profile Section */}
+                        <div className="border-t border-border-default pt-4 mb-4">
+                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wide mb-3 px-1">Account</h3>
+                            <div className="flex flex-col gap-2">
+                                <Link
+                                    to="/profile"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 p-3 rounded-xl bg-bg-elevated hover:bg-bg-surface border border-border-default transition-all"
+                                >
+                                    <div className="p-2 rounded-xl bg-bg-surface">
+                                        <User className="w-5 h-5 text-primary" />
+                                    </div>
+                                    <span className="text-sm font-bold text-text-primary">Profile</span>
+                                </Link>
+                                <Link
+                                    to="/guide"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 p-3 rounded-xl bg-bg-elevated hover:bg-bg-surface border border-border-default transition-all"
+                                >
+                                    <div className="p-2 rounded-xl bg-bg-surface">
+                                        <HelpCircle className="w-5 h-5 text-text-muted" />
+                                    </div>
+                                    <span className="text-sm font-bold text-text-primary">Help & Guide</span>
+                                </Link>
+                                <button
+                                    onClick={handleLogout}
+                                    className="flex items-center gap-3 p-3 rounded-xl bg-bg-elevated hover:bg-red-500/10 border border-border-default transition-all text-left"
+                                >
+                                    <div className="p-2 rounded-xl bg-red-500/10">
+                                        <LogOut className="w-5 h-5 text-red-400" />
+                                    </div>
+                                    <span className="text-sm font-bold text-red-400">Log Out</span>
+                                </button>
+                            </div>
                         </div>
 
                         {/* Theme Toggle */}

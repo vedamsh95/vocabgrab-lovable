@@ -104,8 +104,8 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             // 1. Extract from study sets with userId
             const extractedCards = extractAllBloomCards(userId) || [];
 
-            // 2. Get cards from imported packs
-            const packs = getBloomPacks() || [];
+            // 2. Get cards from imported packs (user-scoped)
+            const packs = getBloomPacks(userId) || [];
             const packCards = packs.flatMap(p => p?.cards || []);
 
             // 3. Combine all cards
@@ -119,14 +119,14 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
                 );
             }
 
-            // 5. Calculate scheduler stats
-            const stats = getSchedulerStats(allCards);
+            // 5. Calculate scheduler stats (user-scoped)
+            const stats = getSchedulerStats(allCards, userId);
 
             // 6. Apply scheduling (SRS-prioritized or diversified shuffle)
             let scheduledCards: BloomCard[];
             if (useSRSScheduling && allCards.length > 0) {
-                // Use HIS scheduler for SRS-based ordering
-                scheduledCards = scheduleCards(allCards);
+                // Use HIS scheduler for SRS-based ordering (user-scoped)
+                scheduledCards = scheduleCards(allCards, userId);
             } else {
                 // Diversified shuffle: no two consecutive cards of same type
                 scheduledCards = diversifiedShuffle([...allCards]);
@@ -187,7 +187,12 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
         const card = cards[currentIndex];
 
         if (card?.srsId) {
-            updateSRSState(card.srsId, correct);
+            // Get userId for user-scoped SRS update
+            supabase.auth.getUser().then(({ data: { user } }) => {
+                if (user?.id) {
+                    updateSRSState(card.srsId!, correct, user.id);
+                }
+            });
         }
 
         if (correct) {
