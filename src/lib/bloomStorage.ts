@@ -1,17 +1,20 @@
 // BloomScroll Storage - Manages bloom packs and SRS state in localStorage
+// All data is user-scoped to prevent data leakage between users
 
 import type { BloomPack } from '../types/schema';
 
-const BLOOM_PACKS_KEY = 'lang_app_bloom_packs';
-const BLOOM_SRS_KEY = 'lang_app_bloom_srs';
+// User-scoped storage key helpers
+const getBloomPacksKey = (userId: string) => `user_${userId}_bloom_packs`;
+const getBloomSrsKey = (userId: string) => `user_${userId}_bloom_srs`;
 
 // ==========================================
 // BLOOM PACKS STORAGE
 // ==========================================
 
-export const getBloomPacks = (): BloomPack[] => {
+export const getBloomPacks = (userId: string): BloomPack[] => {
+    if (!userId) return [];
     try {
-        const stored = localStorage.getItem(BLOOM_PACKS_KEY);
+        const stored = localStorage.getItem(getBloomPacksKey(userId));
         return stored ? JSON.parse(stored) : [];
     } catch (e) {
         console.error("Failed to load bloom packs", e);
@@ -19,25 +22,27 @@ export const getBloomPacks = (): BloomPack[] => {
     }
 };
 
-export const saveBloomPack = (pack: BloomPack): void => {
+export const saveBloomPack = (pack: BloomPack, userId: string): void => {
+    if (!userId) return;
     try {
-        const packs = getBloomPacks();
+        const packs = getBloomPacks(userId);
         const existingIndex = packs.findIndex(p => p.id === pack.id);
         if (existingIndex >= 0) {
             packs[existingIndex] = pack;
         } else {
             packs.push(pack);
         }
-        localStorage.setItem(BLOOM_PACKS_KEY, JSON.stringify(packs));
+        localStorage.setItem(getBloomPacksKey(userId), JSON.stringify(packs));
     } catch (e) {
         console.error("Failed to save bloom pack", e);
     }
 };
 
-export const deleteBloomPack = (packId: string): void => {
+export const deleteBloomPack = (packId: string, userId: string): void => {
+    if (!userId) return;
     try {
-        const packs = getBloomPacks().filter(p => p.id !== packId);
-        localStorage.setItem(BLOOM_PACKS_KEY, JSON.stringify(packs));
+        const packs = getBloomPacks(userId).filter(p => p.id !== packId);
+        localStorage.setItem(getBloomPacksKey(userId), JSON.stringify(packs));
     } catch (e) {
         console.error("Failed to delete bloom pack", e);
     }
@@ -57,9 +62,10 @@ export interface BloomSRSState {
     incorrectCount: number;
 }
 
-export const getSRSState = (): Map<string, BloomSRSState> => {
+export const getSRSState = (userId: string): Map<string, BloomSRSState> => {
+    if (!userId) return new Map();
     try {
-        const stored = localStorage.getItem(BLOOM_SRS_KEY);
+        const stored = localStorage.getItem(getBloomSrsKey(userId));
         if (!stored) return new Map();
         const arr: BloomSRSState[] = JSON.parse(stored);
         return new Map(arr.map(s => [s.srsId, s]));
@@ -69,9 +75,10 @@ export const getSRSState = (): Map<string, BloomSRSState> => {
     }
 };
 
-export const updateSRSState = (srsId: string, correct: boolean): void => {
+export const updateSRSState = (srsId: string, correct: boolean, userId: string): void => {
+    if (!userId) return;
     try {
-        const state = getSRSState();
+        const state = getSRSState(userId);
         const existing = state.get(srsId) || {
             srsId,
             difficulty: 0.5,
@@ -101,12 +108,13 @@ export const updateSRSState = (srsId: string, correct: boolean): void => {
         existing.nextDue = nextDue.toISOString();
 
         state.set(srsId, existing);
-        localStorage.setItem(BLOOM_SRS_KEY, JSON.stringify([...state.values()]));
+        localStorage.setItem(getBloomSrsKey(userId), JSON.stringify([...state.values()]));
     } catch (e) {
         console.error("Failed to update SRS state", e);
     }
 };
 
-export const clearSRSState = (): void => {
-    localStorage.removeItem(BLOOM_SRS_KEY);
+export const clearSRSState = (userId: string): void => {
+    if (!userId) return;
+    localStorage.removeItem(getBloomSrsKey(userId));
 };

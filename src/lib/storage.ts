@@ -3,7 +3,8 @@ import type { StudySet } from '../types/schema';
 // Helper to get the correct storage key for a user
 const getStorageKey = (userId: string) => `user_${userId}_sets`;
 const LEGACY_STORAGE_KEY = 'lang_app_sets';
-const ACTIVE_SET_KEY = 'lang_app_active_set_id';
+// User-scoped active set key
+const getActiveSetKey = (userId: string) => `user_${userId}_active_set_id`;
 
 // Initialize storage: Migrate legacy data if needed
 export const initializeStorage = (userId: string) => {
@@ -26,11 +27,15 @@ export const initializeStorage = (userId: string) => {
             }));
 
             localStorage.setItem(userKey, JSON.stringify(migratedSets));
+        }
 
-            // Optional: Clear legacy data to prevent leakage to other users
-            // For safety, we might back it up or just delete active set ref
-            localStorage.removeItem(ACTIVE_SET_KEY);
-            // localStorage.removeItem(LEGACY_STORAGE_KEY); // Uncomment to strictly clean up
+        // ALWAYS clean up legacy data to prevent leakage to other users
+        // This handles the case where user already has data but legacy key still exists
+        if (legacyData) {
+            console.log("Cleaning up legacy storage key to prevent data leakage...");
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            // Also clean up old active set key if present
+            localStorage.removeItem('lang_app_active_set');
         }
     } catch (e) {
         console.error("Storage initialization failed", e);
@@ -100,7 +105,7 @@ export const getActiveSet = (userId: string): StudySet | null => {
     if (!userId) return null;
     try {
         const sets = getAllSets(userId);
-        const activeId = localStorage.getItem(ACTIVE_SET_KEY);
+        const activeId = localStorage.getItem(getActiveSetKey(userId));
         if (!activeId) return null;
 
         const activeSet = sets.find(s => s.id === activeId);
@@ -131,7 +136,7 @@ export const getActiveSet = (userId: string): StudySet | null => {
 
 export const setActiveSetId = (id: string | null, userId: string): void => {
     if (id) {
-        localStorage.setItem(ACTIVE_SET_KEY, id);
+        localStorage.setItem(getActiveSetKey(userId), id);
         // Update lastUsed
         const sets = getAllSets(userId);
         const index = sets.findIndex(s => s.id === id);
@@ -141,7 +146,7 @@ export const setActiveSetId = (id: string | null, userId: string): void => {
             saveSetsToStorage(userId, sets);
         }
     } else {
-        localStorage.removeItem(ACTIVE_SET_KEY);
+        localStorage.removeItem(getActiveSetKey(userId));
     }
     window.dispatchEvent(new Event('storage-update'));
 };
@@ -199,7 +204,7 @@ export const deleteStudySet = (id: string, userId: string): void => {
         const updatedSets = sets.filter(s => s.id !== id);
         saveSetsToStorage(userId, updatedSets);
 
-        if (localStorage.getItem(ACTIVE_SET_KEY) === id) {
+        if (localStorage.getItem(getActiveSetKey(userId)) === id) {
             setActiveSetId(null, userId);
         }
     } catch (e) {

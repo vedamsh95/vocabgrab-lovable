@@ -37,10 +37,11 @@ function calculatePriority(card: BloomCard, srsState: Map<string, BloomSRSState>
  * Main scheduling function - NO LIMITS, uses ALL cards
  * Prioritizes due cards but includes everything
  */
-export function scheduleCards(allCards: BloomCard[]): BloomCard[] {
+export function scheduleCards(allCards: BloomCard[], userId: string): BloomCard[] {
     if (!allCards || allCards.length === 0) return [];
+    if (!userId) return allCards; // No SRS without user
 
-    const srsState = getSRSState();
+    const srsState = getSRSState(userId);
 
     // Add priority to each card
     const cardsWithPriority = allCards
@@ -109,8 +110,8 @@ export interface SchedulerStats {
     averageDifficulty: number;
 }
 
-export function getSchedulerStats(cards: BloomCard[]): SchedulerStats {
-    const srsState = getSRSState();
+export function getSchedulerStats(cards: BloomCard[], userId?: string): SchedulerStats {
+    const srsState = userId ? getSRSState(userId) : new Map();
     const now = new Date();
 
     let dueCards = 0;
