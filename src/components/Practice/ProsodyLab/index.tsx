@@ -414,6 +414,7 @@ const ProsodyLab: React.FC = () => {
                     onClose={() => setIsSettingsOpen(false)}
                     currentSettings={settings}
                     onSave={setSettings}
+                    isAdmin={isAdmin}
                 />
 
                 {/* MOBILE NAVIGATION HEADER */}

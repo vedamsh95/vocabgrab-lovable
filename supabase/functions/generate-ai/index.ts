@@ -11,7 +11,11 @@ import {
   SYSTEM_PROMPT_GENERATE_STANDARD_SCENARIO,
   SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO,
   SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO,
-  SYSTEM_PROMPT_TACTICAL_GAUNTLET
+  SYSTEM_PROMPT_TACTICAL_GAUNTLET,
+  SYSTEM_PROMPT_ROLEPLAY_STRESS,
+  SYSTEM_PROMPT_ROLEPLAY_ANALYSIS,
+  SYSTEM_PROMPT_SOCIAL_SIMULATOR,
+  SYSTEM_PROMPT_BEHAVIORAL_FORENSICS
 } from "./prompts.ts";
 
 Deno.serve(async (req) => {
@@ -42,7 +46,7 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode } = body;
 
     // 2. Get model from app_config
     // Updated to gemini-2.5-flash on 2025-01-27
@@ -67,35 +71,71 @@ Deno.serve(async (req) => {
 
     const genAI = new GoogleGenerativeAI(apiKey);
 
-    // SPECIAL HANDLING: PROSODY TTS (Returns Audio)
+
+
+    // SPECIAL HANDLING FOR TTS
     if (type === 'prosody_tts') {
+      const ttsModelName = "gemini-2.0-flash-exp"; // Fallback to a known model if specific preview not avail
+      // Use the model requested or a default audio-capable model
+      const ttsModel = genAI.getGenerativeModel({
+        model: "gemini-2.0-flash-exp",
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Kore' },
+            },
+          }
+        } as any // Cast to any because SDK types might be old
+      });
+
       const styleInstruction = pace === 'Slow' ? "Speak very slowly and articulate every syllable clearly" :
         pace === 'Fast' ? "Speak at a fast, native-level conversational speed" :
           "Speak clearly at a moderate, steady pace";
 
       const ttsPrompt = `${styleInstruction} in ${targetLanguage || 'English'}: ${inputText}`;
 
-      const ttsModel = genAI.getGenerativeModel({
-        model: 'gemini-2.5-flash', // Ensure we use a model supporting Audio gen
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+      let result;
+      try {
+        result = await ttsModel.generateContent({
+          contents: [{ role: 'user', parts: [{ text: ttsPrompt }] }]
+        });
+      } catch (err) {
+        console.warn("Primary TTS model failed, retrying with gemini-2.5-flash-lite", err);
+        const backupTtsModel = genAI.getGenerativeModel({
+          model: "gemini-2.5-flash-lite",
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Kore' },
+              },
+            }
+          } as any
+        });
+        result = await backupTtsModel.generateContent({
+          contents: [{ role: 'user', parts: [{ text: ttsPrompt }] }]
+        });
+      }
+
+      const response = await result.response;
+      // Extract audio
+      // The SDK usually returns it in parts
+      let base64Audio = null;
+      if (response.candidates && response.candidates[0].content && response.candidates[0].content.parts) {
+        for (const part of response.candidates[0].content.parts) {
+          if (part.inlineData && part.inlineData.data) {
+            base64Audio = part.inlineData.data;
+            break;
           }
         }
-      });
+      }
 
-      const result = await ttsModel.generateContent({
-        contents: [{ role: "user", parts: [{ text: ttsPrompt }] }] // Note: GoogleGenerativeAI SDK case sensitivity might vary, using standard structure
-      });
+      if (!base64Audio) {
+        throw new Error("No audio generated");
+      }
 
-      // Extract audio data
-      // SDK typically returns result.response ... parts[0].inlineData.data
-      const audioData = result.response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-
-      if (!audioData) throw new Error("No audio data generated");
-
-      return new Response(JSON.stringify({ audioContent: audioData }), {
+      return new Response(JSON.stringify({ audioContent: base64Audio }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
     }
@@ -270,6 +310,88 @@ Provide your analysis in the JSON schema described above.`;
             `;
         break;
 
+      case 'roleplay_chat':
+        {
+          const modeLabel = mode || 'standard';
+
+          if (modeLabel === 'stress') {
+            const persona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
+            systemPrompt = SYSTEM_PROMPT_ROLEPLAY_STRESS
+              .replace(/\${persona_name}/g, persona.name)
+              .replace(/\${persona_disposition}/g, persona.disposition)
+              .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
+              .replace(/\${target_language}/g, targetLanguage)
+              .replace(/\${native_language}/g, nativeLanguage);
+          } else if (modeLabel === 'social_sim') {
+            // Import SYSTEM_PROMPT_SOCIAL_SIMULATOR logic
+            const aiPersona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
+            const userEgo = userPersona || { name: "Unknown", description: "No persona selected" };
+            const nativeHackExample = stressContext?.native_hacks?.[0] || "Use local slang";
+            let objectivesList = "[]";
+            if (typeof scenario === 'object' && 'objectives' in scenario) {
+              objectivesList = JSON.stringify(scenario.objectives);
+            }
+
+            // Duplicate the difficulty function logic or simplify
+            const getDifficultyInstruction = (level: string): string => {
+              // Simplified for brevity, could expand
+              if (level === 'Elite') return "DIFFICULTY: ELITE. Hostile, difficult, uncooperative.";
+              if (level === 'Advanced') return "DIFFICULTY: ADVANCED. Strict, fast, impatient.";
+              if (level === 'Beginner') return "DIFFICULTY: BEGINNER. Helpful, patient, slow.";
+              return "DIFFICULTY: INTERMEDIATE. Realistic conversation partner.";
+            };
+
+            systemPrompt = SYSTEM_PROMPT_SOCIAL_SIMULATOR
+              .replace(/\${persona_name}/g, aiPersona.name)
+              .replace(/\${persona_disposition}/g, aiPersona.disposition)
+              .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
+              .replace(/\${user_persona_name}/g, userEgo.name)
+              .replace(/\${user_persona_desc}/g, userEgo.description)
+              .replace(/\${target_language}/g, targetLanguage)
+              .replace(/\${native_language}/g, nativeLanguage)
+              .replace(/\${native_hack_example}/g, nativeHackExample)
+              .replace(/\${difficulty_instruction}/g, getDifficultyInstruction(difficulty || 'Intermediate'))
+              .replace(/\${objectives_list}/g, objectivesList);
+
+          } else {
+            // Standard
+            const registerDesc = (registerLevel || 50) < 30 ? "Very Casual" : (registerLevel || 50) < 70 ? "Neutral" : "Formal";
+            systemPrompt = `
+                You are a roleplay partner in a language learning app.
+                SCENARIO: ${typeof scenario === 'string' ? scenario : JSON.stringify(scenario)}
+                TARGET LANGUAGE: ${targetLanguage}
+                CURRENT REGISTER LEVEL: ${registerLevel}/100 (${registerDesc})
+                
+                INSTRUCTIONS:
+                1. Roleplay naturally in ${targetLanguage}.
+                2. Adapt tone to Register Level.
+                3. Analyze user's latest message.
+                4. Output JSON: { "roleplay_response": "...", "feedback": { ... } }
+              `;
+          }
+          userPrompt = `[System: Register=${registerLevel || 50}/100] ${inputText || userMessage}`;
+        }
+        break;
+
+      case 'roleplay_analysis':
+        {
+          // Replicate analyzeMission logic
+          systemPrompt = SYSTEM_PROMPT_ROLEPLAY_ANALYSIS
+            .replace(/\${target_language}/g, targetLanguage)
+            .replace(/\${native_language}/g, nativeLanguage);
+          userPrompt = `CONTEXT: ${JSON.stringify(scenarioContext)}\n\nHISTORY: ${JSON.stringify(history)}`;
+        }
+        break;
+
+      case 'roleplay_forensics':
+        {
+          systemPrompt = SYSTEM_PROMPT_BEHAVIORAL_FORENSICS
+            .replace(/\${target_language}/g, targetLanguage)
+            .replace(/\${native_language}/g, nativeLanguage);
+          userPrompt = `CONTEXT: ${JSON.stringify(scenarioContext)}\nPERSONA: ${JSON.stringify(userPersona)}\nHISTORY: ${JSON.stringify(history)}`;
+        }
+        break;
+
       default:
         throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprints, scenario, prosody_phrase, prosody_tts, prosody_analysis`);
     }
@@ -297,14 +419,46 @@ Provide your analysis in the JSON schema described above.`;
       });
     }
 
-    const result = await model.generateContent({
-      contents: [{ role: "user", parts: contentParts }],
-      systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
-    });
+    // Prepare contents array
+    let contents = [{ role: "user", parts: contentParts }];
 
-    return new Response(result.response.text(), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    // For roleplay_chat, PREPEND the conversation history
+    if (type === 'roleplay_chat' && history && Array.isArray(history) && history.length > 0) {
+      // Ensure history items are valid Content objects { role, parts }
+      // We assume the client sends them correctly, but basic validation helps
+      const validHistory = history.filter((h: any) => h.role && h.parts);
+      contents = [...validHistory, ...contents];
+    }
+
+    try {
+      const result = await model.generateContent({
+        contents: contents,
+        systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
+      });
+      return new Response(result.response.text(), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    } catch (primaryError) {
+      console.warn(`Primary model ${modelName} failed. Retrying with backup gemini-2.5-flash-lite. Error:`, primaryError);
+
+      try {
+        const backupModel = genAI.getGenerativeModel({
+          model: "gemini-2.5-flash-lite",
+          generationConfig: { responseMimeType: "application/json" }
+        });
+
+        const result = await backupModel.generateContent({
+          contents: contents,
+          systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
+        });
+
+        return new Response(result.response.text(), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      } catch (backupError) {
+        throw new Error(`Both primary and backup models failed. Primary: ${primaryError.message}. Backup: ${backupError.message}`);
+      }
+    }
 
   } catch (error) {
     console.error("Generation error:", error);

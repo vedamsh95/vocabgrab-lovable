@@ -32,7 +32,30 @@ interface TacticalParams extends BaseGenerationParams {
     lastChoice?: any;
 }
 
-type ContentType = 'vocab' | 'reading' | 'cheat_codes' | 'blueprints' | 'scenario' | 'prosody_phrase' | 'prosody_tts' | 'prosody_analysis' | 'infographic' | 'tactical_gauntlet';
+type ContentType = 'vocab' | 'reading' | 'cheat_codes' | 'blueprints' | 'scenario' | 'prosody_phrase' | 'prosody_tts' | 'prosody_analysis' | 'infographic' | 'tactical_gauntlet' | 'roleplay_chat' | 'roleplay_analysis' | 'roleplay_forensics';
+
+interface RoleplayParams extends BaseGenerationParams {
+    mode: 'standard' | 'stress' | 'social_sim';
+    history: any[];
+    userMessage: string;
+    scenario: any;
+    registerLevel?: number;
+    stressContext?: any;
+    userPersona?: any;
+    socialDifficulty?: string;
+    interruptMode?: boolean;
+}
+
+interface RoleplayAnalysisParams extends BaseGenerationParams {
+    history: any[];
+    missionContext: any;
+}
+
+interface RoleplayForensicsParams extends BaseGenerationParams {
+    history: any[];
+    missionContext: any;
+    userPersona: any;
+}
 
 async function callGenerateAI<T extends BaseGenerationParams>(type: ContentType, params: T) {
     const { data: { session } } = await supabase.auth.getSession();
@@ -126,5 +149,26 @@ export const aiService = {
      */
     generateTacticalGauntlet: async (params: TacticalParams) => {
         return callGenerateAI('tactical_gauntlet', params);
+    },
+
+    /**
+     * Roleplay Chat (Backend)
+     */
+    roleplayChat: async (params: RoleplayParams) => {
+        return callGenerateAI('roleplay_chat', params);
+    },
+
+    /**
+     * Roleplay Analysis (Backend)
+     */
+    analyzeRoleplay: async (params: RoleplayAnalysisParams) => {
+        return callGenerateAI('roleplay_analysis', params);
+    },
+
+    /**
+     * Roleplay Forensics (Backend)
+     */
+    generateForensics: async (params: RoleplayForensicsParams) => {
+        return callGenerateAI('roleplay_forensics', params);
     }
 };

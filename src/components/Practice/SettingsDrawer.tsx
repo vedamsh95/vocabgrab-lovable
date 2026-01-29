@@ -27,6 +27,7 @@ interface SettingsDrawerProps {
     onModelChange: (model: string) => void;
     geminiModels: Array<{ name: string; displayName?: string }>;
     isLoadingModels: boolean;
+    isAdmin?: boolean;
 }
 
 
@@ -53,7 +54,8 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
     selectedModel,
     onModelChange,
     geminiModels,
-    isLoadingModels
+    isLoadingModels,
+    isAdmin = false
 }) => {
     const activeKey = provider === 'gemini' ? geminiKey : groqKey;
 
@@ -144,83 +146,87 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                             </section>
 
 
-                            {/* AI Provider */}
-                            <section>
-                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
-                                    <Cpu size={14} /> AI Provider
-                                </h3>
-                                <div className="flex gap-3">
-                                    <button
-                                        onClick={() => onProviderChange('gemini')}
-                                        className={clsx(
-                                            "flex-1 p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
-                                            provider === 'gemini'
-                                                ? "border-info/50 bg-info/10"
-                                                : "border-border-default bg-bg-surface hover:border-border-strong"
-                                        )}
-                                    >
-                                        <Cpu size={24} className={provider === 'gemini' ? "text-info" : "text-text-muted"} />
-                                        <span className={clsx("font-bold", provider === 'gemini' ? "text-info" : "text-text-muted")}>
-                                            Gemini
-                                        </span>
-                                        <span className="text-[10px] text-text-muted">Google AI</span>
-                                    </button>
-                                    <button
-                                        onClick={() => onProviderChange('groq')}
-                                        className={clsx(
-                                            "flex-1 p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
-                                            provider === 'groq'
-                                                ? "border-warning/50 bg-warning/10"
-                                                : "border-border-default bg-bg-surface hover:border-border-strong"
-                                        )}
-                                    >
-                                        <Zap size={24} className={provider === 'groq' ? "text-warning" : "text-text-muted"} />
-                                        <span className={clsx("font-bold", provider === 'groq' ? "text-warning" : "text-text-muted")}>
-                                            Groq
-                                        </span>
-                                        <span className="text-[10px] text-text-muted">Fast Inference</span>
-                                    </button>
-                                </div>
-                            </section>
-
-                            {/* API Key */}
-                            <section>
-                                <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
-                                    <Key size={14} /> {provider === 'gemini' ? 'Gemini' : 'Groq'} API Key
-                                </h3>
-                                <input
-                                    type="password"
-                                    value={activeKey}
-                                    onChange={(e) => {
-                                        if (provider === 'gemini') {
-                                            onGeminiKeyChange(e.target.value);
-                                        } else {
-                                            onGroqKeyChange(e.target.value);
-                                        }
-                                    }}
-                                    placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
-                                    className="input w-full"
-                                />
-                                {!activeKey && (
-                                    <a
-                                        href={provider === 'gemini' ? "https://aistudio.google.com/apikey" : "https://console.groq.com/keys"}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className={clsx(
-                                            "text-xs mt-2 block text-right hover:underline",
-                                            provider === 'gemini' ? "text-info" : "text-warning"
-                                        )}
-                                    >
-                                        Get {provider === 'gemini' ? 'Gemini' : 'Groq'} API Key →
-                                    </a>
-                                )}
-                                {activeKey && (
-                                    <div className="flex items-center gap-2 mt-2 text-success text-xs">
-                                        <div className="w-2 h-2 rounded-full bg-success" />
-                                        API Key configured
+                            {/* AI Provider (Admin Only) */}
+                            {isAdmin && (
+                                <section>
+                                    <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
+                                        <Cpu size={14} /> AI Provider
+                                    </h3>
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={() => onProviderChange('gemini')}
+                                            className={clsx(
+                                                "flex-1 p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
+                                                provider === 'gemini'
+                                                    ? "border-info/50 bg-info/10"
+                                                    : "border-border-default bg-bg-surface hover:border-border-strong"
+                                            )}
+                                        >
+                                            <Cpu size={24} className={provider === 'gemini' ? "text-info" : "text-text-muted"} />
+                                            <span className={clsx("font-bold", provider === 'gemini' ? "text-info" : "text-text-muted")}>
+                                                Gemini
+                                            </span>
+                                            <span className="text-[10px] text-text-muted">Google AI</span>
+                                        </button>
+                                        <button
+                                            onClick={() => onProviderChange('groq')}
+                                            className={clsx(
+                                                "flex-1 p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
+                                                provider === 'groq'
+                                                    ? "border-warning/50 bg-warning/10"
+                                                    : "border-border-default bg-bg-surface hover:border-border-strong"
+                                            )}
+                                        >
+                                            <Zap size={24} className={provider === 'groq' ? "text-warning" : "text-text-muted"} />
+                                            <span className={clsx("font-bold", provider === 'groq' ? "text-warning" : "text-text-muted")}>
+                                                Groq
+                                            </span>
+                                            <span className="text-[10px] text-text-muted">Fast Inference</span>
+                                        </button>
                                     </div>
-                                )}
-                            </section>
+                                </section>
+                            )}
+
+                            {/* API Key (Admin Only) */}
+                            {isAdmin && (
+                                <section>
+                                    <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider mb-4 flex items-center gap-2">
+                                        <Key size={14} /> {provider === 'gemini' ? 'Gemini' : 'Groq'} API Key
+                                    </h3>
+                                    <input
+                                        type="password"
+                                        value={activeKey}
+                                        onChange={(e) => {
+                                            if (provider === 'gemini') {
+                                                onGeminiKeyChange(e.target.value);
+                                            } else {
+                                                onGroqKeyChange(e.target.value);
+                                            }
+                                        }}
+                                        placeholder={provider === 'gemini' ? "AIzaSy..." : "gsk_..."}
+                                        className="input w-full"
+                                    />
+                                    {!activeKey && (
+                                        <a
+                                            href={provider === 'gemini' ? "https://aistudio.google.com/apikey" : "https://console.groq.com/keys"}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className={clsx(
+                                                "text-xs mt-2 block text-right hover:underline",
+                                                provider === 'gemini' ? "text-info" : "text-warning"
+                                            )}
+                                        >
+                                            Get {provider === 'gemini' ? 'Gemini' : 'Groq'} API Key →
+                                        </a>
+                                    )}
+                                    {activeKey && (
+                                        <div className="flex items-center gap-2 mt-2 text-success text-xs">
+                                            <div className="w-2 h-2 rounded-full bg-success" />
+                                            API Key configured
+                                        </div>
+                                    )}
+                                </section>
+                            )}
 
                             {/* Model Selection */}
                             <section>

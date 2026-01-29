@@ -42,21 +42,41 @@ export class GeminiService implements AIService {
             - Ensure the text is culturally appropriate.
             `;
 
-            const response = await this.ai.models.generateContent({
-                model: "gemini-2.5-flash",
-                contents: prompt,
-                config: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: Type.OBJECT,
-                        properties: {
-                            text: { type: Type.STRING },
-                            difficulty: { type: Type.STRING, enum: ['Rookie', 'Intermediate', 'Advanced', 'Native'] },
-                            category: { type: Type.STRING }
+            let response;
+            try {
+                response = await this.ai.models.generateContent({
+                    model: "gemini-2.5-flash",
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.OBJECT,
+                            properties: {
+                                text: { type: Type.STRING },
+                                difficulty: { type: Type.STRING, enum: ['Rookie', 'Intermediate', 'Advanced', 'Native'] },
+                                category: { type: Type.STRING }
+                            }
                         }
                     }
-                }
-            });
+                });
+            } catch (err) {
+                console.warn("Primary Gemini model failed, retrying with backup gemini-2.5-flash-lite", err);
+                response = await this.ai.models.generateContent({
+                    model: "gemini-2.5-flash-lite",
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.OBJECT,
+                            properties: {
+                                text: { type: Type.STRING },
+                                difficulty: { type: Type.STRING, enum: ['Rookie', 'Intermediate', 'Advanced', 'Native'] },
+                                category: { type: Type.STRING }
+                            }
+                        }
+                    }
+                });
+            }
 
             const text = response.text;
             if (!text) throw new Error("No text generated");
@@ -210,48 +230,95 @@ export class GeminiService implements AIService {
             4. Provide a global phonetic comparison specific to ${targetLanguage} phonology.
             `;
 
-            const response = await this.ai.models.generateContent({
-                model: "gemini-2.5-flash",
-                contents: {
-                    parts: [
-                        {
-                            inlineData: {
-                                mimeType: "audio/webm",
-                                data: userAudioBase64
-                            }
-                        },
-                        { text: prompt }
-                    ]
-                },
-                config: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: Type.OBJECT,
-                        properties: {
-                            score: { type: Type.INTEGER },
-                            transcription: { type: Type.STRING },
-                            feedback: { type: Type.STRING },
-                            phoneticComparison: { type: Type.STRING },
-                            matched: { type: Type.BOOLEAN },
-                            wordBreakdown: {
-                                type: Type.ARRAY,
-                                items: {
-                                    type: Type.OBJECT,
-                                    properties: {
-                                        word: { type: Type.STRING },
-                                        score: { type: Type.INTEGER },
-                                        status: { type: Type.STRING, enum: ['correct', 'distorted', 'omitted', 'inserted'] },
-                                        ipa: { type: Type.STRING },
-                                        targetIpa: { type: Type.STRING },
-                                        spokenWord: { type: Type.STRING },
-                                        suggestion: { type: Type.STRING }
+            let response;
+            try {
+                response = await this.ai.models.generateContent({
+                    model: "gemini-2.5-flash",
+                    contents: {
+                        parts: [
+                            {
+                                inlineData: {
+                                    mimeType: "audio/webm",
+                                    data: userAudioBase64
+                                }
+                            },
+                            { text: prompt }
+                        ]
+                    },
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.OBJECT,
+                            properties: {
+                                score: { type: Type.INTEGER },
+                                transcription: { type: Type.STRING },
+                                feedback: { type: Type.STRING },
+                                phoneticComparison: { type: Type.STRING },
+                                matched: { type: Type.BOOLEAN },
+                                wordBreakdown: {
+                                    type: Type.ARRAY,
+                                    items: {
+                                        type: Type.OBJECT,
+                                        properties: {
+                                            word: { type: Type.STRING },
+                                            score: { type: Type.INTEGER },
+                                            status: { type: Type.STRING, enum: ['correct', 'distorted', 'omitted', 'inserted'] },
+                                            ipa: { type: Type.STRING },
+                                            targetIpa: { type: Type.STRING },
+                                            spokenWord: { type: Type.STRING },
+                                            suggestion: { type: Type.STRING }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-            });
+                });
+            } catch (err) {
+                console.warn("Primary Gemini model failed for analysis, retrying with backup", err);
+                response = await this.ai.models.generateContent({
+                    model: "gemini-2.5-flash-lite",
+                    contents: {
+                        parts: [
+                            {
+                                inlineData: {
+                                    mimeType: "audio/webm",
+                                    data: userAudioBase64
+                                }
+                            },
+                            { text: prompt }
+                        ]
+                    },
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.OBJECT,
+                            properties: {
+                                score: { type: Type.INTEGER },
+                                transcription: { type: Type.STRING },
+                                feedback: { type: Type.STRING },
+                                phoneticComparison: { type: Type.STRING },
+                                matched: { type: Type.BOOLEAN },
+                                wordBreakdown: {
+                                    type: Type.ARRAY,
+                                    items: {
+                                        type: Type.OBJECT,
+                                        properties: {
+                                            word: { type: Type.STRING },
+                                            score: { type: Type.INTEGER },
+                                            status: { type: Type.STRING, enum: ['correct', 'distorted', 'omitted', 'inserted'] },
+                                            ipa: { type: Type.STRING },
+                                            targetIpa: { type: Type.STRING },
+                                            spokenWord: { type: Type.STRING },
+                                            suggestion: { type: Type.STRING }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
 
             const resultText = response.text;
             if (!resultText) throw new Error("No analysis received");
@@ -333,36 +400,71 @@ export class GeminiService implements AIService {
             }
             `;
 
-            const response = await this.ai.models.generateContent({
-                model: "gemini-2.5-flash",
-                contents: prompt,
-                config: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: Type.OBJECT,
-                        properties: {
-                            theme: { type: Type.STRING },
-                            subtitle: { type: Type.STRING },
-                            icon: { type: Type.STRING },
-                            proTip: { type: Type.STRING },
-                            mainList: {
-                                type: Type.ARRAY,
-                                items: {
-                                    type: Type.OBJECT,
-                                    properties: {
-                                        term: { type: Type.STRING },
-                                        definition: { type: Type.STRING },
-                                        tag: { type: Type.STRING },
-                                        exampleSentence: { type: Type.STRING },
-                                        contextNotes: { type: Type.STRING }
+            let response;
+            try {
+                response = await this.ai.models.generateContent({
+                    model: "gemini-2.5-flash",
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.OBJECT,
+                            properties: {
+                                theme: { type: Type.STRING },
+                                subtitle: { type: Type.STRING },
+                                icon: { type: Type.STRING },
+                                proTip: { type: Type.STRING },
+                                mainList: {
+                                    type: Type.ARRAY,
+                                    items: {
+                                        type: Type.OBJECT,
+                                        properties: {
+                                            term: { type: Type.STRING },
+                                            definition: { type: Type.STRING },
+                                            tag: { type: Type.STRING },
+                                            exampleSentence: { type: Type.STRING },
+                                            contextNotes: { type: Type.STRING }
+                                        }
                                     }
-                                }
-                            },
-                            footerQuote: { type: Type.STRING }
+                                },
+                                footerQuote: { type: Type.STRING }
+                            }
                         }
                     }
-                }
-            });
+                });
+            } catch (err) {
+                console.warn("Primary model failed for infographic, retrying with backup", err);
+                response = await this.ai.models.generateContent({
+                    model: "gemini-2.5-flash-lite",
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: Type.OBJECT,
+                            properties: {
+                                theme: { type: Type.STRING },
+                                subtitle: { type: Type.STRING },
+                                icon: { type: Type.STRING },
+                                proTip: { type: Type.STRING },
+                                mainList: {
+                                    type: Type.ARRAY,
+                                    items: {
+                                        type: Type.OBJECT,
+                                        properties: {
+                                            term: { type: Type.STRING },
+                                            definition: { type: Type.STRING },
+                                            tag: { type: Type.STRING },
+                                            exampleSentence: { type: Type.STRING },
+                                            contextNotes: { type: Type.STRING }
+                                        }
+                                    }
+                                },
+                                footerQuote: { type: Type.STRING }
+                            }
+                        }
+                    }
+                });
+            }
 
             const text = response.text;
             if (!text) throw new Error("No infographic content generated");
