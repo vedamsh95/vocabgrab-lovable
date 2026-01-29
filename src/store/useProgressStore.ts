@@ -7,6 +7,9 @@ interface XPRecord {
 }
 
 interface ProgressState {
+    // User Context
+    userId: string | null;
+
     streak: {
         count: number;
         lastLoginDate: string | null;
@@ -23,6 +26,7 @@ interface ProgressState {
     };
 
     // Actions
+    setUser: (userId: string) => void;
     checkStreak: () => void;
     addXP: (amount: number) => void;
     markWordLearned: (wordId: string) => void;
@@ -30,27 +34,39 @@ interface ProgressState {
     addReadingTime: (minutes: number) => void;
 }
 
+const getDefaultState = () => ({
+    userId: null as string | null,
+    streak: { count: 0, lastLoginDate: null },
+    xp: { total: 0, history: [] as XPRecord[] },
+    learnedWords: [] as string[],
+    dailyGoal: {
+        targetMinutes: 10,
+        currentMinutes: 0,
+        lastUpdated: new Date().toISOString().split('T')[0],
+    },
+});
+
 export const useProgressStore = create<ProgressState>()(
     persist(
         (set, get) => ({
-            streak: {
-                count: 0,
-                lastLoginDate: null,
-            },
-            xp: {
-                total: 0,
-                history: [],
-            },
-            learnedWords: [],
-            dailyGoal: {
-                targetMinutes: 10,
-                currentMinutes: 0,
-                lastUpdated: new Date().toISOString().split('T')[0],
+            ...getDefaultState(),
+
+            setUser: (userId: string) => {
+                const currentUserId = get().userId;
+                if (currentUserId !== userId) {
+                    // User changed - reset all progress to prevent data leakage
+                    set({
+                        ...getDefaultState(),
+                        userId,
+                    });
+                }
             },
 
             checkStreak: () => {
                 const today = new Date().toISOString().split('T')[0];
-                const { streak } = get();
+                const { streak, userId } = get();
+
+                if (!userId) return; // No user, no streak tracking
 
                 if (streak.lastLoginDate === today) return; // Already logged in today
 

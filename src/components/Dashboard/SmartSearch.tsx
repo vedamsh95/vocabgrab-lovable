@@ -1,13 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Search, ArrowRight, LayoutGrid, Zap, BookOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getAllSets } from '../../lib/storage';
+import { supabase } from '../../lib/auth';
+import type { StudySet } from '../../types/schema';
 
 const SmartSearch: React.FC = () => {
     const [query, setQuery] = useState('');
     const [isFocused, setIsFocused] = useState(false);
+    const [sets, setSets] = useState<StudySet[]>([]);
     const navigate = useNavigate();
-    const sets = getAllSets();
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            if (data.user?.id) {
+                setSets(getAllSets(data.user.id));
+            }
+        });
+    }, []);
 
     const features = [
         { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: LayoutGrid },

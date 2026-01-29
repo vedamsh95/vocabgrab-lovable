@@ -44,8 +44,10 @@ const Library: React.FC = () => {
 
     // Active Set State Sync
     useEffect(() => {
-        const active = getActiveSet(userId);
-        setActiveSetIdState(active ? active.id : null);
+        if (userId) {
+            const active = getActiveSet(userId);
+            setActiveSetIdState(active ? active.id : null);
+        }
     }, [sets, userId]); // Re-check when sets change
 
 
@@ -54,18 +56,22 @@ const Library: React.FC = () => {
     useEffect(() => {
         const handleStorageUpdate = () => {
             // Hook handles set updates, just check active ID here
-            const active = getActiveSet(userId);
-            setActiveSetIdState(active ? active.id : null);
+            if (userId) {
+                const active = getActiveSet(userId);
+                setActiveSetIdState(active ? active.id : null);
+            }
         };
         window.addEventListener('storage-update', handleStorageUpdate);
         return () => window.removeEventListener('storage-update', handleStorageUpdate);
     }, [userId]);
     const handleActivate = (id: string) => {
+        if (!userId) return;
         setActiveSetId(id, userId);
         setActiveSetIdState(id);
     };
     const handleDelete = (e: React.MouseEvent, id: string) => {
         e.stopPropagation();
+        if (!userId) return;
         if (window.confirm('Are you sure you want to delete this study set? This cannot be undone.')) {
             deleteStudySet(id, userId);
             // setSets via hook automatically
@@ -87,7 +93,7 @@ const Library: React.FC = () => {
         setSelectedSets(newSelected);
     };
     const handleCreateGroup = () => {
-        if (!newGroupName.trim()) return;
+        if (!newGroupName.trim() || !userId) return;
         const newParentSet: StudySet = {
             id: crypto.randomUUID(),
             title: newGroupName,
@@ -109,7 +115,7 @@ const Library: React.FC = () => {
         setActiveTab('collections');
     };
     const handleRenameSubmit = () => {
-        if (!renamingSetId || !renamingTitle.trim()) return;
+        if (!renamingSetId || !renamingTitle.trim() || !userId) return;
         const setToUpdate = sets.find(s => s.id === renamingSetId);
         if (setToUpdate) {
             updateStudySet({
@@ -214,6 +220,10 @@ const Library: React.FC = () => {
             try {
                 const importedSets = JSON.parse(event.target?.result as string);
                 if (Array.isArray(importedSets)) {
+                    if (!userId) {
+                        alert('You must be signed in to restore sets.');
+                        return;
+                    }
                     let count = 0;
                     importedSets.forEach((set: StudySet) => {
                         if (set.id && set.title && set.targetLanguage) {

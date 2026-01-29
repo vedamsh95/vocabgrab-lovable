@@ -401,6 +401,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 };
             }
 
+            if (!userId) {
+                setError("You must be signed in to import sets.");
+                return;
+            }
             addStudySet(newSet, userId);
             onSuccess();
             setTopic('');

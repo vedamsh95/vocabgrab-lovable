@@ -26,7 +26,9 @@ const JsonImporter: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('vocab');
   // Default to AI, will adjust based on params/admin status
   const [mode, setMode] = useState<'json' | 'ai'>('ai');
+
   const [isAdmin, setIsAdmin] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     // Check admin status
@@ -36,6 +38,7 @@ const JsonImporter: React.FC = () => {
       supabase.auth.getUser().then(({ data }) => {
         const isMetaAdmin = data.user?.user_metadata?.is_admin === true;
         setIsAdmin(isMetaAdmin);
+        if (data.user?.id) setUserId(data.user.id);
 
         // Allow JSON mode only if admin
         const modeParam = searchParams.get('mode');
@@ -84,11 +87,15 @@ const JsonImporter: React.FC = () => {
         } : undefined)
       };
 
-      addStudySet(newSet);
-      setSuccess(true);
-      setError(null);
-      setJsonInput('');
-      setTimeout(() => setSuccess(false), 3000);
+      if (userId) {
+        addStudySet(newSet, userId);
+        setSuccess(true);
+        setError(null);
+        setJsonInput('');
+        setTimeout(() => setSuccess(false), 3000);
+      } else {
+        throw new Error("You must be signed in to import sets.");
+      }
     } catch (err) {
       setError((err as Error).message);
       setSuccess(false);

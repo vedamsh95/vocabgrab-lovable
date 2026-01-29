@@ -6,6 +6,7 @@ import { useProgressStore } from '../../store/useProgressStore';
 import type { VocabItem } from '../../types/schema';
 import { useTTS } from '../../hooks/useTTS';
 import { getActiveSet } from '../../lib/storage';
+import { supabase } from '../../lib/auth';
 import { shuffleArray } from '../../utils/secureRandom';
 
 interface AudioMatchGameProps {
@@ -22,6 +23,7 @@ interface Card {
 }
 
 const AudioMatchGame: React.FC<AudioMatchGameProps> = ({ vocabulary }) => {
+    const [userId, setUserId] = useState<string | undefined>();
     const [cards, setCards] = useState<Card[]>([]);
     const [flippedCards, setFlippedCards] = useState<Card[]>([]);
     const [, setMatches] = useState(0);
@@ -29,7 +31,14 @@ const AudioMatchGame: React.FC<AudioMatchGameProps> = ({ vocabulary }) => {
     const [gameState, setGameState] = useState<'idle' | 'playing' | 'won' | 'lost'>('idle');
     const [score, setScore] = useState(0);
     const { speak } = useTTS();
-    const activeSet = getActiveSet();
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            if (data.user) setUserId(data.user.id);
+        });
+    }, []);
+
+    const activeSet = userId ? getActiveSet(userId) : null;
 
     const addXP = useProgressStore(state => state.addXP);
 

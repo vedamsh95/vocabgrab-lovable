@@ -1,16 +1,33 @@
 import React, { useEffect, useState } from 'react';
 import { Target, CheckCircle2, Circle } from 'lucide-react';
 import { getGamificationState } from '../../lib/gamification';
+import type { GamificationState } from '../../lib/gamification';
+import { supabase } from '../../lib/auth';
 import { clsx } from 'clsx';
 
 const QuestBoard: React.FC = () => {
-    const [state, setState] = useState(getGamificationState());
+    const [userId, setUserId] = useState<string | undefined>();
+    const [state, setState] = useState<GamificationState | null>(null);
 
     useEffect(() => {
-        const handleUpdate = () => setState(getGamificationState());
+        supabase.auth.getUser().then(({ data }) => {
+            const uid = data.user?.id;
+            setUserId(uid);
+            if (uid) {
+                setState(getGamificationState(uid));
+            }
+        });
+    }, []);
+
+    useEffect(() => {
+        const handleUpdate = () => {
+            if (userId) setState(getGamificationState(userId));
+        };
         window.addEventListener('gamification-update', handleUpdate);
         return () => window.removeEventListener('gamification-update', handleUpdate);
-    }, []);
+    }, [userId]);
+
+    if (!state) return null;
 
     const quests = state.dailyQuests.quests;
     if (!quests || quests.length === 0) return null;

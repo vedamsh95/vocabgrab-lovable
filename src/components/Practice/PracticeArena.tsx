@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye, Sparkles } from 'lucide-react';
 import { getActiveSet } from '../../lib/storage';
+import { supabase } from '../../lib/auth';
 import { useProgressStore } from '../../store/useProgressStore';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,7 +25,15 @@ type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp';
 import type { StudySet } from '../../types/schema';
 
 const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ embedded, activeSet: propSet }) => {
-    const activeSet = propSet || getActiveSet();
+    const [userId, setUserId] = useState<string | undefined>();
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data }) => {
+            if (data.user) setUserId(data.user.id);
+        });
+    }, []);
+
+    const activeSet = propSet || (userId ? getActiveSet(userId) : null);
     const [activeTab, setActiveTab] = useState<Tab>('vocab');
     const [progress, setProgress] = useState(0);
     const addXP = useProgressStore(state => state.addXP);

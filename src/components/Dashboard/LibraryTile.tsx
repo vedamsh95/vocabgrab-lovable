@@ -7,9 +7,10 @@ import { setActiveSetId } from '../../lib/storage';
 
 interface LibraryTileProps {
     sets: StudySet[];
+    userId?: string;
 }
 
-const LibraryTile: React.FC<LibraryTileProps> = ({ sets }) => {
+const LibraryTile: React.FC<LibraryTileProps> = ({ sets, userId }) => {
     const navigate = useNavigate();
 
     // Sort by creation date (newest first)
@@ -22,7 +23,9 @@ const LibraryTile: React.FC<LibraryTileProps> = ({ sets }) => {
         .slice(0, 2);
 
     const handleSetClick = (id: string) => {
-        setActiveSetId(id);
+        if (userId) {
+            setActiveSetId(id, userId);
+        }
         navigate('/practice');
     };
 
