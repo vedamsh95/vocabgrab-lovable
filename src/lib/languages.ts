@@ -18,7 +18,8 @@ export const getLanguageCode = (languageName?: string): string => {
         'korean': 'ko-KR',
         'english': 'en-US',
         'hindi': 'hi-IN',
-        'arabic': 'ar-SA'
+        'arabic': 'ar-SA',
+        'telugu': 'te-IN'
     };
 
     return map[normalized] || 'en-US';
@@ -58,7 +59,8 @@ export const getNLLBCode = (languageName?: string): string => {
         'korean': 'kor_Hang',
         'english': 'eng_Latn',
         'hindi': 'hin_Deva',
-        'arabic': 'arb_Arab'
+        'arabic': 'arb_Arab',
+        'telugu': 'tel_Telu'
     };
 
     return map[normalized] || 'eng_Latn';

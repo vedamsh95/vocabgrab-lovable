@@ -8,11 +8,12 @@ export class TranslationClient {
 
     constructor(onProgress?: (data: any) => void) {
         this.onProgress = onProgress || null;
-        this.initWorker();
+        // this.initWorker(); // LAZY LOAD: Do not start worker until needed
     }
 
     private initWorker() {
         if (!this.worker) {
+            console.log("TranslationClient: Initializing Worker (Lazy)...");
             this.worker = new Worker(new URL('./translation.worker.ts', import.meta.url), {
                 type: 'module'
             });
@@ -28,6 +29,9 @@ export class TranslationClient {
     }
 
     public async translate(text: string, src: string = 'deu_Latn', tgt: string = 'eng_Latn'): Promise<string> {
+        // Ensure worker is ready
+        this.initWorker();
+
         return new Promise((resolve, reject) => {
             if (!this.worker) {
                 reject(new Error("Worker not initialized"));

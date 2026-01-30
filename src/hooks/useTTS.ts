@@ -49,10 +49,10 @@ export const useTTS = () => {
         };
     }, []);
 
-    // Ensure model is pre-loaded quietly
-    useEffect(() => {
-        kokoroService.loadModel().catch(console.error);
-    }, []);
+    // Ensure model is pre-loaded quietly - REMOVED for performance
+    // useEffect(() => {
+    //     kokoroService.loadModel().catch(console.error);
+    // }, []);
 
     // Load browser voices on mount
     useEffect(() => {

@@ -14,8 +14,16 @@ export class GrammarClient {
 
     constructor(onProgress: (data: GrammarProgress) => void) {
         this.onProgress = onProgress;
-        this.worker = new GrammarWorker();
-        this.worker.addEventListener('message', this.handleMessage);
+        // this.worker = new GrammarWorker(); // LAZY LOAD
+        // this.worker.addEventListener('message', this.handleMessage);
+    }
+
+    private initWorker() {
+        if (!this.worker) {
+            console.log("GrammarClient: Initializing Worker (Lazy)...");
+            this.worker = new GrammarWorker();
+            this.worker.addEventListener('message', this.handleMessage);
+        }
     }
 
     private handleMessage = (event: MessageEvent) => {
@@ -23,6 +31,7 @@ export class GrammarClient {
     };
 
     public async fixGrammar(text: string): Promise<string> {
+        this.initWorker(); // Ensure worker is running
         return new Promise((resolve, reject) => {
             if (!this.worker) return reject('Worker not initialized');
 
@@ -45,6 +54,7 @@ export class GrammarClient {
     }
 
     public async explainContext(word: string, context: string): Promise<string> {
+        this.initWorker(); // Ensure worker is running
         return new Promise((resolve, reject) => {
             if (!this.worker) return reject('Worker not initialized');
 
