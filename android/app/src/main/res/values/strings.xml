@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LangApp</string>
+    <string name="title_activity_main">LangApp</string>
+    <string name="package_name">com.langapp.app</string>
+    <string name="custom_url_scheme">com.langapp.app</string>
+</resources>
