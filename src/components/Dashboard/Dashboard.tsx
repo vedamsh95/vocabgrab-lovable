@@ -11,6 +11,7 @@ import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 // Components
 import AppDrawer from './AppDrawer';
+import UsageSummaryTile from './UsageSummaryTile';
 import SmartSearch from './SmartSearch';
 import StatsSlider from './StatsSlider';
 import SetupGuideTile from './SetupGuideTile';
@@ -270,10 +271,6 @@ const Dashboard: React.FC = () => {
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
                         <LibraryHighlights sets={sets} onSelect={handleSetSelect} />
                     </div>
-                    import UsageSummaryTile from './UsageSummaryTile';
-
-                    // ... (existing imports)
-
                     {/* RIGHT COLUMN (Stats) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-3 lg:order-3">
                         <SmartSearch />
@@ -296,7 +293,7 @@ const Dashboard: React.FC = () => {
                     </div>
                 </div>
             </div>
-        </PageLayout>
+        </PageLayout >
     );
 };
 export default Dashboard;
