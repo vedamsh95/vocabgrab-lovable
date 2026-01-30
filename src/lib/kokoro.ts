@@ -2,11 +2,6 @@
 
 // Define available voices mapping based on what Kokoro usually supports
 // ... (comments same)
-const VOICE_MAP: Record<string, string> = {
-    'English': 'af_bella',
-    // ...
-    'default': 'af_bella'
-};
 
 class KokoroService {
     private static instance: KokoroService;

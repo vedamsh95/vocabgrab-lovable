@@ -30,7 +30,7 @@ export const LimitModal: React.FC<LimitModalProps> = ({ isOpen, onClose, feature
                     <p className="text-text-muted text-sm leading-relaxed">
                         {isPro
                             ? "You've hit the Pro limit for this billing cycle. Your credits will reset next month."
-                            : "You've used all your free credits for this feature. Upgrade to Pro for 10x more capacity and monthly refills!"
+                            : `You've used all your free credits for ${feature.replace(/_/g, ' ')}. Upgrade to Pro for 10x more capacity and monthly refills!`
                         }
                     </p>
 
