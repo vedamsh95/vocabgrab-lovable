@@ -18,6 +18,7 @@ export interface GenerateScenarioParams {
     archetype?: SocialSimArchetypeId; // Only for social_sim
     difficulty?: 'Beginner' | 'Intermediate' | 'Advanced'; // Only for standard
     socialContext?: string; // Only for social_sim
+    stakes?: 'Low' | 'Medium' | 'High' | 'Extreme';
 }
 
 export interface GenerateScenarioResult {
@@ -36,7 +37,7 @@ export const useScenarioGenerator = () => {
         setError(null);
         setGeneratedScenario(null);
 
-        const { mode, targetLanguage, nativeLanguage, theme, intensity, archetype, difficulty, socialContext } = params;
+        const { mode, targetLanguage, nativeLanguage, theme, intensity, archetype, difficulty, socialContext, stakes } = params;
 
 
 
@@ -51,7 +52,8 @@ export const useScenarioGenerator = () => {
                 intensity,
                 archetype,
                 difficulty,
-                socialContext
+                socialContext,
+                stakes
             });
 
             const parsedScenario = data;

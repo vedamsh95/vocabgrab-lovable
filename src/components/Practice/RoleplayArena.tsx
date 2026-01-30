@@ -732,6 +732,7 @@ const RoleplayArena: React.FC = () => {
                                         onSelectOption={(option) => setInput(option.suggested_message)}
                                         isVisible={!!latestFeedback?.tactical_options?.length}
                                         turnAnalysis={latestFeedback?.turn_analysis}
+                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint}
                                     />
                                 </ErrorBoundary>
 
@@ -790,31 +791,21 @@ const RoleplayArena: React.FC = () => {
                                     </div>
                                 </div>
 
-                                {/* Native Hacks (Cheats) */}
-                                {stressContext?.native_hacks && stressContext.native_hacks.length > 0 && (
-                                    <div className="space-y-2">
-                                        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                            <Zap size={14} /> Native Hacks
-                                        </h3>
-                                        <div className="grid grid-cols-1 gap-2">
-                                            {stressContext.native_hacks.map((hack: string, i: number) => (
-                                                <button
-                                                    key={i}
-                                                    onClick={() => setInput(hack)}
-                                                    className="text-left p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 transition-colors group"
-                                                >
-                                                    <div className="font-bold text-purple-600 text-sm group-hover:text-purple-700 transition-colors">
-                                                        {hack}
-                                                    </div>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
+                                {/* Better Replies Panel (Dynamic) */}
+                                <ErrorBoundary label="Tactical Options">
+                                    <TacticalOptionsPanel
+                                        options={latestFeedback?.tactical_options || []}
+                                        onSelectOption={(option) => setInput(option.suggested_message)}
+                                        isVisible={!!latestFeedback?.tactical_options?.length}
+                                        turnAnalysis={latestFeedback?.turn_analysis}
+                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint}
+                                    />
+                                </ErrorBoundary>
 
-                                {!stressContext?.native_hacks && (
-                                    <div className="text-xs text-text-muted text-center italic p-4">
-                                        No security hacks available for this mission. Good luck.
+                                {/* Director Feedback */}
+                                {latestFeedback?.director_feedback && (
+                                    <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                                        <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
                                     </div>
                                 )}
 
@@ -1159,7 +1150,7 @@ const RoleplayArena: React.FC = () => {
                     }
                 </AnimatePresence >
             </div >
-        </PageLayout>
+        </PageLayout >
     );
 };
 

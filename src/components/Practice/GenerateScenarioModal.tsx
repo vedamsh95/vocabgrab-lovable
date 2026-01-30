@@ -35,6 +35,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
     const [difficulty, setDifficulty] = useState<'Beginner' | 'Intermediate' | 'Advanced'>('Intermediate');
     const [archetype, setArchetype] = useState<SocialSimArchetypeId>('diplomat');
     const [socialContext, setSocialContext] = useState('workplace');
+    const [stakes, setStakes] = useState<'Low' | 'Medium' | 'High' | 'Extreme'>('Medium');
 
     const { generateScenario, generatedScenario, loading, error, clearScenario } = useScenarioGenerator();
 
@@ -49,7 +50,8 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
             intensity,
             difficulty: mode === 'standard' ? difficulty : undefined,
             archetype: mode === 'social_sim' ? archetype : undefined,
-            socialContext: mode === 'social_sim' ? socialContext : undefined
+            socialContext: mode === 'social_sim' ? socialContext : undefined,
+            stakes // Pass stakes to generator
         });
     };
 
@@ -132,6 +134,27 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                         <div className="flex justify-between text-[10px] text-slate-500 mt-1">
                             <span>Relaxed</span>
                             <span>{mode === 'stress' ? 'Nuclear' : mode === 'social_sim' ? 'High Stakes' : 'Native Speed'}</span>
+                        </div>
+                    </div>
+
+                    {/* Stakes Selector (New) */}
+                    <div>
+                        <label className="block text-sm font-bold text-slate-300 mb-2">Stakes / Pressure</label>
+                        <div className="grid grid-cols-4 gap-2">
+                            {(['Low', 'Medium', 'High', 'Extreme'] as const).map((s) => (
+                                <button
+                                    key={s}
+                                    onClick={() => setStakes(s)}
+                                    className={clsx(
+                                        "py-2 rounded-xl text-xs font-bold transition-all border",
+                                        stakes === s
+                                            ? "bg-red-500/20 border-red-500/50 text-red-400"
+                                            : "bg-bg-elevated border-border-default text-text-secondary hover:bg-bg-surface"
+                                    )}
+                                >
+                                    {s}
+                                </button>
+                            ))}
                         </div>
                     </div>
 
