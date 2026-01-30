@@ -8,6 +8,10 @@ import { supabase } from '../../lib/auth';
 import { aiService } from '../../lib/aiService';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
+import { useUsageStore } from '../../store/useUsageStore';
+import { UsageBadge } from '../Common/UsageBadge';
+import { LimitModal } from '../Common/LimitModal';
+
 
 const GROQ_MODELS = [
     { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
@@ -71,6 +75,13 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [isAdmin, setIsAdmin] = useState(false);
     const [useCustomKey, setUseCustomKey] = useState(false);
     const [userId, setUserId] = useState<string | undefined>();
+    const { fetchUsage, isLimitReached } = useUsageStore();
+    const [showLimitModal, setShowLimitModal] = useState(false);
+
+    useEffect(() => {
+        fetchUsage();
+    }, []);
+
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -937,6 +948,14 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         </div>
 
                         <div className="mt-auto flex flex-col gap-3">
+                            {/* Usage Badge Area */}
+                            {!useCustomKey && (
+                                <div className="flex items-center justify-between px-1">
+                                    <span className="text-xs text-text-muted font-medium uppercase tracking-wider">Daily Usage</span>
+                                    <UsageBadge feature="ai_generations" compact />
+                                </div>
+                            )}
+
                             {error && (
                                 <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-start gap-2">
                                     <AlertCircle size={16} className="mt-0.5 shrink-0" />
@@ -947,10 +966,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             <div className="flex gap-3">
                                 <button
                                     onClick={handleGenerate}
-                                    disabled={isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey)))}
+                                    disabled={isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) || (!useCustomKey && isLimitReached('ai_generations'))}
                                     className={clsx(
                                         "flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg",
-                                        isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey)))
+                                        isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) || (!useCustomKey && isLimitReached('ai_generations'))
                                             ? "bg-bg-elevated text-text-disabled cursor-not-allowed"
                                             : "bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
                                     )}
@@ -1107,6 +1126,12 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     </div>
                 </div>
             </div>
+            {/* Limit Modal */}
+            <LimitModal
+                isOpen={showLimitModal || (!useCustomKey && isLimitReached('ai_generations') && !generatedJson)}
+                onClose={() => setShowLimitModal(false)}
+                feature="ai_generations"
+            />
         </div>
     );
 };

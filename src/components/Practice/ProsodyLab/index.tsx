@@ -17,6 +17,9 @@ import ConfigurationPanel from './ConfigurationPanel';
 import AnalysisPanel from './AnalysisPanel';
 import { PageLayout } from '../../Layout/PageLayout';
 import { PageHeader } from '../../Layout/PageHeader';
+import { useUsageStore } from '../../../store/useUsageStore';
+import { UsageBadge } from '../../Common/UsageBadge';
+import { LimitModal } from '../../Common/LimitModal';
 
 const DEFAULT_SETTINGS: AppSettings = {
     provider: 'Gemini',
@@ -71,7 +74,13 @@ const ProsodyLab: React.FC = () => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setIsAdmin(!!session?.user?.user_metadata?.is_admin);
         });
+        useUsageStore.getState().fetchUsage();
     }, []);
+
+    const { isLimitReached } = useUsageStore();
+    const [showLimitModal, setShowLimitModal] = useState(false);
+    const [limitFeature, setLimitFeature] = useState<string>('prosody_generations');
+
 
     // Initialize Audio & AI Service
     useEffect(() => {
@@ -143,6 +152,13 @@ const ProsodyLab: React.FC = () => {
     };
 
     const handleGeneratePhrase = async () => {
+        // Usage Check
+        if ((!isAdmin || (isAdmin && !useCustomKey)) && isLimitReached('prosody_generations')) {
+            setLimitFeature('prosody_generations');
+            setShowLimitModal(true);
+            return;
+        }
+
         if (!aiService) return;
         stopAllAudio();
         setErrorMsg(null);
@@ -346,6 +362,13 @@ const ProsodyLab: React.FC = () => {
     };
 
     const processRecording = async (blob: Blob) => {
+        // Usage Check
+        if ((!isAdmin || (isAdmin && !useCustomKey)) && isLimitReached('prosody_analysis')) {
+            setLimitFeature('prosody_analysis');
+            setShowLimitModal(true);
+            return;
+        }
+
         if (!phrase || !aiService) return;
         setStatus(AudioStatus.ANALYZING);
 
@@ -389,22 +412,30 @@ const ProsodyLab: React.FC = () => {
                 title="Prosody Lab"
                 subtitle="Master your pronunciation"
                 backUrl="/dashboard"
-                actions={isAdmin && (
-                    <div className="flex items-center gap-2 bg-bg-elevated p-1 rounded-lg border border-border-default">
-                        <button
-                            onClick={() => setUseCustomKey(false)}
-                            className={clsx("px-3 py-1 text-[10px] font-bold uppercase rounded-md transition-colors", !useCustomKey ? "bg-primary/20 text-primary" : "text-text-muted hover:text-text-primary")}
-                        >
-                            Server
-                        </button>
-                        <button
-                            onClick={() => setUseCustomKey(true)}
-                            className={clsx("px-3 py-1 text-[10px] font-bold uppercase rounded-md transition-colors", useCustomKey ? "bg-primary/20 text-primary " : "text-text-muted hover:text-text-primary")}
-                        >
-                            Custom
-                        </button>
+                actions={
+                    <div className="flex items-center gap-3">
+                        <div className="flex gap-2">
+                            <UsageBadge feature="prosody_generations" compact />
+                            <UsageBadge feature="prosody_analysis" compact />
+                        </div>
+                        {isAdmin && (
+                            <div className="flex items-center gap-2 bg-bg-elevated p-1 rounded-lg border border-border-default">
+                                <button
+                                    onClick={() => setUseCustomKey(false)}
+                                    className={clsx("px-3 py-1 text-[10px] font-bold uppercase rounded-md transition-colors", !useCustomKey ? "bg-primary/20 text-primary" : "text-text-muted hover:text-text-primary")}
+                                >
+                                    Server
+                                </button>
+                                <button
+                                    onClick={() => setUseCustomKey(true)}
+                                    className={clsx("px-3 py-1 text-[10px] font-bold uppercase rounded-md transition-colors", useCustomKey ? "bg-primary/20 text-primary " : "text-text-muted hover:text-text-primary")}
+                                >
+                                    Custom
+                                </button>
+                            </div>
+                        )}
                     </div>
-                )}
+                }
             />
             <div className="h-[calc(100%-64px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 md:p-6 max-w-[1600px] mx-auto relative">
 
@@ -638,6 +669,12 @@ const ProsodyLab: React.FC = () => {
                 </aside>
 
             </div>
+
+            <LimitModal
+                isOpen={showLimitModal}
+                onClose={() => setShowLimitModal(false)}
+                feature={limitFeature}
+            />
         </PageLayout>
     );
 };

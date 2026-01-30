@@ -6,6 +6,10 @@ import { X, Sparkles, RefreshCw, Play, Loader2 } from 'lucide-react';
 import { SOCIAL_SIM_ARCHETYPES, type SocialSimArchetypeId } from '../../lib/prompts';
 import { useScenarioGenerator, type RoleplayMode } from '../../hooks/useScenarioGenerator';
 import type { StandardScenario, StressScenario, SocialSimScenario } from '../../lib/presetScenarios';
+import { useUsageStore } from '../../store/useUsageStore';
+import { UsageBadge } from '../Common/UsageBadge';
+import { supabase } from '../../lib/auth';
+import { useEffect } from 'react';
 
 interface GenerateScenarioModalProps {
     isOpen: boolean;
@@ -36,8 +40,17 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
     const [archetype, setArchetype] = useState<SocialSimArchetypeId>('diplomat');
     const [socialContext, setSocialContext] = useState('workplace');
     const [stakes, setStakes] = useState<'Low' | 'Medium' | 'High' | 'Extreme'>('Medium');
+    const [isAdmin, setIsAdmin] = useState(false);
 
     const { generateScenario, generatedScenario, loading, error, clearScenario } = useScenarioGenerator();
+    const { isLimitReached, fetchUsage } = useUsageStore();
+
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setIsAdmin(!!session?.user?.user_metadata?.is_admin);
+        });
+        fetchUsage();
+    }, []);
 
     const config = MODE_CONFIG[mode];
 
@@ -92,9 +105,12 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                             </p>
                         </div>
                     </div>
-                    <button onClick={handleClose} className="p-2 rounded-full hover:bg-bg-elevated transition-colors">
-                        <X size={20} className="text-slate-400" />
-                    </button>
+                    <div className="flex items-center gap-4">
+                        <UsageBadge feature="roleplay_scenarios" compact />
+                        <button onClick={handleClose} className="p-2 rounded-full hover:bg-bg-elevated transition-colors">
+                            <X size={20} className="text-slate-400" />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Body */}
@@ -234,20 +250,25 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                     {/* Generate Button */}
                     <button
                         onClick={handleGenerate}
-                        disabled={loading}
+                        disabled={loading || (!isAdmin && isLimitReached('roleplay_scenarios'))}
                         className={clsx(
                             "w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all",
-                            loading
-                                ? "bg-bg-elevated text-text-muted cursor-wait"
+                            (loading || (!isAdmin && isLimitReached('roleplay_scenarios')))
+                                ? "bg-bg-elevated text-text-muted cursor-not-allowed"
                                 : config.color === 'blue' && "bg-blue-600 hover:bg-blue-500 text-white",
-                            !loading && config.color === 'amber' && "bg-amber-600 hover:bg-amber-500 text-white",
-                            !loading && config.color === 'purple' && "bg-purple-600 hover:bg-purple-500 text-white"
+                            !loading && !isLimitReached('roleplay_scenarios') && config.color === 'amber' && "bg-amber-600 hover:bg-amber-500 text-white",
+                            !loading && !isLimitReached('roleplay_scenarios') && config.color === 'purple' && "bg-purple-600 hover:bg-purple-500 text-white"
                         )}
                     >
                         {loading ? (
                             <>
                                 <Loader2 size={20} className="animate-spin" />
                                 Generating...
+                            </>
+                        ) : (!isAdmin && isLimitReached('roleplay_scenarios')) ? (
+                            <>
+                                <X size={20} />
+                                Weekly Limit Reached
                             </>
                         ) : (
                             <>
