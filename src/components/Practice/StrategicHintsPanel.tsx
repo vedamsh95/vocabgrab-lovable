@@ -2,52 +2,68 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { XCircle, Lightbulb, Sparkles, RefreshCcw } from 'lucide-react';
-import type { TurnAnalysis, NextTurnHint } from '../../types/behavioral_forensics';
+import type {
+    TurnAnalysis,
+    NextTurnHint,
+    BetterResponseOption
+} from '../../types/behavioral_forensics';
 
 interface Props {
     isVisible: boolean;
     turnAnalysis?: TurnAnalysis | null;
     nextTurnHint?: NextTurnHint;
+    betterResponseOptions?: BetterResponseOption[];
 }
 
-const StrategicHintsPanel: React.FC<Props> = ({ isVisible, turnAnalysis, nextTurnHint }) => {
+const StrategicHintsPanel: React.FC<Props> = ({ isVisible, turnAnalysis, nextTurnHint, betterResponseOptions }) => {
     if (!isVisible) return null;
 
     const hasFailure = turnAnalysis?.persona_failure_type || (turnAnalysis?.influence_delta && turnAnalysis.influence_delta < 0);
-    const betterResponse = turnAnalysis?.better_response;
 
     return (
         <div className="space-y-4">
 
-            {/* 1. BETTER REPLY (Correction for PREVIOUS turn) */}
-            {betterResponse && (
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 rounded-xl bg-orange-500/10 border border-orange-500/20 shadow-sm"
-                >
-                    <div className="flex items-center gap-2 mb-2">
-                        <div className="p-1.5 rounded-lg bg-orange-500/20">
+            {/* 1. BETTER WAYS TO RESPOND (Past Correction Options) */}
+            {betterResponseOptions && betterResponseOptions.length > 0 && (
+                <div className="space-y-3">
+                    <div className="flex items-center gap-2 mb-1">
+                        <div className="p-1 rounded bg-orange-500/20">
                             <RefreshCcw size={14} className="text-orange-400" />
                         </div>
-                        <h3 className="text-xs font-bold text-orange-400 uppercase tracking-wider">Better Reply</h3>
+                        <h3 className="text-xs font-bold text-orange-400 uppercase tracking-wider">Better Ways to Respond</h3>
                     </div>
 
-                    <div className="pl-2 border-l-2 border-orange-500/30">
-                        <p className="text-sm text-orange-100/90 font-medium font-serif italic">
-                            "{betterResponse}"
-                        </p>
-                    </div>
+                    <div className="space-y-2">
+                        {betterResponseOptions.map((option, idx) => (
+                            <motion.div
+                                key={idx}
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: idx * 0.1 }}
+                                className="p-3 rounded-xl bg-orange-500/5 border border-orange-500/10 hover:bg-orange-500/10 transition-colors group"
+                            >
+                                <div className="flex justify-between items-start mb-1">
+                                    <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${option.risk_level === 'safe' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                                        option.risk_level === 'risky' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
+                                            'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                                        }`}>
+                                        {option.label}
+                                    </span>
+                                </div>
 
-                    {turnAnalysis?.suggested_correction && (
-                        <p className="mt-2 text-xs text-orange-300/80">
-                            Why: {turnAnalysis.suggested_correction}
-                        </p>
-                    )}
-                </motion.div>
+                                <p className="text-xs font-medium text-text-primary mb-1 italic">
+                                    "{option.message}"
+                                </p>
+                                <p className="text-[10px] text-text-muted">
+                                    {option.explanation}
+                                </p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
             )}
 
-            {/* 2. NEXT TURN HINT (Forward Looking) */}
+            {/* 2. NEXT TURN HINT (Future Guidance - Always shown if available) */}
             {nextTurnHint && (
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
