@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
       throw new Error("Unauthorized: Invalid token");
     }
 
+    const body = await req.json();
     const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes } = body;
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
