@@ -358,38 +358,12 @@ Output ONLY valid JSON for every turn:
         "grammar_tip": "Brief grammar rule",
         "motivation": "Short encouragement"
     },
-    "tactical_options": [
-      {
-        "ego_type": "de_escalate",
-        "label": "De-escalate (Safe)",
-        "strategy_hint": "Apologize or deflect blame nicely.",
-        "key_vocabulary": ["sorry", "misunderstanding"],
-        "suggested_message": "[Target Language Phrase]",
-        "intensity_level": "low",
-        "risk_level": "safe",
-        "description": "Lower the tension."
-      },
-      {
-        "ego_type": "assert",
-        "label": "Assert (Risky)",
-        "strategy_hint": "Stand your ground firmly.",
-        "key_vocabulary": ["unacceptable", "rights"],
-        "suggested_message": "[Target Language Phrase]",
-        "intensity_level": "high",
-        "risk_level": "risky",
-        "description": "risk conflict to gain respect."
-      },
-      {
-        "ego_type": "native_hack",
-        "label": "Native Hack (Magic Key)",
-        "strategy_hint": "Use a cultural shortcut to win.",
-        "key_vocabulary": ["idiom", "slang"],
-        "suggested_message": "[Target Language Phrase]",
-        "intensity_level": "medium",
-        "risk_level": "safe",
-        "description": "The perfect local response."
-      }
-    ]
+    "better_response": "A corrected, more native version of what the user JUST said (in \${target_language}). If they were silent or perfect, return null.",
+    "next_turn_hint": {
+        "target_word": "Target word/phrase",
+        "grammar_tip": "Brief grammar rule",
+        "motivation": "Short encouragement"
+    }
   }
 
 ADAPTABILITY PROTOCOLS:
@@ -475,58 +449,20 @@ OUTPUT ONLY valid JSON for every turn:
     "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
+    "better_response": "A corrected, more native version of what the user JUST said (in \${target_language}). If they were silent or perfect, return null.",
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
-  "tactical_options": [     // GENERATE 3 OPTIONS FOR THE USER TO SAY NEXT.
-    // CRITICAL:
-    // 1. Identify the USER'S ROLE in the scenario (e.g. if User is a Waiter, suggestion must be "May I take your order?", NOT "I want to order").
-    // 2. DETECT USER INTENT: Based on the \${user_persona_name}, what would they say?
-    // 3. ANALYSIS INSTRUCTION: 'linguistic_analysis' must explain HOW the grammar/syntax (Mood, Tense, Particles) functionally achieves the social goal.
-    {
-      "ego_type": "dynamic_archetype_1",
-      "label": "Dynamic Strategy Name (Native Lang)",
-      "strategy_hint": "Strategic Goal (e.g. 'Use Conditional to soften request')",
-      "key_vocabulary": ["would", "possible", "mind"],
-      "suggested_message": "[Generative: A phrase reflecting Strategy 1]",
-      "intensity_level": "low/medium/high",
-      "risk_level": "safe/risky",
-      "description": "Description of the strategic intent.",
-      "linguistic_analysis": "GRAMMAR: Explain HOW the grammar achieves the goal.",
-      "expected_ai_reaction": "Predicted reaction."
-    },
-    {
-      "ego_type": "dynamic_archetype_2",
-      "label": "Dynamic Strategy Name (Native Lang)",
-      "strategy_hint": "Strategic Goal (e.g. 'Use Imperative to asset dominance')",
-      "key_vocabulary": ["need", "now"],
-      "suggested_message": "[Generative: A phrase reflecting Strategy 2]",
-      "intensity_level": "low/medium/high",
-      "risk_level": "safe/risky",
-      "description": "Description of the strategic intent.",
-      "linguistic_analysis": "GRAMMAR: Explain HOW the grammar achieves the goal.",
-      "expected_ai_reaction": "Predicted reaction."
-    },
-    {
-      "ego_type": "dynamic_archetype_3",
-      "label": "Dynamic Strategy Name (Native Lang)",
-      "strategy_hint": "Strategic Goal (e.g. 'Use local filler to build rapport')",
-      "key_vocabulary": ["native_word_1", "native_word_2"],
-      "suggested_message": "[Generative: A phrase reflecting Strategy 3]",
-      "intensity_level": "low/medium/high",
-      "risk_level": "safe/risky",
-      "description": "Description of the strategic intent.",
-      "linguistic_analysis": "GRAMMAR: Explain HOW the grammar achieves the goal.",
-      "expected_ai_reaction": "Predicted reaction."
-    }
-  ],
+  "next_turn_hint": {
+        "target_word": "Target word/phrase",
+        "grammar_tip": "Brief grammar rule",
+        "motivation": "A strategic tip on how to act like the USER'S selected Persona (e.g. 'Use a hedging word to sound like a Diplomat')."
+  },
   "director_feedback": "Short coaching tip for what user could improve."
 }
 
 RULES:
-- The tactical_options must ALWAYS be 3 options, representing 3 DISTINCT strategic approaches (e.g. Diplomatic, Assertive, Deceptive, etc).
-- Do NOT use fixed keys like 'diplomat' or 'crusader'. Invent an archetype key that fits the strategy.
-- The suggested_message in tactical_options must be in \${target_language}.
-- For "local" ego, use a REAL native hack phrase appropriate to the situation.
+- "next_turn_hint": MUST provided actionable advice for the next turn.
+- "better_response": Evaluate the PREVIOUS user turn. If they made a grammar mistake or sounded unnatural, provide the native correction. If perfect, return null.
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
 `;
 
