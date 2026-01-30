@@ -12,7 +12,7 @@ import { AnimatedMessage } from './AnimatedMessage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import AlterEgoSelector from './AlterEgoSelector';
-import TacticalOptionsPanel from './TacticalOptionsPanel';
+import StrategicHintsPanel from './StrategicHintsPanel';
 import BehavioralForensicReportView from './BehavioralForensicReportView';
 import { type RoleplayMode } from './ModeSelector';
 import GenerateScenarioModal from './GenerateScenarioModal';
@@ -482,6 +482,25 @@ const RoleplayArena: React.FC = () => {
         );
     }
 
+    // Immersive State Calculation
+    const getImmersiveState = () => {
+        if (roleplayMode === 'stress') {
+            const score = latestFeedback?.sentiment_score || 0;
+            if (score <= -4) return { color: 'shadow-red-500/20 border-red-500/30', glow: 'bg-red-500/5' };
+            if (score < 0) return { color: 'shadow-amber-500/20 border-amber-500/30', glow: 'bg-amber-500/5' };
+            return { color: 'shadow-emerald-500/20 border-emerald-500/30', glow: 'bg-emerald-500/5' };
+        }
+        if (roleplayMode === 'social_sim') {
+            const aggression = latestFeedback?.turn_analysis?.ai_aggression_intensity ?? 0; // Default to 0 if undefined
+            if (aggression >= 7) return { color: 'shadow-red-500/20 border-red-500/30', glow: 'bg-red-500/5' };
+            if (aggression >= 4) return { color: 'shadow-amber-500/20 border-amber-500/30', glow: 'bg-amber-500/5' };
+            return { color: 'shadow-emerald-500/20 border-emerald-500/30', glow: 'bg-emerald-500/5' };
+        }
+        return { color: 'shadow-slate-500/10 border-border-default', glow: '' };
+    };
+
+    const immersiveState = getImmersiveState();
+
     return (
         <PageLayout variant="full" noPadding className="h-screen pb-32 lg:pb-0 overflow-hidden">
             <PageHeader
@@ -570,10 +589,17 @@ const RoleplayArena: React.FC = () => {
 
                 {/* Main Workspace (Middle) */}
                 {/* Main Workspace (Middle) - SLEEK REDESIGN */}
-                <div className={clsx(
-                    "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500",
-                    activeMobileTab === 'chat' ? "flex h-full" : "hidden xl:flex"
-                )}>
+                {/* Main Workspace (Middle) - SLEEK REDESIGN */}
+                <motion.div
+                    layout
+                    className={clsx(
+                        "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 rounded-3xl border overflow-hidden",
+                        activeMobileTab === 'chat' ? "flex h-full" : "hidden xl:flex",
+                        immersiveState.color
+                    )}
+                >
+                    {/* Ambient Background Glow */}
+                    <div className={clsx("absolute inset-0 pointer-events-none transition-colors duration-1000", immersiveState.glow)} />
                     {/* Header - Removed as per request (Controls moved to sidebar) */}
                     <div className="absolute top-0 left-0 right-0 z-10 p-2 pointer-events-none">
                         {/* Transparent spacer if needed or completely empty */}
@@ -689,7 +715,7 @@ const RoleplayArena: React.FC = () => {
 
 
 
-                </div>
+                </motion.div>
 
                 {/* Right Sidebar: Lesson Panel or Mission Control */}
                 <div className={clsx(
@@ -725,14 +751,12 @@ const RoleplayArena: React.FC = () => {
                                     </div>
                                 </div>
 
-                                {/* Tactical Options Panel */}
-                                <ErrorBoundary label="Tactical Options">
-                                    <TacticalOptionsPanel
-                                        options={latestFeedback?.tactical_options || []}
-                                        onSelectOption={(option) => setInput(option.suggested_message)}
-                                        isVisible={!!latestFeedback?.tactical_options?.length}
+                                {/* Strategic Hints Panel (Replaced TacticalOptions) */}
+                                <ErrorBoundary label="Strategic Hints">
+                                    <StrategicHintsPanel
+                                        isVisible={true}
                                         turnAnalysis={latestFeedback?.turn_analysis}
-                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint}
+                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
                                     />
                                 </ErrorBoundary>
 
@@ -791,14 +815,12 @@ const RoleplayArena: React.FC = () => {
                                     </div>
                                 </div>
 
-                                {/* Better Replies Panel (Dynamic) */}
-                                <ErrorBoundary label="Tactical Options">
-                                    <TacticalOptionsPanel
-                                        options={latestFeedback?.tactical_options || []}
-                                        onSelectOption={(option) => setInput(option.suggested_message)}
-                                        isVisible={!!latestFeedback?.tactical_options?.length}
+                                {/* Better Replies & Hints Panel (Unified) */}
+                                <ErrorBoundary label="Strategic Hints">
+                                    <StrategicHintsPanel
+                                        isVisible={true}
                                         turnAnalysis={latestFeedback?.turn_analysis}
-                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint}
+                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
                                     />
                                 </ErrorBoundary>
 
@@ -1149,7 +1171,7 @@ const RoleplayArena: React.FC = () => {
                         )
                     }
                 </AnimatePresence >
-            </div >
+            </div>
         </PageLayout >
     );
 };

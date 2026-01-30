@@ -14,7 +14,8 @@ import type {
     TurnAnalysis,
     TacticalOption,
     BehavioralForensicReport,
-    SocialSimDifficulty
+    SocialSimDifficulty,
+    NextTurnHint
 } from '../types/behavioral_forensics';
 
 export interface Feedback {
@@ -31,6 +32,9 @@ export interface Feedback {
     // Social Simulator Mode (NEW)
     turn_analysis?: TurnAnalysis;
     tactical_options?: TacticalOption[];
+
+    // Unified AI Guidance (NEW)
+    next_turn_hint?: NextTurnHint;
 
     // Internal Monologue (Shared across modes)
     internal_monologue?: {

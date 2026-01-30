@@ -129,8 +129,11 @@ export interface TurnAnalysis {
         tipping_point_probability: string;
     };
 
-    // Tactical Options (shown to user after this turn)
+    // Tactical Options (REMOVED/DEPRECATED - Kept optional for backward compatibility during transition)
     tactical_options?: TacticalOption[];
+
+    // NEW: Better Response (Correction for previous turn)
+    better_response?: string | null;
 
     // NEW: Next Turn Guidance
     next_turn_hint?: NextTurnHint;
