@@ -18,7 +18,7 @@ interface Props {
 const StrategicHintsPanel: React.FC<Props> = ({ isVisible, turnAnalysis, nextTurnHint, betterResponseOptions }) => {
     if (!isVisible) return null;
 
-    const hasFailure = turnAnalysis?.persona_failure_type || (turnAnalysis?.influence_delta && turnAnalysis.influence_delta < 0);
+    const hasFailure = turnAnalysis?.persona_failure_type || ((turnAnalysis?.influence_delta ?? 0) < 0);
 
     return (
         <div className="space-y-4">
