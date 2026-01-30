@@ -1,3 +1,6 @@
+import { supabase } from './auth';
+
+// ... existing interfaces ...
 
 interface Quest {
     id: string;
@@ -46,6 +49,61 @@ const QUEST_TEMPLATES: Omit<Quest, 'id' | 'current' | 'completed' | 'date'>[] = 
     { type: 'xp_gain', target: 200, description: "Earn 200 XP", xpReward: 50 }
 ];
 
+// --- Supabase Sync Helpers ---
+
+const pushToSupabase = async (state: GamificationState, userId: string) => {
+    try {
+        const { error } = await supabase.from('profiles').upsert({
+            id: userId,
+            xp: state.xp,
+            streak: state.streak.current,
+            last_seen: new Date().toISOString()
+        });
+        if (error) console.error('Supabase XP Sync Error:', error.message);
+    } catch (e) {
+        console.error('Supabase XP Sync Exception:', e);
+    }
+};
+
+/**
+ * Loads the latest XP/Streak from Supabase and merges with local state.
+ * Call this on app mount (e.g., in Dashboard or App Layout).
+ */
+export const syncGamificationState = async (userId: string) => {
+    if (!userId) return;
+    try {
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('xp, streak')
+            .eq('id', userId)
+            .single();
+
+        if (data && !error) {
+            const local = getGamificationState(userId);
+            let needsUpdate = false;
+
+            // Merge Strategy: Max wins (prevents overwrite if local is ahead)
+            if ((data.xp || 0) > local.xp) {
+                local.xp = data.xp;
+                needsUpdate = true;
+            }
+            if ((data.streak || 0) > local.streak.current) {
+                local.streak.current = data.streak;
+                needsUpdate = true;
+            }
+
+            if (needsUpdate) {
+                // Save locally but don't push back to avoid echo loop
+                saveState(local, userId, false);
+            }
+        }
+    } catch (e) {
+        console.error("Supabase Sync Failed:", e);
+    }
+};
+
+// -----------------------------
+
 export const getGamificationState = (userId?: string): GamificationState => {
     if (!userId) return DEFAULT_STATE;
     try {
@@ -58,12 +116,17 @@ export const getGamificationState = (userId?: string): GamificationState => {
     }
 };
 
-const saveState = (state: GamificationState, userId: string) => {
+const saveState = (state: GamificationState, userId: string, pushToServer = true) => {
     if (!userId) return;
     try {
         localStorage.setItem(getStorageKey(userId), JSON.stringify(state));
         // Dispatch event for UI updates
         window.dispatchEvent(new Event('gamification-update'));
+
+        // Auto-Sync to Cloud
+        if (pushToServer) {
+            pushToSupabase(state, userId);
+        }
     } catch (e) {
         console.error("Failed to save gamification state", e);
     }
