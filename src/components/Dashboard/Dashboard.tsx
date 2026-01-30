@@ -270,10 +270,17 @@ const Dashboard: React.FC = () => {
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
                         <LibraryHighlights sets={sets} onSelect={handleSetSelect} />
                     </div>
+                    import UsageSummaryTile from './UsageSummaryTile';
+
+                    // ... (existing imports)
+
                     {/* RIGHT COLUMN (Stats) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-3 lg:order-3">
                         <SmartSearch />
                         <div className="space-y-6">
+                            <ErrorBoundary label="Usage Summary" compact>
+                                <UsageSummaryTile />
+                            </ErrorBoundary>
                             <ErrorBoundary label="Quest Board" compact>
                                 <QuestBoard />
                             </ErrorBoundary>

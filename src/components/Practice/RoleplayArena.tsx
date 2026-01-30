@@ -24,6 +24,10 @@ import MissionIntelPanel from './MissionIntelPanel';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 import { supabase } from '../../lib/auth';
+import { useUsageStore } from '../../store/useUsageStore';
+import { UsageBadge } from '../Common/UsageBadge';
+import { LimitModal } from '../Common/LimitModal';
+
 
 
 interface ScenarioItem {
@@ -133,7 +137,14 @@ const RoleplayArena: React.FC = () => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setIsAdmin(!!session?.user?.user_metadata?.is_admin);
         });
+        // Fetch usage on mount
+        useUsageStore.getState().fetchUsage();
     }, []);
+
+    const { isLimitReached } = useUsageStore();
+    const [showLimitModal, setShowLimitModal] = useState(false);
+    const [limitFeature, setLimitFeature] = useState<'roleplay_turns' | 'forensic_reports'>('roleplay_turns');
+
 
     // Initial check for custom scenario
     useEffect(() => {
@@ -318,6 +329,14 @@ const RoleplayArena: React.FC = () => {
 
     const handleSend = () => {
         if (!input.trim() || isLoading) return;
+
+        // Usage Check
+        if (!isAdmin && isLimitReached('roleplay_turns')) {
+            setLimitFeature('roleplay_turns');
+            setShowLimitModal(true);
+            return;
+        }
+
         sendMessage(
             input,
             selectedPreset || activeScenario.name,
@@ -366,6 +385,15 @@ const RoleplayArena: React.FC = () => {
 
         // Use forensic report for social_sim mode, legacy report otherwise
         if (roleplayMode === 'social_sim' && selectedPersona) {
+
+            // Usage Check for Forensics
+            if (!isAdmin && isLimitReached('forensic_reports')) {
+                setLimitFeature('forensic_reports');
+                setShowLimitModal(true);
+                setIsAnalyzing(false);
+                return;
+            }
+
             const forensic = await generateForensicReport(context, selectedPersona, targetLanguage, nativeLanguage);
             if (forensic) {
                 setForensicReport(forensic);
@@ -507,6 +535,7 @@ const RoleplayArena: React.FC = () => {
                 title="Roleplay Arena"
                 subtitle="Immersive Chat Simulations"
                 backUrl="/dashboard"
+                actions={<UsageBadge feature="roleplay_turns" />}
             />
             <div className="h-[calc(100%-64px)] flex flex-col xl:flex-row gap-4 xl:gap-6 p-4 xl:p-6 max-w-[1600px] mx-auto relative">
 
@@ -565,6 +594,13 @@ const RoleplayArena: React.FC = () => {
                         />
                     </ErrorBoundary>
                 </div>
+
+                {/* Limit Modal */}
+                <LimitModal
+                    isOpen={showLimitModal}
+                    onClose={() => setShowLimitModal(false)}
+                    feature={limitFeature}
+                />
 
                 {/* SettingsDrawer for API keys and model selection */}
                 <SettingsDrawer

@@ -45,10 +45,50 @@ Deno.serve(async (req) => {
       throw new Error("Unauthorized: Invalid token");
     }
 
-    const body = await req.json();
     const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes } = body;
 
-    // 2. Get model from app_config
+    // 2. USAGE LIMIT CHECK (Added Phase 4)
+    let featureName = 'ai_generations'; // Default
+    switch (type) {
+      case 'vocab':
+      case 'reading':
+      case 'cheat_codes':
+      case 'blueprints':
+      case 'infographic':
+        featureName = 'ai_generations';
+        break;
+      case 'scenario':
+        featureName = 'roleplay_scenarios';
+        break;
+      case 'roleplay_chat':
+      case 'tactical_gauntlet':
+        featureName = 'roleplay_turns';
+        break;
+      case 'roleplay_forensics':
+      case 'roleplay_analysis':
+        featureName = 'forensic_reports';
+        break;
+      case 'prosody_phrase':
+      case 'prosody_tts':
+        featureName = 'prosody_generations';
+        break;
+      case 'prosody_analysis':
+        featureName = 'prosody_analysis';
+        break;
+      default:
+        featureName = 'ai_generations'; // Fallback
+    }
+
+    const { error: limitError } = await supabaseClient.rpc('check_and_increment_usage', {
+      feature_name: featureName,
+      increment_amount: 1
+    });
+
+    if (limitError) {
+      throw new Error(`Usage Limit Reached: ${limitError.message}`);
+    }
+
+    // 3. Get model from app_config
     // Updated to gemini-2.5-flash on 2025-01-27
     let modelName = "gemini-2.5-flash"; // Default fallback
     try {
