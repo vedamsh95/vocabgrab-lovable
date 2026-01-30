@@ -12,10 +12,10 @@ import type { MissionReport } from '../types/mission_report';
 import type {
     AlterEgo,
     TurnAnalysis,
-    TacticalOption,
     BehavioralForensicReport,
     SocialSimDifficulty,
-    NextTurnHint
+    NextTurnHint,
+    BetterResponseOption
 } from '../types/behavioral_forensics';
 
 export interface Feedback {
@@ -31,9 +31,9 @@ export interface Feedback {
 
     // Social Simulator Mode (NEW)
     turn_analysis?: TurnAnalysis;
-    tactical_options?: TacticalOption[];
 
     // Unified AI Guidance (NEW)
+    better_response?: BetterResponseOption[]; // For Stress Mode (Top Level)
     next_turn_hint?: NextTurnHint;
 
     // Internal Monologue (Shared across modes)
@@ -135,7 +135,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         director_feedback: parsed.director_feedback,
                         internal_monologue: parsed.internal_monologue,
                         // NEW: Map Stress Mode Options
-                        tactical_options: parsed.tactical_options,
+                        // NEW: Map Stress Mode Options
+                        better_response: parsed.better_response,
                         turn_analysis: {
                             turn_number: 0, // Placeholder
                             ai_aggression_intensity: 0,
@@ -161,8 +162,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         turn_analysis: {
                             ...parsed.turn_analysis,
                             next_turn_hint: parsed.next_turn_hint
-                        },
-                        tactical_options: parsed.tactical_options
+                        }
                     };
                     if (parsed.turn_analysis?.completed_objectives && Array.isArray(parsed.turn_analysis.completed_objectives)) {
                         const newIndices = parsed.turn_analysis.completed_objectives;
@@ -334,7 +334,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                                 sentiment_score: parsed.sentiment_score,
                                 director_feedback: parsed.director_feedback,
                                 internal_monologue: parsed.internal_monologue,
-                                tactical_options: parsed.tactical_options,
+                                better_response: parsed.better_response,
                                 turn_analysis: {
                                     turn_number: 0, // Placeholder
                                     ai_aggression_intensity: 0,
@@ -357,8 +357,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                             feedback = {
                                 sentiment_score: parsed.turn_analysis?.ai_aggression_intensity,
                                 director_feedback: parsed.director_feedback,
-                                turn_analysis: parsed.turn_analysis,
-                                tactical_options: parsed.tactical_options
+                                turn_analysis: parsed.turn_analysis
                             };
                         } else {
                             aiText = parsed.roleplay_response;
@@ -431,7 +430,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                                 sentiment_score: parsed.sentiment_score,
                                 director_feedback: parsed.director_feedback,
                                 internal_monologue: parsed.internal_monologue,
-                                tactical_options: parsed.tactical_options,
+                                better_response: parsed.better_response,
                                 turn_analysis: {
                                     turn_number: 0, // Placeholder
                                     ai_aggression_intensity: 0,
@@ -458,8 +457,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                                 turn_analysis: {
                                     ...parsed.turn_analysis,
                                     next_turn_hint: parsed.next_turn_hint
-                                },
-                                tactical_options: parsed.tactical_options
+                                }
                             };
 
                             // Update completed objectives state

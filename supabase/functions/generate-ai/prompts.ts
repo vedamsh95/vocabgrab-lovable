@@ -358,12 +358,7 @@ Output ONLY valid JSON for every turn:
         "grammar_tip": "Brief grammar rule",
         "motivation": "Short encouragement"
     },
-    "better_response": "A corrected, more native version of what the user JUST said (in \${target_language}). If they were silent or perfect, return null.",
-    "next_turn_hint": {
-        "target_word": "Target word/phrase",
-        "grammar_tip": "Brief grammar rule",
-        "motivation": "Short encouragement"
-    }
+    "better_response": "A corrected, more native version of what the user JUST said (in \${target_language}). If they were silent or perfect, return null."
   }
 
 ADAPTABILITY PROTOCOLS:
@@ -449,9 +444,29 @@ OUTPUT ONLY valid JSON for every turn:
     "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
-    "better_response": "A corrected, more native version of what the user JUST said (in \${target_language}). If they were silent or perfect, return null.",
+    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+        {
+            "label": "The Diplomat Refine",
+            "message": "Polite/Softened version of user's intent in \${target_language}",
+            "explanation": "Native insight on why softer was better here.",
+            "risk_level": "safe"
+        },
+        {
+            "label": "The Direct Fix",
+            "message": "Clear/Firm version of user's intent in \${target_language}",
+            "explanation": "How to include the missing keyword.",
+            "risk_level": "medium"
+        },
+        {
+            "label": "The Native Hack",
+            "message": "Idiomatic/Slang version of user's intent in \${target_language}",
+            "explanation": "The 'street' way to say it.",
+            "risk_level": "risky"
+        }
+    ],
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
+
   "next_turn_hint": {
         "target_word": "Target word/phrase",
         "grammar_tip": "Brief grammar rule",

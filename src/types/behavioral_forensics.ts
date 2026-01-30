@@ -129,14 +129,21 @@ export interface TurnAnalysis {
         tipping_point_probability: string;
     };
 
-    // Tactical Options (REMOVED/DEPRECATED - Kept optional for backward compatibility during transition)
-    tactical_options?: TacticalOption[];
+    // Tactical Options (REMOVED - User wants corrections, not future choices)
+    // tactical_options?: TacticalOption[];
 
-    // NEW: Better Response (Correction for previous turn)
-    better_response?: string | null;
+    // NEW: Better Response (3 Distinct Corrections for the PREVIOUS turn)
+    better_response?: BetterResponseOption[];
 
-    // NEW: Next Turn Guidance
+    // NEW: Next Turn Guidance (Single Hint)
     next_turn_hint?: NextTurnHint;
+}
+
+export interface BetterResponseOption {
+    label: string;              // e.g. "The Diplomat", "The Crusader"
+    message: string;            // The actual phrasing
+    explanation: string;        // Why this works
+    risk_level: 'safe' | 'medium' | 'risky';
 }
 
 export interface NextTurnHint {
@@ -152,6 +159,7 @@ export interface NextTurnHint {
 export type IntensityLevel = 'low' | 'medium' | 'high';
 export type RiskLevel = 'safe' | 'medium' | 'risky';
 
+// Defines structure for per-turn strategic choices
 export interface TacticalOption {
     ego_type: AlterEgoId;
     label: string;                     // e.g., "The Diplomat Move"

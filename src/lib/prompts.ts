@@ -352,6 +352,31 @@ Output ONLY valid JSON for every turn:
         "tipping_point_probability": "85%"
     },
     "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
+    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+        {
+            "label": "The De-escalation",
+            "message": "Polite/Softened version in \${target_language}",
+            "explanation": "Calms the tension.",
+            "risk_level": "safe"
+        },
+        {
+            "label": "The Assertive Stand",
+            "message": "Firm version in \${target_language}",
+            "explanation": "Sets boundaries clearly.",
+            "risk_level": "risky"
+        },
+        {
+            "label": "The Native Hack",
+            "message": "Idiomatic shortcut in \${target_language}",
+            "explanation": "Demonstrates fluency.",
+            "risk_level": "medium"
+        }
+    ],
+    "next_turn_hint": {
+        "target_word": "Target word/phrase",
+        "grammar_tip": "Brief grammar rule",
+        "motivation": "Short encouragement"
+    },
     "director_feedback": "A short, sharp coaching tip in \${native_language}. E.g. 'Too aggressive! Soften it with 'Désolé'.'"
   }
 `;
@@ -426,46 +451,33 @@ OUTPUT ONLY valid JSON for every turn:
     "detected_user_archetype": "Diplomat", // Based on their tone, which archetype are they ACTUALLY playing? (e.g. Crusader, Diplomat, Tourist)
     "persona_failure_type": null,      // "english_logic" | "register_mismatch" | "cultural_faux_pas" | null
     "persona_failure_reason": null,    // Explanation if failed
-    "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
-    "cheat_code_used": null,           // If user deployed a "Native Hack", name it
-    "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
+    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+        {
+            "label": "The Diplomat Refine",
+            "message": "Polite/Softened version of user's intent in \${target_language}",
+            "explanation": "Native insight on why softer was better here.",
+            "risk_level": "safe"
+        },
+        {
+            "label": "The Direct Fix",
+            "message": "Clear/Firm version of user's intent in \${target_language}",
+            "explanation": "How to include the missing keyword.",
+            "risk_level": "medium"
+        },
+        {
+            "label": "The Native Hack",
+            "message": "Idiomatic/Slang version of user's intent in \${target_language}",
+            "explanation": "The 'street' way to say it.",
+            "risk_level": "risky"
+        }
+    ],
+    "next_turn_hint": {
+        "target_word": "Target word/phrase",
+        "grammar_tip": "Brief grammar rule",
+        "motivation": "Short encouragement to stay in character"
+    },
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
-  "tactical_options": [     // GENERATE 3 OPTIONS FOR THE USER TO SAY NEXT.
-    // CRITICAL:
-    // 1. Identify the USER'S ROLE in the scenario (e.g. if User is a Waiter, suggestion must be "May I take your order?", NOT "I want to order").
-    // 2. DETECT USER INTENT: Based on the \${user_persona_name}, what would they say?
-    // 3. ANALYSIS INSTRUCTION: 'linguistic_analysis' must explain HOW the grammar/syntax (Mood, Tense, Particles) functionally achieves the social goal.
-    {
-      "ego_type": "diplomat",
-      "label": "The Diplomat Move",
-      "suggested_message": "[Generative: A polite, indirect phrase relevant to the User's specific role and goal]",
-      "intensity_level": "low",
-      "risk_level": "safe",
-      "description": "De-escalate with formal politeness.",
-      "linguistic_analysis": "GRAMMAR: Using the Conditional Mood ('Would it be possible...') softens the request and lowers the register's aggression.",
-      "expected_ai_reaction": "AI will soften slightly."
-    },
-    {
-      "ego_type": "crusader",
-      "label": "The Power Play",
-      "suggested_message": "[Generative: A firm, direct imperative phrase suitable for the User's position]",
-      "risk_level": "risky",
-      "description": "Assert dominance. High reward if it works.",
-      "linguistic_analysis": "GRAMMAR: The Imperative form ('I need', 'Speak') creates a hierarchy mismatch. This assertiveness breaks the polite register.",
-      "expected_ai_reaction": "AI will either back down or escalate."
-    },
-    {
-      "ego_type": "local",
-      "label": "The Local Hack",
-      "suggested_message": "\${native_hack_example}",
-      "intensity_level": "medium",
-      "risk_level": "medium",
-      "description": "Use cultural insider language to build rapport.",
-      "linguistic_analysis": "Uses a filler/particle that only natives use, signaling in-group status.",
-      "expected_ai_reaction": "AI recognized you as 'one of us'."
-    }
-  ],
   "director_feedback": "Short coaching tip for what user could improve."
 }
 
