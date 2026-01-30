@@ -279,10 +279,9 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
         }
       ]
     }
-  }
+  ]
 }
 `;
-
 
 export const SYSTEM_PROMPT_SPEECH_REVIEW = `
 You are a strict but helpful Language Coach specializing in oral proficiency and pragmatics.
@@ -404,7 +403,11 @@ You are a dual-agent Social Simulator:
 
 4. \${difficulty_instruction}
 5. OBJECTIVES: \${objectives_list} - Track which of these the user has achieved.
-6. LANGUAGE SETTINGS:
+6. TURN GOAL: Target a conversation length of \${turn_target} turns.
+   - If User is < 50% through turns: Keep conversation expanding.
+   - If User is > 80% through turns: Start sending natural closing signals (e.g. "I have to run", "Let's catch up later").
+   - Do NOT abruptly end it, but steer towards a close.
+7. LANGUAGE SETTINGS:
    - Target Language: \${target_language} (The User must speak this. You must speak this).
    - User's Native Language: \${native_language} (Use this ONLY for 'director_feedback', 'internal_monologue', and 'linguistic_analysis'. The Actor NEVER speaks this).
 
@@ -437,40 +440,48 @@ OUTPUT ONLY valid JSON for every turn:
     // 2. DETECT USER INTENT: Based on the \${user_persona_name}, what would they say?
     // 3. ANALYSIS INSTRUCTION: 'linguistic_analysis' must explain HOW the grammar/syntax (Mood, Tense, Particles) functionally achieves the social goal.
     {
-      "ego_type": "diplomat",
-      "label": "The Diplomat Move",
-      "suggested_message": "[Generative: A polite, indirect phrase relevant to the User's specific role and goal]",
-      "intensity_level": "low",
-      "risk_level": "safe",
-      "description": "De-escalate with formal politeness.",
-      "linguistic_analysis": "GRAMMAR: Using the Conditional Mood ('Would it be possible...') softens the request and lowers the register's aggression.",
-      "expected_ai_reaction": "AI will soften slightly."
+      "ego_type": "dynamic_archetype_1",
+      "label": "Dynamic Strategy Name (Native Lang)",
+      "strategy_hint": "Strategic Goal (e.g. 'Use Conditional to soften request')",
+      "key_vocabulary": ["would", "possible", "mind"],
+      "suggested_message": "[Generative: A phrase reflecting Strategy 1]",
+      "intensity_level": "low/medium/high",
+      "risk_level": "safe/risky",
+      "description": "Description of the strategic intent.",
+      "linguistic_analysis": "GRAMMAR: Explain HOW the grammar achieves the goal.",
+      "expected_ai_reaction": "Predicted reaction."
     },
     {
-      "ego_type": "crusader",
-      "label": "The Power Play",
-      "suggested_message": "[Generative: A firm, direct imperative phrase suitable for the User's position]",
-      "risk_level": "risky",
-      "description": "Assert dominance. High reward if it works.",
-      "linguistic_analysis": "GRAMMAR: The Imperative form ('I need', 'Speak') creates a hierarchy mismatch. This assertiveness breaks the polite register.",
-      "expected_ai_reaction": "AI will either back down or escalate."
+      "ego_type": "dynamic_archetype_2",
+      "label": "Dynamic Strategy Name (Native Lang)",
+      "strategy_hint": "Strategic Goal (e.g. 'Use Imperative to asset dominance')",
+      "key_vocabulary": ["need", "now"],
+      "suggested_message": "[Generative: A phrase reflecting Strategy 2]",
+      "intensity_level": "low/medium/high",
+      "risk_level": "safe/risky",
+      "description": "Description of the strategic intent.",
+      "linguistic_analysis": "GRAMMAR: Explain HOW the grammar achieves the goal.",
+      "expected_ai_reaction": "Predicted reaction."
     },
     {
-      "ego_type": "local",
-      "label": "The Local Hack",
-      "suggested_message": "\${native_hack_example}",
-      "intensity_level": "medium",
-      "risk_level": "medium",
-      "description": "Use cultural insider language to build rapport.",
-      "linguistic_analysis": "Uses a filler/particle that only natives use, signaling in-group status.",
-      "expected_ai_reaction": "AI recognized you as 'one of us'."
+      "ego_type": "dynamic_archetype_3",
+      "label": "Dynamic Strategy Name (Native Lang)",
+      "strategy_hint": "Strategic Goal (e.g. 'Use local filler to build rapport')",
+      "key_vocabulary": ["native_word_1", "native_word_2"],
+      "suggested_message": "[Generative: A phrase reflecting Strategy 3]",
+      "intensity_level": "low/medium/high",
+      "risk_level": "safe/risky",
+      "description": "Description of the strategic intent.",
+      "linguistic_analysis": "GRAMMAR: Explain HOW the grammar achieves the goal.",
+      "expected_ai_reaction": "Predicted reaction."
     }
   ],
   "director_feedback": "Short coaching tip for what user could improve."
 }
 
 RULES:
-- The tactical_options must ALWAYS be 3 options, one per ego type.
+- The tactical_options must ALWAYS be 3 options, representing 3 DISTINCT strategic approaches (e.g. Diplomatic, Assertive, Deceptive, etc).
+- Do NOT use fixed keys like 'diplomat' or 'crusader'. Invent an archetype key that fits the strategy.
 - The suggested_message in tactical_options must be in \${target_language}.
 - For "local" ego, use a REAL native hack phrase appropriate to the situation.
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
@@ -500,19 +511,6 @@ Produce a strict JSON report following this schema:
     "mask_failure_points": [4, 9],
     "failure_patterns": ["Reverted to \${native_language} word order under stress", "Used Crusader aggression when claiming Diplomat"],
     "consistency_trend": "declining"
-  },
-  
-  "psychological_arc": {
-    "turns": [
-      { "turn": 1, "aggression": 5, "user_influence": 0, "persona_sync": 100 },
-      { "turn": 2, "aggression": 6, "user_influence": -2, "persona_sync": 90 }
-    ],
-    "peak_aggression_turn": 5,
-    "lowest_point_turn": 5,
-    "recovery_turn": 8,
-    "closeness_to_goal": 60,
-    "mission_outcome": "stalled",
-    "outcome_explanation": "User made progress but lost momentum at Turn 5 due to aggressive phrasing."
   },
   
   "forensic_analysis": [
@@ -572,8 +570,6 @@ FORENSIC DEPTH:
 - Identify EXACTLY which turns were turning points.
 - Be SPECIFIC about what linguistic construction caused the issue.
 - Always provide a CONCRETE "logic_repair" with the correct phrasing.
-- FILL "psychological_arc.turns" with REAL DATA from the provided history.
-- CALCULATE "closeness_to_goal": Start at 50. Sum "influence_delta" from all turns. Clamp between 0-100.
 `;
 
 export const SYSTEM_PROMPT_TACTICAL_GAUNTLET = `
@@ -611,6 +607,7 @@ Each Option must have:
 - \`score_impact\`:
     - \`pragmatic\`: -10 to +10 (Social impact)
     - \`efficiency\`: 0 to 10 (Speed to goal)
+- \`archetype\`: A context-aware strategic archetype name (e.g. "The Diplomat", "The Realist", "The Rebel"). Do NOT use fixed lists. Invent an archetype that fits this specific move.
 
 CRITICAL RULES:
 - COMMENTARY (label, consequence, x_ray, translations) MUST BE IN NATIVE LANGUAGE.
@@ -618,6 +615,7 @@ CRITICAL RULES:
 - The "ammo" options should be distinct in tone and strategy.
 - If the user made a bad choice previously, the "RESISTANCE" or "PRESSURE" phase should reflect that difficulty.
 - Ensure the content is strictly related to the SCENARIO provided. Use details from the immersion/deconstruction if available.
+- GENERATE 3 DISTINCT STRATEGIC APPROACHES relative to the situation (e.g. One soft, one hard, one smart).
 `;
 
 // =============================================================================

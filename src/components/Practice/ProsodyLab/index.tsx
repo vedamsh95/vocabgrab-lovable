@@ -591,21 +591,24 @@ const ProsodyLab: React.FC = () => {
                     </div>
 
                     {/* Footer Waveform Helper */}
-                    {feedback && referenceAudioBuffer && (
+                    {/* Footer Waveform Helper */}
+                    {referenceAudioBuffer && (
                         <div className="p-4 border-t border-border-default bg-bg-elevated animate-in slide-in-from-bottom-5">
                             <div className="flex items-center justify-between mb-2 px-2">
                                 <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                    <Activity className="w-3 h-3" /> Ghost Trace Overlay
+                                    <Activity className="w-3 h-3" /> Ghost Trace {feedback ? 'Analysis' : 'Target'}
                                 </h3>
-                                <button onClick={playOverlayComparison} className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors">
-                                    Play Overlay
-                                </button>
+                                {feedback && (
+                                    <button onClick={playOverlayComparison} className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors">
+                                        Play Overlay
+                                    </button>
+                                )}
                             </div>
-                            <div className="h-16 w-full">
+                            <div className="w-full">
                                 <WaveformComparison
                                     referenceBuffer={referenceAudioBuffer}
                                     userBuffer={userAudioBuffer}
-                                    analysis={feedback.waveformAnalysis}
+                                    analysis={feedback?.waveformAnalysis}
                                     targetPace={speakingPace}
                                 />
                             </div>

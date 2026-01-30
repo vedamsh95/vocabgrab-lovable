@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
 import {
     CheckCircle, XCircle, RotateCcw, User, MessageCircle, BookOpen,
-    TrendingUp, TrendingDown, AlertTriangle, Sparkles, FileText
+    TrendingUp, TrendingDown, AlertTriangle, Sparkles
 } from 'lucide-react';
 import type { BehavioralForensicReport } from '../../types/behavioral_forensics';
 
@@ -29,24 +29,10 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
         }
     };
 
-    const getOutcomeIcon = (outcome: string) => {
-        switch (outcome) {
-            case 'success': return CheckCircle;
-            case 'stalled': return AlertTriangle;
-            case 'failure': return XCircle;
-            default: return CheckCircle;
-        }
-    };
 
-    const OutcomeIcon = getOutcomeIcon(report.psychological_arc.mission_outcome);
 
     // Calculate scores (converted to 0-10 scale for gradient bars)
     const personaScore = Math.round(report.persona_sync.authenticity_score / 10);
-    const influenceScore = Math.round(report.psychological_arc.closeness_to_goal / 10);
-    const avgAggression = report.psychological_arc.turns.length > 0
-        ? Math.round(report.psychological_arc.turns.reduce((sum, t) => sum + t.aggression, 0) / report.psychological_arc.turns.length)
-        : 5;
-    const controlScore = 10 - avgAggression; // Lower aggression = better control
     const tacticsScore = Math.min(10, report.influence_index.filter(i => i.was_effective).length * 2 + 4);
 
     // Gradient bar component
@@ -95,15 +81,6 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                             </div>
                             <div className="flex items-center gap-3 text-xs text-slate-400">
                                 <div className="flex items-center gap-1">
-                                    <OutcomeIcon size={12} className={clsx(
-                                        report.psychological_arc.mission_outcome === 'success' && 'text-emerald-400',
-                                        report.psychological_arc.mission_outcome === 'stalled' && 'text-yellow-400',
-                                        report.psychological_arc.mission_outcome === 'failure' && 'text-red-400'
-                                    )} />
-                                    <span className="capitalize">{report.psychological_arc.mission_outcome}</span>
-                                </div>
-                                <span className="text-slate-600">•</span>
-                                <div className="flex items-center gap-1">
                                     <User size={10} className="text-purple-400" />
                                     <span>{report.persona_sync.selected_ego.icon} {report.persona_sync.selected_ego.name}</span>
                                     {report.persona_sync.detected_archetype && (
@@ -112,8 +89,6 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
                                         </span>
                                     )}
                                 </div>
-                                <span className="text-slate-600">•</span>
-                                <span>{report.psychological_arc.turns.length} turns</span>
                             </div>
                         </div>
                     </div>
@@ -121,79 +96,19 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
 
                 {/* Scrollable Content */}
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
-                    {/* Psychological Autopsy (Respect Meter) */}
-                    <div className="p-4 rounded-xl bg-slate-900/50 border border-white/10">
-                        <div className="flex items-center gap-2 mb-4">
-                            <TrendingUp size={16} className="text-pink-400" />
-                            <span className="text-sm font-bold text-white">The Psychological Autopsy (Respect Meter)</span>
-                        </div>
-                        {/* Simple SVG Line Chart */}
-                        <div className="h-32 w-full flex items-end gap-1 relative border-l border-b border-white/10 pl-1 pb-1">
-                            {report.psychological_arc.turns.length > 0 ? (
-                                <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none">
-                                    <polyline
-                                        points={report.psychological_arc.turns.map((t, i) =>
-                                            `${(i / (report.psychological_arc.turns.length - 1 || 1)) * 100}%,${100 - (t.aggression * 10)}%`
-                                        ).join(' ')}
-                                        fill="none"
-                                        stroke="#f472b6"
-                                        strokeWidth="2"
-                                        vectorEffect="non-scaling-stroke"
-                                    />
-                                    {/* Areas */}
-                                    <linearGradient id="respectGradient" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#f472b6" stopOpacity="0.2" />
-                                        <stop offset="100%" stopColor="#f472b6" stopOpacity="0" />
-                                    </linearGradient>
-                                    <polygon
-                                        points={`0,100 ${report.psychological_arc.turns.map((t, i) =>
-                                            `${(i / (report.psychological_arc.turns.length - 1 || 1)) * 100}%,${100 - (t.aggression * 10)}%`
-                                        ).join(' ')} 100,100`}
-                                        fill="url(#respectGradient)"
-                                    />
-                                </svg>
-                            ) : (
-                                <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-600">No data points</div>
-                            )}
-                            {/* Labels */}
-                            <div className="absolute -left-6 top-0 text-[10px] text-slate-500">10</div>
-                            <div className="absolute -left-6 bottom-0 text-[10px] text-slate-500">0</div>
-                        </div>
-                        <div className="flex justify-between text-[10px] text-slate-500 mt-2 font-mono uppercase">
-                            <span>Start</span>
-                            <span>Mid-Point</span>
-                            <span>End</span>
-                        </div>
+                    {/* Score Bars (Compact) */}
+                    <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                        <ScoreBar score={personaScore} label="Persona Sync" color="text-purple-400" />
+                        <ScoreBar score={tacticsScore} label="Tactics Used" color="text-amber-400" />
                     </div>
 
                     {/* Score Bars (Compact) */}
                     <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
                         <ScoreBar score={personaScore} label="Persona Sync" color="text-purple-400" />
-                        <ScoreBar score={influenceScore} label="Goal Progress" color="text-emerald-400" />
-                        <ScoreBar score={controlScore} label="Situation Control" color="text-blue-400" />
                         <ScoreBar score={tacticsScore} label="Tactics Used" color="text-amber-400" />
                     </div>
 
-                    {/* Conversation Summary */}
-                    <div className="p-4 rounded-xl bg-slate-500/10 border border-slate-500/20">
-                        <div className="flex items-center gap-2 mb-3">
-                            <FileText size={16} className="text-slate-400" />
-                            <span className="text-sm font-bold text-white">Conversation Summary</span>
-                        </div>
-                        <p className="text-sm text-slate-300 leading-relaxed">
-                            {report.psychological_arc.outcome_explanation}
-                        </p>
-                        <div className="mt-3 flex gap-3 text-xs">
-                            <div className="flex items-center gap-1 text-red-400">
-                                <TrendingDown size={12} /> Peak Tension: Turn {report.psychological_arc.peak_aggression_turn}
-                            </div>
-                            {report.psychological_arc.recovery_turn && (
-                                <div className="flex items-center gap-1 text-emerald-400">
-                                    <TrendingUp size={12} /> Recovery: Turn {report.psychological_arc.recovery_turn}
-                                </div>
-                            )}
-                        </div>
-                    </div>
+
 
                     {/* What Went Wrong + How to Improve */}
                     {report.forensic_analysis.length > 0 && (
