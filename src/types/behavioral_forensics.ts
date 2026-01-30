@@ -147,6 +147,8 @@ export interface TacticalOption {
     intensity_level: IntensityLevel;
     risk_level: RiskLevel;
     description: string;
+    strategy_hint?: string;           // NEW: Strategic goal (e.g., "Use Conditional")
+    key_vocabulary?: string[];        // NEW: Suggested keywords
     expected_ai_reaction?: string;
     linguistic_analysis?: string; // Grammar tip / Why this works
 }
@@ -171,21 +173,8 @@ export interface BehavioralForensicReport {
         detected_archetype?: string;     // The archetype the AI detected the user playing
     };
 
-    // B. Psychological Arc (Heatmap Data)
-    psychological_arc: {
-        turns: Array<{
-            turn: number;
-            aggression: number;       // 0-10
-            user_influence: number;   // -10 to +10
-            persona_sync: number;     // 0-100
-        }>;
-        peak_aggression_turn: number;
-        lowest_point_turn: number;
-        recovery_turn?: number;
-        closeness_to_goal: number;       // 0-100%
-        mission_outcome: MissionOutcome;
-        outcome_explanation: string;
-    };
+    // B. Psychological Arc (REMOVED)
+    // psychological_arc: { ... }
 
     // C. Forensic Deep-Dive (Key Failure Moments)
     forensic_analysis: Array<{

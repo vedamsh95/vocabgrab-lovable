@@ -188,32 +188,46 @@ const TacticalOptionsPanel: React.FC<Props> = ({ options, onSelectOption, isVisi
                                             </div>
                                         </div>
 
-                                        {/* Suggested Message */}
-                                        <div className="p-2 rounded-lg bg-bg-base/50 mb-2">
-                                            <p className="text-sm text-text-primary/90 font-medium italic">
+                                        {/* Strategy Hint (The "Why") */}
+                                        {option.strategy_hint && (
+                                            <div className="mb-2 px-2 py-1.5 rounded-lg bg-bg-surface border border-border-default flex items-start gap-2">
+                                                <Zap size={12} className="text-secondary mt-0.5 shrink-0" />
+                                                <span className="text-xs text-text-secondary font-medium italic">
+                                                    {option.strategy_hint}
+                                                </span>
+                                            </div>
+                                        )}
+
+                                        {/* Suggested Message (The "What") */}
+                                        <div className="p-2 rounded-lg bg-bg-base/50 mb-2 border border-border-subtle group-hover:bg-bg-base transition-colors">
+                                            <p className="text-sm text-text-primary/90 font-medium font-serif">
                                                 "{option.suggested_message}"
                                             </p>
                                         </div>
 
-                                        {/* Description & Expected Reaction */}
-                                        <p className="text-[11px] text-text-muted mb-1">
-                                            {option.description}
-                                        </p>
+                                        {/* Key Vocabulary (The "How") */}
+                                        {option.key_vocabulary && option.key_vocabulary.length > 0 && (
+                                            <div className="flex flex-wrap gap-1.5 mb-2">
+                                                {option.key_vocabulary.map((word, i) => (
+                                                    <span key={i} className="text-[10px] px-1.5 py-0.5 rounded-md bg-accent/10 text-accent font-mono border border-accent/20">
+                                                        {word}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+
                                         {option.expected_ai_reaction && (
-                                            <p className="text-[10px] text-text-disabled flex items-center gap-1">
+                                            <p className="text-[10px] text-text-disabled flex items-center gap-1 mt-1">
                                                 <ArrowRight size={10} />
                                                 {option.expected_ai_reaction}
                                             </p>
                                         )}
 
                                         {option.linguistic_analysis && (
-                                            <div className="mt-2 flex gap-2 items-start opacity-75">
-                                                <Zap size={10} className="text-accent mt-0.5 shrink-0" />
-                                                <p className="text-[10px] text-accent/80 italic leading-snug">
-                                                    <span className="font-bold not-italic text-accent mr-1">Grammar Insight:</span>
-                                                    {option.linguistic_analysis}
-                                                </p>
-                                            </div>
+                                            <p className="text-[10px] text-text-muted mt-1 opacity-75">
+                                                <span className="font-bold mr-1">Analysis:</span>
+                                                {option.linguistic_analysis}
+                                            </p>
                                         )}
 
                                         {/* Use Button Indicator */}
