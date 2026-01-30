@@ -1,13 +1,10 @@
-import { KokoroTTS } from 'kokoro-js';
+// import { KokoroTTS } from 'kokoro-js'; // REMOVED: Static import causes huge initial bundle
 
 // Define available voices mapping based on what Kokoro usually supports
-// We map our app's target languages to specific internal voice IDs
-// Current ONNX model 'onnx-community/Kokoro-82M-v1.0-ONNX' seems to strictly support English (American/British)
-// Available: af_heart, af_bella, af_sky, am_michael, am_adam, bf_emma, bm_lewis, etc.
+// ... (comments same)
 const VOICE_MAP: Record<string, string> = {
     'English': 'af_bella',
-    // Other languages are not supported by the current 82M v1.0 ONNX model distribution
-    // They will fallback gracefully to browser TTS via the check in useTTS
+    // ...
     'default': 'af_bella'
 };
 
@@ -34,7 +31,12 @@ class KokoroService {
         this.loadError = null;
 
         try {
-            console.log("KokoroTTS: Loading model...");
+            console.log("KokoroTTS: Loading model logic (Lazy)...");
+
+            // DYNAMIC IMPORT: only load the heavy library when actually needed
+            const { KokoroTTS } = await import('kokoro-js');
+
+            console.log("KokoroTTS: Library loaded. Fetching model weights...");
             // Load the model (quantized q8 by default for browser speed/size balance)
             this.tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
                 dtype: "q8",
@@ -79,7 +81,12 @@ class KokoroService {
             }
         } else {
             // Future support for other languages if model updates
-            voiceClicked = VOICE_MAP[language] || 'af_bella';
+            // voiceClicked = VOICE_MAP[language] || 'af_bella';
+
+            // SECURITY: Current model ONLY supports English. 
+            // If we try to process other languages (like Telugu), espeak-ng crashes looking for dictionaries.
+            console.warn(`KokoroTTS: Language '${language}' not supported by current model. Fallback to browser.`);
+            return null;
         }
 
         try {
