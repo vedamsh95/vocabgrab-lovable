@@ -194,6 +194,10 @@ const RoleplayArena: React.FC = () => {
             });
 
             setScenarioId(mission.mission_id);
+
+            // Auto-start for Blueprint missions
+            setSelectedPreset(mission);
+            setMissionStarted(true);
         }
     }, [location.state]);
 
