@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes } = body;
 
     // 2. Get model from app_config
     // Updated to gemini-2.5-flash on 2025-01-27
@@ -150,6 +150,7 @@ Deno.serve(async (req) => {
     let userPrompt = "";
     const difficultyLabel = difficulty || 'Intermediate';
     const intensityScore = intensity || 5;
+    const stakesLabel = stakes || 'Medium';
 
     // Handle different content types
     switch (type) {
@@ -183,11 +184,11 @@ Deno.serve(async (req) => {
         switch (mode) {
           case 'standard':
             systemPrompt = SYSTEM_PROMPT_GENERATE_STANDARD_SCENARIO;
-            userPrompt = `Generate a Standard Roleplay Scenario. Target: ${targetLanguage}, Native: ${nativeLanguage}, Level: ${difficultyLabel}, Topic: ${theme || 'General'}, Intensity: ${intensityScore}/10`;
+            userPrompt = `Generate a Standard Roleplay Scenario. Target: ${targetLanguage}, Native: ${nativeLanguage}, Level: ${difficultyLabel}, Topic: ${theme || 'General'}, Intensity: ${intensityScore}/10, Stakes: ${stakesLabel}`;
             break;
           case 'stress':
             systemPrompt = SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO;
-            userPrompt = `Generate a Stress Scenario. Target: ${targetLanguage}, Native: ${nativeLanguage}, Intensity: ${intensityScore}/10`;
+            userPrompt = `Generate a Stress Scenario. Target: ${targetLanguage}, Native: ${nativeLanguage}, Intensity: ${intensityScore}/10, Stakes: ${stakesLabel}`;
             break;
           case 'social_sim':
             systemPrompt = SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO;

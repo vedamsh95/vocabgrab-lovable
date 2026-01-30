@@ -210,18 +210,18 @@ export const STRESS_PRESETS: StressScenario[] = [
             name: 'Ricardo',
             disposition: 'Defensive store manager, tired of "scammers"',
             trigger_phrases: [
-                'Esto no está cubierto por la garantía.',
-                '¿Tiene el recibo original?',
-                'No puedo hacer nada sin autorización.'
+                'This is not covered by the warranty.',
+                'Do you have the original receipt?',
+                'I cannot do anything without authorization.'
             ]
         },
         success_criteria: [
             { metric: 'De-escalation', requirement: 'Keep Ricardo from calling security' },
             { metric: 'Pragmatic Win', requirement: 'Get at least store credit' }
         ],
-        native_hacks: ['Mire, entiendo su posición, pero...', 'Solo quiero una solución justa'],
-        opening_line: 'A ver, ¿cuál es el problema exactamente?',
-        opening_line_translation: 'Alright, what exactly is the problem?',
+        native_hacks: [], // Removed static hacks
+        opening_line: 'Let\'s see, what exactly is the problem?',
+        opening_line_translation: 'A ver, ¿cuál es el problema exactamente?', // Keep translation as Spanish for now or remove? keeping as reference
         objectives: [
             'Explain the defect clearly without anger',
             'Refuse the initial denial firmly',
@@ -244,18 +244,18 @@ export const STRESS_PRESETS: StressScenario[] = [
             name: 'Javier',
             disposition: 'Defensive but reasonable, didn\'t realize the walls were thin',
             trigger_phrases: [
-                '¿Y tú nunca haces ruido?',
-                'Vivo aquí también, ¿sabes?',
-                'Es sábado, relájate.'
+                'And you never make noise?',
+                'I live here too, you know?',
+                'It\'s Saturday, relax.'
             ]
         },
         success_criteria: [
             { metric: 'Agreement', requirement: 'Establish quiet hours after 10 PM' },
             { metric: 'Relationship', requirement: 'End on cordial terms' }
         ],
-        native_hacks: ['Disculpa que te moleste a esta hora...', 'Seguro podemos encontrar una solución'],
-        opening_line: '¿Sí? ¿Qué pasa?',
-        opening_line_translation: 'Yes? What\'s up?',
+        native_hacks: [],
+        opening_line: 'Yes? What\'s up?',
+        opening_line_translation: '¿Sí? ¿Qué pasa?',
         objectives: [
             'State the noise complaint clearly',
             'Propose a specific "quiet time"',
@@ -278,18 +278,18 @@ export const STRESS_PRESETS: StressScenario[] = [
             name: 'Miguel',
             disposition: 'Dismissive, plays dumb about the route',
             trigger_phrases: [
-                'El GPS me llevó por ahí.',
-                'Había mucho tráfico, ¿qué quiere que haga?',
-                'Si no quiere pagar, llamamos a la policía.'
+                'The GPS took me that way.',
+                'There was a lot of traffic, what do you want me to do?',
+                'If you don\'t want to pay, we call the police.'
             ]
         },
         success_criteria: [
             { metric: 'Fair Price', requirement: 'Pay no more than 50% over expected' },
             { metric: 'Safety', requirement: 'Exit the taxi without confrontation' }
         ],
-        native_hacks: ['Conozco bien esta zona...', 'Mira, seamos razonables'],
-        opening_line: 'Muy bien, son cuarenta y cinco euros.',
-        opening_line_translation: 'Alright, that\'ll be forty-five euros.',
+        native_hacks: [],
+        opening_line: 'Alright, that\'ll be forty-five euros.',
+        opening_line_translation: 'Muy bien, son cuarenta y cinco euros.',
         objectives: [
             'Challenge the fare amount immediately',
             'Mention the correct route or price',
@@ -312,18 +312,18 @@ export const STRESS_PRESETS: StressScenario[] = [
             name: 'Laura',
             disposition: 'Corporate, hiding behind policies, actually likes you',
             trigger_phrases: [
-                'No es personal, es la situación del mercado.',
-                'Aprecio tu trabajo, pero mis manos están atadas.',
-                '¿Podemos revisarlo en seis meses?'
+                'It\'s not personal, it\'s the market situation.',
+                'I appreciate your work, but my hands are tied.',
+                'Can we review it in six months?'
             ]
         },
         success_criteria: [
             { metric: 'Compensation', requirement: 'Get raise, bonus, or extra vacation days' },
             { metric: 'Relationship', requirement: 'Maintain good standing' }
         ],
-        native_hacks: ['Entiendo la situación, pero me gustaría explorar opciones...', 'Basándome en mis resultados...'],
-        opening_line: 'Siéntate. Bueno, sobre tu solicitud de aumento... no va a ser posible este trimestre.',
-        opening_line_translation: 'Sit down. So, about your raise request... it\'s not going to be possible this quarter.',
+        native_hacks: [],
+        opening_line: 'Sit down. So, about your raise request... it\'s not going to be possible this quarter.',
+        opening_line_translation: 'Siéntate. Bueno, sobre tu solicitud de aumento... no va a ser posible este trimestre.',
         objectives: [
             'Acknowledge the denial without accepting it as final',
             'Present 3 specific achievements',
@@ -346,18 +346,18 @@ export const STRESS_PRESETS: StressScenario[] = [
             name: 'Officer Fernández',
             disposition: 'Stone-faced, professionally suspicious, looking for inconsistencies',
             trigger_phrases: [
-                '¿Y por qué exactamente está aquí?',
-                'Su historia no tiene mucho sentido.',
-                'Espere aquí un momento.'
+                'And why exactly are you here?',
+                'Your story doesn\'t make much sense.',
+                'Wait here a moment.'
             ]
         },
         success_criteria: [
             { metric: 'Clearance', requirement: 'Pass through without secondary screening' },
             { metric: 'Composure', requirement: 'Never show frustration or sarcasm' }
         ],
-        native_hacks: ['Por supuesto, estoy feliz de aclarar...', 'Aquí tiene toda mi documentación'],
-        opening_line: 'Pasaporte. ¿Cuál es el propósito de su visita?',
-        opening_line_translation: 'Passport. What is the purpose of your visit?',
+        native_hacks: [],
+        opening_line: 'Passport. What is the purpose of your visit?',
+        opening_line_translation: 'Pasaporte. ¿Cuál es el propósito de su visita?',
         objectives: [
             'Answer purely factually (no jokes/sarcasm)',
             'Provide the exact duration of your stay',

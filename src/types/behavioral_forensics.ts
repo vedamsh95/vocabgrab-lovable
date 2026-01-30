@@ -131,6 +131,15 @@ export interface TurnAnalysis {
 
     // Tactical Options (shown to user after this turn)
     tactical_options?: TacticalOption[];
+
+    // NEW: Next Turn Guidance
+    next_turn_hint?: NextTurnHint;
+}
+
+export interface NextTurnHint {
+    target_word: string;
+    grammar_tip: string;
+    motivation: string;
 }
 
 // ==========================================

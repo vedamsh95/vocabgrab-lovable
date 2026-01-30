@@ -14,6 +14,7 @@ interface ScenarioParams extends BaseGenerationParams {
     intensity?: number;
     socialContext?: string;
     archetype?: string;
+    stakes?: string; // "Low" | "Medium" | "High" | "Extreme"
 }
 
 interface ContentParams extends BaseGenerationParams {

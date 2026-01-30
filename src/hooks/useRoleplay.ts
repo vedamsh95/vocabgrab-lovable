@@ -129,14 +129,35 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     feedback = {
                         sentiment_score: parsed.sentiment_score,
                         director_feedback: parsed.director_feedback,
-                        internal_monologue: parsed.internal_monologue
+                        internal_monologue: parsed.internal_monologue,
+                        // NEW: Map Stress Mode Options
+                        tactical_options: parsed.tactical_options,
+                        turn_analysis: {
+                            turn_number: 0, // Placeholder
+                            ai_aggression_intensity: 0,
+                            user_message: text,
+                            ai_response: parsed.ai_response,
+                            internal_monologue: parsed.internal_monologue,
+                            persona_sync_score: 100,
+                            detected_user_archetype: 'N/A',
+                            persona_failure_type: undefined,
+                            persona_failure_reason: undefined,
+                            suggested_correction: undefined,
+                            cheat_code_used: undefined,
+                            influence_delta: 0,
+                            completed_objectives: [],
+                            next_turn_hint: parsed.next_turn_hint
+                        }
                     };
                 } else if (mode === 'social_sim') {
                     aiText = parsed.ai_response;
                     feedback = {
                         sentiment_score: parsed.turn_analysis?.ai_aggression_intensity,
                         director_feedback: parsed.director_feedback,
-                        turn_analysis: parsed.turn_analysis,
+                        turn_analysis: {
+                            ...parsed.turn_analysis,
+                            next_turn_hint: parsed.next_turn_hint
+                        },
                         tactical_options: parsed.tactical_options
                     };
                     if (parsed.turn_analysis?.completed_objectives && Array.isArray(parsed.turn_analysis.completed_objectives)) {
@@ -152,6 +173,48 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                 // CLIENT-SIDE LOGIC (Original)
                 let systemInstruction = '';
 
+                // Generate Difficulty Instruction (Global)
+                const getDifficultyInstruction = (level: SocialSimDifficulty): string => {
+                    switch (level) {
+                        case 'Beginner':
+                            return `DIFFICULTY: BEGINNER.
+CRITICAL INSTRUCTION: You are a helpful, patient training partner.
+- Speak slowly and clearly.
+- Use simple vocabulary and high-frequency phrases.
+- If the user makes a mistake, gently correct them or ignore it if the meaning is clear.
+- Your goal is to build the user's confidence.
+    - Be slightly more polite than the persona usually would be.`;
+                        case 'Intermediate':
+                            return `DIFFICULTY: INTERMEDIATE.
+CRITICAL INSTRUCTION: You are a realistic conversation partner.
+- Speak at a normal conversational speed.
+- Use standard vocabulary and some common idioms.
+- React naturally to social errors but do not be overly punitive.
+- Maintain the persona's baseline politeness and patience.
+    - Do not offer unsolicited help unless the user is stuck.`;
+                        case 'Advanced':
+                            return `DIFFICULTY: ADVANCED.
+CRITICAL INSTRUCTION: You are a strict, demanding native speaker.
+- Speak primarily in the target language with no simplifications.
+- Use complex grammar, slang, and rapid-fire speech.
+- Be impatient with hesitation or social errors.
+- If the user violates a cultural norm, react negatively immediately.
+- Your goal is to stress-test the user's fluency.`;
+                        case 'Elite':
+                            return `DIFFICULTY: ELITE (NIGHTMARE MODE).
+CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
+- You WANT the user to fail. Look for any excuse to be offended or misunderstood.
+- Use thick dialect, obscure slang, or mumbling (represented by text style).
+- Interrupt the user. Twist their words. Be uncooperative.
+- Only a PERFECT social maneuver will win your respect.
+- Influence penalties are doubled. recover from low influence is nearly impossible.`;
+                        default:
+                            return `DIFFICULTY: INTERMEDIATE. Balance realism and playability.`;
+                    }
+                };
+
+                const difficultyInstruction = getDifficultyInstruction(difficulty);
+
                 if (mode === 'stress') {
                     // Stress Mode: Inject Persona from stressContext or Scenario string
                     const persona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
@@ -161,7 +224,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         .replace(/\${persona_disposition}/g, persona.disposition)
                         .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
                         .replace(/\${target_language}/g, targetLanguage)
-                        .replace(/\${native_language}/g, nativeLanguage);
+                        .replace(/\${native_language}/g, nativeLanguage)
+                        .replace(/\${difficulty_instruction}/g, difficultyInstruction); // Injected
                 } else if (mode === 'social_sim') {
                     // Social Simulator Mode: User has a persona, AI tracks behavior
                     const aiPersona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
@@ -173,49 +237,6 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     if (typeof scenario === 'object' && 'objectives' in scenario) {
                         objectivesList = JSON.stringify(scenario.objectives);
                     }
-
-
-                    // Generate Difficulty Instruction
-                    const getDifficultyInstruction = (level: SocialSimDifficulty): string => {
-                        switch (level) {
-                            case 'Beginner':
-                                return `DIFFICULTY: BEGINNER.
-CRITICAL INSTRUCTION: You are a helpful, patient training partner.
-- Speak slowly and clearly.
-- Use simple vocabulary and high - frequency phrases.
-- If the user makes a mistake, gently correct them or ignore it if the meaning is clear.
-- Your goal is to build the user's confidence.
-    - Be slightly more polite than the persona usually would be.`;
-                            case 'Intermediate':
-                                return `DIFFICULTY: INTERMEDIATE.
-CRITICAL INSTRUCTION: You are a realistic conversation partner.
-- Speak at a normal conversational speed.
-- Use standard vocabulary and some common idioms.
-- React naturally to social errors but do not be overly punitive.
-- Maintain the persona's baseline politeness and patience.
-    - Do not offer unsolicited help unless the user is stuck.`;
-                            case 'Advanced':
-                                return `DIFFICULTY: ADVANCED.
-CRITICAL INSTRUCTION: You are a strict, demanding native speaker.
-- Speak primarily in the target language with no simplifications.
-- Use complex grammar, slang, and rapid - fire speech.
-- Be impatient with hesitation or social errors.
-- If the user violates a cultural norm, react negatively immediately.
-- Your goal is to stress - test the user's fluency.`;
-                            case 'Elite':
-                                return `DIFFICULTY: ELITE (NIGHTMARE MODE).
-CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
-- You WANT the user to fail. Look for any excuse to be offended or misunderstood.
-- Use thick dialect, obscure slang, or mumbling (represented by text style).
-- Interrupt the user. Twist their words. Be uncooperative.
-- Only a PERFECT social maneuver will win your respect.
-- Influence penalties are doubled. recover from low influence is nearly impossible.`;
-                            default:
-                                return `DIFFICULTY: INTERMEDIATE. Balance realism and playability.`;
-                        }
-                    };
-
-                    const difficultyInstruction = getDifficultyInstruction(difficulty);
 
                     systemInstruction = SYSTEM_PROMPT_SOCIAL_SIMULATOR
                         .replace(/\${persona_name}/g, aiPersona.name)
@@ -308,7 +329,24 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                             feedback = {
                                 sentiment_score: parsed.sentiment_score,
                                 director_feedback: parsed.director_feedback,
-                                internal_monologue: parsed.internal_monologue
+                                internal_monologue: parsed.internal_monologue,
+                                tactical_options: parsed.tactical_options,
+                                turn_analysis: {
+                                    turn_number: 0, // Placeholder
+                                    ai_aggression_intensity: 0,
+                                    user_message: text,
+                                    ai_response: parsed.ai_response,
+                                    internal_monologue: parsed.internal_monologue,
+                                    persona_sync_score: 100,
+                                    detected_user_archetype: 'N/A',
+                                    persona_failure_type: undefined,
+                                    persona_failure_reason: undefined,
+                                    suggested_correction: undefined,
+                                    cheat_code_used: undefined,
+                                    influence_delta: 0,
+                                    completed_objectives: [],
+                                    next_turn_hint: parsed.next_turn_hint
+                                }
                             };
                         } else if (mode === 'social_sim') {
                             aiText = parsed.ai_response;
@@ -388,7 +426,24 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                             feedback = {
                                 sentiment_score: parsed.sentiment_score,
                                 director_feedback: parsed.director_feedback,
-                                internal_monologue: parsed.internal_monologue
+                                internal_monologue: parsed.internal_monologue,
+                                tactical_options: parsed.tactical_options,
+                                turn_analysis: {
+                                    turn_number: 0, // Placeholder
+                                    ai_aggression_intensity: 0,
+                                    user_message: text,
+                                    ai_response: parsed.ai_response,
+                                    internal_monologue: parsed.internal_monologue,
+                                    persona_sync_score: 100,
+                                    detected_user_archetype: 'N/A',
+                                    persona_failure_type: undefined,
+                                    persona_failure_reason: undefined,
+                                    suggested_correction: undefined,
+                                    cheat_code_used: undefined,
+                                    influence_delta: 0,
+                                    completed_objectives: [],
+                                    next_turn_hint: parsed.next_turn_hint
+                                }
                             };
                         } else if (mode === 'social_sim') {
                             // Social Simulator Mode
@@ -396,7 +451,10 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                             feedback = {
                                 sentiment_score: parsed.turn_analysis?.ai_aggression_intensity,
                                 director_feedback: parsed.director_feedback,
-                                turn_analysis: parsed.turn_analysis,
+                                turn_analysis: {
+                                    ...parsed.turn_analysis,
+                                    next_turn_hint: parsed.next_turn_hint
+                                },
                                 tactical_options: parsed.tactical_options
                             };
 

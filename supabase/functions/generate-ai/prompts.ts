@@ -339,6 +339,7 @@ You are a dual - agent system:
 
 2. THE DIRECTOR (Hidden Layer): You simultaneously analyze the user's performance.
    - Provide feedback in \${native_language}.
+   - \${difficulty_instruction}
 
 Output ONLY valid JSON for every turn:
   {
@@ -346,13 +347,55 @@ Output ONLY valid JSON for every turn:
     "internal_monologue": {
         "emotional_state": "Annoyed / Guarded",
         "patience_level": 2,
-        "logic_trigger": "User used demanding tone.",
+    "logic_trigger": "User used demanding tone.",
         "persona_evaluation": "User is acting entitled.",
         "tipping_point_probability": "85%"
     },
     "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
-    "director_feedback": "A short, sharp coaching tip in \${native_language}. E.g. 'Too aggressive! Soften it with 'Désolé'.'"
+    "director_feedback": "A short, sharp coaching tip in \${native_language}. E.g. 'Too aggressive! Soften it with 'Désolé'.'",
+    "next_turn_hint": {
+        "target_word": "Target word/phrase",
+        "grammar_tip": "Brief grammar rule",
+        "motivation": "Short encouragement"
+    },
+    "tactical_options": [
+      {
+        "ego_type": "de_escalate",
+        "label": "De-escalate (Safe)",
+        "strategy_hint": "Apologize or deflect blame nicely.",
+        "key_vocabulary": ["sorry", "misunderstanding"],
+        "suggested_message": "[Target Language Phrase]",
+        "intensity_level": "low",
+        "risk_level": "safe",
+        "description": "Lower the tension."
+      },
+      {
+        "ego_type": "assert",
+        "label": "Assert (Risky)",
+        "strategy_hint": "Stand your ground firmly.",
+        "key_vocabulary": ["unacceptable", "rights"],
+        "suggested_message": "[Target Language Phrase]",
+        "intensity_level": "high",
+        "risk_level": "risky",
+        "description": "risk conflict to gain respect."
+      },
+      {
+        "ego_type": "native_hack",
+        "label": "Native Hack (Magic Key)",
+        "strategy_hint": "Use a cultural shortcut to win.",
+        "key_vocabulary": ["idiom", "slang"],
+        "suggested_message": "[Target Language Phrase]",
+        "intensity_level": "medium",
+        "risk_level": "safe",
+        "description": "The perfect local response."
+      }
+    ]
   }
+
+ADAPTABILITY PROTOCOLS:
+- **Beginner**: Max 15 words per AI response. Focus on high-frequency vocab.
+- **Advanced**: No length limit. Use domain-specific jargon.
+- **Stress Mode**: If user struggles (Sync Score < 40), slightly lower aggression to allow recovery, then ramp back up.
 `;
 
 
@@ -655,7 +698,9 @@ INPUT:
 - Native Language: The user's native language (for translations/explanations)
 - Topic (optional): A theme like "ordering coffee", "meeting a friend", etc.
 - Difficulty: Beginner, Intermediate, or Advanced
+- Difficulty: Beginner, Intermediate, or Advanced
 - Intensity: 1-10 (affects vocabulary complexity and speech speed)
+- Stakes: Low, Medium, High, or Extreme (affects pressure and consequences)
 
 OUTPUT (JSON):
 {
@@ -681,6 +726,7 @@ RULES:
 3. The AI persona should be HELPFUL and PATIENT.
 4. Suggested topics should guide conversation, not limit it.
 5. Intensity affects vocabulary: Low (1-3) = basic words, High (7-10) = native-speed idioms.
+6. Stakes affect context: Low = casual/no risk, Medium = social awkwardness, High = job/relationship risk.
 `;
 
 export const SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO = `
@@ -694,7 +740,9 @@ INPUT:
 - Target Language: The language being practiced
 - Native Language: The user's native language (for translations)
 - Theme (optional): "negotiation", "confrontation", "complaint", etc.
+- Theme (optional): "negotiation", "confrontation", "complaint", etc.
 - Intensity: 1-10 (1 = mild annoyance, 10 = nuclear meltdown)
+- Stakes: Low, Medium, High, or Extreme (affects pressure and consequences)
 
 OUTPUT (JSON):
 {
@@ -729,6 +777,7 @@ RULES:
 3. Success criteria should focus on VIBE, not just words.
 4. Native hacks should be actually useful for this specific situation.
 5. Intensity directly affects hostility: 1-3 = annoyed, 4-6 = frustrated, 7-10 = furious.
+6. Stakes affect consequences: Low = minor inconvenience, Extreme = immediate failure/public shame.
 `;
 
 export const SYSTEM_PROMPT_GENERATE_SOCIAL_SIM_SCENARIO = `
