@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Upload, Sparkles, Activity, BookOpen, Clock, Play, Plus, ArrowRight, Zap, MessagesSquare } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
+import { syncGamificationState } from '../../lib/gamification';
 import type { StudySet } from '../../types/schema';
 import HelpButton from '../Common/HelpButton';
 import { secureRandom } from '../../utils/secureRandom';
@@ -163,6 +164,9 @@ const Dashboard: React.FC = () => {
             if (user?.user_metadata?.full_name || user?.user_metadata?.first_name) {
                 // Not using useState updater to avoid complexity for now, or just use Agent
             }
+
+            // Sync Gamification (XP/Streak) from Supabase
+            syncGamificationState(currentUserId);
         }
     };
 

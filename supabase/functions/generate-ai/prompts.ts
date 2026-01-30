@@ -26,7 +26,7 @@ Schema:
   ],
   "exercises": {
     "fillInBlanks": [
-        { "id": "unique_id_1", "question": "Sentence with ___.", "answer": "TargetWord" }
+        { "id": "unique_id_1", "question": "Sentence with EXACTLY ONE blank '___'.", "answer": "TargetWord" }
     ],
     "multipleChoice": [
         { "id": "unique_id_2", "question": "What is 'TargetWord'?", "answer": "TargetWord", "options": ["TargetWord", "Distractor1", "Distractor2"] }
@@ -359,7 +359,7 @@ Output ONLY valid JSON for every turn:
         "motivation": "Short encouragement"
     },
     "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-    // CRITICAL: Analyze the USER'S last message (the one right before this response). Do NOT correct your own previous AI output.
+    // CRITICAL: Analyze the USER'S last message (the one right before this response). Do NOT correct your own previous AI output.never correct your response, correct only user's response.
         {
             "label": "The De-escalation",
             "message": "Polite/Softened version in \${target_language}",
@@ -465,7 +465,7 @@ OUTPUT ONLY valid JSON for every turn:
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
     "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-    // CRITICAL: Analyze the USER'S last message. Do NOT correct your own output.
+    // CRITICAL: Analyze the USER'S last message. Do NOT correct your own output.never correct your response, correct only user's response.
         {
             "label": "The Diplomat Refine",
             "message": "Polite/Softened version of user's intent in \${target_language}",
@@ -489,7 +489,7 @@ OUTPUT ONLY valid JSON for every turn:
   },
 
   "next_turn_hint": {
-        "target_word": "Target word/phrase",
+        "target_word": "4 key words to use in next turn",
         "grammar_tip": "Brief grammar rule",
         "motivation": "A strategic tip on how to act like the USER'S selected Persona (e.g. 'Use a hedging word to sound like a Diplomat')."
   },

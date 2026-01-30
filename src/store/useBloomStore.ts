@@ -111,7 +111,36 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             // 3. Combine all cards
             let allCards = [...extractedCards, ...packCards];
 
-            // 4. Apply language filter if set
+            // 4. Persistence: Filter out "Seen" Content (keep Drills)
+            try {
+                const { data: seenData } = await supabase
+                    .from('user_seen_cards')
+                    .select('card_srs_id')
+                    .eq('user_id', userId);
+
+                if (seenData && seenData.length > 0) {
+                    const seenIds = new Set(seenData.map(d => d.card_srs_id));
+
+                    // SMART FILTER: 
+                    // - Hide "One-off" Content (Tips, Insights) if seen.
+                    // - Keep "Drills" (Vocab, Quiz) even if seen (Mastery handles them separately).
+                    const DRILL_TYPES = ['quick_recall', 'battle_words', 'fill_gap', 'say_it_right'];
+
+                    allCards = allCards.filter(c => {
+                        // If it's a drill, keep it (unless we add mastery logic later)
+                        if (DRILL_TYPES.includes(c.type)) return true;
+
+                        // If it's content, hide if seen
+                        if (c.srsId && seenIds.has(c.srsId)) return false;
+
+                        return true;
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load seen history:", err);
+            }
+
+            // 5. Apply language filter if set
             const { languageFilter, useSRSScheduling } = get();
             if (languageFilter) {
                 allCards = allCards.filter(c =>
@@ -119,10 +148,10 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
                 );
             }
 
-            // 5. Calculate scheduler stats (user-scoped)
+            // 6. Calculate scheduler stats (user-scoped)
             const stats = getSchedulerStats(allCards, userId);
 
-            // 6. Apply scheduling (SRS-prioritized or diversified shuffle)
+            // 7. Apply scheduling (SRS-prioritized or diversified shuffle)
             let scheduledCards: BloomCard[];
             if (useSRSScheduling && allCards.length > 0) {
                 // Use HIS scheduler for SRS-based ordering (user-scoped)
@@ -151,6 +180,23 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
 
     nextCard: () => {
         const { currentIndex, cards, loadCards } = get();
+
+        // Persistence: Mark current card as seen
+        const currentCard = cards[currentIndex];
+        if (currentCard?.srsId) {
+            supabase.auth.getUser().then(({ data: { user } }) => {
+                if (user?.id) {
+                    supabase.from('user_seen_cards').upsert({
+                        user_id: user.id,
+                        card_srs_id: currentCard.srsId,
+                        seen_at: new Date().toISOString()
+                    }).then(({ error }) => {
+                        if (error) console.error("Failed to save seen card:", error);
+                    });
+                }
+            });
+        }
+
         if (currentIndex < cards.length - 1) {
             // Normal advance
             set({
@@ -190,7 +236,24 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             // Get userId for user-scoped SRS update
             supabase.auth.getUser().then(({ data: { user } }) => {
                 if (user?.id) {
-                    updateSRSState(card.srsId!, correct, user.id);
+                    const newState = updateSRSState(card.srsId!, correct, user.id);
+
+                    if (newState) {
+                        // Cloud Sync: Flashcard Status
+                        // Logic: If stability > 21 days (approx Box 4+), mark as mastered
+                        // Otherwise 'learning'
+                        const status = newState.stability > 21 ? 'mastered' : 'learning';
+
+                        supabase.from('user_flashcards').upsert({
+                            user_id: user.id,
+                            card_id: card.srsId, // References 'user_seen_cards.card_srs_id' implicitly or just storage
+                            status: status,
+                            next_review: newState.nextDue,
+                            last_reviewed: newState.lastSeen
+                        }).then(({ error }) => {
+                            if (error) console.error("Flashcard Sync Failed:", error);
+                        });
+                    }
                 }
             });
         }

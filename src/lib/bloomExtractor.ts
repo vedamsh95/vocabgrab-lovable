@@ -83,13 +83,29 @@ function extractFromFillBlanks(set: StudySet): BloomCard[] {
     const cards: BloomCard[] = [];
 
     for (const ex of set.exercises?.fillInBlanks || []) {
+        let cleanQuestion = ex.question;
+
+        // Fix for "Double Blank" bug:
+        // If the question has multiple blanks (___), the AI might have masked the word multiple times.
+        // We restore the sentence and re-mask ONLY the first instance.
+        const blankCount = (cleanQuestion.match(/___/g) || []).length;
+        if (blankCount > 1 && ex.answer) {
+            // 1. Restore the full sentence (replace all ___ with answer)
+            const restored = cleanQuestion.replaceAll('___', ex.answer);
+
+            // 2. Find the index of the answer (case insensitive check, but sensitive replacement)
+            // We want to replace the word that matches the answer.
+            const regex = new RegExp(ex.answer, 'i'); // Find first match
+            cleanQuestion = restored.replace(regex, '___');
+        }
+
         cards.push({
             id: genId(),
             type: 'fill_gap',
             front: {
                 icon: '✍️',
                 title: 'FILL THE GAP',
-                content: ex.question,
+                content: cleanQuestion,
                 subtext: 'What goes in the blank?'
             },
             back: {

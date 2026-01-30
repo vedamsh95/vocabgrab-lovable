@@ -75,8 +75,8 @@ export const getSRSState = (userId: string): Map<string, BloomSRSState> => {
     }
 };
 
-export const updateSRSState = (srsId: string, correct: boolean, userId: string): void => {
-    if (!userId) return;
+export const updateSRSState = (srsId: string, correct: boolean, userId: string): BloomSRSState | null => {
+    if (!userId) return null;
     try {
         const state = getSRSState(userId);
         const existing = state.get(srsId) || {
@@ -109,8 +109,11 @@ export const updateSRSState = (srsId: string, correct: boolean, userId: string):
 
         state.set(srsId, existing);
         localStorage.setItem(getBloomSrsKey(userId), JSON.stringify([...state.values()]));
+
+        return existing;
     } catch (e) {
         console.error("Failed to update SRS state", e);
+        return null;
     }
 };
 
