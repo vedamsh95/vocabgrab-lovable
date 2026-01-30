@@ -358,7 +358,27 @@ Output ONLY valid JSON for every turn:
         "grammar_tip": "Brief grammar rule",
         "motivation": "Short encouragement"
     },
-    "better_response": "A corrected, more native version of what the user JUST said (in \${target_language}). If they were silent or perfect, return null."
+    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+    // CRITICAL: Analyze the USER'S last message (the one right before this response). Do NOT correct your own previous AI output.
+        {
+            "label": "The De-escalation",
+            "message": "Polite/Softened version in \${target_language}",
+            "explanation": "Calms the tension.",
+            "risk_level": "safe"
+        },
+        {
+            "label": "The Assertive Stand",
+            "message": "Firm version in \${target_language}",
+            "explanation": "Sets boundaries clearly.",
+            "risk_level": "risky"
+        },
+        {
+            "label": "The Native Hack",
+            "message": "Idiomatic shortcut in \${target_language}",
+            "explanation": "Demonstrates fluency.",
+            "risk_level": "medium"
+        }
+    ]
   }
 
 ADAPTABILITY PROTOCOLS:
@@ -445,6 +465,7 @@ OUTPUT ONLY valid JSON for every turn:
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
     "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+    // CRITICAL: Analyze the USER'S last message. Do NOT correct your own output.
         {
             "label": "The Diplomat Refine",
             "message": "Polite/Softened version of user's intent in \${target_language}",

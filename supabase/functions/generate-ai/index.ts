@@ -432,6 +432,9 @@ Provide your analysis in the JSON schema described above.`;
     }
 
     try {
+      // DEBUG: Log the roles sequence to ensure correct turn order
+      console.log("Trace Contents Roles:", contents.map(c => c.role));
+
       const result = await model.generateContent({
         contents: contents,
         systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
