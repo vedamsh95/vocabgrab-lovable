@@ -37,7 +37,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+                    className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl lg:border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+                    className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl lg:border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
                 >
                     <div className="flex items-center justify-between mb-8">
                         <div className="flex items-center gap-3">

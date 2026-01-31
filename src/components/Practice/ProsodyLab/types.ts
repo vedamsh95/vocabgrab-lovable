@@ -53,12 +53,14 @@ export const AudioStatus = {
     PLAYING_TTS: 'PLAYING_TTS',
     RECORDING: 'RECORDING',
     ANALYZING: 'ANALYZING',
+    ERROR: 'ERROR',
 } as const;
 
 export type AudioStatus = typeof AudioStatus[keyof typeof AudioStatus];
 
 export interface PracticePhrase {
     text: string;
+    translation?: string;
     difficulty: Difficulty;
     category: Topic;
     language?: Language;

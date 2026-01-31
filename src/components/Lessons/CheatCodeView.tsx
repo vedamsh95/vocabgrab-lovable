@@ -69,20 +69,7 @@ const SmartList = ({ text, color = "emerald", className = "" }: { text: string, 
 
 
 
-const NavButton = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
-    <button
-        onClick={onClick}
-        className={clsx(
-            "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-sm font-medium",
-            active
-                ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
-                : "text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover"
-        )}
-    >
-        {icon}
-        {label}
-    </button>
-);
+
 
 const SectionHeader = ({ title, subtitle, icon, actions }: { title: string, subtitle: string, icon: React.ReactNode, actions?: React.ReactNode }) => (
     <div className="flex items-center justify-between mb-8 border-b border-border-subtle pb-6">
@@ -199,17 +186,19 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                 </div>
 
 
-                {/* Desktop Navigation Sidebar */}
-                <div className="w-64 border-r border-border-default p-4 space-y-2 bg-bg-elevated overflow-y-auto hidden md:block shrink-0">
-                    <NavButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={16} />} label="01. The Pain Point" />
-                    <NavButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={16} />} label="02. Pattern Rec." />
-                    <NavButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={16} />} label="03. The Toolbox" />
-                    <NavButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={16} />} label="04. Logic Traps" />
-                    <NavButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={16} />} label="05. System Test" />
+                {/* Desktop Navigation (Sticky Tabs - No Sidebar) */}
+                <div className="hidden md:block w-full border-b border-border-default bg-bg-surface/95 backdrop-blur z-40 sticky top-0 px-8">
+                    <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+                        <TabButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={18} />} label="01. The Pain Point" subtitle="Scenario Analysis" color="blue" />
+                        <TabButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={18} />} label="02. Pattern Rec." subtitle="Inductive Discovery" color="purple" />
+                        <TabButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={18} />} label="03. The Toolbox" subtitle="Grammar Mechanics" color="emerald" />
+                        <TabButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={18} />} label="04. Logic Traps" subtitle="Contrastive Analysis" color="orange" />
+                        <TabButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={18} />} label="05. System Test" subtitle="Verification" color="blue" />
+                    </div>
                 </div>
 
                 {/* Main Content Area */}
-                <div className="flex-1 overflow-y-auto p-8 relative">
+                <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
                     <div className="max-w-4xl mx-auto pb-20">
                         <button onClick={onClose} className="mb-6 flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-elevated border border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold">
                             ← Exit Protocol
@@ -731,5 +720,35 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
         </div>
     );
 };
+
+
+const TabButton: React.FC<{
+    active?: boolean;
+    onClick: () => void;
+    icon: React.ReactNode;
+    label: string;
+    subtitle: string;
+    color?: string;
+}> = ({ active, onClick, icon, label, subtitle }) => {
+    return (
+        <button
+            onClick={onClick}
+            className={
+                clsx(
+                    "flex items-center gap-2 md:gap-3 py-4 border-b-2 transition-all shrink-0 text-left group",
+                    active ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-text-primary"
+                )
+            }
+        >
+            <div className={clsx("hidden md:block p-1.5 md:p-2 rounded-lg transition-colors", active ? "bg-primary/10" : "bg-bg-elevated group-hover:bg-bg-elevated-hover")}>
+                {icon}
+            </div>
+            <div>
+                <div className="font-bold text-xs md:text-sm whitespace-nowrap">{label.split(':')[0]}</div>
+                <div className="text-[9px] md:text-[10px] opacity-60 uppercase tracking-wider font-bold hidden md:block">{subtitle}</div>
+            </div>
+        </button >
+    );
+}
 
 export default CheatCodeView;

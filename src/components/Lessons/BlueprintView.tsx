@@ -3,8 +3,10 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
-import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, LayoutGrid, MessageSquare, Sparkles, Shield, Flag, Swords, ArrowLeft, Share2 } from 'lucide-react';
+import { supabase } from '../../lib/supabaseClient';
+import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, LayoutGrid, MessageSquare, Shield, Flag, Swords, Share2 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { BlueprintLesson } from '../../types/schema';
 
 import EmptyState from '../Common/EmptyState';
@@ -12,64 +14,56 @@ import TTSButton from '../Common/TTSButton';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 import { PageLayout } from '../Layout/PageLayout';
-import { PageHeader } from '../Layout/PageHeader';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
-
-import { supabase } from '../../lib/auth';
+import { GrammarToolbox } from '../Gamification/GrammarToolbox';
 
 interface LessonGroup {
     sourceTitle: string;
     blueprints: BlueprintLesson[];
 }
 
-const SmartList = ({ text, color = "emerald", className = "" }: { text: string, color?: string, className?: string }) => {
-    if (!text) return null;
+// Enhanced View Component matching CheatCodeView
+const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
+    <button
+        onClick={onClick}
+        className={clsx(
+            "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
+            active
+                ? "bg-primary/10 text-primary border-primary/20"
+                : "text-text-muted hover:text-text-primary border-transparent bg-bg-elevated"
+        )}
+    >
+        {icon}
+        {label}
+    </button>
+);
 
-    // 1. Try splitting by explicit newlines or HTML breaks
-    let items = text.split(/\\n|\n|<br\s*\/?>/g).filter(line => line.trim().length > 0);
 
-    // 2. HEURISTIC FALLBACK: If we only have 1 item (a giant paragraph) and it's long, 
-    // try to split by sentences (. ! ?) to create an intelligent list.
-    if (items.length === 1 && items[0].length > 150) {
-        items = items[0]
-            // Split by punctuation followed by space, keeping the punctuation
-            .replace(/([.!?])\s+(?=[A-Z])/g, "$1|")
-            .split("|")
-            .filter(line => line.trim().length > 0);
-    }
 
-    if (items.length <= 1) return <p className={className}>{text}</p>;
-
-    // Map simple color names to tailwind classes
-    const bulletColor = color === 'red' ? 'bg-error' :
-        color === 'blue' ? 'bg-info' :
-            color === 'pink' ? 'bg-pink-400' :
-                color === 'purple' ? 'bg-accent' :
-                    color === 'emerald' ? 'bg-primary' : 'bg-text-muted';
-
-    return (
-        <ul className={`space-y-2 ${className}`}>
-            {items.map((item, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                    <span className={`mt-2 w-1.5 h-1.5 rounded-full ${bulletColor} shrink-0 opacity-80`} />
-                    <span className="leading-relaxed">{item}</span>
-                </li>
-            ))}
-        </ul>
-    );
-};
+const SectionHeader = ({ title, subtitle, icon, actions }: { title: string, subtitle: string, icon: React.ReactNode, actions?: React.ReactNode }) => (
+    <div className="flex items-center justify-between mb-8 border-b border-border-subtle pb-6">
+        <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-bg-elevated flex items-center justify-center text-primary border border-border-subtle">
+                {icon}
+            </div>
+            <div>
+                <h2 className="text-2xl font-bold text-text-primary tracking-tight">{title}</h2>
+                <p className="text-text-muted text-sm font-mono uppercase tracking-wider">{subtitle}</p>
+            </div>
+        </div>
+        {actions}
+    </div>
+);
 
 const BlueprintView: React.FC = () => {
     // Note: This component acts as both the Index and the Player. 
     // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
 
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
     const [groups, setGroups] = useState<LessonGroup[]>([]);
     const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
     const [activeLessonIndex, setActiveLessonIndex] = useState(0);
     const [activeSet, setActiveSet] = useState<any | null>(null);
-
-
 
     const loadData = async () => {
         const { data } = await supabase.auth.getUser();
@@ -123,133 +117,129 @@ const BlueprintView: React.FC = () => {
         return <EmptyState title="No Active Lesson" message="Select a course from the library to view blueprints." icon={Book} />;
     }
 
-    if (activeLesson) {
-        return (
-            <div className="h-screen flex flex-col bg-bg-surface relative">
-                <div className="flex-1 overflow-y-auto">
-                    <div className="p-6 pb-0">
-                        <button
-                            onClick={() => setActiveLesson(null)}
-                            className="flex items-center gap-2 px-4 py-2 rounded-full bg-bg-elevated hover:bg-bg-surface text-text-primary border border-border-subtle transition-all hover:pl-3 w-fit"
-                        >
-                            <ArrowLeft size={16} /> <span className="text-sm font-bold">Campaign Map</span>
-                        </button>
-                    </div>
-                    <LessonDetail lesson={activeLesson} index={activeLessonIndex} targetLanguage={activeSet?.targetLanguage} />
-                </div>
-            </div>
-        );
-    }
-
-    if (groups.length === 0) {
-        // Educational Empty State
-        return (
-            <PageLayout variant="centered">
-                <PageHeader
-                    title="Immersion Blueprints"
-                    subtitle="Scenario-based learning plans"
-                    actions={<Link to="/import?mode=ai" className="text-primary hover:underline">Generate New</Link>}
-                />
-                <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 bg-transparent">
-                    <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
-                        <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
-                            <LayoutGrid size={48} className="text-primary" />
-                        </div>
-                        <h1 className="text-4xl md:text-5xl font-black text-text-primary mb-6">
-                            No Blueprints Yet?
-                        </h1>
-                        <p className="text-xl text-text-muted mb-10 leading-relaxed">
-                            A <span className="text-primary font-bold">Blueprint</span> is an immersive scenario (like ordering at a cafe or a business meeting).
-                            It deconstructs the language, teaches you the "hacks", and lets you roleplay with AI.
-                        </p>
-                        <div className="flex justify-center gap-4">
-                            <button onClick={() => navigate('/import?mode=ai')} className="btn-primary px-8 py-4 text-lg shadow-lg shadow-primary/20 transition-all hover:scale-105 flex items-center gap-2">
-                                <Sparkles size={20} /> Generate First Blueprint
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </PageLayout>
-        );
-    }
+    // Determine if we show the main list or the detail view
+    // We use AnimatePresence to slide between them
 
     return (
-        <PageLayout variant="centered">
-            <PageHeader
-                title="Immersion Blueprints"
-                subtitle="Deep dive into real-world scenarios"
-                backUrl="/library"
-            />
+        <PageLayout variant="full" className="h-[100dvh] overflow-hidden bg-bg-base">
+            {/* 1. LIST VIEW */}
+            <AnimatePresence mode="popLayout">
+                {!activeLesson && (
+                    <motion.div
+                        key="list"
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className="h-full overflow-y-auto pb-24 lg:pb-0"
+                    >
+                        {/* Desktop Header included in PageLayout usually, but here we can add custom if needed */}
+                        {/* We'll use a standardized header for list view */}
+                        <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-8">
+                            <header className="mb-8 md:mb-12">
+                                <h1 className="text-3xl md:text-5xl font-black text-text-primary mb-3">Immersion Blueprints</h1>
+                                <p className="text-lg text-text-muted">Scenario-based learning plans.</p>
+                            </header>
 
-            <header className="max-w-7xl mx-auto mb-16 hidden"> {/* Hide old header but keep structure if needed later? No, remove. */}
-                {/* Removed old header */}
-            </header>
+                            {groups.length === 0 ? (
+                                <div className="min-h-[50vh] flex flex-col items-center justify-center text-center p-6 bg-bg-surface/50 rounded-3xl border-2 border-dashed border-border-default">
+                                    <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                        <LayoutGrid size={32} className="text-primary" />
+                                    </div>
+                                    <h2 className="text-2xl font-bold text-text-primary mb-2">No Blueprints Found</h2>
+                                    <p className="text-text-muted mb-6 max-w-md">Generate your first scenario to start rollplaying.</p>
+                                    <Link to="/import?mode=ai" className="btn-primary">Generate Blueprint</Link>
+                                </div>
+                            ) : (
+                                <div className="space-y-16">
+                                    {groups.map((group, groupIdx) => (
+                                        <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-8 duration-700" style={{ animationDelay: `${groupIdx * 100}ms` }}>
+                                            <div className="flex items-end justify-between border-b border-border-default pb-4 mb-6">
+                                                <div>
+                                                    <div className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">Campaign Season {groupIdx + 1}</div>
+                                                    <h2 className="text-2xl font-bold text-text-primary">{group.sourceTitle}</h2>
+                                                </div>
+                                                <div className="hidden md:block px-3 py-1 bg-bg-elevated rounded-full text-xs font-bold text-text-muted border border-border-subtle">
+                                                    {group.blueprints.length} Missions
+                                                </div>
+                                            </div>
 
-            <div className="space-y-20 pb-20">
-                {groups.map((group, groupIdx) => (
-                    <section key={groupIdx} className="animate-in fade-in slide-in-from-bottom-8 duration-1000" style={{ animationDelay: `${groupIdx * 100}ms` }}>
-                        <div className="flex items-end justify-between border-b border-border-default pb-4 mb-8">
-                            <div>
-                                <h2 className="text-2xl font-bold text-text-primary mb-1">{group.sourceTitle}</h2>
-                                <p className="text-sm text-text-muted font-mono">Campaign Season {groupIdx + 1}</p>
-                            </div>
-                            <div className="px-3 py-1 bg-bg-elevated rounded-full text-xs font-bold text-text-muted border border-border-subtle">
-                                {group.blueprints.length} Missions
-                            </div>
-                        </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                                                {group.blueprints.map((lesson, idx) => (
+                                                    <button
+                                                        key={idx}
+                                                        onClick={() => {
+                                                            setActiveLesson(lesson);
+                                                            setActiveLessonIndex(idx);
+                                                        }}
+                                                        className="group relative h-auto md:h-72 aspect-[4/3] md:aspect-auto rounded-3xl overflow-hidden border border-border-subtle hover:border-primary/50 transition-all hover:shadow-2xl hover:shadow-primary/20 text-left flex flex-col bg-bg-elevated"
+                                                    >
+                                                        {/* Card Background image placeholder or gradient */}
+                                                        <div className="absolute inset-0 bg-gradient-to-br from-bg-elevated to-bg-surface opacity-100 group-hover:scale-105 transition-transform duration-700" />
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60" />
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {group.blueprints.map((lesson, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => {
-                                        setActiveLesson(lesson);
-                                        setActiveLessonIndex(idx);
-                                    }}
-                                    className="group relative h-64 rounded-3xl overflow-hidden border border-border-subtle hover:border-primary/50 transition-all hover:shadow-2xl hover:shadow-primary/20 text-left flex flex-col"
-                                >
-                                    {/* Card Background & Gradient */}
-                                    <div className="absolute inset-0 bg-bg-elevated group-hover:bg-bg-elevated-hover transition-colors" />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-80" />
+                                                        <div className="relative z-10 p-6 h-full flex flex-col justify-end">
+                                                            <div className="mb-auto flex justify-between w-full">
+                                                                <span className="w-10 h-10 rounded-full bg-bg-surface/20 backdrop-blur-md flex items-center justify-center text-sm font-bold text-white border border-white/10 group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-colors">
+                                                                    {idx + 1}
+                                                                </span>
+                                                                <span className="px-2 py-1 rounded-md bg-black/40 text-[10px] font-bold uppercase tracking-wider text-white/80 border border-white/10 backdrop-blur-md">
+                                                                    {lesson.duration || '15m'}
+                                                                </span>
+                                                            </div>
 
-                                    {/* Content */}
-                                    <div className="relative z-10 p-6 h-full flex flex-col">
-                                        <div className="flex justify-between items-start mb-auto">
-                                            <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm font-bold text-text-primary group-hover:bg-primary group-hover:text-black transition-colors">
-                                                {idx + 1}
-                                            </span>
-                                            <span className="px-2 py-1 rounded bg-bg-elevated text-[10px] font-bold uppercase tracking-wider text-text-muted border border-border-default backdrop-blur-sm">
-                                                {lesson.duration}
-                                            </span>
-                                        </div>
-
-                                        <div>
-                                            <h3 className="text-xl font-bold text-text-primary mb-2 leading-tight group-hover:text-primary transition-colors">
-                                                {lesson.title}
-                                            </h3>
-                                            <div className="flex flex-wrap gap-2">
-                                                {(lesson.objectives || []).slice(0, 2).map((obj, i) => (
-                                                    <span key={i} className="text-[10px] text-text-muted truncate max-w-[150px] block">
-                                                        • {obj}
-                                                    </span>
+                                                            <div>
+                                                                <h3 className="text-2xl font-bold text-white mb-2 leading-tight drop-shadow-md">
+                                                                    {lesson.title}
+                                                                </h3>
+                                                                <div className="flex flex-wrap gap-2 opacity-80">
+                                                                    {(lesson.objectives || []).slice(0, 2).map((obj, i) => (
+                                                                        <span key={i} className="text-xs text-white/90 truncate max-w-[200px] block">
+                                                                            • {obj}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </button>
                                                 ))}
                                             </div>
-                                        </div>
-                                    </div>
-                                </button>
-                            ))}
+                                        </section>
+                                    ))}
+                                </div>
+                            )}
                         </div>
-                    </section>
-                ))}
-            </div>
+                    </motion.div>
+                )}
 
-        </PageLayout >
+                {/* 2. DETAIL VIEW (Refactored to match CheatCodeView) */}
+                {activeLesson && (
+                    <motion.div
+                        key="detail"
+                        initial={{ opacity: 0, y: '100%' }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: '100%' }}
+                        transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+                        className="fixed inset-0 z-50 bg-bg-surface flex flex-col overflow-hidden"
+                    >
+                        <LessonDetail
+                            lesson={activeLesson}
+                            index={activeLessonIndex}
+                            targetLanguage={activeSet?.targetLanguage}
+                            onClose={() => setActiveLesson(null)}
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </PageLayout>
     );
 };
 
-const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string }> = ({ lesson, index, targetLanguage }) => {
+const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string, onClose: () => void }> = ({ lesson, index, targetLanguage, onClose }) => {
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'>('immersion');
     const [showShareModal, setShowShareModal] = useState(false);
+
+    // Animation variants
+    const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };
 
     const getShareableContent = (): ShareableContent => {
         const raw = lesson.deconstruction?.nativePhrases;
@@ -272,101 +262,166 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
     }, [lesson]);
 
     return (
-        <div className="max-w-5xl mx-auto p-4 md:p-8 lg:p-12 pb-32 animate-in fade-in duration-500">
-            {/* Lesson Header */}
-            <header className="mb-10">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bg-elevated border border-border-default text-xs font-mono text-text-muted">
-                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                        Chapter {index + 1}
-                    </div>
-                    <button
-                        onClick={() => setShowShareModal(true)}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30"
-                    >
-                        <Share2 size={14} /> Share Blueprint
-                    </button>
-                </div>
-                <h1 className="text-2xl md:text-4xl lg:text-5xl font-black text-text-primary mb-4 md:mb-6 leading-tight tracking-tight">
-                    {lesson.title}
-                </h1>
-
-                {/* Objectives */}
-                <div className="bg-bg-elevated border border-border-default rounded-xl p-5 backdrop-blur-sm">
-                    <h4 className="flex items-center gap-2 text-sm font-bold text-text-secondary uppercase tracking-widest mb-3">
-                        <CheckCircle size={14} className="text-primary" /> Objectives
-                    </h4>
-                    <div className="grid md:grid-cols-2 gap-3">
-                        {(lesson.objectives || []).map((obj: string, i: number) => (
-                            <div key={i} className="flex items-start gap-2 text-text-muted text-sm">
-                                <span className="mt-1.5 w-1 h-1 rounded-full bg-primary shrink-0" />
-                                {obj}
+        <div className="flex flex-col h-full overflow-hidden font-sans text-text-secondary bg-bg-surface">
+            {/* 1. Header (Cheat Code Style) */}
+            <div className="p-4 border-b border-border-default bg-bg-elevated flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
+                <div className="flex items-center gap-4">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <div className="inline-flex items-center gap-2 text-primary">
+                                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                                <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
+                                    BLUEPRINT // {lesson.title.substring(0, 20)}...
+                                </h1>
                             </div>
-                        ))}
+                        </div>
+                        <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
+                            <span>ID: {index + 1}</span>
+                            <span>LANG: {(targetLanguage || 'EN').toUpperCase()}</span>
+                            <span>OBJ: {(lesson.objectives?.length || 0)}</span>
+                        </div>
                     </div>
-                </div>
-            </header>
-
-            {/* Tabs Navigation */}
-            <div className="sticky top-0 z-50 bg-bg-surface/80 backdrop-blur-xl border-y border-border-default mb-6 md:mb-10 -mx-4 md:-mx-8 lg:-mx-12 px-4 md:px-8 lg:px-12 pt-3 md:pt-4">
-                <div className="flex gap-2 md:gap-6 overflow-x-auto pb-3 md:pb-4 scrollbar-hide">
-                    <TabButton
-                        active={activeTab === 'immersion'}
-                        onClick={() => setActiveTab('immersion')}
-                        icon={<MessageCircle size={18} />}
-                        label="Phase 1: Scenario"
-                        subtitle="Context & Dialogue"
-                        color="blue"
-                    />
-                    <TabButton
-                        active={activeTab === 'deconstruction'}
-                        onClick={() => setActiveTab('deconstruction')}
-                        icon={<Book size={18} />}
-                        label="Phase 2: Smart Vocab"
-                        subtitle="Vocab & Hacks"
-                        color="purple"
-                    />
-                    <TabButton
-                        active={activeTab === 'stress_mode'}
-                        onClick={() => setActiveTab('stress_mode')}
-                        icon={<Swords size={18} />}
-                        label="Phase 3: Stress Mode"
-                        subtitle="The Gauntlet"
-                        color="emerald"
-                    />
-                    <TabButton
-                        active={activeTab === 'mission_brief'}
-                        onClick={() => setActiveTab('mission_brief')}
-                        icon={<Flag size={18} />}
-                        label="Phase 4: Mission Brief"
-                        subtitle="Roleplay Logic"
-                        color="orange"
-                    />
                 </div>
             </div>
 
-            {/* Content Views - Each phase wrapped in ErrorBoundary */}
-            <div className="min-h-[400px]">
-                {activeTab === 'immersion' && (
-                    <ErrorBoundary label="Phase 1: Scenario" showRetry>
-                        <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />
-                    </ErrorBoundary>
-                )}
-                {activeTab === 'deconstruction' && (
-                    <ErrorBoundary label="Phase 2: Smart Vocab" showRetry>
-                        <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />
-                    </ErrorBoundary>
-                )}
-                {activeTab === 'stress_mode' && (
-                    <ErrorBoundary label="Phase 3: Stress Mode" showRetry>
-                        <Phase3StressMode lesson={lesson} />
-                    </ErrorBoundary>
-                )}
-                {activeTab === 'mission_brief' && (
-                    <ErrorBoundary label="Phase 4: Mission Brief" showRetry>
-                        <Phase4Mission lesson={lesson} />
-                    </ErrorBoundary>
-                )}
+            <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+                {/* 2. Mobile Navigation Tabs (Horizontal Scroll) */}
+                <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
+                    <MobileNavTab
+                        active={activeTab === 'immersion'}
+                        onClick={() => setActiveTab('immersion')}
+                        icon={<MessageCircle size={14} />}
+                        label="Scenario"
+                    />
+                    <MobileNavTab
+                        active={activeTab === 'deconstruction'}
+                        onClick={() => setActiveTab('deconstruction')}
+                        icon={<Book size={14} />}
+                        label="Vocab"
+                    />
+                    <MobileNavTab
+                        active={activeTab === 'stress_mode'}
+                        onClick={() => setActiveTab('stress_mode')}
+                        icon={<Swords size={14} />}
+                        label="Gauntlet"
+                    />
+                    <MobileNavTab
+                        active={activeTab === 'mission_brief'}
+                        onClick={() => setActiveTab('mission_brief')}
+                        icon={<Flag size={14} />}
+                        label="Brief"
+                    />
+                </div>
+
+                {/* 3. Desktop Navigation (Sticky Tabs - No Sidebar) */}
+                <div className="hidden md:block w-full border-b border-border-default bg-bg-surface/95 backdrop-blur z-40 sticky top-0 px-8">
+                    <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+                        <TabButton
+                            active={activeTab === 'immersion'}
+                            onClick={() => setActiveTab('immersion')}
+                            icon={<MessageCircle size={18} />}
+                            label="01. The Scenario"
+                            subtitle="Context & Dialogue"
+                            color="blue"
+                        />
+                        <TabButton
+                            active={activeTab === 'deconstruction'}
+                            onClick={() => setActiveTab('deconstruction')}
+                            icon={<Book size={18} />}
+                            label="02. Smart Vocab"
+                            subtitle="Vocab & Hacks"
+                            color="purple"
+                        />
+                        <TabButton
+                            active={activeTab === 'stress_mode'}
+                            onClick={() => setActiveTab('stress_mode')}
+                            icon={<Swords size={18} />}
+                            label="03. Stress Mode"
+                            subtitle="The Gauntlet"
+                            color="emerald"
+                        />
+                        <TabButton
+                            active={activeTab === 'mission_brief'}
+                            onClick={() => setActiveTab('mission_brief')}
+                            icon={<Flag size={18} />}
+                            label="04. Mission Brief"
+                            subtitle="Roleplay Logic"
+                            color="orange"
+                        />
+                    </div>
+                </div>
+
+                {/* 4. Main Content Area */}
+                <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+                    <div className="max-w-4xl mx-auto pb-32 md:pb-20">
+                        <button
+                            onClick={onClose}
+                            className="mb-6 flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-elevated border border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold"
+                        >
+                            ← Exit Blueprint
+                        </button>
+
+                        <AnimatePresence mode="wait">
+                            {/* Content Views - Each phase wrapped in ErrorBoundary */}
+                            {activeTab === 'immersion' && (
+                                <motion.div key="immersion" {...fadeIn}>
+                                    <SectionHeader
+                                        title="THE SCENARIO"
+                                        subtitle="Context & Dialogue"
+                                        icon={<MessageCircle />}
+                                    />
+                                    <ErrorBoundary label="Phase 1: Scenario" showRetry>
+                                        <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />
+                                    </ErrorBoundary>
+                                </motion.div>
+                            )}
+                            {activeTab === 'deconstruction' && (
+                                <motion.div key="deconstruction" {...fadeIn}>
+                                    <SectionHeader
+                                        title="SMART VOCAB"
+                                        subtitle="Vocab & Hacks"
+                                        icon={<Book />}
+                                        actions={
+                                            <button
+                                                onClick={() => setShowShareModal(true)}
+                                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30"
+                                            >
+                                                <Share2 size={14} /> Share
+                                            </button>
+                                        }
+                                    />
+                                    <ErrorBoundary label="Phase 2: Smart Vocab" showRetry>
+                                        <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />
+                                    </ErrorBoundary>
+                                </motion.div>
+                            )}
+                            {activeTab === 'stress_mode' && (
+                                <motion.div key="stress" {...fadeIn}>
+                                    <SectionHeader
+                                        title="STRESS MODE"
+                                        subtitle="The Gauntlet"
+                                        icon={<Swords />}
+                                    />
+                                    <ErrorBoundary label="Phase 3: Stress Mode" showRetry>
+                                        <Phase3StressMode lesson={lesson} />
+                                    </ErrorBoundary>
+                                </motion.div>
+                            )}
+                            {activeTab === 'mission_brief' && (
+                                <motion.div key="brief" {...fadeIn}>
+                                    <SectionHeader
+                                        title="MISSION BRIEF"
+                                        subtitle="Roleplay Logic"
+                                        icon={<Flag />}
+                                    />
+                                    <ErrorBoundary label="Phase 4: Mission Brief" showRetry>
+                                        <Phase4Mission lesson={lesson} />
+                                    </ErrorBoundary>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
             </div>
 
             {
@@ -382,6 +437,7 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
     );
 };
 
+// Removed TabButton component as it's replaced by MobileNavTab and NavButton
 const TabButton: React.FC<{
     active: boolean;
     onClick: () => void;
@@ -389,31 +445,26 @@ const TabButton: React.FC<{
     label: string;
     subtitle: string;
     color: 'blue' | 'purple' | 'emerald' | 'orange';
-}> = ({ active, onClick, icon, label, subtitle, color }) => {
+}> = ({ active, onClick, icon, label, subtitle, color: _color }) => {
+    // Colors not currently used in this version
+    // const colors = { ... };
 
-    // Color map for active states
-    const colors = {
-        blue: "text-info border-info/50 bg-info/10",
-        purple: "text-accent border-accent/50 bg-accent/10",
-        emerald: "text-primary border-primary/50 bg-primary/10",
-        orange: "text-warning border-warning/50 bg-warning/10"
-    };
 
-    const activeClass = active ? colors[color] : "text-text-muted border-transparent hover:text-text-primary hover:bg-white/5";
+
 
     return (
         <button
             onClick={onClick}
             className={clsx(
-                "flex items-center gap-2 md:gap-3 py-2 px-2.5 md:px-4 rounded-lg border transition-all shrink-0 text-left group",
-                activeClass
+                "flex items-center gap-2 md:gap-3 py-4 border-b-2 transition-all shrink-0 text-left group",
+                active ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-text-primary"
             )}
         >
-            <div className={clsx("p-1.5 md:p-2 rounded-md transition-colors", active ? "bg-bg-elevated" : "bg-bg-surface group-hover:bg-bg-elevated")}>
+            <div className={clsx("hidden md:block p-1.5 md:p-2 rounded-lg transition-colors", active ? "bg-primary/10" : "bg-bg-elevated group-hover:bg-bg-elevated-hover")}>
                 {icon}
             </div>
             <div>
-                <div className="font-bold text-[11px] md:text-sm whitespace-nowrap">{label}</div>
+                <div className="font-bold text-xs md:text-sm whitespace-nowrap">{label.split(':')[0]}</div>
                 <div className="text-[9px] md:text-[10px] opacity-60 uppercase tracking-wider font-bold hidden md:block">{subtitle}</div>
             </div>
         </button>
@@ -421,6 +472,7 @@ const TabButton: React.FC<{
 }
 
 // ------------------- PHASE COMPONENTS -------------------
+
 
 const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
@@ -621,44 +673,13 @@ const Phase2Deconstruction: React.FC<{ lesson: BlueprintLesson, targetLanguage?:
                     </div>
                 </div>
 
-                {/* Column 2: Native Hacks (Preserved) */}
+                {/* Column 2: Native Hacks (Toolbox) */}
                 <div className="space-y-6">
-                    <div className="flex items-center gap-3 border-b border-border-default pb-4">
-                        <Brain className="text-pink-400" size={24} />
-                        <h3 className="text-lg font-bold text-text-primary">Native Hacks</h3>
-                    </div>
-
-                    {hacksList.length > 0 ? (
-                        <div className="space-y-4">
-                            {hacksList.map((hack: any, i: number) => {
-                                if (!hack) return null;
-                                return (
-                                    <div key={i} className="bg-gradient-to-br from-amber-900/20 to-slate-900/20 border border-amber-500/30 rounded-xl p-6 relative overflow-hidden backdrop-blur-sm">
-                                        <h5 className="font-bold text-text-primary mb-2 text-lg">{hack.ruleName}</h5>
-                                        <div className="text-text-secondary text-sm mb-6 bg-bg-elevated p-3 rounded-lg">
-                                            <SmartList text={hack.explanation} color="amber" />
-                                        </div>
-
-                                        <div className="relative">
-                                            <div className="absolute -left-3 top-0 bottom-0 w-1 bg-primary rounded-full" />
-                                            <div className="pl-4">
-                                                <span className="text-primary font-bold text-xs uppercase tracking-widest block mb-1">Native Shortcut</span>
-                                                <SmartList text={hack.nativeShortcut} color="emerald" className="text-xl font-bold text-text-primary" />
-                                            </div>
-                                        </div>
-                                        <Zap className="absolute top-4 right-4 text-amber-500/30" size={48} />
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    ) : (
-                        <div className="p-8 border border-dashed border-border-default rounded-xl text-center text-text-muted">
-                            <p>No specific grammar hacks for this lesson.</p>
-                        </div>
-                    )}
+                    <GrammarToolbox hacks={hacksList} />
                 </div>
             </div>
         </div>
+
     );
 };
 

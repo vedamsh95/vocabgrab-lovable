@@ -24,6 +24,7 @@ interface UsageStore {
     getLimit: (feature: keyof UserUsage) => number;
     isLimitReached: (feature: keyof UserUsage) => boolean;
     getRemaining: (feature: keyof UserUsage) => number;
+    incrementUsage: (feature: keyof UserUsage) => Promise<void>;
 }
 
 // Limits Configuration
@@ -101,5 +102,23 @@ export const useUsageStore = create<UsageStore>((set, get) => ({
         const limit = getLimit(feature);
 
         return Math.max(0, limit - current);
+    },
+
+    incrementUsage: async (feature: keyof UserUsage) => {
+        // Optimistic update
+        const { usage } = get();
+        if (usage) {
+            const updated = { ...usage, [feature]: (usage[feature] as number) + 1 };
+            set({ usage: updated });
+        }
+
+        // Call RPC
+        try {
+            const { error } = await supabase.rpc('increment_usage', { feature_name: feature });
+            if (error) throw error;
+        } catch (err: any) {
+            console.error("Failed to increment usage", err);
+            // Revert? For now just log.
+        }
     }
 }));

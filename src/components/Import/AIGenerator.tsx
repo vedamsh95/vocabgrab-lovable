@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Sparkles, Key, Globe, AlertCircle, Check, Loader2, Save, RefreshCw, Cpu, BookOpen, List, HelpCircle, ChevronDown, ChevronUp, Zap, GraduationCap, ImagePlus, X, Shield } from 'lucide-react';
+import {
+    Loader2, Sparkles, Zap, BookOpen, List, Check, Shield, Cpu, RefreshCw, Key, ImagePlus, X, ChevronDown, ChevronUp,
+    HelpCircle,
+    GraduationCap,
+    AlertCircle,
+    Save
+} from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
 import { calculateCost } from '../../lib/pricingUtils';
@@ -38,15 +44,17 @@ interface Model {
 }
 
 const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
+    const [isAdmin, setIsAdmin] = useState(false);
     const [provider, setProvider] = useState<'gemini' | 'groq'>('gemini');
     const [apiKey, setApiKey] = useState('');
     const [groqKey, setGroqKey] = useState('');
-    const [topic, setTopic] = useState('');
-    const [targetLanguage, setTargetLanguage] = useState('German');
     const [sourceLanguage, setSourceLanguage] = useState('English');
-    const [difficulty, setDifficulty] = useState('Beginner');
+    const [targetLanguage, setTargetLanguage] = useState('Spanish');
+    const [difficulty, setDifficulty] = useState('Intermediate');
     const [learningStyle, setLearningStyle] = useState('General');
     const [mode, setMode] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('blueprints');
+    const [topic, setTopic] = useState('');
+
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [generatedJson, setGeneratedJson] = useState<string | null>(null);
@@ -72,7 +80,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
     // Admin mode state
-    const [isAdmin, setIsAdmin] = useState(false);
     const [useCustomKey, setUseCustomKey] = useState(false);
     const [userId, setUserId] = useState<string | undefined>();
     const { fetchUsage, isLimitReached } = useUsageStore();
@@ -426,707 +433,710 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     };
 
     return (
-        <div className="h-full flex flex-col gap-4 md:gap-6 w-full overflow-y-auto pb-32">
-            <div className="h-full flex flex-col gap-4 md:gap-6 w-full">
+        <div className="h-full flex flex-col relative bg-bg-base">
+            {/* 1. Header Area (Scrollable with content or Fixed?) 
+                Let's make the main area scrollable including the inputs, and keep the footer fixed.
+            */}
 
-                {/* Header Area: Promo & API Key - Side by Side on desktop, only API Key on mobile */}
-                <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 md:gap-6">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden w-full scrollbar-hide pb-10">
+                <div className="w-full space-y-6 px-4 md:px-8">
+                    {/* Header Area: Promo & API Key - Side by Side on desktop, only API Key on mobile */}
+                    <div className="grid grid-cols-1 lg:grid-cols-1 gap-4 md:gap-6 mt-12 md:mt-0"> {/* mt-12 for admin toggle clearance */}
 
-                    {/* Admin Toggle */}
-                    {isAdmin && (
-                        <div className="flex justify-end">
-                            <button
-                                onClick={() => setUseCustomKey(!useCustomKey)}
-                                className="flex items-center gap-2 text-xs font-medium text-text-muted hover:text-primary transition-colors bg-bg-surface px-3 py-1.5 rounded-lg border border-border-default"
-                            >
-                                <Shield size={14} />
-                                {useCustomKey ? "Using Custom Key Profile" : "Switch to Custom Key"}
-                            </button>
-                        </div>
-                    )}
-
-                    {/* API Key Section - Only shown when Custom Key is active */}
-                    {useCustomKey && (
-                        <div className="bg-bg-surface p-4 md:p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col gap-4 md:gap-6 justify-center">
-                            <div className="flex mb-2">
-                                <div className="bg-bg-elevated p-1 rounded-lg border border-border-default flex gap-1">
-                                    <button
-                                        onClick={() => setProvider('gemini')}
-                                        className={clsx(
-                                            "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                                            provider === 'gemini' ? "bg-info text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-                                        )}
-                                    >
-                                        <Cpu size={16} /> Gemini
-                                    </button>
-                                    <button
-                                        onClick={() => setProvider('groq')}
-                                        className={clsx(
-                                            "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
-                                            provider === 'groq' ? "bg-warning text-white shadow-lg" : "text-text-muted hover:text-text-primary"
-                                        )}
-                                    >
-                                        <Zap size={16} /> Groq
-                                    </button>
-                                </div>
+                        {/* Admin Toggle */}
+                        {isAdmin && (
+                            <div className="flex justify-end">
+                                <button
+                                    onClick={() => setUseCustomKey(!useCustomKey)}
+                                    className="flex items-center gap-2 text-xs font-medium text-text-muted hover:text-primary transition-colors bg-bg-surface px-3 py-1.5 rounded-lg border border-border-default"
+                                >
+                                    <Shield size={14} />
+                                    {useCustomKey ? "Using Custom Key Profile" : "Switch to Custom Key"}
+                                </button>
                             </div>
+                        )}
 
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-4">
-                                    <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-primary/20 text-primary" : "bg-warning/20 text-warning")}>
-                                        <Key size={24} />
-                                    </div>
-                                    <div className="flex-1">
-                                        <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">
-                                            {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
-                                        </label>
-                                        <input
-                                            type="password"
-                                            value={provider === 'gemini' ? apiKey : groqKey}
-                                            onChange={(e) => {
-                                                if (provider === 'gemini') setApiKey(e.target.value);
-                                                else setGroqKey(e.target.value);
-                                            }}
-                                            onBlur={() => {
-                                                handleSaveKey();
-                                                if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
-                                            }}
-                                            placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
-                                            className="w-full bg-transparent border-b border-border-default pb-2 text-text-primary focus:ring-0 focus:border-primary placeholder:text-text-muted font-mono text-base transition-colors"
-                                            autoComplete="new-password"
-                                        />
+                        {/* API Key Section - Only shown when Custom Key is active */}
+                        {useCustomKey && (
+                            <div className="bg-bg-surface p-4 md:p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col gap-4 md:gap-6 justify-center">
+                                <div className="flex mb-2">
+                                    <div className="bg-bg-elevated p-1 rounded-lg border border-border-default flex gap-1">
+                                        <button
+                                            onClick={() => setProvider('gemini')}
+                                            className={clsx(
+                                                "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                                                provider === 'gemini' ? "bg-info text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+                                            )}
+                                        >
+                                            <Cpu size={16} /> Gemini
+                                        </button>
+                                        <button
+                                            onClick={() => setProvider('groq')}
+                                            className={clsx(
+                                                "px-4 py-2 rounded-md text-sm font-bold uppercase tracking-wider transition-all flex items-center gap-2",
+                                                provider === 'groq' ? "bg-warning text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+                                            )}
+                                        >
+                                            <Zap size={16} /> Groq
+                                        </button>
                                     </div>
                                 </div>
 
-                                {(provider === 'gemini' ? apiKey : groqKey) && (
-                                    <div className="flex items-center gap-4 pt-2">
-                                        <div className="p-3 bg-info/20 rounded-xl text-info">
-                                            {provider === 'gemini' ? <Cpu size={24} /> : <Zap size={24} />}
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-4">
+                                        <div className={clsx("p-3 rounded-xl", provider === 'gemini' ? "bg-primary/20 text-primary" : "bg-warning/20 text-warning")}>
+                                            <Key size={24} />
                                         </div>
                                         <div className="flex-1">
-                                            <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
-                                            {provider === 'gemini' ? (
-                                                isLoadingModels ? (
-                                                    <div className="flex items-center gap-2 text-xs text-slate-500">
-                                                        <Loader2 size={12} className="animate-spin" />
-                                                        Fetching available models...
-                                                    </div>
-                                                ) : models.length > 0 ? (
+                                            <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">
+                                                {provider === 'gemini' ? 'Gemini API Key' : 'Groq API Key'}
+                                            </label>
+                                            <input
+                                                type="password"
+                                                value={provider === 'gemini' ? apiKey : groqKey}
+                                                onChange={(e) => {
+                                                    if (provider === 'gemini') setApiKey(e.target.value);
+                                                    else setGroqKey(e.target.value);
+                                                }}
+                                                onBlur={() => {
+                                                    handleSaveKey();
+                                                    if (provider === 'gemini' && apiKey && models.length === 0) fetchModels(apiKey);
+                                                }}
+                                                placeholder={provider === 'gemini' ? "Paste your Google Gemini API Key here" : "Paste your Groq API Key here"}
+                                                className="w-full bg-transparent border-b border-border-default pb-2 text-text-primary focus:ring-0 focus:border-primary placeholder:text-text-muted font-mono text-base transition-colors"
+                                                autoComplete="new-password"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {(provider === 'gemini' ? apiKey : groqKey) && (
+                                        <div className="flex items-center gap-4 pt-2">
+                                            <div className="p-3 bg-info/20 rounded-xl text-info">
+                                                {provider === 'gemini' ? <Cpu size={24} /> : <Zap size={24} />}
+                                            </div>
+                                            <div className="flex-1">
+                                                <label className="text-xs text-text-muted block mb-1.5 font-medium uppercase tracking-wider">AI Model</label>
+                                                {provider === 'gemini' ? (
+                                                    isLoadingModels ? (
+                                                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                                                            <Loader2 size={12} className="animate-spin" />
+                                                            Fetching available models...
+                                                        </div>
+                                                    ) : models.length > 0 ? (
+                                                        <select
+                                                            value={selectedModel}
+                                                            onChange={(e) => setSelectedModel(e.target.value)}
+                                                            className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
+                                                        >
+                                                            {models.map(m => (
+                                                                <option key={m.name} value={m.name} className="bg-bg-surface">
+                                                                    {m.displayName || m.name.replace('models/', '')}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    ) : (
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
+                                                            <button
+                                                                onClick={() => fetchModels(apiKey)}
+                                                                className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                                                            >
+                                                                <RefreshCw size={10} /> Check Models
+                                                            </button>
+                                                        </div>
+                                                    )
+                                                ) : (
                                                     <select
-                                                        value={selectedModel}
-                                                        onChange={(e) => setSelectedModel(e.target.value)}
+                                                        value={selectedGroqModel}
+                                                        onChange={(e) => setSelectedGroqModel(e.target.value)}
                                                         className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
                                                     >
-                                                        {models.map(m => (
-                                                            <option key={m.name} value={m.name} className="bg-bg-surface">
-                                                                {m.displayName || m.name.replace('models/', '')}
+                                                        {GROQ_MODELS.map(m => (
+                                                            <option key={m.id} value={m.id} className="bg-[#0a0c14]">
+                                                                {m.name}
                                                             </option>
                                                         ))}
                                                     </select>
-                                                ) : (
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-xs text-slate-500">Default: gemini-1.5-flash</span>
-                                                        <button
-                                                            onClick={() => fetchModels(apiKey)}
-                                                            className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
-                                                        >
-                                                            <RefreshCw size={10} /> Check Models
-                                                        </button>
-                                                    </div>
-                                                )
-                                            ) : (
-                                                <select
-                                                    value={selectedGroqModel}
-                                                    onChange={(e) => setSelectedGroqModel(e.target.value)}
-                                                    className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
-                                                >
-                                                    {GROQ_MODELS.map(m => (
-                                                        <option key={m.id} value={m.id} className="bg-[#0a0c14]">
-                                                            {m.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            )}
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
+                                    )}
 
-                                <div className="pt-2 flex justify-end">
-                                    {provider === 'gemini' && !apiKey && (
-                                        <a
-                                            href="https://aistudio.google.com/app/apikey"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-primary hover:text-primary-hover text-sm font-medium flex items-center gap-1 hover:underline"
-                                        >
-                                            Get Gemini Key <ChevronDown size={14} className="-rotate-90" />
-                                        </a>
-                                    )}
-                                    {provider === 'groq' && !groqKey && (
-                                        <a
-                                            href="https://console.groq.com/keys"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-warning hover:text-warning-hover text-sm font-medium flex items-center gap-1 hover:underline"
-                                        >
-                                            Get Groq Key <ChevronDown size={14} className="-rotate-90" />
-                                        </a>
-                                    )}
+                                    <div className="pt-2 flex justify-end">
+                                        {provider === 'gemini' && !apiKey && (
+                                            <a
+                                                href="https://aistudio.google.com/app/apikey"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-primary hover:text-primary-hover text-sm font-medium flex items-center gap-1 hover:underline"
+                                            >
+                                                Get Gemini Key <ChevronDown size={14} className="-rotate-90" />
+                                            </a>
+                                        )}
+                                        {provider === 'groq' && !groqKey && (
+                                            <a
+                                                href="https://console.groq.com/keys"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-warning hover:text-warning-hover text-sm font-medium flex items-center gap-1 hover:underline"
+                                            >
+                                                Get Groq Key <ChevronDown size={14} className="-rotate-90" />
+                                            </a>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    {/* Default Server Mode Banner */}
-                    {!useCustomKey && (
-                        <div className="bg-bg-surface p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col items-center justify-center text-center gap-2">
-                            <div className="p-3 bg-primary/10 rounded-full text-primary mb-2">
-                                <Sparkles size={24} />
+                        {/* Default Server Mode Banner */}
+                        {!useCustomKey && (
+                            <div className="bg-bg-surface p-6 rounded-2xl md:rounded-3xl border border-border-default flex flex-col items-center justify-center text-center gap-2">
+                                <div className="p-3 bg-primary/10 rounded-full text-primary mb-2">
+                                    <Sparkles size={24} />
+                                </div>
+                                <h3 className="font-bold text-text-primary">AI Generator Ready</h3>
+                                <p className="text-sm text-text-muted max-w-md">
+                                    Using optimized server-side models. No API key required.
+                                </p>
                             </div>
-                            <h3 className="font-bold text-text-primary">AI Generator Ready</h3>
-                            <p className="text-sm text-text-muted max-w-md">
-                                Using optimized server-side models. No API key required.
-                            </p>
-                        </div>
-                    )}
-                </div>
+                        )}
+                    </div>
 
-                {/* Help Guide Accordion - Full Width Strip */}
-                <div className="bg-bg-surface rounded-xl border border-border-default overflow-hidden">
-                    <button
-                        onClick={() => setShowHelp(!showHelp)}
-                        className="w-full flex items-center justify-between p-4 hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-colors"
-                    >
-                        <div className="flex items-center gap-2 text-primary">
-                            <HelpCircle size={18} />
-                            <span className="font-medium text-sm">How to use AI Generator</span>
-                        </div>
-                    </button>
+                    {/* Help Guide Accordion - Only shown on request or simplified */}
+                    <div className="bg-bg-surface rounded-xl border border-border-default overflow-hidden">
+                        <button
+                            onClick={() => setShowHelp(!showHelp)}
+                            className="w-full flex items-center justify-between p-4 hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-colors"
+                        >
+                            <div className="flex items-center gap-2 text-primary">
+                                <HelpCircle size={18} />
+                                <span className="font-bold text-sm">Parameters & Guide</span>
+                            </div>
+                            {showHelp ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                        </button>
+                        {showHelp && (
+                            <div className="p-4 pt-0 text-sm text-text-muted border-t border-border-default">
+                                <ol className="list-decimal list-inside space-y-2 mt-4">
+                                    <li><strong>Select Mode:</strong> Choose a card below.</li>
+                                    <li><strong>Enter Topic:</strong> Be specific for better results.</li>
+                                    <li><strong>Generate:</strong> Wait for the AI magic.</li>
+                                </ol>
+                            </div>
+                        )}
+                    </div>
 
-                    {showHelp && (
-                        <div className="p-4 pt-0 text-sm text-text-muted border-t border-border-subtle bg-bg-surface/50">
-                            <ol className="list-decimal list-inside space-y-2">
-                                <li><strong>Get a Key:</strong> Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-primary hover:underline">Google AI Studio</a> and create a free API key.</li>
-                                <li><strong>Paste Key:</strong> Paste it above. It's stored locally on your device.</li>
-                                <li><strong>Select Mode:</strong> Choose "Vocabulary" for words/flashcards or "Reading" for stories.</li>
-                                <li><strong>Enter Topic:</strong> Be specific! e.g., "Ordering at a French Bakery" or "Business Email Etiquette".</li>
-                                <li><strong>Generate:</strong> Click generate and wait for the magic. Review and import!</li>
-                            </ol>
-                        </div>
-                    )}
-                </div>
-
-                <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 min-h-0">
-                    {/* Controls */}
-                    <div className="bg-bg-surface rounded-2xl p-4 md:p-6 flex flex-col gap-4 md:gap-6">
-                        {/* Mode Toggle - Always 2x2 grid */}
-                        <div className="grid grid-cols-2 gap-2 md:gap-3">
-                            <button
-                                onClick={() => setMode('vocab')}
-                                className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'vocab'
-                                    ? 'bg-gradient-to-br from-primary/20 to-prosody/10 border-primary/50 text-text-primary shadow-lg'
-                                    : 'bg-bg-surface border-border-default text-primary hover:bg-bg-elevated hover:border-primary/30'
-                                    }`}
-                            >
-                                {mode === 'vocab' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-primary" />}
-                                <div className="relative z-10">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <div className={`p-2 rounded-lg ${mode === 'vocab' ? 'bg-bg-base/50 text-primary' : 'bg-bg-elevated'}`}>
-                                            <List className="w-5 h-5" />
-                                        </div>
-                                        <span className="font-bold">Vocabulary</span>
+                    {/* Mode Toggle - Original 2x2 grid */}
+                    <div className="grid grid-cols-2 gap-2 md:gap-3 px-1">
+                        <button
+                            onClick={() => setMode('vocab')}
+                            className={clsx(
+                                "relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left",
+                                mode === 'vocab'
+                                    ? 'bg-gradient-to-br from-primary/20 to-teal-500/10 border-primary/50 text-text-primary shadow-lg'
+                                    : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-primary/30'
+                            )}
+                        >
+                            {mode === 'vocab' && <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-primary" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-2 mb-1.5">
+                                    <div className={clsx("p-1.5 rounded-lg", mode === 'vocab' ? 'bg-primary/20 text-primary' : 'bg-bg-elevated')}>
+                                        <List size={16} />
                                     </div>
-                                    <p className="text-xs text-text-secondary">
-                                        Words, definitions, and example sentences.
-                                    </p>
+                                    <span className="font-bold text-sm">Vocabulary</span>
                                 </div>
-                            </button>
+                                <p className="text-[10px] opacity-70 leading-tight">Words, flashcards and exercises.</p>
+                            </div>
+                        </button>
 
-                            <button
-                                onClick={() => setMode('reading')}
-                                className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'reading'
-                                    ? 'bg-gradient-to-br from-info/20 to-reading/10 border-info/50 text-text-primary shadow-lg'
-                                    : 'bg-bg-surface border-border-default text-info hover:bg-bg-elevated hover:border-info/30'
-                                    }`}
-                            >
-                                {mode === 'reading' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-info" />}
-                                <div className="relative z-10">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <div className={`p-2 rounded-lg ${mode === 'reading' ? 'bg-bg-base/50 text-info' : 'bg-bg-elevated'}`}>
-                                            <BookOpen className="w-5 h-5" />
-                                        </div>
-                                        <span className="font-bold">Reading</span>
+                        <button
+                            onClick={() => setMode('reading')}
+                            className={clsx(
+                                "relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left",
+                                mode === 'reading'
+                                    ? 'bg-gradient-to-br from-info/20 to-blue-500/10 border-info/50 text-text-primary shadow-lg'
+                                    : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-info/30'
+                            )}
+                        >
+                            {mode === 'reading' && <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-info" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-2 mb-1.5">
+                                    <div className={clsx("p-1.5 rounded-lg", mode === 'reading' ? 'bg-info/20 text-info' : 'bg-bg-elevated')}>
+                                        <BookOpen size={16} />
                                     </div>
-                                    <p className="text-xs text-text-secondary">
-                                        Short stories with comprehension questions.
-                                    </p>
+                                    <span className="font-bold text-sm">Reading</span>
                                 </div>
-                            </button>
+                                <p className="text-[10px] opacity-70 leading-tight">Stories and comprehension.</p>
+                            </div>
+                        </button>
 
-                            <button
-                                onClick={() => setMode('cheat_codes')}
-                                className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'cheat_codes'
-                                    ? 'bg-gradient-to-br from-accent/20 to-warning/10 border-accent/50 text-text-primary shadow-lg'
-                                    : 'bg-bg-surface border-border-default text-accent hover:bg-bg-elevated hover:border-accent/30'
-                                    }`}
-                            >
-                                {mode === 'cheat_codes' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-accent" />}
-                                <div className="relative z-10">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <div className={`p-2 rounded-lg ${mode === 'cheat_codes' ? 'bg-bg-base/50 text-accent' : 'bg-bg-elevated'}`}>
-                                            <Zap className="w-5 h-5" />
-                                        </div>
-                                        <span className="font-bold">Cheat Codes</span>
+                        <button
+                            onClick={() => setMode('cheat_codes')}
+                            className={clsx(
+                                "relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left",
+                                mode === 'cheat_codes'
+                                    ? 'bg-gradient-to-br from-warning/20 to-orange-500/10 border-warning/50 text-text-primary shadow-lg'
+                                    : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-warning/30'
+                            )}
+                        >
+                            {mode === 'cheat_codes' && <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-warning" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-2 mb-1.5">
+                                    <div className={clsx("p-1.5 rounded-lg", mode === 'cheat_codes' ? 'bg-warning/20 text-warning' : 'bg-bg-elevated')}>
+                                        <Zap size={16} />
                                     </div>
-                                    <p className="text-xs text-text-secondary">
-                                        Deconstruct grammar with hacker logic.
-                                    </p>
+                                    <span className="font-bold text-sm">Cheat Codes</span>
                                 </div>
-                            </button>
+                                <p className="text-[10px] opacity-70 leading-tight">Grammar hacks & patterns.</p>
+                            </div>
+                        </button>
 
-                            <button
-                                onClick={() => setMode('blueprints')}
-                                className={`relative p-3 rounded-xl border-2 transition-all overflow-hidden ${mode === 'blueprints'
-                                    ? 'bg-gradient-to-br from-blueprint/20 to-primary/10 border-blueprint/50 text-text-primary shadow-lg'
-                                    : 'bg-bg-surface border-border-default text-blueprint hover:bg-bg-elevated hover:border-blueprint/30'
-                                    }`}
-                            >
-                                {mode === 'blueprints' && <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-30 bg-blueprint" />}
-                                <div className="relative z-10">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <div className={`p-2 rounded-lg ${mode === 'blueprints' ? 'bg-bg-base/50 text-blueprint' : 'bg-bg-elevated'}`}>
-                                            <GraduationCap className="w-5 h-5" />
-                                        </div>
-                                        <span className="font-bold">Blueprints</span>
+                        <button
+                            onClick={() => setMode('blueprints')}
+                            className={clsx(
+                                "relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left",
+                                mode === 'blueprints'
+                                    ? 'bg-gradient-to-br from-primary/20 to-emerald-500/10 border-primary/50 text-text-primary shadow-lg'
+                                    : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-primary/30'
+                            )}
+                        >
+                            {mode === 'blueprints' && <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-primary" />}
+                            <div className="relative z-10">
+                                <div className="flex items-center gap-2 mb-1.5">
+                                    <div className={clsx("p-1.5 rounded-lg", mode === 'blueprints' ? 'bg-primary/20 text-primary' : 'bg-bg-elevated')}>
+                                        <GraduationCap size={16} />
                                     </div>
-                                    <p className="text-xs text-text-secondary">
-                                        Complete learning modules with immersion.
-                                    </p>
+                                    <span className="font-bold text-sm">Blueprints</span>
                                 </div>
-                            </button>
-                        </div>
+                                <p className="text-[10px] opacity-70 leading-tight">Complete lesson scenarios.</p>
+                            </div>
+                        </button>
+                    </div>
 
+                    <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="text-sm text-text-primary block mb-2">Topic</label>
-                            <input
-                                type="text"
+                            <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 block">Native Lang</label>
+                            <div className="relative">
+                                <select
+                                    value={sourceLanguage}
+                                    onChange={(e) => setSourceLanguage(e.target.value)}
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-2.5 text-sm text-text-primary focus:outline-none focus:border-primary/50 appearance-none transition-all"
+                                >
+                                    <option value="English">English</option>
+                                    <option value="Spanish">Spanish</option>
+                                    <option value="French">French</option>
+                                    <option value="German">German</option>
+                                    <option value="Italian">Italian</option>
+                                    <option value="Japanese">Japanese</option>
+                                    <option value="Chinese">Chinese</option>
+                                    <option value="Korean">Korean</option>
+                                    <option value="Russian">Russian</option>
+                                </select>
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" size={14} />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 block">Target Lang</label>
+                            <div className="relative">
+                                <select
+                                    value={targetLanguage}
+                                    onChange={(e) => setTargetLanguage(e.target.value)}
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-2.5 text-sm text-text-primary focus:outline-none focus:border-primary/50 appearance-none transition-all"
+                                >
+                                    <option value="Spanish">Spanish</option>
+                                    <option value="French">French</option>
+                                    <option value="German">German</option>
+                                    <option value="Italian">Italian</option>
+                                    <option value="Japanese">Japanese</option>
+                                    <option value="Chinese">Chinese</option>
+                                    <option value="Korean">Korean</option>
+                                    <option value="Russian">Russian</option>
+                                    <option value="Portuguese">Portuguese</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Telugu">Telugu</option>
+                                </select>
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" size={14} />
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    {/* Main Input Area */}
+                    <div className="bg-bg-surface border border-border-default rounded-2xl p-4 md:p-6 shadow-sm">
+                        <label className="text-sm font-bold text-text-primary uppercase tracking-wider mb-2 block flex items-center justify-between">
+                            Topic / Theme
+                            <span className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-full">Required</span>
+                        </label>
+                        <div className="relative">
+                            <textarea
                                 value={topic}
                                 onChange={(e) => setTopic(e.target.value)}
-                                placeholder={mode === 'vocab' ? "e.g., Ordering Coffee" : mode === 'reading' ? "e.g., A Mystery Story" : mode === 'cheat_codes' ? "e.g., The Subjunctive Mood" : "e.g., Daily Routines"}
-                                className="w-full bg-bg-surface border border-border-default rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 transition-colors"
+                                placeholder="E.g. Navigating a Japanese Train Station, Ordering coffee in Paris..."
+                                className="w-full h-24 bg-bg-elevated/50 border border-border-default rounded-xl p-4 text-base focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none placeholder:text-text-muted/50 text-text-primary"
                             />
+                            {/* Image Upload Trigger */}
+                            <div className="absolute bottom-3 right-3 flex gap-2">
+                                <input
+                                    type="file"
+                                    id="image-upload"
+                                    accept="image/*"
+                                    onChange={handleImageUpload}
+                                    className="hidden"
+                                />
+                                <label
+                                    htmlFor="image-upload"
+                                    className={clsx(
+                                        "p-2 rounded-lg cursor-pointer transition-all border",
+                                        selectedImage
+                                            ? "bg-primary text-white border-primary"
+                                            : "bg-bg-surface text-text-muted border-border-default hover:text-primary hover:border-primary"
+                                    )}
+                                    title="Upload Image for Context"
+                                >
+                                    <ImagePlus size={18} />
+                                </label>
+                            </div>
                         </div>
 
-                        {/* Image Upload Area */}
+                        {/* Image Preview */}
+                        {selectedImage && (
+                            <div className="mt-4 relative inline-block group">
+                                <img src={selectedImage} alt="Context Upload" className="h-20 w-auto rounded-lg border border-border-default object-cover" />
+                                <button
+                                    onClick={clearImage}
+                                    className="absolute -top-2 -right-2 bg-error text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                >
+                                    <X size={12} />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Controls Grid - Now only includes Difficulty for better fit */}
+                    <div className="grid grid-cols-1 gap-4">
                         <div>
-                            <label className="text-sm text-text-primary block mb-2">Source Material (Optional)</label>
-
-                            {!selectedImage ? (
-                                <div className="relative group">
-                                    <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-info/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <label className="relative flex items-center justify-center gap-3 w-full p-4 border-2 border-dashed border-border-default rounded-xl cursor-pointer hover:border-primary/50 hover:bg-bg-elevated transition-all">
-                                        <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                                            <ImagePlus size={20} />
-                                        </div>
-                                        <div className="text-left">
-                                            <span className="block text-sm font-bold text-text-primary group-hover:text-primary transition-colors">Snap to Study</span>
-                                            <span className="block text-xs text-text-muted">Upload a menu, page, or scene</span>
-                                        </div>
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={handleImageUpload}
-                                            className="hidden"
-                                        />
-                                    </label>
-                                </div>
-                            ) : (
-                                <div className="relative rounded-xl overflow-hidden border border-border-default group">
-                                    <img src={selectedImage} alt="Preview" className="w-full h-32 object-cover opacity-80" />
-                                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button
-                                            onClick={clearImage}
-                                            className="p-2 bg-red-500/80 rounded-full text-white hover:bg-red-500 transform hover:scale-110 transition-all"
-                                        >
-                                            <X size={20} />
-                                        </button>
-                                    </div>
-                                    <div className="absolute bottom-2 left-2 px-2 py-1 bg-black/60 rounded text-xs text-white font-medium flex items-center gap-1">
-                                        <Check size={10} className="text-primary" />
-                                        Image Attached
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <div>
-                                <label className="text-sm text-text-primary block mb-2">Your Native Language</label>
-                                <div className="relative">
-                                    <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-                                    <select
-                                        value={sourceLanguage}
-                                        onChange={(e) => setSourceLanguage(e.target.value)}
-                                        className="w-full bg-bg-surface border border-border-default rounded-xl pl-10 pr-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 appearance-none"
-                                    >
-                                        <option value="English" className="bg-bg-elevated">English</option>
-                                        <option value="German" className="bg-bg-elevated">German</option>
-                                        <option value="Spanish" className="bg-bg-elevated">Spanish</option>
-                                        <option value="French" className="bg-bg-elevated">French</option>
-                                        <option value="Italian" className="bg-bg-elevated">Italian</option>
-                                        <option value="Japanese" className="bg-bg-elevated">Japanese</option>
-                                        <option value="Chinese" className="bg-bg-elevated">Chinese</option>
-                                        <option value="Korean" className="bg-bg-elevated">Korean</option>
-                                        <option value="Russian" className="bg-bg-elevated">Russian</option>
-                                        <option value="Portuguese" className="bg-bg-elevated">Portuguese</option>
-                                        <option value="Hindi" className="bg-bg-elevated">Hindi</option>
-                                        <option value="Telugu" className="bg-bg-elevated">Telugu</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div>
-                                <label className="text-sm text-text-primary block mb-2">Language to Learn</label>
-                                <div className="relative">
-                                    <Globe size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-                                    <select
-                                        value={targetLanguage}
-                                        onChange={(e) => setTargetLanguage(e.target.value)}
-                                        className="w-full bg-bg-surface border border-border-default rounded-xl pl-10 pr-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 appearance-none"
-                                    >
-                                        <option value="English" className="bg-bg-elevated">English</option>
-                                        <option value="German" className="bg-bg-elevated">German</option>
-                                        <option value="Spanish" className="bg-bg-elevated">Spanish</option>
-                                        <option value="French" className="bg-bg-elevated">French</option>
-                                        <option value="Italian" className="bg-bg-elevated">Italian</option>
-                                        <option value="Japanese" className="bg-bg-elevated">Japanese</option>
-                                        <option value="Chinese" className="bg-bg-elevated">Chinese</option>
-                                        <option value="Korean" className="bg-bg-elevated">Korean</option>
-                                        <option value="Russian" className="bg-bg-elevated">Russian</option>
-                                        <option value="Portuguese" className="bg-bg-elevated">Portuguese</option>
-                                        <option value="Hindi" className="bg-bg-elevated">Hindi</option>
-                                        <option value="Telugu" className="bg-bg-elevated">Telugu</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div>
-                                <label className="text-sm text-text-primary block mb-2">Difficulty</label>
+                            <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 block">Learning Difficulty</label>
+                            <div className="relative">
                                 <select
                                     value={difficulty}
                                     onChange={(e) => setDifficulty(e.target.value)}
-                                    className="w-full bg-bg-surface border border-border-default rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-primary/50 appearance-none"
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-3 text-sm text-text-primary focus:outline-none focus:border-primary/50 appearance-none transition-all"
                                 >
                                     <option value="Beginner" className="bg-bg-elevated">Beginner (A1-A2)</option>
                                     <option value="Intermediate" className="bg-bg-elevated">Intermediate (B1-B2)</option>
                                     <option value="Advanced" className="bg-bg-elevated">Advanced (C1-C2)</option>
                                 </select>
-                            </div>
-                        </div>
-
-                        {/* Advanced Options Toggle */}
-                        <div className="border-t border-border-default pt-4">
-                            <button
-                                onClick={() => setShowAdvanced(!showAdvanced)}
-                                className="flex items-center gap-2 text-sm text-primary hover:text-primary-hover transition-colors font-medium"
-                            >
-                                {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                                Advanced Options
-                            </button>
-
-                            {showAdvanced && (
-                                <div className="mt-4 space-y-4 animate-in slide-in-from-top-2">
-                                    {/* Tone Selection */}
-                                    <div>
-                                        <label className="text-xs text-text-muted block mb-2">Tone / Style</label>
-                                        <div className="flex gap-2">
-                                            {['Neutral', 'Formal', 'Informal', 'Humorous'].map((t) => (
-                                                <button
-                                                    key={t}
-                                                    onClick={() => setTone(t)}
-                                                    className={clsx(
-                                                        "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all",
-                                                        tone === t
-                                                            ? "bg-primary/20 border-primary/50 text-primary"
-                                                            : "bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated"
-                                                    )}
-                                                >
-                                                    {t}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Mode Specific Options */}
-                                    {mode === 'blueprints' && (
-                                        <div className="space-y-2">
-                                            <label className="text-xs text-text-muted block mb-2">Learning Style</label>
-                                            <select
-                                                value={learningStyle}
-                                                onChange={(e) => setLearningStyle(e.target.value)}
-                                                className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary/50"
-                                            >
-                                                <option value="General" className="bg-bg-elevated">General</option>
-                                                <option value="Travel Survival" className="bg-bg-elevated">Travel Survival</option>
-                                                <option value="Business Professional" className="bg-bg-elevated">Business Professional</option>
-                                                <option value="Casual / Street Slang" className="bg-bg-elevated">Casual / Street Slang</option>
-                                                <option value="Romantic / Dating" className="bg-bg-elevated">Romantic / Dating</option>
-                                                <option value="Academic / Literary" className="bg-bg-elevated">Academic / Literary</option>
-                                            </select>
-                                        </div>
-                                    )}
-
-                                    {/* Mode Specific Options */}
-                                    {mode === 'vocab' && (
-                                        <div>
-                                            <div className="flex justify-between text-xs text-slate-400 mb-2">
-                                                <span>Vocabulary Count</span>
-                                                <span className="text-emerald-400">{vocabCount} items</span>
-                                            </div>
-                                            <input
-                                                type="range"
-                                                min="5"
-                                                max="50"
-                                                step="5"
-                                                value={vocabCount}
-                                                onChange={(e) => setVocabCount(parseInt(e.target.value, 10))}
-                                                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                                            />
-                                        </div>
-                                    )}
-
-                                    {mode === 'reading' && (
-                                        <div>
-                                            <div className="flex justify-between text-xs text-slate-400 mb-2">
-                                                <span>Story Length</span>
-                                                <span className="text-emerald-400">{readingLength} sentences</span>
-                                            </div>
-                                            <input
-                                                type="range"
-                                                min="5"
-                                                max="40"
-                                                value={readingLength}
-                                                onChange={(e) => setReadingLength(parseInt(e.target.value, 10))}
-                                                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                                            />
-                                        </div>
-                                    )}
-
-                                    {mode === 'cheat_codes' && (
-                                        <div className="space-y-4">
-                                            <div>
-                                                <div className="flex justify-between text-xs text-slate-400 mb-2">
-                                                    <span>Example Sentences</span>
-                                                    <span className="text-emerald-400">{grammarExamples} examples</span>
-                                                </div>
-                                                <input
-                                                    type="range"
-                                                    min="3"
-                                                    max="10"
-                                                    value={grammarExamples}
-                                                    onChange={(e) => setGrammarExamples(parseInt(e.target.value, 10))}
-                                                    className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="text-xs text-slate-400 block mb-2">Scenario Context</label>
-                                                <select
-                                                    value={scenarioType}
-                                                    onChange={(e) => setScenarioType(e.target.value)}
-                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
-                                                >
-                                                    <option value="General" className="bg-slate-900">General</option>
-                                                    <option value="Business" className="bg-slate-900">Business / Professional</option>
-                                                    <option value="Travel" className="bg-slate-900">Travel / Tourism</option>
-                                                    <option value="Academic" className="bg-slate-900">Academic</option>
-                                                    <option value="Casual" className="bg-slate-900">Casual Conversation</option>
-                                                    <option value="Medical" className="bg-slate-900">Medical</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="mt-auto flex flex-col gap-3">
-                            {/* Usage Badge Area */}
-                            {!useCustomKey && (
-                                <div className="flex items-center justify-between px-1">
-                                    <span className="text-xs text-text-muted font-medium uppercase tracking-wider">Daily Usage</span>
-                                    <UsageBadge feature="ai_generations" compact />
-                                </div>
-                            )}
-
-                            {error && (
-                                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-start gap-2">
-                                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                                    <p>{error}</p>
-                                </div>
-                            )}
-
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={handleGenerate}
-                                    disabled={isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) || (!useCustomKey && isLimitReached('ai_generations'))}
-                                    className={clsx(
-                                        "flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg",
-                                        isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) || (!useCustomKey && isLimitReached('ai_generations'))
-                                            ? "bg-bg-elevated text-text-disabled cursor-not-allowed"
-                                            : "bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
-                                    )}
-                                >
-                                    {isLoading ? (
-                                        <>
-                                            <Loader2 size={24} className="animate-spin" />
-                                            Generating...
-                                        </>
-                                    ) : (
-                                        <>
-                                            {generatedJson ? <RefreshCw size={20} /> : <Sparkles size={24} />}
-                                            {generatedJson ? 'Regenerate' : `Generate ${mode === 'vocab' ? 'Vocab' : mode === 'reading' ? 'Story' : mode === 'cheat_codes' ? 'Cheat Code' : 'Blueprint'}`}
-                                        </>
-                                    )}
-                                </button>
-
-                                {generatedJson && !isLoading && (
-                                    <button
-                                        onClick={handleImport}
-                                        className="flex-1 py-4 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg border border-border-default hover:border-border-strong"
-                                    >
-                                        <Save size={24} />
-                                        Import Set
-                                    </button>
-                                )}
+                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" size={16} />
                             </div>
                         </div>
                     </div>
 
-                    {/* Preview */}
-                    <div className="bg-bg-surface rounded-2xl p-6 flex flex-col relative overflow-hidden">
-                        {generatedJson ? (
-                            <>
-                                <div className="flex items-center justify-between mb-4">
-                                    <h3 className="text-text-primary font-bold flex items-center gap-2">
-                                        <Check size={18} className="text-emerald-400" />
-                                        Content Generated!
-                                    </h3>
-                                    <button
-                                        onClick={() => setShowPreview(!showPreview)}
-                                        className="text-xs text-text-muted hover:text-text-primary flex items-center gap-1 transition-colors"
-                                    >
-                                        {showPreview ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                                        {showPreview ? 'Hide JSON' : 'Show JSON Syntax'}
-                                    </button>
-                                </div>
+                    {/* Advanced Options Toggle */}
+                    <div className="border-t border-border-default pt-4">
+                        <button
+                            onClick={() => setShowAdvanced(!showAdvanced)}
+                            className="flex items-center gap-2 text-sm text-primary hover:text-primary-hover transition-colors font-medium"
+                        >
+                            {showAdvanced ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                            Advanced Options
+                        </button>
 
-                                {!showPreview && (
-                                    <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-emerald-500/5 rounded-xl border border-emerald-500/10 mb-4 animate-in fade-in duration-300">
-                                        <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4 text-emerald-400">
-                                            <Check size={32} />
+                        {showAdvanced && (
+                            <div className="mt-4 space-y-4 animate-in slide-in-from-top-2">
+                                {/* Tone Selection */}
+                                <div>
+                                    <label className="text-xs text-text-muted block mb-2">Tone / Style</label>
+                                    <div className="flex gap-2">
+                                        {['Neutral', 'Formal', 'Informal', 'Humorous'].map((t) => (
+                                            <button
+                                                key={t}
+                                                onClick={() => setTone(t)}
+                                                className={clsx(
+                                                    "px-3 py-1.5 rounded-lg text-xs font-medium border transition-all",
+                                                    tone === t
+                                                        ? "bg-primary/20 border-primary/50 text-primary"
+                                                        : "bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated"
+                                                )}
+                                            >
+                                                {t}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                {/* ... Mode specific options omitted for brevity, keeping original logic ... */}
+                                {/* Mode Specific Options Logic Retained */}
+                                {mode === 'blueprints' && (
+                                    <div className="space-y-2">
+                                        <label className="text-xs text-text-muted block mb-2">Learning Style</label>
+                                        <select
+                                            value={learningStyle}
+                                            onChange={(e) => setLearningStyle(e.target.value)}
+                                            className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary/50"
+                                        >
+                                            <option value="General" className="bg-bg-elevated">General</option>
+                                            <option value="Travel Survival" className="bg-bg-elevated">Travel Survival</option>
+                                            <option value="Business Professional" className="bg-bg-elevated">Business Professional</option>
+                                            <option value="Casual / Street Slang" className="bg-bg-elevated">Casual / Street Slang</option>
+                                            <option value="Romantic / Dating" className="bg-bg-elevated">Romantic / Dating</option>
+                                            <option value="Academic / Literary" className="bg-bg-elevated">Academic / Literary</option>
+                                        </select>
+                                    </div>
+                                )}
+
+                                {/* Mode Specific Options */}
+                                {mode === 'vocab' && (
+                                    <div>
+                                        <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                            <span>Vocabulary Count</span>
+                                            <span className="text-emerald-400">{vocabCount} items</span>
                                         </div>
-                                        <h4 className="text-xl font-bold text-text-primary mb-2">Ready to Import</h4>
-                                        <p className="text-text-muted text-sm mb-6 max-w-xs mx-auto">
-                                            Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'cheat_codes' ? 'cheat code sheet' : 'blueprint'} is ready.
-                                        </p>
-                                        <button
-                                            onClick={handleImport}
-                                            className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2"
-                                        >
-                                            <Save size={20} />
-                                            Import to Library
-                                        </button>
+                                        <input
+                                            type="range"
+                                            min="5"
+                                            max="50"
+                                            step="5"
+                                            value={vocabCount}
+                                            onChange={(e) => setVocabCount(parseInt(e.target.value, 10))}
+                                            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                                        />
                                     </div>
                                 )}
 
-                                {showPreview && (
-                                    <div className="flex-1 bg-[#02040a] rounded-xl p-4 overflow-y-auto mb-4 border border-white/10 animate-in slide-in-from-top-2">
-                                        <pre className="text-xs font-mono text-slate-300 whitespace-pre-wrap">
-                                            {generatedJson}
-                                        </pre>
+                                {mode === 'reading' && (
+                                    <div>
+                                        <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                            <span>Story Length</span>
+                                            <span className="text-emerald-400">{readingLength} sentences</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            min="5"
+                                            max="40"
+                                            value={readingLength}
+                                            onChange={(e) => setReadingLength(parseInt(e.target.value, 10))}
+                                            className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                                        />
                                     </div>
                                 )}
-                            </>
-                        ) : (
-                            <div className="flex-1 flex flex-col p-2">
-                                <div className="mb-6">
-                                    <h3 className="text-lg font-bold text-text-primary flex items-center gap-2 mb-2">
-                                        <Sparkles size={18} className="text-purple-400" />
-                                        Mastering the Prompt
-                                    </h3>
-                                    <p className="text-xs text-text-muted leading-relaxed">
-                                        The quality of the output depends on your imagination. Be specific, weird, practical, or wild.
-                                    </p>
-                                </div>
 
-                                <div className="space-y-3">
-                                    {(mode === 'vocab' ? [
-                                        { emoji: '🏥', text: "The ER Vocabulary Kit: Medical terms for a foreign emergency room" },
-                                        { emoji: '🍳', text: "The Kitchen Arsenal: Cooking verbs and utensil names for any recipe" },
-                                        { emoji: '🔧', text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'" },
-                                        { emoji: '💼', text: "The Corporate Mask: Office jargon for 'I'm drowning in work'" },
-                                        { emoji: '🌿', text: "The Nature Whisperer: Flora, fauna, and weather for poetic conversations" },
-                                        { emoji: '🎭', text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics" },
-                                        { emoji: '🛒', text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases" },
-                                        { emoji: '🚗', text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary" },
-                                        { emoji: '👗', text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases" },
-                                        { emoji: '🍷', text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary" }
-                                    ] : mode === 'reading' ? [
-                                        { emoji: '🌃', text: "The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang" },
-                                        { emoji: '📰', text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing" },
-                                        { emoji: '🍱', text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure" },
-                                        { emoji: '😏', text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'" },
-                                        { emoji: '⚖️', text: "The Legal X-Ray: A complex rental contract deconstructed" },
-                                        { emoji: '👨‍🍳', text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures" },
-                                        { emoji: '💭', text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts" },
-                                        { emoji: '🤖', text: "The Technical Briefing: Dense subordinate clauses and passive voice" },
-                                        { emoji: '👻', text: "The Ghost Story: Atmospheric inversions to build tension" },
-                                        { emoji: '💌', text: "The Lost Letter: Old-fashioned literary hacks we never see in texts" }
-                                    ] : mode === 'cheat_codes' ? [
-                                        { emoji: '🌀', text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter" },
-                                        { emoji: '🧩', text: "The Word-Order Tetris: Why does the German verb jump to the end?" },
-                                        { emoji: '🔮', text: "The Particle Mystery: These tiny Japanese particles (wa/ga) change everything" },
-                                        { emoji: '⏳', text: "The Time-Travel Dial: Talking about 'what would have happened'" },
-                                        { emoji: '🎲', text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'" },
-                                        { emoji: '🤖', text: "The Ghost in the Machine: Why does my literal translation sound robotic?" },
-                                        { emoji: '🎯', text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'" },
-                                        { emoji: '🔄', text: "The Vowel Swap Hack: How one letter flips a statement into a command" },
-                                        { emoji: '🔓', text: "The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk" },
-                                        { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" }
-                                    ] : [ // Blueprints
-                                        { emoji: '🏠', text: "The Hostile Landlord: Recover your security deposit" },
-                                        { emoji: '🛍️', text: "The Ginza Return: Return a luxury item in Tokyo without a receipt" },
-                                        { emoji: '🍾', text: "The Passive-Aggressive Roommate: Confront about bottles in the kitchen" },
-                                        { emoji: '🛂', text: "The Border Checkpoint: Convince the officer with only a digital ID" },
-                                        { emoji: '💰', text: "The Salary Standoff: Negotiate a 15% raise" },
-                                        { emoji: '🍝', text: "The Overbearing Nonna: Refuse a third plate of pasta politely" },
-                                        { emoji: '🇫🇷', text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP" },
-                                        { emoji: '🧵', text: "The Market Haggle: Get an antique rug in Cairo for 40% less" },
-                                        { emoji: '💔', text: "The Dating Minefield: End a first date in Madrid gracefully" },
-                                        { emoji: '🎉', text: "The VIP Shortcut: Convince a Seoul bouncer your friend is inside" }
-                                    ]).map((example, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => setTopic(example.text)}
-                                            className="w-full text-left p-3 rounded-xl bg-bg-elevated hover:bg-bg-surface border border-border-default hover:border-primary/30 transition-all group"
-                                        >
-                                            <div className="flex items-start gap-3">
-                                                <span className="text-lg grayscale group-hover:grayscale-0 transition-all">{example.emoji}</span>
-                                                <span className="text-sm text-text-secondary group-hover:text-text-primary transition-colors">{example.text}</span>
+                                {mode === 'cheat_codes' && (
+                                    <div className="space-y-4">
+                                        <div>
+                                            <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                                <span>Example Sentences</span>
+                                                <span className="text-emerald-400">{grammarExamples} examples</span>
                                             </div>
-                                        </button>
-                                    ))}
-                                </div>
-
-                                <div className="mt-auto pt-6 text-center">
-                                    <p className="text-[10px] text-text-disabled">
-                                        Click an example above to auto-fill the topic.
-                                    </p>
-                                </div>
+                                            <input
+                                                type="range"
+                                                min="3"
+                                                max="10"
+                                                value={grammarExamples}
+                                                onChange={(e) => setGrammarExamples(parseInt(e.target.value, 10))}
+                                                className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-xs text-slate-400 block mb-2">Scenario Context</label>
+                                            <select
+                                                value={scenarioType}
+                                                onChange={(e) => setScenarioType(e.target.value)}
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                            >
+                                                <option value="General" className="bg-slate-900">General</option>
+                                                <option value="Business" className="bg-slate-900">Business / Professional</option>
+                                                <option value="Travel" className="bg-slate-900">Travel / Tourism</option>
+                                                <option value="Academic" className="bg-slate-900">Academic</option>
+                                                <option value="Casual" className="bg-slate-900">Casual Conversation</option>
+                                                <option value="Medical" className="bg-slate-900">Medical</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>
+
+                    {/* ACTION ZONE (Below Advanced Options) */}
+                    <div className="space-y-4 pt-4 border-t border-border-default">
+                        {/* Usage Badge Area */}
+                        {!useCustomKey && (
+                            <div className="flex items-center justify-between px-1">
+                                <span className="text-xs text-text-muted font-medium uppercase tracking-wider">Daily Usage</span>
+                                <UsageBadge feature="ai_generations" compact />
+                            </div>
+                        )}
+
+                        {error && (
+                            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-start gap-2">
+                                <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                                <p>{error}</p>
+                            </div>
+                        )}
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={handleGenerate}
+                                disabled={isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) || (!useCustomKey && isLimitReached('ai_generations'))}
+                                className={clsx(
+                                    "flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg",
+                                    isLoading || !topic || ((isAdmin && useCustomKey) && ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) || (!useCustomKey && isLimitReached('ai_generations'))
+                                        ? "bg-bg-elevated text-text-disabled cursor-not-allowed"
+                                        : "bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]"
+                                )}
+                            >
+                                {isLoading ? (
+                                    <>
+                                        <Loader2 size={24} className="animate-spin" />
+                                        Generating...
+                                    </>
+                                ) : (
+                                    <>
+                                        {generatedJson ? <RefreshCw size={20} /> : <Sparkles size={24} />}
+                                        {generatedJson ? 'Regenerate' : `Generate`}
+                                    </>
+                                )}
+                            </button>
+
+                            {generatedJson && !isLoading && (
+                                <button
+                                    onClick={handleImport}
+                                    className="flex-1 py-4 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg border border-border-default hover:border-border-strong"
+                                >
+                                    <Save size={24} />
+                                    Import
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                </div>
+
+                {/* Preview */}
+                <div className="mt-2 bg-bg-surface rounded-2xl p-6 flex flex-col relative overflow-hidden mx-4 md:mx-8">
+                    {generatedJson ? (
+                        <>
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-text-primary font-bold flex items-center gap-2">
+                                    <Check size={18} className="text-emerald-400" />
+                                    Content Generated!
+                                </h3>
+                                <button
+                                    onClick={() => setShowPreview(!showPreview)}
+                                    className="text-xs text-text-muted hover:text-text-primary flex items-center gap-1 transition-colors"
+                                >
+                                    {showPreview ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                    {showPreview ? 'Hide JSON' : 'Show JSON Syntax'}
+                                </button>
+                            </div>
+
+                            {!showPreview && (
+                                <div className="flex-1 flex flex-col items-center justify-center text-center p-6 bg-emerald-500/5 rounded-xl border border-emerald-500/10 mb-4 animate-in fade-in duration-300">
+                                    <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4 text-emerald-400">
+                                        <Check size={32} />
+                                    </div>
+                                    <h4 className="text-xl font-bold text-text-primary mb-2">Ready to Import</h4>
+                                    <p className="text-text-muted text-sm mb-6 max-w-xs mx-auto">
+                                        Your {mode === 'vocab' ? 'vocabulary list' : mode === 'reading' ? 'story' : mode === 'cheat_codes' ? 'cheat code sheet' : 'blueprint'} is ready.
+                                    </p>
+                                    <button
+                                        onClick={handleImport}
+                                        className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-white rounded-xl font-bold shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2"
+                                    >
+                                        <Save size={20} />
+                                        Import to Library
+                                    </button>
+                                </div>
+                            )}
+
+                            {showPreview && (
+                                <div className="flex-1 bg-[#02040a] rounded-xl p-4 overflow-y-auto mb-4 border border-white/10 animate-in slide-in-from-top-2">
+                                    <pre className="text-xs font-mono text-slate-300 whitespace-pre-wrap">
+                                        {generatedJson}
+                                    </pre>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="flex-1 flex flex-col p-2">
+                            <div className="mb-6">
+                                <h3 className="text-lg font-bold text-text-primary flex items-center gap-2 mb-2">
+                                    <Sparkles size={18} className="text-purple-400" />
+                                    Mastering the Prompt
+                                </h3>
+                                <p className="text-xs text-text-muted leading-relaxed">
+                                    The quality of the output depends on your imagination. Be specific, weird, practical, or wild.
+                                </p>
+                            </div>
+
+                            <div className="space-y-3">
+                                {(mode === 'vocab' ? [
+                                    { emoji: '🏥', text: "The ER Vocabulary Kit: Medical terms for a foreign emergency room" },
+                                    { emoji: '🍳', text: "The Kitchen Arsenal: Cooking verbs and utensil names for any recipe" },
+                                    { emoji: '🔧', text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'" },
+                                    { emoji: '💼', text: "The Corporate Mask: Office jargon for 'I'm drowning in work'" },
+                                    { emoji: '🌿', text: "The Nature Whisperer: Flora, fauna, and weather for poetic conversations" },
+                                    { emoji: '🎭', text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics" },
+                                    { emoji: '🛒', text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases" },
+                                    { emoji: '🚗', text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary" },
+                                    { emoji: '👗', text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases" },
+                                    { emoji: '🍷', text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary" }
+                                ] : mode === 'reading' ? [
+                                    { emoji: '🌃', text: "The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang" },
+                                    { emoji: '📰', text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing" },
+                                    { emoji: '🍱', text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure" },
+                                    { emoji: '😏', text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'" },
+                                    { emoji: '⚖️', text: "The Legal X-Ray: A complex rental contract deconstructed" },
+                                    { emoji: '👨‍🍳', text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures" },
+                                    { emoji: '💭', text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts" },
+                                    { emoji: '🤖', text: "The Technical Briefing: Dense subordinate clauses and passive voice" },
+                                    { emoji: '👻', text: "The Ghost Story: Atmospheric inversions to build tension" },
+                                    { emoji: '💌', text: "The Lost Letter: Old-fashioned literary hacks we never see in texts" }
+                                ] : mode === 'cheat_codes' ? [
+                                    { emoji: '🌀', text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter" },
+                                    { emoji: '🧩', text: "The Word-Order Tetris: Why does the German verb jump to the end?" },
+                                    { emoji: '🔮', text: "The Particle Mystery: These tiny Japanese particles (wa/ga) change everything" },
+                                    { emoji: '⏳', text: "The Time-Travel Dial: Talking about 'what would have happened'" },
+                                    { emoji: '🎲', text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'" },
+                                    { emoji: '🤖', text: "The Ghost in the Machine: Why does my literal translation sound robotic?" },
+                                    { emoji: '🎯', text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'" },
+                                    { emoji: '🔄', text: "The Vowel Swap Hack: How one letter flips a statement into a command" },
+                                    { emoji: '🔓', text: "The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk" },
+                                    { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" }
+                                ] : [ // Blueprints
+                                    { emoji: '🏠', text: "The Hostile Landlord: Recover your security deposit" },
+                                    { emoji: '🛍️', text: "The Ginza Return: Return a luxury item in Tokyo without a receipt" },
+                                    { emoji: '🍾', text: "The Passive-Aggressive Roommate: Confront about bottles in the kitchen" },
+                                    { emoji: '🛂', text: "The Border Checkpoint: Convince the officer with only a digital ID" },
+                                    { emoji: '💰', text: "The Salary Standoff: Negotiate a 15% raise" },
+                                    { emoji: '🍝', text: "The Overbearing Nonna: Refuse a third plate of pasta politely" },
+                                    { emoji: '🇫🇷', text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP" },
+                                    { emoji: '🧵', text: "The Market Haggle: Get an antique rug in Cairo for 40% less" },
+                                    { emoji: '💔', text: "The Dating Minefield: End a first date in Madrid gracefully" },
+                                    { emoji: '🎉', text: "The VIP Shortcut: Convince a Seoul bouncer your friend is inside" }
+                                ]).map((example, i) => (
+                                    <button
+                                        key={i}
+                                        onClick={() => setTopic(example.text)}
+                                        className="w-full text-left p-3 rounded-xl bg-bg-elevated hover:bg-bg-surface border border-border-default hover:border-primary/30 transition-all group"
+                                    >
+                                        <div className="flex items-start gap-3">
+                                            <span className="text-lg grayscale group-hover:grayscale-0 transition-all">{example.emoji}</span>
+                                            <span className="text-sm text-text-secondary group-hover:text-text-primary transition-colors">{example.text}</span>
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="mt-auto pt-6 text-center">
+                                <p className="text-[10px] text-text-disabled">
+                                    Click an example above to auto-fill the topic.
+                                </p>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-            {/* Limit Modal */}
+
             <LimitModal
                 isOpen={showLimitModal || (!useCustomKey && isLimitReached('ai_generations') && !generatedJson)}
                 onClose={() => setShowLimitModal(false)}

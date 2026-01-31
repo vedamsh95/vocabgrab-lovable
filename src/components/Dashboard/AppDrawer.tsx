@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { LayoutGrid, X, BookOpen, Activity, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare } from 'lucide-react';
 
-const AppDrawer: React.FC = () => {
+const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigger }) => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
 
@@ -28,20 +28,26 @@ const AppDrawer: React.FC = () => {
 
     return (
         <>
-            <button
-                onClick={() => setIsOpen(true)}
-                className="w-full p-4 rounded-xl bg-bg-elevated hover:bg-white/10 border border-border-default hover:border-primary/30 transition-all flex items-center justify-between group"
-            >
-                <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary-muted text-primary">
-                        <LayoutGrid size={20} />
+            {customTrigger ? (
+                <div onClick={() => setIsOpen(true)}>
+                    {customTrigger}
+                </div>
+            ) : (
+                <button
+                    onClick={() => setIsOpen(true)}
+                    className="w-full p-4 rounded-xl bg-bg-elevated hover:bg-white/10 border border-border-default hover:border-primary/30 transition-all flex items-center justify-between group"
+                >
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-primary-muted text-primary">
+                            <LayoutGrid size={20} />
+                        </div>
+                        <span className="text-sm font-bold text-text-secondary group-hover:text-text-primary uppercase tracking-wider">All Apps</span>
                     </div>
-                    <span className="text-sm font-bold text-text-secondary group-hover:text-text-primary uppercase tracking-wider">All Apps</span>
-                </div>
-                <div className="text-text-muted group-hover:text-primary transition-colors">
-                    <LayoutGrid size={16} />
-                </div>
-            </button>
+                    <div className="text-text-muted group-hover:text-primary transition-colors">
+                        <LayoutGrid size={16} />
+                    </div>
+                </button>
+            )}
 
             <AnimatePresence>
                 {isOpen && (

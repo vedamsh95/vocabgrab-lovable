@@ -619,6 +619,21 @@
     .perspective-1000 {
         perspective: 1000px;
     }
+
+    /* === SAFE AREA UTILITIES (Mobile Notch/Home Bar) === */
+    .pt-safe {
+        padding-top: env(safe-area-inset-top);
+    }
+
+    .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .h-safe-screen {
+        height: 100vh;
+        height: 100dvh;
+        /* Dynamic Viewport Height for mobile browsers */
+    }
 }
 
 @keyframes holo-shift {

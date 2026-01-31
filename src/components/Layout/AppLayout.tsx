@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { loadDictionary } from '../../lib/dictionary';
-import { MobileBottomNav } from './MobileBottomNav';
+import { FixedBottomDock } from './FixedBottomDock';
 import { AppDrawerModal } from './AppDrawerModal';
 import { VocabGrabIcon } from '../Common/VocabGrabIcon';
 import DockProfileMenu from '../Navigation/DockProfileMenu';
@@ -202,10 +202,10 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 </AnimatePresence>
             </div>
 
-            {/* Mobile Bottom Nav - Visible only on mobile */}
-            <MobileBottomNav onOpenDrawer={() => setIsDrawerOpen(true)} />
+            {/* Mobile Fixed Dock - Replaces Floating Dock for Native Feel */}
+            <FixedBottomDock onOpenMore={() => setIsDrawerOpen(true)} />
 
-            {/* App Drawer Modal - Mobile only */}
+            {/* App Drawer Modal - Mobile only (Triggered from Top Bar or Settings now) */}
             <AppDrawerModal
                 isOpen={isDrawerOpen}
                 onClose={() => setIsDrawerOpen(false)}
