@@ -34,7 +34,10 @@ export const useStudySetSync = (userId: string | undefined) => {
 
     // The Sync Engine
     const triggerSync = useCallback(async () => {
-        if (!userId) return;
+        if (!userId) {
+            setSyncError("Please sign in to sync");
+            return;
+        }
         setIsSyncing(true);
         setSyncError(null);
 

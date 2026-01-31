@@ -26,6 +26,7 @@ export const getLanguageCode = (languageName?: string): string => {
 };
 
 export const getBestVoice = (langCode: string): SpeechSynthesisVoice | null => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return null;
     const voices = window.speechSynthesis.getVoices();
 
     // 1. Exact match

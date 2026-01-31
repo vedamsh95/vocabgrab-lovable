@@ -4,4 +4,6 @@
     <string name="title_activity_main">LangApp</string>
     <string name="package_name">com.langapp.app</string>
     <string name="custom_url_scheme">com.langapp.app</string>
+    <string name="attribution_tag">voice_feature</string>
+    <string name="attribution_label">Voice Features</string>
 </resources>

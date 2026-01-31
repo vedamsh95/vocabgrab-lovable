@@ -36,10 +36,19 @@ const Library: React.FC = () => {
     const [userId, setUserId] = useState<string | undefined>();
 
     // Auth & Sync Hook
+    // Auth & Sync Hook
     useEffect(() => {
-        supabase.auth.getUser().then(({ data }) => {
-            if (data.user) setUserId(data.user.id);
+        // Initial check
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setUserId(session?.user?.id);
         });
+
+        // Listener for async restore
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUserId(session?.user?.id);
+        });
+
+        return () => subscription.unsubscribe();
     }, []);
 
     const { sets, isSyncing, syncError, triggerSync, toggleSync } = useStudySetSync(userId);

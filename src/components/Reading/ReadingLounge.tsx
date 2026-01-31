@@ -105,7 +105,9 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
 
     // --- Init ---
     useEffect(() => {
-        synthRef.current = window.speechSynthesis;
+        if (typeof window !== 'undefined') {
+            synthRef.current = window.speechSynthesis || null;
+        }
         translationClientRef.current = new TranslationClient((data) => {
             setModelLoading(true);
             setModelProgress(data);
