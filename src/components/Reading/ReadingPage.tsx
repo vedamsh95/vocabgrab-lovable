@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
 import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles } from 'lucide-react';
-import Logo from '../Common/Logo';
+// import Logo from '../Common/Logo';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 import { PageLayout } from '../Layout/PageLayout';
@@ -68,15 +68,64 @@ const ReadingPage: React.FC = () => {
         );
     }
 
-    if (selectedSection) {
-        return (
-            <PageLayout variant="full" className="h-[calc(100vh-64px)]">
-                <PageHeader
-                    title={selectedSection.title || "Reading Session"}
-                    subtitle="Anthology"
-                    backUrl="/dashboard"
-                />
-                <div className="relative h-full flex flex-col">
+    // ANTHOLOGY VIEW (Grid/Feed)
+    return (
+        <PageLayout variant="full" noPadding className="min-h-screen pb-32 xl:pb-0">
+            <PageHeader
+                title="Reading Anthology"
+                subtitle={activeSet?.title || "Library"}
+                backUrl="/dashboard"
+                actions={<Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">Generate</Link>}
+            />
+
+            <div className="p-4 md:p-8 max-w-7xl mx-auto">
+                {/* Mobile: Standard List Feed, Desktop: Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                    {readingSections.map((section: any) => (
+                        <button
+                            key={section.id}
+                            onClick={() => setSelectedId(section.id)}
+                            className="group relative flex flex-col text-left h-auto md:h-64 rounded-2xl md:rounded-3xl overflow-hidden border border-border-default bg-bg-elevated hover:bg-bg-elevated-hover transition-all active:scale-[0.98] md:hover:scale-[1.02] shadow-sm"
+                        >
+                            {/* Decorative Background */}
+                            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                            <div className="p-5 md:p-8 flex flex-col h-full relative z-10 gap-3 md:gap-0">
+                                <div className="flex items-start justify-between mb-2 md:mb-6">
+                                    <div className={clsx(
+                                        "p-2 md:p-3 rounded-xl md:rounded-2xl",
+                                        section.mode === 'Conversation' ? "bg-info/10 text-info" :
+                                            section.mode === 'News' ? "bg-accent/10 text-accent" :
+                                                "bg-primary/10 text-primary"
+                                    )}>
+                                        {section.mode === 'Conversation' && <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />}
+                                        {section.mode === 'News' && <Newspaper className="w-5 h-5 md:w-6 md:h-6" />}
+                                        {section.mode === 'Story' && <BookOpen className="w-5 h-5 md:w-6 md:h-6" />}
+                                    </div>
+                                    <div className="px-2.5 py-1 rounded-full bg-bg-surface/50 border border-border-default text-[10px] md:text-xs font-bold text-text-muted uppercase tracking-wider">
+                                        {section.targetLanguage}
+                                    </div>
+                                </div>
+
+                                <h3 className="text-lg md:text-xl font-bold text-text-primary line-clamp-2 leading-tight group-hover:text-primary transition-colors">
+                                    {section.title}
+                                </h3>
+
+                                {/* Mobile-only snippet or metadata could go here */}
+
+                                <div className="mt-auto pt-4 md:pt-0 flex items-center gap-2 text-xs text-text-muted font-medium uppercase tracking-wider">
+                                    <LayoutGrid size={12} />
+                                    {(section.content || []).length} Segments
+                                </div>
+                            </div>
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* FULL SCREEN READER OVERLAY */}
+            {selectedSection && (
+                <div className="fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300">
                     <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
                         <ReadingLounge
                             content={selectedSection}
@@ -84,65 +133,8 @@ const ReadingPage: React.FC = () => {
                         />
                     </ErrorBoundary>
                 </div>
-            </PageLayout>
-        );
-    }
-
-    // ANTHOLOGY VIEW (Grid)
-    return (
-        <div className="min-h-screen p-8 max-w-7xl mx-auto pb-32">
-            <header className="mb-12 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <Logo size="small" />
-                    <div>
-                        <h1 className="text-3xl font-bold text-text-primary mb-1">Reading Anthology</h1>
-                        <p className="text-text-muted flex items-center gap-2 text-sm">
-                            <BookOpen size={14} className="text-primary" /> {activeSet?.title}
-                        </p>
-                    </div>
-                </div>
-            </header>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {readingSections.map((section: any) => (
-                    <button
-                        key={section.id}
-                        onClick={() => setSelectedId(section.id)}
-                        className="group relative flex flex-col text-left h-64 rounded-3xl overflow-hidden border border-border-default bg-bg-elevated hover:bg-bg-elevated-hover hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300"
-                    >
-                        {/* Decorative Background */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                        <div className="p-8 flex flex-col h-full relative z-10">
-                            <div className="flex items-start justify-between mb-6">
-                                <div className={clsx(
-                                    "p-3 rounded-2xl",
-                                    section.mode === 'Conversation' ? "bg-info/20 text-info" :
-                                        section.mode === 'News' ? "bg-accent/20 text-accent" :
-                                            "bg-primary/20 text-primary"
-                                )}>
-                                    {section.mode === 'Conversation' && <MessageCircle size={24} />}
-                                    {section.mode === 'News' && <Newspaper size={24} />}
-                                    {section.mode === 'Story' && <BookOpen size={24} />}
-                                </div>
-                                <div className="px-3 py-1 rounded-full bg-bg-elevated border border-border-default text-xs font-bold text-text-muted uppercase tracking-wider">
-                                    {section.targetLanguage}
-                                </div>
-                            </div>
-
-                            <h3 className="text-xl font-bold text-text-primary mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                                {section.title}
-                            </h3>
-
-                            <div className="mt-auto flex items-center gap-2 text-xs text-text-muted font-medium uppercase tracking-wider">
-                                <LayoutGrid size={12} />
-                                {(section.content || []).length} Segments
-                            </div>
-                        </div>
-                    </button>
-                ))}
-            </div>
-        </div>
+            )}
+        </PageLayout>
     );
 };
 

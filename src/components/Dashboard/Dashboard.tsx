@@ -9,6 +9,7 @@ import HelpButton from '../Common/HelpButton';
 import { secureRandom } from '../../utils/secureRandom';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 // Components
 import AppDrawer from './AppDrawer';
 import UsageSummaryTile from './UsageSummaryTile';
@@ -189,6 +190,15 @@ const Dashboard: React.FC = () => {
         <PageLayout variant="full" className="relative overflow-hidden bg-bg-base text-text-secondary" noPadding>
             <FloatingLetters />
             {/* Standard Header */}
+            <MobileTopBar
+                title={
+                    <div className="flex items-center gap-2">
+                        <Sparkles className="text-primary" size={20} />
+                        <span className="font-black text-xl tracking-tight">LangApp</span>
+                    </div>
+                }
+                actions={<AppDrawer />}
+            />
             <PageHeader
                 title={`Welcome back, ${userName}`}
                 actions={<HelpButton feature="dashboard" />}

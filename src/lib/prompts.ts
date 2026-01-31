@@ -451,7 +451,7 @@ OUTPUT ONLY valid JSON for every turn:
     "detected_user_archetype": "Diplomat", // Based on their tone, which archetype are they ACTUALLY playing? (e.g. Crusader, Diplomat, Tourist)
     "persona_failure_type": null,      // "english_logic" | "register_mismatch" | "cultural_faux_pas" | null
     "persona_failure_reason": null,    // Explanation if failed
-    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Correction):
         {
             "label": "The Diplomat Refine",
             "message": "Polite/Softened version of user's intent in \${target_language}",

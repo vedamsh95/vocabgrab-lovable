@@ -207,27 +207,29 @@ function extractPitfalls(set: StudySet): BloomCard[] {
 
     for (const lesson of set.grammarLessons || []) {
         // Extract traps from contrastive analysis
-        const traps = lesson.pedagogy?.contrastive_analysis?.traps || [];
-        for (const trap of traps) {
-            cards.push({
-                id: genId(),
-                type: 'false_friend',
-                front: {
-                    icon: '⚠️',
-                    title: 'COMMON PITFALL',
-                    content: `⚠️ ${trap.trap}`,
-                    subtext: 'Watch out for this!'
-                },
-                back: {
-                    content: `✅ ${trap.solution}`,
-                    tip: trap.explanation
-                },
-                interaction: 'tap_reveal',
-                language: lesson.target_language,
-                sourceSetId: set.id,
-                sourceType: 'pitfall',
-                srsId: `pit_${set.id}_${trap.trap.slice(0, 20)}`
-            });
+        const traps = lesson.pedagogy?.contrastive_analysis?.traps;
+        if (traps && Array.isArray(traps)) {
+            for (const trap of traps) {
+                cards.push({
+                    id: genId(),
+                    type: 'false_friend',
+                    front: {
+                        icon: '⚠️',
+                        title: 'COMMON PITFALL',
+                        content: `⚠️ ${trap.trap}`,
+                        subtext: 'Watch out for this!'
+                    },
+                    back: {
+                        content: `✅ ${trap.solution}`,
+                        tip: trap.explanation
+                    },
+                    interaction: 'tap_reveal',
+                    language: lesson.target_language,
+                    sourceSetId: set.id,
+                    sourceType: 'pitfall',
+                    srsId: `pit_${set.id}_${trap.trap.slice(0, 20)}`
+                });
+            }
         }
     }
 
@@ -243,7 +245,7 @@ function extractFromBlueprints(set: StudySet): BloomCard[] {
 
     for (const blueprint of set.blueprints || []) {
         // 6a. Native Phrases (Deconstruction)
-        if (blueprint.deconstruction?.nativePhrases) {
+        if (blueprint.deconstruction?.nativePhrases && Array.isArray(blueprint.deconstruction.nativePhrases)) {
             for (const phrase of blueprint.deconstruction.nativePhrases) {
                 cards.push({
                     id: genId(),
@@ -269,7 +271,7 @@ function extractFromBlueprints(set: StudySet): BloomCard[] {
         }
 
         // 6b. Grammar Hacks (Deconstruction)
-        if (blueprint.deconstruction?.grammarHacks) {
+        if (blueprint.deconstruction?.grammarHacks && Array.isArray(blueprint.deconstruction.grammarHacks)) {
             for (const hack of blueprint.deconstruction.grammarHacks) {
                 cards.push({
                     id: genId(),

@@ -34,7 +34,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
     return (
         <header className={twMerge(clsx(
-            "sticky top-0 z-30 w-full",
+            "hidden xl:block sticky top-0 z-30 w-full", // HIDDEN on mobile/tablet, Visible on Desktop
             "bg-transparent", // User requested transparent header for entire website
             className
         ))}>

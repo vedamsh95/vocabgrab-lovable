@@ -76,6 +76,11 @@ export const getSRSState = (userId: string): Map<string, BloomSRSState> => {
 };
 
 export const updateSRSState = (srsId: string, correct: boolean, userId: string): BloomSRSState | null => {
+    // Legacy wrapper for backwards compatibility
+    return updateSRSStateAdvanced(srsId, correct ? 'easy' : 'again', userId);
+};
+
+export const updateSRSStateAdvanced = (srsId: string, grade: 'easy' | 'good' | 'hard' | 'again', userId: string): BloomSRSState | null => {
     if (!userId) return null;
     try {
         const state = getSRSState(userId);
@@ -92,14 +97,27 @@ export const updateSRSState = (srsId: string, correct: boolean, userId: string):
         const now = new Date();
         existing.lastSeen = now.toISOString();
 
-        if (correct) {
-            existing.correctCount++;
-            existing.stability = Math.min(existing.stability * 2.5, 365);
-            existing.difficulty = Math.max(existing.difficulty * 0.9, 0.1);
-        } else {
-            existing.incorrectCount++;
-            existing.stability = 1; // Reset
-            existing.difficulty = Math.min(existing.difficulty * 1.2, 1);
+        // Simplified FSRS-like logic
+        switch (grade) {
+            case 'easy': // Double Tap
+                existing.correctCount++;
+                existing.stability = Math.min(existing.stability * 2.5, 365);
+                existing.difficulty = Math.max(existing.difficulty * 0.9, 0.1);
+                break;
+            case 'good': // Long Press + Scroll (Effective Review)
+                existing.correctCount++;
+                existing.stability = Math.min(existing.stability * 1.5, 365);
+                // Difficulty stays same
+                break;
+            case 'hard': // Struggle
+                existing.stability = Math.max(existing.stability * 0.8, 1);
+                existing.difficulty = Math.min(existing.difficulty * 1.1, 1);
+                break;
+            case 'again': // Swipe Left / Forgot
+                existing.incorrectCount++;
+                existing.stability = 1; // Reset
+                existing.difficulty = Math.min(existing.difficulty * 1.2, 1);
+                break;
         }
 
         // Calculate next due date

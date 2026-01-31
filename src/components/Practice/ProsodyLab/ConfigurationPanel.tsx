@@ -39,9 +39,9 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
     onOpenSettings
 }) => {
     return (
-        <div className="flex flex-col gap-6 w-full h-full overflow-hidden">
+        <div className="flex flex-col gap-6 w-full h-full">
             {/* Branding Card */}
-            <div className="bg-bg-surface p-6 rounded-3xl border border-border-default shrink-0">
+            <div className="bg-bg-surface p-6 rounded-3xl xl:border border-border-default shrink-0">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
                         <div className="bg-prosody/20 p-2 rounded-lg text-prosody">
@@ -72,7 +72,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
             </div>
 
             {/* Configuration Card */}
-            <div className="bg-bg-surface p-5 rounded-3xl border border-border-default flex-1 flex flex-col gap-5 overflow-y-auto min-h-0">
+            <div className="bg-bg-surface p-5 rounded-3xl xl:border border-border-default flex-1 flex flex-col gap-5 min-h-0">
 
                 <div className="space-y-1">
                     <label className="text-xs text-text-muted font-semibold uppercase tracking-wider ml-1">Language</label>

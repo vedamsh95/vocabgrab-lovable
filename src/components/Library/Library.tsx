@@ -12,6 +12,8 @@ import { clsx } from 'clsx';
 import HelpButton from '../Common/HelpButton';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
+import AppDrawer from '../Dashboard/AppDrawer';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 const Library: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'sets' | 'collections'>('sets');
@@ -284,6 +286,17 @@ const Library: React.FC = () => {
     const displayedSets = getFilteredAndSortedSets();
     return (
         <PageLayout variant="centered">
+            <MobileTopBar
+                title="Library"
+                actions={
+                    <div className="flex items-center gap-2">
+                        <HelpButton feature="library" />
+                        <div className="scale-75 origin-right">
+                            <AppDrawer />
+                        </div>
+                    </div>
+                }
+            />
             <PageHeader
                 title="Library Manager"
                 subtitle="Organize your learning journey"

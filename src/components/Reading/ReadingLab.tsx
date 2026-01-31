@@ -24,7 +24,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="w-full h-full flex flex-col bg-bg-surface backdrop-blur-xl border-l border-border-default shrink-0 overflow-y-auto shadow-2xl transition-all"
+            className="w-full h-full flex flex-col bg-bg-surface backdrop-blur-xl lg:border-l border-border-default shrink-0 overflow-y-auto shadow-2xl transition-all"
         >
             <div className="p-6 border-b border-border-default bg-bg-elevated flex flex-col gap-4">
                 <div className="flex justify-between items-center">

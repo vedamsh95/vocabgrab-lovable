@@ -1,24 +1,22 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Loader2, Ear, Eye, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, RotateCcw, LayoutGrid, Type, ListChecks, Zap, Puzzle, Ear, Eye, Sparkles } from 'lucide-react';
 import { getActiveSet } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
 import { useProgressStore } from '../../store/useProgressStore';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
-import Logo from '../Common/Logo';
+// Logo import removed
 import HelpButton from '../Common/HelpButton';
 import { shuffleArray } from '../../utils/secureRandom';
 
 
-import SmartSentence from './SmartSentence';
 import ClozeInput from './ClozeInput';
 import ChoiceGroup from './ChoiceGroup';
 import SpeedMatchGame from './SpeedMatchGame';
 import SentenceBuilderGame from './SentenceBuilderGame';
 import AudioMatchGame from './AudioMatchGame';
 import RunwayReader from './RunwayReader';
-import { TranslationClient } from '../../lib/translationClient';
 
 type Tab = 'vocab' | 'fill' | 'choice' | 'speed' | 'builder' | 'audio' | 'rsvp';
 
@@ -38,23 +36,6 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
     const [progress, setProgress] = useState(0);
     const addXP = useProgressStore(state => state.addXP);
     const [resetKey, setResetKey] = useState(0);
-    const [translationClient, setTranslationClient] = useState<TranslationClient | null>(null);
-    const [modelProgress, setModelProgress] = useState<{ status: string; file: string; progress: number } | null>(null);
-
-    // Initialize Translation Client
-    React.useEffect(() => {
-        const client = new TranslationClient((data) => {
-            setModelProgress(data);
-            if (data.status === 'ready') {
-                setModelProgress(null);
-            }
-        });
-        setTranslationClient(client);
-
-        return () => {
-            client.terminate();
-        };
-    }, []);
 
     // Stable Vocab List (Fixes infinite loop)
     const shuffledVocab = useMemo(() => {
@@ -90,14 +71,6 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
     const fillInBlanks = exercises.fillInBlanks || [];
     const multipleChoice = exercises.multipleChoice || [];
 
-    // Pagination State
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 25;
-
-    // Reset pagination on tab change
-    React.useEffect(() => {
-        setCurrentPage(1);
-    }, [activeTab]);
 
     // Calculate total for current tab
     const getTotalQuestions = () => {
@@ -109,7 +82,7 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
         }
     };
 
-    const handleQuestionComplete = (isCorrect: boolean) => {
+    const handleQuestionComplete = (isCorrect: boolean = true) => { // Defaults to true if passed from components that only submit correct
         if (isCorrect) {
             setProgress(prev => Math.min(prev + 1, getTotalQuestions()));
             addXP(10);
@@ -122,15 +95,6 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Helper to paginate arrays
-    const paginate = <T,>(array: T[]) => {
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        return array.slice(startIndex, startIndex + itemsPerPage);
-    };
-
-    const currentFillInBlanks = paginate(fillInBlanks);
-    const currentMultipleChoice = paginate(multipleChoice);
-
     const tabs: { id: Tab; label: string; icon: typeof LayoutGrid }[] = [
         { id: 'vocab', label: 'Vocabulary', icon: LayoutGrid },
         { id: 'fill', label: 'Fill Blanks', icon: Type },
@@ -140,34 +104,6 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
         { id: 'audio', label: 'Audio Match', icon: Ear },
         { id: 'rsvp', label: 'RSVP Reader', icon: Eye },
     ];
-
-    // Pagination Controls Component
-    const PaginationControls = ({ totalItems }: { totalItems: number }) => {
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
-        if (totalPages <= 1) return null;
-
-        return (
-            <div className="flex justify-center items-center gap-4 mt-8 pt-4 border-t border-border-subtle">
-                <button
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-surface text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-                <span className="text-text-muted text-sm">
-                    Page <span className="text-text-primary font-bold">{currentPage}</span> of {totalPages}
-                </span>
-                <button
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                    className="p-2 rounded-lg bg-bg-elevated hover:bg-bg-surface text-text-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                    <ArrowLeft className="w-5 h-5 rotate-180" />
-                </button>
-            </div>
-        );
-    };
 
     return (
         <div className={clsx("pb-32", embedded ? "" : "min-h-screen p-6 md:p-8 max-w-5xl mx-auto")}>
@@ -179,7 +115,7 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                 {!embedded && (
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-4">
-                            <Logo size="small" showText={false} />
+                            {/* Logo removed */}
                             <Link to="/dashboard" className="p-2 bg-bg-elevated rounded-full hover:bg-bg-surface transition-colors">
                                 <ArrowLeft className="w-5 h-5 text-text-muted" />
                             </Link>
@@ -268,140 +204,118 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                         exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.2 }}
                     >
-                        {/* Tab Content */}
+                        {/* VOCABULARY TAB */}
                         {activeTab === 'vocab' && (
-                            <div className="glass-card overflow-hidden">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="border-b border-border-default bg-bg-elevated">
-                                            <th className="p-4 text-sm font-medium text-text-muted w-1/3">Definition / Native</th>
-                                            <th className="p-4 text-sm font-medium text-text-muted">Target Word</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {shuffledVocab.map((word, i) => (
-                                            <tr key={i} className="border-b border-border-subtle last:border-0 hover:bg-white/5 transition-colors">
-                                                <td className="p-4 text-text-secondary font-medium">
-                                                    {word.translation}
-                                                </td>
-                                                <td className="p-4">
-                                                    <ClozeInput
-                                                        answer={word.word}
-                                                        onComplete={handleQuestionComplete}
-                                                    />
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                            <div className="space-y-4">
+                                {shuffledVocab.map((word, i) => (
+                                    <div key={i} className="glass-card p-5 border-l-4 border-l-indigo-500/50 flex flex-col gap-3">
+                                        <div className="flex justify-between items-start">
+                                            <span className="text-sm font-mono text-text-muted">{i + 1}.</span>
+                                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">Translate</span>
+                                        </div>
+                                        <div className="text-lg font-medium text-text-secondary">
+                                            {word.translation}
+                                        </div>
+                                        <div className="pt-2 border-t border-border-subtle">
+                                            <ClozeInput
+                                                answer={word.word}
+                                                onComplete={handleQuestionComplete}
+                                            />
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         )}
 
+                        {/* FILL IN BLANKS TAB */}
                         {activeTab === 'fill' && (
                             <div className="space-y-6">
-                                {fillInBlanks.length === 0 ? (
-                                    <div className="text-center text-text-muted py-10">No Fill-in-Blank exercises available.</div>
+                                {activeSet.exercises?.fillInBlanks?.length > 0 ? (
+                                    activeSet.exercises.fillInBlanks.map((ex, i) => (
+                                        <div key={ex.id || i} className="glass-card p-6 border-l-4 border-l-purple-500/50">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <span className="text-sm font-bold text-purple-400 uppercase tracking-wider">Fill in Blanks</span>
+                                                <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">#{i + 1}</span>
+                                            </div>
+                                            <p className="text-xl font-medium text-text-primary leading-relaxed mb-6">
+                                                {ex.question.split('___').map((part, index, arr) => (
+                                                    <React.Fragment key={index}>
+                                                        {part}
+                                                        {index < arr.length - 1 && (
+                                                            <span className="inline-block mx-1 transform translate-y-2">
+                                                                <ClozeInput
+                                                                    answer={ex.answer}
+                                                                    onComplete={handleQuestionComplete}
+                                                                />
+                                                            </span>
+                                                        )}
+                                                    </React.Fragment>
+                                                ))}
+                                            </p>
+                                        </div>
+                                    ))
                                 ) : (
-                                    <>
-                                        {currentFillInBlanks.map((ex, i) => {
-                                            const parts = ex.question.split('___');
-                                            const globalIndex = (currentPage - 1) * itemsPerPage + i;
-                                            return (
-                                                <div key={ex.id} className="glass-card p-6 border-l-4 border-l-primary/50">
-                                                    <div className="flex items-baseline flex-wrap gap-1 text-lg leading-relaxed">
-                                                        <span className="text-text-muted font-mono text-sm mr-2">{globalIndex + 1}.</span>
-                                                        <SmartSentence sentence={parts[0]} translationClient={translationClient} />
-                                                        <ClozeInput answer={ex.answer} onComplete={handleQuestionComplete} />
-                                                        {parts[1] && <SmartSentence sentence={parts[1]} translationClient={translationClient} />}
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                        <PaginationControls totalItems={fillInBlanks.length} />
-                                    </>
+                                    <div className="text-center p-10 text-text-muted">No fill-in-the-blank exercises found.</div>
                                 )}
                             </div>
                         )}
 
+                        {/* MULTIPLE CHOICE TAB */}
                         {activeTab === 'choice' && (
                             <div className="space-y-6">
-                                {multipleChoice.length === 0 ? (
-                                    <div className="text-center text-text-muted py-10">No Multiple Choice exercises available.</div>
+                                {activeSet.exercises?.multipleChoice?.length > 0 ? (
+                                    activeSet.exercises.multipleChoice.map((ex, i) => (
+                                        <div key={ex.id || i} className="glass-card p-6 border-l-4 border-l-sky-500/50">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <span className="text-sm font-bold text-sky-400 uppercase tracking-wider">Multiple Choice</span>
+                                                <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">#{i + 1}</span>
+                                            </div>
+                                            <h3 className="text-lg font-bold text-text-primary mb-6">{ex.question}</h3>
+                                            <ChoiceGroup
+                                                options={ex.options}
+                                                correctAnswer={ex.answer}
+                                                onComplete={handleQuestionComplete}
+                                            />
+                                        </div>
+                                    ))
                                 ) : (
-                                    <>
-                                        {currentMultipleChoice.map((ex, i) => {
-                                            const globalIndex = (currentPage - 1) * itemsPerPage + i;
-                                            return (
-                                                <div key={ex.id} className="glass-card p-6 border-l-4 border-l-info/50">
-                                                    <div className="flex items-start gap-3">
-                                                        <span className="text-text-muted font-mono text-sm mt-1">{globalIndex + 1}.</span>
-                                                        <div className="flex-1">
-                                                            <SmartSentence sentence={ex.question} className="mb-4" translationClient={translationClient} />
-                                                            <ChoiceGroup
-                                                                options={ex.options}
-                                                                correctAnswer={ex.answer}
-                                                                onComplete={handleQuestionComplete}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )
-                                        })}
-                                        <PaginationControls totalItems={multipleChoice.length} />
-                                    </>
+                                    <div className="text-center p-10 text-text-muted">No multiple choice exercises found.</div>
                                 )}
                             </div>
                         )}
 
+                        {/* OTHER TABS */}
                         {activeTab === 'speed' && (
-                            <SpeedMatchGame vocabulary={activeSet.vocabulary} />
+                            <div className="glass-card p-4 md:p-8">
+                                <SpeedMatchGame vocabulary={activeSet.vocabulary} />
+                            </div>
                         )}
 
                         {activeTab === 'builder' && (
-                            <SentenceBuilderGame vocabulary={activeSet.vocabulary} />
-                        )}
-
-                        {activeTab === 'audio' && (
-                            <AudioMatchGame vocabulary={activeSet.vocabulary} />
-                        )}
-
-                        {activeTab === 'rsvp' && (
-                            <div className="glass-card p-6 border-none bg-transparent shadow-none">
-                                {activeSet.readingSections && activeSet.readingSections.length > 0 ? (
-                                    <RunwayReader
-                                        text={activeSet.readingSections
-                                            .flatMap(s => s.content.map(c => c.sentence))
-                                            .join(' ')
-                                        }
-                                    />
-                                ) : (
-                                    <div className="text-center text-text-muted py-20 flex flex-col items-center">
-                                        <Eye size={48} className="mb-4 opacity-50" />
-                                        <p className="text-lg">No reading content available in this set.</p>
-                                        <p className="text-sm">Add a reading section (or generate one with AI) to unlock Speed Reading.</p>
-                                    </div>
-                                )}
+                            <div className="glass-card p-4 md:p-8">
+                                <SentenceBuilderGame vocabulary={activeSet.vocabulary} />
                             </div>
                         )}
 
+                        {activeTab === 'audio' && (
+                            <div className="glass-card p-4 md:p-8">
+                                <AudioMatchGame vocabulary={activeSet.vocabulary} />
+                            </div>
+                        )}
+
+                        {activeTab === 'rsvp' && (
+                            <div className="glass-card p-4 md:p-8 min-h-[400px]">
+                                <RunwayReader
+                                    text={activeSet.readingSections?.[0]?.content.map(s => s.sentence).join(' ') ||
+                                        activeSet.vocabulary.map(v => v.exampleSentence).join('. ')}
+                                    initialWpm={300}
+                                />
+                            </div>
+                        )}
                     </motion.div>
                 </AnimatePresence>
             </div>
-            {/* Model Download Progress Toast */}
-            {modelProgress && (modelProgress.status === 'progress' || modelProgress.status === 'initiate') && (
-                <div className="fixed bottom-6 right-6 bg-bg-surface border border-primary-border p-4 rounded-xl shadow-2xl z-50 flex items-center gap-3 animate-in slide-in-from-bottom-5 fade-in duration-300 backdrop-blur-md">
-                    <Loader2 className="animate-spin text-primary w-5 h-5" />
-                    <div>
-                        <p className="text-sm font-bold text-text-primary">Downloading AI Model</p>
-                        <p className="text-xs text-text-muted">
-                            {modelProgress.status === 'progress'
-                                ? `${Math.round(modelProgress.progress || 0)}% completed`
-                                : 'Initializing...'}
-                        </p>
-                    </div>
-                </div>
-            )}
-        </div>
+        </div >
     );
 };
 

@@ -27,7 +27,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
     };
 
     return (
-        <div className="flex flex-col gap-6 w-full h-full bg-bg-surface rounded-3xl border border-border-default overflow-hidden">
+        <div className="flex flex-col gap-6 w-full h-auto xl:h-full bg-bg-surface xl:rounded-3xl xl:border border-border-default">
             <div className="p-4 border-b border-border-subtle flex items-center gap-2 bg-bg-elevated shrink-0">
                 <BarChart3 size={18} className="text-primary" />
                 <h2 className="font-bold text-text-primary text-sm uppercase tracking-wider">Analysis</h2>

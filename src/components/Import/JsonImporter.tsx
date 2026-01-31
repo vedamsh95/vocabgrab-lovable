@@ -110,17 +110,29 @@ const JsonImporter: React.FC = () => {
   };
   // Returning JSX
   return (
-    <PageLayout variant="centered">
-      <PageHeader
-        title="Import Studio"
-        subtitle="Create new study sets from AI Generation." // Changed default subtitle
-      />
+    <PageLayout
+      variant={mode === 'ai' ? 'full' : 'centered'}
+      className={mode === 'ai' ? "h-full overflow-hidden bg-bg-base" : ""}
+      noPadding={mode === 'ai'}
+    >
+      {mode !== 'ai' && (
+        <PageHeader
+          title="Import Studio"
+          subtitle="Create new study sets from AI Generation."
+        />
+      )}
 
-      <div className="flex-1 w-full flex flex-col gap-6 p-4 lg:p-6 pb-32">
+      <div className={clsx(
+        "flex-1 w-full flex flex-col",
+        mode === 'ai' ? "h-full overflow-hidden" : "gap-6 p-4 lg:p-6 pb-32"
+      )}>
 
         {/* Mode Toggle - Only for Admins */}
         {isAdmin && (
-          <div className="flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2">
+          <div className={clsx(
+            "flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2 z-10",
+            mode === 'ai' ? "absolute top-4 left-1/2 -translate-x-1/2 backdrop-blur-md bg-bg-elevated/80" : ""
+          )}>
             <button
               onClick={() => setMode('json')}
               className={clsx(
@@ -129,7 +141,7 @@ const JsonImporter: React.FC = () => {
               )}
             >
               <FileJson size={18} className="mr-2" />
-              JSON Paste
+              JSON
             </button>
             <button
               onClick={() => setMode('ai')}
@@ -139,7 +151,7 @@ const JsonImporter: React.FC = () => {
               )}
             >
               <Sparkles size={14} />
-              AI Generator
+              Generator
             </button>
             <div className="w-px h-6 bg-border-default mx-1" />
             <HelpButton feature="import" />

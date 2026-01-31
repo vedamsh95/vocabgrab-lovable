@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, Clock, Eye, EyeOff, BarChart3, CheckCircle, Share2 } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, Clock, Eye, EyeOff, BarChart3, CheckCircle, Share2, X } from 'lucide-react';
 import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
@@ -198,162 +198,140 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
 
     // --- RENDER ---
     return (
-        <div className="relative h-[calc(100vh-80px)] lg:h-[calc(100vh-100px)] flex flex-col w-full">
+        <div className="relative flex flex-col w-full min-h-screen xl:min-h-0 xl:h-[calc(100vh-100px)]">
 
-            {/* MOBILE LAYOUT */}
-            <div className="lg:hidden flex-1 flex flex-col relative overflow-hidden bg-bg-base">
-                {/* 1. TOP TABS */}
-                <div className="flex items-center justify-between px-3 py-2 bg-bg-surface/95 backdrop-blur z-30 border-b border-border-default">
-                    <div className="flex flex-1 p-1 bg-bg-elevated rounded-lg shadow-inner text-center">
-                        {['reader', 'reference', 'lab'].map((tab) => (
-                            <button
-                                key={tab}
-                                onClick={() => setActiveTab(tab as any)}
-                                className={clsx(
-                                    "flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-md transition-all",
-                                    activeTab === tab ? "bg-bg-surface text-primary shadow-sm ring-1 ring-black/5" : "text-text-muted hover:text-text-primary"
-                                )}
-                            >
-                                {tab === 'reader' && 'Reader'}
-                                {tab === 'reference' && 'Inspector'}
-                                {tab === 'lab' && 'Lab'}
-                            </button>
-                        ))}
+            {/* MOBILE LAYOUT (No Tabs, Just Reader + Overlays) */}
+            <div className="xl:hidden flex-1 flex flex-col relative bg-bg-base">
+
+                {/* Mobile Header */}
+                <div className="sticky top-0 z-40 bg-bg-base/95 backdrop-blur-md border-b border-border-default px-4 py-3 flex items-center justify-between">
+                    <button onClick={onBack} className="p-2 -ml-2 text-text-muted hover:text-text-primary rounded-full">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                    </button>
+                    <h1 className="text-lg font-bold text-text-primary truncate max-w-[200px]">{content.title}</h1>
+                    <div className="flex gap-1">
+                        <button onClick={handleTogglePlay} className={clsx("p-2 rounded-full", isPlaying ? "text-primary" : "text-text-muted")}>
+                            {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} />}
+                        </button>
+                        <button onClick={() => setShowShareModal(true)} className="p-2 text-text-muted">
+                            <Share2 size={20} />
+                        </button>
                     </div>
                 </div>
 
-                {/* 2. SETTINGS PANEL (Below Tabs) */}
-                <div className="px-4 py-3 bg-bg-surface/90 border-b border-border-subtle z-20 overflow-x-auto flex items-center justify-between shadow-sm">
-                    {/* Listen */}
-                    <button onClick={handleTogglePlay} className="flex flex-col items-center gap-1 group min-w-[50px]">
-                        <div className={clsx("p-2 rounded-full transition-all", isPlaying ? "bg-primary text-white" : "bg-bg-elevated text-text-muted group-hover:bg-bg-elevated-hover")}>
-                            {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-                        </div>
-                        <span className="text-[10px] font-bold text-text-muted">Listen</span>
-                    </button>
+                {/* Reader Content - Body Scroll */}
+                <div className={clsx("p-4 pb-32 leading-loose", isChat ? "space-y-4" : "space-y-4")}>
+                    {(content.content || []).map((item) => (
+                        <InteractiveSegment
+                            key={item.id}
+                            segment={item}
+                            isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
+                            isChat={isChat}
+                            xRayMode={xRayMode}
+                            isMissingInkMode={isMissingInkMode}
+                            selectedWord={selectedWord}
+                            selectionMode={selectionMode}
+                            targetLanguage={content.targetLanguage}
+                            onActivate={() => {
+                                // On Mobile, clicking sentence auto-opens Inspector/Lab? Maybe not.
+                                // Let's keep it simple: selection highlights, but we rely on Buttons/Word Click for actions.
+                                if (selectionMode === 'sentence') {
+                                    setSelectedSentence(item);
+                                    setSegment(item.id);
+                                    if (autoPlay && !isPlaying) play();
+                                    // Mobile: Maybe show context menu?
+                                }
+                            }}
+                            onWordClick={handleWordClick}
+                        />
+                    ))}
+                    <div className="h-32 flex items-center justify-center">
+                        <button
+                            onClick={() => { useProgressStore.getState().addXP(50); alert("Story Completed!"); }}
+                            className="px-6 py-3 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-xl font-bold transition-all flex items-center gap-2"
+                        >
+                            <CheckCircle size={18} /> Mark Complete
+                        </button>
+                    </div>
+                </div>
 
-                    {/* Missing Ink */}
-                    <button onClick={() => setIsMissingInkMode(!isMissingInkMode)} className="flex flex-col items-center gap-1 group min-w-[50px]">
-                        <div className={clsx("p-2 rounded-full transition-all", isMissingInkMode ? "bg-warning/20 text-warning" : "bg-bg-elevated text-text-muted group-hover:bg-bg-elevated-hover")}>
-                            <div className={clsx("w-4.5 h-4.5 border-2 rounded-full flex items-center justify-center transition-colors", isMissingInkMode ? "border-warning" : "border-current")}>
-                                <div className={clsx("w-2 h-2 rounded-full", isMissingInkMode ? "bg-warning" : "bg-transparent")} />
+                {/* Mobile Floating Action Bar (Reader Controls) */}
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-2 bg-bg-surface/90 backdrop-blur-xl border border-border-default rounded-full shadow-2xl">
+                    <button onClick={() => setAutoPlay(!autoPlay)} className={clsx("p-3 rounded-full transition-all", autoPlay ? "bg-emerald-500/10 text-emerald-500" : "text-text-muted")} title="Auto-Play">
+                        {autoPlay ? <Volume2 size={20} /> : <VolumeX size={20} />}
+                    </button>
+                    <button onClick={() => setXRayMode(!xRayMode)} className={clsx("p-3 rounded-full transition-all", xRayMode ? "bg-indigo-500/10 text-indigo-400" : "text-text-muted")} title="X-Ray">
+                        {xRayMode ? <Eye size={20} /> : <EyeOff size={20} />}
+                    </button>
+                    <button onClick={() => setIsMissingInkMode(!isMissingInkMode)} className={clsx("p-3 rounded-full transition-all", isMissingInkMode ? "bg-amber-500/10 text-amber-500" : "text-text-muted")} title="Missing Ink">
+                        <div className={clsx("w-4 h-4 border-2 rounded-full", isMissingInkMode ? "border-amber-500 bg-amber-500" : "border-current")} />
+                    </button>
+                </div>
+
+                {/* MOBILE INSPECTOR SHEET (Overlay) */}
+                <AnimatePresence>
+                    {(selectedWord || selectedSentence) && (
+                        <motion.div
+                            initial={{ y: '100%' }}
+                            animate={{ y: '0%' }}
+                            exit={{ y: '100%' }}
+                            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                            className="fixed inset-x-0 bottom-0 z-50 bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col"
+                        >
+                            {/* Drag Handle */}
+                            <div className="flex justify-center pt-3 pb-1" onClick={() => { setSelectedWord(null); setSelectedSentence(null); }}>
+                                <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
                             </div>
-                        </div>
-                        <span className="text-[10px] font-bold text-text-muted">Ink</span>
-                    </button>
 
-                    {/* X-Ray */}
-                    <button onClick={() => setXRayMode(!xRayMode)} className="flex flex-col items-center gap-1 group min-w-[50px]">
-                        <div className={clsx("p-2 rounded-full transition-all", xRayMode ? "bg-info/20 text-info" : "bg-bg-elevated text-text-muted group-hover:bg-bg-elevated-hover")}>
-                            {xRayMode ? <Eye size={18} /> : <EyeOff size={18} />}
-                        </div>
-                        <span className="text-[10px] font-bold text-text-muted">X-Ray</span>
-                    </button>
+                            {/* Actions Header */}
+                            <div className="flex items-center justify-between px-6 py-2 border-b border-border-subtle shrink-0">
+                                <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                                    {selectedWord ? 'Word Analysis' : 'Sentence Lab'}
+                                </span>
+                                <button onClick={() => { setSelectedWord(null); setSelectedSentence(null); }} className="p-2 bg-bg-elevated rounded-full">
+                                    <X size={16} /> {/* Note: Need to import X if not imported */}
+                                </button>
+                            </div>
 
-                    {/* Focus */}
-                    <button onClick={() => setFocusMode(!focusMode)} className="flex flex-col items-center gap-1 group min-w-[50px]">
-                        <div className={clsx("p-2 rounded-full transition-all", focusMode ? "bg-accent/20 text-accent" : "bg-bg-elevated text-text-muted group-hover:bg-bg-elevated-hover")}>
-                            {focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-                        </div>
-                        <span className="text-[10px] font-bold text-text-muted">Focus</span>
-                    </button>
+                            <div className="overflow-y-auto p-4 pb-12">
+                                {selectedWord ? (
+                                    <ReadingInspector
+                                        selectedWord={selectedWord}
+                                        selectedSentence={null}
+                                        onCloseWord={() => setSelectedWord(null)}
+                                        onCloseSentence={() => setSelectedSentence(null)}
+                                        targetLanguage={content.targetLanguage || 'German'}
+                                        modelLoading={modelLoading}
+                                        modelProgress={modelProgress}
+                                    />
+                                ) : (
+                                    <ReadingLab
+                                        selectedSentence={selectedSentence}
+                                        content={content}
+                                        targetLanguage={content.targetLanguage || 'German'}
+                                    />
+                                )}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+                {/* Backdrop for Sheet */}
+                <AnimatePresence>
+                    {(selectedWord || selectedSentence) && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => { setSelectedWord(null); setSelectedSentence(null); }}
+                            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+                        />
+                    )}
+                </AnimatePresence>
 
-                    {/* Voice */}
-                    <button onClick={() => setAutoPlay(!autoPlay)} className="flex flex-col items-center gap-1 group min-w-[50px]">
-                        <div className={clsx("p-2 rounded-full transition-all", autoPlay ? "bg-emerald-500/20 text-emerald-500" : "bg-bg-elevated text-text-muted group-hover:bg-bg-elevated-hover")}>
-                            {autoPlay ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                        </div>
-                        <span className="text-[10px] font-bold text-text-muted">Voice</span>
-                    </button>
-                </div>
-
-                {/* 3. SWIPEABLE CONTENT */}
-                <motion.div
-                    className="flex-1 relative overflow-hidden touch-pan-y"
-                    drag="x"
-                    dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={0.1}
-                    onDragEnd={(_, { offset }) => {
-                        const swipeThreshold = 50;
-                        if (Math.abs(offset.x) > swipeThreshold) {
-                            if (offset.x > 0) {
-                                // Right Swipe -> Go Left
-                                if (activeTab === 'reference') setActiveTab('reader');
-                                if (activeTab === 'lab') setActiveTab('reference');
-                            } else {
-                                // Left Swipe -> Go Right
-                                if (activeTab === 'reader') setActiveTab('reference');
-                                if (activeTab === 'reference') setActiveTab('lab');
-                            }
-                        }
-                    }}
-                >
-                    {/* Reader Panel */}
-                    <div className={clsx(
-                        "absolute inset-0 transition-transform duration-300 overflow-y-auto p-4 pb-20",
-                        activeTab === 'reader' ? "translate-x-0 z-20 opacity-100 bg-bg-surface" : activeTab === 'reference' ? "-translate-x-full z-10 opacity-0" : "-translate-x-[200%] z-0"
-                    )}>
-                        <div className={clsx("leading-loose pb-12", isChat ? "space-y-4" : "space-y-2")}>
-                            {(content.content || []).map((item) => (
-                                <InteractiveSegment
-                                    key={item.id}
-                                    segment={item}
-                                    isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
-                                    isChat={isChat}
-                                    xRayMode={xRayMode}
-                                    isMissingInkMode={isMissingInkMode}
-                                    selectedWord={selectedWord}
-                                    selectionMode={selectionMode}
-                                    targetLanguage={content.targetLanguage}
-                                    onActivate={() => {
-                                        if (selectionMode === 'sentence') {
-                                            setSelectedSentence(item);
-                                            setSegment(item.id);
-                                            if (autoPlay && !isPlaying) play();
-                                        }
-                                    }}
-                                    onWordClick={handleWordClick}
-                                />
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Reference Panel */}
-                    <div className={clsx(
-                        "absolute inset-0 transition-transform duration-300 overflow-y-auto p-0 pb-0 bg-bg-surface",
-                        activeTab === 'reference' ? "translate-x-0 z-20 opacity-100" : activeTab === 'reader' ? "translate-x-full z-10 opacity-0" : "-translate-x-full z-0"
-                    )}>
-                        <div className="h-full flex flex-col">
-                            <ReadingInspector
-                                selectedWord={selectedWord}
-                                selectedSentence={selectedSentence}
-                                onCloseWord={() => setSelectedWord(null)}
-                                onCloseSentence={() => setSelectedSentence(null)}
-                                targetLanguage={content.targetLanguage || 'German'}
-                                modelLoading={modelLoading}
-                                modelProgress={modelProgress}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Lab Panel */}
-                    <div className={clsx(
-                        "absolute inset-0 transition-transform duration-300 overflow-y-auto p-0 pb-0 bg-bg-surface",
-                        activeTab === 'lab' ? "translate-x-0 z-20 opacity-100" : "translate-x-full z-0 opacity-0"
-                    )}>
-                        <div className="h-full flex flex-col">
-                            <ReadingLab
-                                selectedSentence={selectedSentence}
-                                content={content}
-                                targetLanguage={content.targetLanguage || 'German'}
-                            />
-                        </div>
-                    </div>
-                </motion.div>
             </div>
 
             {/* DESKTOP LAYOUT - STANDARD 3-COLUMN GRID */}
-            <div className="hidden lg:flex flex-row gap-6 h-full max-w-[1920px] mx-auto w-full px-6 lg:px-8 pb-8">
+            <div className="hidden xl:flex flex-row gap-6 h-full max-w-[1920px] mx-auto w-full px-6 lg:px-8 pb-8">
 
                 {/* 1. READER PANEL (Visible if tab='reader' OR desktop) */}
                 <div className={clsx(

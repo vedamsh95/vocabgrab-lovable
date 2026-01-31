@@ -4,7 +4,7 @@ import { supabase } from '../lib/auth'; // Import supabase
 import { create } from 'zustand';
 import type { BloomCard } from '../types/schema';
 import { extractAllBloomCards } from '../lib/bloomExtractor';
-import { getBloomPacks, updateSRSState } from '../lib/bloomStorage';
+import { getBloomPacks, updateSRSState, updateSRSStateAdvanced } from '../lib/bloomStorage';
 import { scheduleCards, getSchedulerStats, type SchedulerStats } from '../lib/bloomScheduler';
 import { shuffleArray } from '../utils/secureRandom';
 
@@ -65,6 +65,7 @@ interface BloomStore {
     setLanguageFilter: (lang: string | null) => void;
     toggleSRSScheduling: () => void;
     resetSession: () => void;
+    logInteraction: (card: BloomCard, type: 'double_tap' | 'long_press' | 'swipe_left' | 'scroll_pass') => void;
 }
 
 export const useBloomStore = create<BloomStore>((set, get) => ({
@@ -289,5 +290,66 @@ export const useBloomStore = create<BloomStore>((set, get) => ({
             streak: 0,
             currentIndex: 0
         });
-    }
+    },
+
+    logInteraction: (card: BloomCard, type: 'double_tap' | 'long_press' | 'swipe_left' | 'scroll_pass', duration?: number) => {
+        if (!card?.srsId) return;
+
+        let grade: 'easy' | 'good' | 'hard' | 'again' = 'good';
+        let isCorrect = true;
+
+        switch (type) {
+            case 'double_tap':
+                grade = 'easy'; // Strong positive
+                isCorrect = true;
+                break;
+            case 'long_press':
+                grade = 'good'; // Standard positive (took effort to reveal)
+                isCorrect = true;
+                break;
+            case 'swipe_left':
+                grade = 'again'; // Negative (skipped/reset)
+                isCorrect = false;
+                break;
+            case 'scroll_pass':
+                // Passive SRS Logic based on dwell time
+                if (duration && duration < 1.5) return; // Too fast, ignore (just scrolling)
+
+                if (duration && duration > 8) {
+                    grade = 'hard'; // Stared for a long time -> Passive Hard
+                } else {
+                    grade = 'good'; // Standard passive review
+                }
+                isCorrect = true;
+                break;
+        }
+
+        // Update Store Stats
+        if (isCorrect) {
+            set({ correct: get().correct + 1, streak: get().streak + 1 });
+        } else {
+            set({ incorrect: get().incorrect + 1, streak: 0 });
+        }
+
+        // Update SRS Persistence
+        supabase.auth.getUser().then(({ data: { user } }) => {
+            if (user?.id) {
+                const newState = updateSRSStateAdvanced(card.srsId!, grade, user.id);
+
+                if (newState) {
+                    const status = newState.stability > 21 ? 'mastered' : 'learning';
+
+                    supabase.from('user_flashcards').upsert({
+                        user_id: user.id,
+                        card_id: card.srsId,
+                        status: status,
+                        next_review: newState.nextDue,
+                        last_reviewed: newState.lastSeen
+                    }).then(({ error }) => {
+                        if (error) console.error("Flashcard Sync Failed:", error);
+                    });
+                }
+            }
+        });
+    },
 }));
