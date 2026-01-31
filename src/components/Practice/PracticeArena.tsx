@@ -106,11 +106,11 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
     ];
 
     return (
-        <div className={clsx("pb-32", embedded ? "" : "min-h-screen p-6 md:p-8 max-w-5xl mx-auto")}>
+        <div className={clsx(embedded ? "pb-0 p-0" : "pb-32 min-h-screen p-6 md:p-8 max-w-5xl mx-auto")}>
             {/* Header */}
             <header className={clsx(
-                "mb-8 sticky top-0 bg-bg-base/95 backdrop-blur-xl z-20 border-b border-border-subtle",
-                embedded ? "py-4 top-[64px]" : "py-4 -mx-6 px-6 md:-mx-8 md:px-8"
+                "z-20 border-b border-border-subtle bg-bg-base/95 backdrop-blur-xl",
+                embedded ? "sticky top-[124px] pt-2 pb-2" : "mb-8 sticky top-0 py-4 -mx-6 px-6 md:-mx-8 md:px-8"
             )}>
                 {!embedded && (
                     <div className="flex items-center justify-between mb-6">

@@ -26,9 +26,12 @@ import ProtectedRoute from './components/Layout/ProtectedRoute';
 import OnboardingLayout from './components/Onboarding/OnboardingLayout';
 import ProfilePage from './components/Profile/ProfilePage';
 
+import ScrollToTop from './components/Common/ScrollToTop';
+
 function App() {
   return (
     <Router>
+      <ScrollToTop />
       <AppContent />
     </Router>
   );

@@ -125,7 +125,10 @@ const ReadingPage: React.FC = () => {
 
             {/* FULL SCREEN READER OVERLAY */}
             {selectedSection && (
-                <div className="fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300">
+                // Z-Index 49 to sit just below dock (50) if we want dock visible, or 60 to cover.
+                // User mentioned content hiding BEHIND nav, so nav is likely intended to be visible.
+                // We add overflow-y-auto to enable scrolling of this fixed layer.
+                <div className="fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300 overflow-y-auto overscroll-y-contain scrollbar-hide">
                     <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
                         <ReadingLounge
                             content={selectedSection}
