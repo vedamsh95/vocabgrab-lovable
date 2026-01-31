@@ -148,7 +148,7 @@ const ProsodyLab: React.FC = () => {
             } catch (e) { /* ignore */ }
         });
         activeSourcesRef.current = [];
-        window.speechSynthesis.cancel();
+        window.speechSynthesis?.cancel();
     };
 
     // ------------------------------------------------------------
@@ -280,8 +280,8 @@ const ProsodyLab: React.FC = () => {
     const playSingleWord = (text: string) => {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = 0.8;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
+        window.speechSynthesis?.cancel();
+        window.speechSynthesis?.speak(utterance);
     };
 
     const playReference = () => {
@@ -302,14 +302,14 @@ const ProsodyLab: React.FC = () => {
         utterance.lang = targetLang;
 
         // Try to pick a decent voice
-        const voices = window.speechSynthesis.getVoices();
+        const voices = window.speechSynthesis?.getVoices() || [];
         const matchingVoice = voices.find(v => v.lang.startsWith(targetLang) || v.lang.startsWith(targetLang.split('-')[0]));
         if (matchingVoice) {
             utterance.voice = matchingVoice;
         }
 
         utterance.rate = 0.8;
-        window.speechSynthesis.speak(utterance);
+        window.speechSynthesis?.speak(utterance);
     };
 
     /* 

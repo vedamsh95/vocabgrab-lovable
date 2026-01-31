@@ -18,7 +18,9 @@ const stopGlobalAudio = () => {
         globalAudio = null;
     }
     // Also cancel browser synthesis
-    window.speechSynthesis.cancel();
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+    }
 
     globalText = null;
     notifyListeners();
@@ -57,10 +59,14 @@ export const useTTS = () => {
     // Load browser voices on mount
     useEffect(() => {
         const loadVoices = () => {
-            window.speechSynthesis.getVoices();
+            if (typeof window !== 'undefined' && window.speechSynthesis) {
+                window.speechSynthesis.getVoices();
+            }
         };
         loadVoices();
-        window.speechSynthesis.onvoiceschanged = loadVoices;
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
     }, []);
 
     const stop = useCallback(() => {
@@ -118,6 +124,7 @@ export const useTTS = () => {
         utterance.lang = langCode;
 
         // Smart Voice Selection
+        if (!window.speechSynthesis) return;
         const availableVoices = window.speechSynthesis.getVoices();
         let voice: SpeechSynthesisVoice | undefined;
 
@@ -155,7 +162,9 @@ export const useTTS = () => {
             }
         };
 
-        window.speechSynthesis.speak(utterance);
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+            window.speechSynthesis.speak(utterance);
+        }
     };
 
     const speak = useCallback(async (text: string, languageName?: string, variant: 'male' | 'female' | 'neutral' = 'neutral') => {
