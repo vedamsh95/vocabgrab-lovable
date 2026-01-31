@@ -4,7 +4,7 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Bot, AlertCircle, MessageSquare, ChevronLeft } from 'lucide-react';
+import { RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Bot, AlertCircle, MessageSquare, ChevronLeft, Radio } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport, SocialSimDifficulty } from '../../types/behavioral_forensics';
@@ -547,73 +547,79 @@ const RoleplayArena: React.FC = () => {
     const immersiveState = getImmersiveState();
 
     return (
-        <PageLayout variant="full" noPadding className="h-[100dvh] overflow-hidden bg-bg-base">
-            <PageHeader
-                title="Roleplay Arena"
-                subtitle="Immersive Chat Simulations"
-                backUrl="/dashboard"
-                actions={<UsageBadge feature="roleplay_turns" />}
-                className="hidden xl:block" // Double Ensure hidden on mobile
-            />
-            {/* Mobile: Full height (no header). Desktop: Calc for header. */}
-            <div className="h-full xl:h-[calc(100%-64px)] flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 max-w-[1600px] mx-auto relative">
+        <PageLayout variant="full" noPadding className="min-h-screen bg-bg-base relative">
+            <div className="hidden xl:block">
+                <PageHeader
+                    title="Roleplay Arena"
+                    subtitle="Immersive Chat Simulations"
+                    backUrl="/dashboard"
+                    actions={<UsageBadge feature="roleplay_turns" />}
+                />
+            </div>
+            {/* Mobile: Auto height. Desktop: Fixed height for side-by-side. */}
+            {/* Main Wrapper: Responsive Natural Flow */}
+            <div className="max-w-[1600px] mx-auto w-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
 
-                {/* MOBILE HEADER (Legacy Tabs Removed, New Native Header) */}
-                <div className="xl:hidden flex items-center justify-between p-4 pb-2 bg-bg-base/80 backdrop-blur-md sticky top-0 z-50 shrink-0">
-                    <button
-                        onClick={handleBack}
-                        className="p-2 -ml-2 text-text-muted hover:text-text-primary active:scale-95 transition-transform"
-                    >
-                        <ChevronLeft size={24} />
-                    </button>
+                {/* MOBILE HEADER (Fixed Top) */}
+                <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[80]">
+                    <div className="flex flex-col w-full h-full pt-safe">
+                        {/* 1. Top Row: Identity & Navigation */}
+                        <div className="flex items-center justify-between px-4 py-3">
+                            <button onClick={() => window.history.back()} className="p-2 -ml-2 text-text-muted hover:text-text-primary">
+                                <ChevronLeft size={24} />
+                            </button>
 
-                    <div className="flex flex-col items-center">
-                        <span className="text-sm font-bold text-text-primary">
-                            {selectedPersona?.name || activeScenario.name}
-                        </span>
-                        {roleplayMode === 'stress' && (
-                            <span className="text-[10px] uppercase tracking-wider text-red-400 font-bold flex items-center gap-1">
-                                <Activity size={10} /> Stress Mode
-                            </span>
-                        )}
-                    </div>
+                            <div className="flex flex-col items-center">
+                                <div className="flex items-center gap-2">
+                                    <span className={clsx("w-2 h-2 rounded-full animate-pulse", roleplayMode === 'stress' ? "bg-red-500" : "bg-emerald-500")} />
+                                    <span className="text-sm font-bold text-text-primary">
+                                        {selectedPersona?.name || activeScenario.name}
+                                    </span>
+                                </div>
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
+                                    {roleplayMode === 'stress' ? 'STRESS TEST' : roleplayMode === 'social_sim' ? 'SOCIAL SIM' : 'PRACTICE'}
+                                </span>
+                            </div>
 
-                    <div className="flex items-center gap-1">
-                        <button
-                            onClick={() => setIsWalkieTalkie(!isWalkieTalkie)}
-                            className={clsx(
-                                "p-2 rounded-full transition-colors",
-                                isWalkieTalkie ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-bg-elevated"
-                            )}
-                        >
-                            {isWalkieTalkie ? <MessageSquare size={20} /> : <Mic size={20} />}
-                        </button>
-                        <button
-                            onClick={() => setActiveMobileTab(activeMobileTab === 'settings' ? 'chat' : 'settings')}
-                            className={clsx(
-                                "p-2 rounded-full transition-colors",
-                                activeMobileTab === 'settings' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-bg-elevated"
-                            )}
-                        >
-                            <Target size={20} />
-                        </button>
-                        <button
-                            onClick={() => setActiveMobileTab(activeMobileTab === 'lessons' ? 'chat' : 'lessons')}
-                            className={clsx(
-                                "p-2 rounded-full transition-colors",
-                                activeMobileTab === 'lessons' ? "bg-primary/10 text-primary" : "text-text-muted hover:bg-bg-elevated"
-                            )}
-                        >
-                            <BookOpen size={20} />
-                        </button>
+                            <button onClick={handleRestart} className="p-2 -mr-2 text-text-muted hover:text-text-primary">
+                                <RotateCcw size={20} />
+                            </button>
+                        </div>
+
+                        {/* 2. Tabs Row: Mode Switchers */}
+                        <div className="flex items-center justify-around pb-2 px-2">
+                            <button
+                                onClick={() => setIsWalkieTalkie(!isWalkieTalkie)}
+                                className={clsx(
+                                    "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
+                                    isWalkieTalkie
+                                        ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
+                                        : "bg-bg-elevated text-text-muted border-transparent"
+                                )}
+                            >
+                                <Radio size={14} className="inline mr-1" />
+                                {isWalkieTalkie ? 'Chat' : 'Walkie'}
+                            </button>
+                            <button
+                                onClick={() => setActiveMobileTab('lessons')}
+                                className="px-4 py-1.5 bg-bg-elevated text-text-muted rounded-full text-xs font-bold hover:text-text-primary border border-transparent"
+                            >
+                                <BookOpen size={14} className="inline mr-1" />
+                                Lessons
+                            </button>
+                            <button
+                                onClick={() => setActiveMobileTab('settings')}
+                                className="px-4 py-1.5 bg-bg-elevated text-text-muted rounded-full text-xs font-bold hover:text-text-primary border border-transparent"
+                            >
+                                <Target size={14} className="inline mr-1" />
+                                Overview
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                {/* Left Sidebar: Mission Intel */}
-                <div className={clsx(
-                    "absolute inset-0 z-40 bg-bg-base xl:static xl:bg-transparent w-full xl:w-80 flex flex-col shrink-0 overflow-hidden transition-all duration-300",
-                    activeMobileTab === 'settings' ? "flex h-full" : "hidden xl:flex"
-                )}>
+                {/* DESKTOP SIDEBAR: Mission Intel */}
+                <div className="hidden xl:flex w-80 flex-col shrink-0 overflow-hidden">
                     <ErrorBoundary label="Mission Intel">
                         <MissionIntelPanel
                             scenario={selectedPreset}
@@ -623,6 +629,7 @@ const RoleplayArena: React.FC = () => {
                             messageCount={messages.length}
                             completedObjectives={completedObjectives}
                             onToggleVoice={() => {
+                                console.log("Toggle Voice, current:", !autoPlay);
                                 setAutoPlay(!autoPlay);
                                 if (isSpeaking) stopTTS();
                             }}
@@ -666,56 +673,66 @@ const RoleplayArena: React.FC = () => {
                 <motion.div
                     layout
                     className={clsx(
-                        "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 xl:rounded-3xl border-0 xl:border overflow-hidden",
-                        "h-full",
+                        "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 xl:rounded-3xl border-0 xl:border",
                         immersiveState.color
                     )}
                 >
                     {/* Ambient Background Glow */}
                     <div className={clsx("absolute inset-0 pointer-events-none transition-colors duration-1000", immersiveState.glow)} />
 
-                    {/* WALKIE TALKIE MODE (OPTIONAL - Active only if toggled) */}
-                    {isWalkieTalkie && (
-                        <div className="xl:hidden absolute inset-0 z-20 bg-bg-base">
-                            <RoleplayWalkieTalkieView
-                                isRecording={isRecording}
-                                isProcessing={isLoading || isTranscribing}
-                                onStartRecording={handleToggleRecording}
-                                onStopRecording={handleToggleRecording} // Tapping button again stops it
-                                personaName={selectedPersona?.name || stressContext?.ai_persona?.name || activeScenario.stressProfile?.ai_persona.name || "AI Tutor"}
-                                lastFeedback={(latestFeedback as any)?.turn_analysis?.next_turn_hint || (latestFeedback as any)?.feedback}
-                                sentiment={roleplayMode === 'stress' ? 'stress' : undefined}
+                    {/* WALKIE TALKIE VIEW (MODAL-LIKE BUT RESPECTS HEADER) */}
+                    <AnimatePresence>
+                        {isWalkieTalkie && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 50 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 50 }}
+                                className="xl:hidden fixed inset-0 z-[60] bg-bg-base pt-[120px]"
                             >
-                                {/* Bottom Sheet Content: Reusing Mission Briefing / Intel Panel */}
-                                <MissionIntelPanel
-                                    scenario={selectedPreset}
-                                    mode={roleplayMode}
-                                    stressContext={stressContext}
-                                    latestFeedback={latestFeedback}
-                                    messageCount={messages.length}
-                                    completedObjectives={completedObjectives}
-                                    onToggleVoice={() => {
-                                        setAutoPlay(!autoPlay);
-                                        if (isSpeaking) stopTTS();
-                                    }}
-                                    isVoiceEnabled={autoPlay}
-                                    onReset={handleRestart}
-                                    onOpenSettings={() => setShowSettingsDrawer(true)}
-                                    onBack={handleBack}
-                                />
-                            </RoleplayWalkieTalkieView>
-                        </div>
-                    )}
+                                <RoleplayWalkieTalkieView
+                                    isRecording={isRecording}
+                                    isProcessing={isLoading || isTranscribing}
+                                    onStartRecording={handleToggleRecording}
+                                    onStopRecording={handleToggleRecording}
+                                    personaName={selectedPersona?.name || stressContext?.ai_persona?.name || activeScenario.stressProfile?.ai_persona.name || "AI Tutor"}
+                                    lastFeedback={(() => {
+                                        const analysis = (latestFeedback as any)?.turn_analysis;
+                                        const hint = analysis?.next_turn_hint;
+                                        if (typeof hint === 'string') return hint;
+                                        if (typeof hint === 'object' && hint !== null) return hint.target_word || hint.grammar_tip || "Listen carefully...";
+                                        return (latestFeedback as any)?.feedback || "Ready to speak?";
+                                    })()}
+                                    sentiment={roleplayMode === 'stress' ? 'stress' : undefined}
+                                >
+                                    <MissionIntelPanel
+                                        scenario={selectedPreset}
+                                        mode={roleplayMode}
+                                        stressContext={stressContext}
+                                        latestFeedback={latestFeedback}
+                                        messageCount={messages.length}
+                                        completedObjectives={completedObjectives}
+                                        onToggleVoice={() => setAutoPlay(!autoPlay)}
+                                        isVoiceEnabled={autoPlay}
+                                        onReset={handleRestart}
+                                        onOpenSettings={() => setShowSettingsDrawer(true)}
+                                        onBack={handleBack}
+                                    />
+                                </RoleplayWalkieTalkieView>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
 
-                    {/* DESKTOP/STANDARD MODE */}
-                    <div className={clsx(
-                        "flex-col h-full relative flex"
-                    )}>
+                    {/* CHAT INTERFACE AREA */}
+                    <div className="flex-1 flex flex-col bg-transparent">
 
-                        {/* Messages */}
-                        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scrollbar-hide overscroll-contain">
+                        {/* Message Natural Flow Area */}
+                        <div className={clsx(
+                            "flex-1 p-4 md:p-6 space-y-6",
+                            "xl:pt-6 pt-[140px]", // Header offset
+                            "pb-[calc(139px+env(safe-area-inset-bottom))] xl:pb-40"
+                        )}>
                             {messages.length === 0 && (
-                                <div className="h-full flex flex-col items-center justify-center text-text-muted opacity-50">
+                                <div className="min-h-[50vh] flex flex-col items-center justify-center text-text-muted opacity-50">
                                     <MessageSquare size={48} className="mb-4" />
                                     <p>Start the conversation!</p>
                                 </div>
@@ -759,72 +776,137 @@ const RoleplayArena: React.FC = () => {
                             <div ref={messagesEndRef} className="pt-4" />
                         </div>
 
-                        {/* Input Area */}
-                        <div className="p-3 md:p-4 pb-safe-area-bottom xl:pb-4 relative z-20 shrink-0 bg-transparent">
-                            <motion.div
-                                layout
-                                className={clsx(
-                                    "rounded-full bg-bg-surface/90 backdrop-blur-xl border border-border-default p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300",
-                                    (isRecording || input.trim()) ? "shadow-emerald-500/10 border-emerald-500/20" : ""
-                                )}
-                            >
-                                <input
-                                    type="text"
-                                    value={input}
-                                    onChange={(e) => setInput(e.target.value)}
-                                    // Removed onKeyDown to prevent stuck keys on mobile, handled by Enter Key Hint or manual send for now
-                                    // Re-adding but carefully.
-                                    onKeyDown={handleKeyDown}
-                                    placeholder={`Say something in ${targetLanguage}...`}
-                                    className="flex-1 bg-transparent text-text-primary placeholder-text-muted focus:outline-none text-base selection:bg-primary/30 min-h-[44px]"
-                                    disabled={isLoading || isRecording || isTranscribing}
-                                />
+                        {/* Input Area - Truly Fixed to Bottom Nav Dock */}
+                        <div className={clsx(
+                            "fixed bottom-[calc(4rem+env(safe-area-inset-bottom)+2px)] inset-x-0 z-[60] px-4",
+                            "xl:static xl:inset-auto xl:bg-transparent xl:pb-4 xl:pt-4",
+                            "pointer-events-none"
+                        )}>
+                            {/* Wrapper for pointer events */}
+                            <div className="pointer-events-auto max-w-4xl mx-auto w-full">
+                                <motion.div
+                                    layout
+                                    className={clsx(
+                                        "rounded-full bg-bg-surface/90 backdrop-blur-xl border border-border-default p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300",
+                                        (isRecording || input.trim()) ? "shadow-emerald-500/10 border-emerald-500/20" : ""
+                                    )}
+                                >
+                                    <input
+                                        type="text"
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        // Removed onKeyDown to prevent stuck keys on mobile, handled by Enter Key Hint or manual send for now
+                                        // Re-adding but carefully.
+                                        onKeyDown={handleKeyDown}
+                                        placeholder={`Say something in ${targetLanguage}...`}
+                                        className="flex-1 bg-transparent text-text-primary placeholder-text-muted focus:outline-none text-base selection:bg-primary/30 min-h-[44px]"
+                                        disabled={isLoading || isRecording || isTranscribing}
+                                    />
 
-                                {/* Controls Group */}
-                                <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
-                                    <button
-                                        onClick={handleToggleRecording}
-                                        className={clsx(
-                                            "w-9 h-9 rounded-full transition-all flex items-center justify-center relative overflow-hidden",
-                                            isRecording
-                                                ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
-                                                : "hover:bg-bg-elevated text-text-muted hover:text-text-primary"
-                                        )}
-                                        title={isRecording ? "Stop Recording" : "Speak"}
-                                        disabled={isLoading || isTranscribing}
-                                    >
-                                        {isTranscribing ? (
-                                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        ) : (isRecording ? <div className="w-3 h-3 bg-white rounded-sm animate-pulse" /> : <Mic size={18} />)}
-                                    </button>
+                                    {/* Controls Group */}
+                                    <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
+                                        <button
+                                            onClick={handleToggleRecording}
+                                            className={clsx(
+                                                "w-9 h-9 rounded-full transition-all flex items-center justify-center relative overflow-hidden",
+                                                isRecording
+                                                    ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
+                                                    : "hover:bg-bg-elevated text-text-muted hover:text-text-primary"
+                                            )}
+                                            title={isRecording ? "Stop Recording" : "Speak"}
+                                            disabled={isLoading || isTranscribing}
+                                        >
+                                            {isTranscribing ? (
+                                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                            ) : (isRecording ? <div className="w-3 h-3 bg-white rounded-sm animate-pulse" /> : <Mic size={18} />)}
+                                        </button>
 
-                                    <button
-                                        onClick={handleSend}
-                                        disabled={isLoading || !input.trim() || isTranscribing}
-                                        className={clsx(
-                                            "w-9 h-9 rounded-full transition-all flex items-center justify-center",
-                                            isLoading || !input.trim()
-                                                ? "text-text-disabled cursor-not-allowed"
-                                                : "bg-primary text-white hover:bg-primary/80 shadow-lg shadow-primary/30"
-                                        )}
-                                    >
-                                        <Send size={18} />
-                                    </button>
-                                </div>
-                            </motion.div>
-                        </div>
-                        {isTranscribing && sttProgress && (
-                            <div className="mt-2 text-xs text-text-muted text-center animate-pulse">
-                                {sttProgress.status === 'progress'
-                                    ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
-                                    : sttProgress.status}
+                                        <button
+                                            onClick={handleSend}
+                                            disabled={isLoading || !input.trim() || isTranscribing}
+                                            className={clsx(
+                                                "w-9 h-9 rounded-full transition-all flex items-center justify-center",
+                                                isLoading || !input.trim()
+                                                    ? "text-text-disabled cursor-not-allowed"
+                                                    : "bg-primary text-white hover:bg-primary/80 shadow-lg shadow-primary/30"
+                                            )}
+                                        >
+                                            <Send size={18} />
+                                        </button>
+                                    </div>
+                                </motion.div>
                             </div>
-                        )}
+                            {isTranscribing && sttProgress && (
+                                <div className="mt-2 text-xs text-text-muted text-center animate-pulse">
+                                    {sttProgress.status === 'progress'
+                                        ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
+                                        : sttProgress.status}
+                                </div>
+                            )}
 
 
 
+                        </div>
                     </div>
                 </motion.div>
+
+                {/* MOBILE ACTION SHEETS (Drawer Implementation) */}
+                <AnimatePresence>
+                    {(activeMobileTab === 'lessons' || activeMobileTab === 'settings') && (
+                        <>
+                            {/* Backdrop */}
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                onClick={() => setActiveMobileTab('chat')}
+                                className="xl:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[110]"
+                            />
+                            {/* Sheet Content */}
+                            <motion.div
+                                initial={{ y: "100%" }}
+                                animate={{ y: 0 }}
+                                exit={{ y: "100%" }}
+                                transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                                className="xl:hidden fixed inset-x-0 bottom-0 z-[120] bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
+                            >
+                                {/* Drawer Handle */}
+                                <div className="h-10 flex items-center justify-center shrink-0">
+                                    <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+                                </div>
+
+                                {/* Content Area */}
+                                <div className="flex-1 overflow-y-auto px-6 pb-20">
+                                    <div className="flex items-center justify-between mb-6">
+                                        <h2 className="text-xl font-bold text-text-primary capitalize">
+                                            {activeMobileTab === 'lessons' ? 'Mission Intel' : 'Mission Overview'}
+                                        </h2>
+                                        <button
+                                            onClick={() => setActiveMobileTab('chat')}
+                                            className="p-2 bg-white/5 rounded-full text-text-muted"
+                                        >
+                                            <X size={20} />
+                                        </button>
+                                    </div>
+
+                                    <MissionIntelPanel
+                                        scenario={selectedPreset}
+                                        mode={roleplayMode}
+                                        stressContext={stressContext}
+                                        latestFeedback={latestFeedback}
+                                        messageCount={messages.length}
+                                        completedObjectives={completedObjectives}
+                                        onToggleVoice={() => setAutoPlay(!autoPlay)}
+                                        isVoiceEnabled={autoPlay}
+                                        onReset={handleRestart}
+                                        onOpenSettings={() => setShowSettingsDrawer(true)}
+                                        onBack={handleBack}
+                                    />
+                                </div>
+                            </motion.div>
+                        </>
+                    )}
+                </AnimatePresence>
 
                 {/* Right Sidebar: Lesson Panel or Mission Control */}
                 <div className={clsx(

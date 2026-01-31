@@ -8,7 +8,6 @@ import VocabTable from '../Vocab/VocabTable';
 import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
 import { PageLayout } from '../Layout/PageLayout';
-import { PageHeader } from '../Layout/PageHeader';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 
 type Tab = 'lexicon' | 'flashcards' | 'practice';
@@ -54,67 +53,98 @@ const VocabularyStudio: React.FC = () => {
     }
 
     return (
-        <PageLayout variant="centered">
-            <PageHeader
-                title={activeSet.title}
-                subtitle={`${activeSet.targetLanguage.toUpperCase()} • ${activeSet.vocabulary?.length || 0} ITEMS`}
-                backUrl="/dashboard"
-                actions={<HelpButton feature="studio" />}
-            />
+        <PageLayout variant="full" noPadding className="min-h-screen bg-bg-base">
+            {/* 1. FIXED HEADER & TABS GROUP */}
+            <div className="fixed top-0 left-0 right-0 z-50 bg-bg-base shadow-sm">
 
-            <div className="space-y-6">
-                {/* Navigation Tabs */}
-                <div className="flex items-center gap-1 bg-bg-elevated p-1 rounded-xl w-max">
+                {/* Header Title Row */}
+                <div className="p-4 border-b border-border-default bg-bg-elevated flex items-center justify-between backdrop-blur-md shrink-0 h-[72px]">
+                    <div className="flex items-center gap-4">
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <button onClick={() => window.history.back()} className="mr-2 text-text-muted hover:text-text-primary">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+                                </button>
+                                <div className="inline-flex items-center gap-2 text-primary">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                                    <h1 className="font-mono text-primary text-sm tracking-wider uppercase truncate max-w-[200px]">
+                                        VOCAB // {activeSet.title}
+                                    </h1>
+                                </div>
+                            </div>
+                            <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1 pl-8">
+                                <span>ITEMS: {activeSet.vocabulary?.length || 0}</span>
+                                <span>LANG: {activeSet.targetLanguage.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <HelpButton feature="studio" />
+                    </div>
+                </div>
+
+                {/* Navigation Tabs (Horizontal Scroll) */}
+                <div className="w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0 z-40 h-[52px]">
                     <button
                         onClick={() => handleTabChange('lexicon')}
                         className={clsx(
-                            "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            activeTab === 'lexicon' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
+                            "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
+                            activeTab === 'lexicon'
+                                ? "bg-primary/10 text-primary border-primary/20"
+                                : "text-text-muted hover:text-text-primary border-transparent bg-bg-elevated"
                         )}
                     >
-                        <Table size={16} />
-                        <span className="hidden sm:inline">Lexicon</span>
+                        <Table size={14} />
+                        Lexicon
                     </button>
                     <button
                         onClick={() => handleTabChange('flashcards')}
                         className={clsx(
-                            "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            activeTab === 'flashcards' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
+                            "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
+                            activeTab === 'flashcards'
+                                ? "bg-primary/10 text-primary border-primary/20"
+                                : "text-text-muted hover:text-text-primary border-transparent bg-bg-elevated"
                         )}
                     >
-                        <Layers size={16} />
-                        <span className="hidden sm:inline">Flashcards</span>
+                        <Layers size={14} />
+                        Flashcards
                     </button>
                     <button
                         onClick={() => handleTabChange('practice')}
                         className={clsx(
-                            "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                            activeTab === 'practice' ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-text-muted hover:text-text-primary"
+                            "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
+                            activeTab === 'practice'
+                                ? "bg-primary/10 text-primary border-primary/20"
+                                : "text-text-muted hover:text-text-primary border-transparent bg-bg-elevated"
                         )}
                     >
-                        <Zap size={16} />
-                        <span className="hidden sm:inline">Arena</span>
+                        <Zap size={14} />
+                        Arena
                     </button>
                 </div>
+            </div>
 
-                {/* Main Content Area */}
-                <div className="animate-in fade-in duration-500">
-                    {activeTab === 'lexicon' && (
+            {/* 2. SCROLLABLE CONTENT BODY (Native Scroll) */}
+            <div className="max-w-7xl mx-auto pt-[130px] pb-12 animate-in fade-in duration-500">
+                {activeTab === 'lexicon' && (
+                    <div className="p-4 md:p-8">
                         <ErrorBoundary label="Vocabulary Table" showRetry>
                             <VocabTable embedded activeSet={activeSet} />
                         </ErrorBoundary>
-                    )}
-                    {activeTab === 'flashcards' && (
+                    </div>
+                )}
+                {activeTab === 'flashcards' && (
+                    <div className="p-4 md:p-8">
                         <ErrorBoundary label="Flashcard Deck" showRetry>
                             <FlashcardDeck embedded activeSet={activeSet} />
                         </ErrorBoundary>
-                    )}
-                    {activeTab === 'practice' && (
-                        <ErrorBoundary label="Practice Arena" showRetry>
-                            <PracticeArena embedded activeSet={activeSet} />
-                        </ErrorBoundary>
-                    )}
-                </div>
+                    </div>
+                )}
+                {activeTab === 'practice' && (
+                    <ErrorBoundary label="Practice Arena" showRetry>
+                        <PracticeArena embedded activeSet={activeSet} />
+                    </ErrorBoundary>
+                )}
             </div>
         </PageLayout>
     );
