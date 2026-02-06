@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { supabase } from '../lib/supabase';
 
 interface XPRecord {
     date: string; // ISO date string YYYY-MM-DD
@@ -32,6 +33,7 @@ interface ProgressState {
     markWordLearned: (wordId: string) => void;
     getWeeklyActivity: () => number[]; // Returns array of 7 numbers (last 7 days XP)
     addReadingTime: (minutes: number) => void;
+    syncWithCloud: () => Promise<void>;
 }
 
 const getDefaultState = () => ({
@@ -55,10 +57,13 @@ export const useProgressStore = create<ProgressState>()(
                 const currentUserId = get().userId;
                 if (currentUserId !== userId) {
                     // User changed - reset all progress to prevent data leakage
-                    set({
+                    const newState = {
                         ...getDefaultState(),
                         userId,
-                    });
+                    };
+                    set(newState);
+                    // Trigger sync for new user
+                    get().syncWithCloud();
                 }
             },
 
@@ -74,27 +79,36 @@ export const useProgressStore = create<ProgressState>()(
                 yesterday.setDate(yesterday.getDate() - 1);
                 const yesterdayStr = yesterday.toISOString().split('T')[0];
 
+                let newStreak = streak;
+
                 if (streak.lastLoginDate === yesterdayStr) {
-                    // Consecutive login
-                    set({
-                        streak: {
-                            count: streak.count + 1,
-                            lastLoginDate: today,
-                        }
-                    });
+                    newStreak = {
+                        count: streak.count + 1,
+                        lastLoginDate: today,
+                    };
                 } else {
-                    // Streak broken or first login
-                    set({
-                        streak: {
-                            count: 1,
-                            lastLoginDate: today,
-                        }
-                    });
+                    newStreak = {
+                        count: 1,
+                        lastLoginDate: today,
+                    };
                 }
+
+                set({ streak: newStreak });
+
+                // Sync to Cloud
+                supabase.from('profiles').upsert({
+                    id: userId,
+                    streak: newStreak.count,
+                    last_seen: new Date().toISOString()
+                }).then(({ error }) => {
+                    if (error) console.error('Streak Sync Error:', error);
+                });
             },
 
             addXP: (amount: number) => {
                 const today = new Date().toISOString().split('T')[0];
+                const { userId } = get();
+
                 set((state) => {
                     const newHistory = [...state.xp.history];
                     const todayRecordIndex = newHistory.findIndex(r => r.date === today);
@@ -105,9 +119,22 @@ export const useProgressStore = create<ProgressState>()(
                         newHistory.push({ date: today, amount });
                     }
 
+                    const newTotal = state.xp.total + amount;
+
+                    // Sync to Cloud (Fire and Forget)
+                    if (userId) {
+                        supabase.from('profiles').upsert({
+                            id: userId,
+                            xp: newTotal,
+                            last_seen: new Date().toISOString()
+                        }).then(({ error }) => {
+                            if (error) console.error('XP Sync Error:', error);
+                        });
+                    }
+
                     return {
                         xp: {
-                            total: state.xp.total + amount,
+                            total: newTotal,
                             history: newHistory,
                         }
                     };
@@ -157,6 +184,47 @@ export const useProgressStore = create<ProgressState>()(
                         }
                     };
                 });
+            },
+
+            syncWithCloud: async () => {
+                const { userId } = get();
+                if (!userId) return;
+
+                try {
+                    const { data, error } = await supabase
+                        .from('profiles')
+                        .select('xp, streak')
+                        .eq('id', userId)
+                        .single();
+
+                    if (data && !error) {
+                        set((state) => {
+                            let newXp = state.xp.total;
+                            let newStreak = state.streak.count;
+                            let updated = false;
+
+                            // Cloud Wins if Higher (Prevents overwrite regression)
+                            if ((data.xp || 0) > newXp) {
+                                newXp = data.xp;
+                                updated = true;
+                            }
+                            if ((data.streak || 0) > newStreak) {
+                                newStreak = data.streak;
+                                updated = true;
+                            }
+
+                            if (!updated) return state;
+
+                            return {
+                                ...state,
+                                xp: { ...state.xp, total: newXp },
+                                streak: { ...state.streak, count: newStreak }
+                            };
+                        });
+                    }
+                } catch (e) {
+                    console.error('Cloud Sync Failed:', e);
+                }
             }
         }),
         {

@@ -4,7 +4,10 @@ import { clsx } from 'clsx';
 import { ArrowRight } from 'lucide-react';
 import { useProgressStore } from '../../store/useProgressStore';
 import { getRandomElement, shuffleArray, generateUUID } from '../../utils/secureRandom';
+
 import type { VocabItem } from '../../types/schema';
+import { NativeTranslation } from '../../lib/native/translation';
+import { Languages } from 'lucide-react';
 
 interface SentenceBuilderGameProps {
     vocabulary: VocabItem[];
@@ -20,7 +23,9 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
     const [availableWords, setAvailableWords] = useState<WordObj[]>([]);
     const [builtSentence, setBuiltSentence] = useState<WordObj[]>([]);
     const [status, setStatus] = useState<'playing' | 'correct' | 'incorrect'>('playing');
+
     const [showAnswer, setShowAnswer] = useState(false);
+    const [translatedHint, setTranslatedHint] = useState<string | null>(null);
     const addXP = useProgressStore(state => state.addXP);
 
     const loadNewSentence = () => {
@@ -32,6 +37,7 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
 
         setCurrentSentence(randomItem);
         setShowAnswer(false);
+        setTranslatedHint(null);
 
         const rawWords = randomItem.exampleSentence!
             .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, "")
@@ -92,6 +98,18 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
     const revealAnswer = () => {
         setShowAnswer(true);
         setStatus('incorrect');
+
+    };
+
+    const handleTranslateHelp = async () => {
+        if (!currentSentence?.exampleSentence) return;
+        setTranslatedHint("Translating...");
+        // Assuming target is user's native language, let's guess 'es' or 'fr' or just 'en' if learning something else.
+        // For now hardcode 'en' or use a store setting if available. 
+        // Ideally we check user profile. defaulting to 'en'.
+        const result = await NativeTranslation.translate(currentSentence.exampleSentence, 'en');
+        if (result) setTranslatedHint(result);
+        else setTranslatedHint("Translation unavailable");
     };
 
     if (!currentSentence) {
@@ -109,7 +127,12 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
                 <p className="text-2xl font-bold text-text-primary mb-2">
                     Using: <span className="text-primary">"{currentSentence.word}"</span>
                 </p>
-                <p className="text-text-muted text-sm mb-4">({currentSentence.translation})</p>
+                {/* Native Hint (if available via props) or Cloud Translated */}
+                {translatedHint ? (
+                    <p className="text-emerald-400 text-sm mb-4 font-medium animate-pulse">{translatedHint}</p>
+                ) : (
+                    <p className="text-text-muted text-sm mb-4">({currentSentence.translation})</p>
+                )}
 
                 <div className="h-1 w-20 bg-primary/30 mx-auto rounded-full my-4" />
 
@@ -194,6 +217,16 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
                         </button>
                     </div>
                 )}
+            </div>
+
+            {/* Helper Actions */}
+            <div className="flex justify-center mt-6">
+                <button
+                    onClick={handleTranslateHelp}
+                    className="text-xs text-text-muted hover:text-primary flex items-center gap-1 transition-colors"
+                >
+                    <Languages size={14} /> Translate Sentence
+                </button>
             </div>
         </div >
     );

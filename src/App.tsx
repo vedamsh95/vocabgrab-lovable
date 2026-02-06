@@ -26,6 +26,7 @@ import ProtectedRoute from './components/Layout/ProtectedRoute';
 import OnboardingLayout from './components/Onboarding/OnboardingLayout';
 import ProfilePage from './components/Profile/ProfilePage';
 
+import LandingPage from './components/Landing/LandingPage';
 import ScrollToTop from './components/Common/ScrollToTop';
 
 function App() {
@@ -60,6 +61,7 @@ function AppContent() {
   return (
     <Routes location={location}>
       {/* Public Routes */}
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthPage />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
 
@@ -73,7 +75,7 @@ function AppContent() {
             </AppLayout>
           )
         }>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          {/* <Route path="/" element={<Navigate to="/dashboard" replace />} /> Removed: Landing Page is now root */}
           <Route path="/dashboard" element={
             <ErrorBoundary label="Dashboard">
               <Dashboard />

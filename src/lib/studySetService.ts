@@ -8,7 +8,7 @@ const canSyncToCloud = async (userId: string): Promise<boolean> => {
     try {
         const { count, error } = await supabase
             .from('study_sets')
-            .select('*', { count: 'exact', head: true }) // optimized count query
+            .select('id', { count: 'exact', head: true }) // optimized count query
             .eq('user_id', userId);
 
         if (error) {

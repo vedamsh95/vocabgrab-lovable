@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/auth';
 import { getAllSets, overwriteAllSets } from '../lib/storage';
 import type { StudySet } from '../types/schema';
+import { userService } from '../lib/userService';
 
 // Limit sync to 100 sets to prevent abuse/perf issues
 const SYNC_LIMIT = 100;
@@ -42,13 +43,27 @@ export const useStudySetSync = (userId: string | undefined) => {
         setSyncError(null);
 
         try {
+            // 0. Fetch User Profile for Default Language
+            let defaultTargetLanguage = "German";
+            try {
+                const profile = await userService.getProfile();
+                if (profile?.targetLanguage) {
+                    defaultTargetLanguage = profile.targetLanguage;
+                }
+            } catch (e) {
+                console.warn("Could not fetch profile for default language, using fallback.", e);
+            }
+
             // 1. Fetch Cloud Data
             const { data: cloudSets, error } = await supabase
                 .from('study_sets')
-                .select('*')
+                .select('id, user_id, title, data, target_language, updated_at')
                 .eq('user_id', userId);
 
-            if (error) throw error;
+            if (error) {
+                console.error("Cloud Fetch Error:", error);
+                throw error;
+            }
 
             // 2. Fetch Local Data
             const localSets = getAllSets(userId);
@@ -66,8 +81,16 @@ export const useStudySetSync = (userId: string | undefined) => {
             allIds.forEach(id => {
                 const cloud = cloudMap.get(id);
                 // Parse cloud content because it's JSONB
-                const cloudContent = cloud ? (typeof cloud.content === 'string' ? JSON.parse(cloud.content) : cloud.content) : null;
-                const cloudItem = cloud ? { ...cloudContent, id: cloud.id, userId: cloud.user_id, title: cloud.title, isSynced: true, lastModified: cloud.updated_at } : null;
+                const cloudContent = cloud ? (typeof cloud.data === 'string' ? JSON.parse(cloud.data) : cloud.data) : null;
+                const cloudItem = cloud ? {
+                    ...cloudContent,
+                    id: cloud.id,
+                    userId: cloud.user_id,
+                    title: cloud.title,
+                    targetLanguage: cloud.target_language || cloudContent?.targetLanguage || defaultTargetLanguage,
+                    isSynced: true,
+                    lastModified: cloud.updated_at
+                } : null;
 
                 const local = localMap.get(id);
 
@@ -80,36 +103,26 @@ export const useStudySetSync = (userId: string | undefined) => {
                         // Local is newer -> Push to Cloud
                         let mergedLocal = { ...local, isSynced: true };
 
-                        // Auto-Recovery: If local title is missing (due to previous bug), try to recover from cloud
-                        if (!mergedLocal.title && cloudItem?.title) {
-                            mergedLocal.title = cloudItem.title;
-                        }
-                        // Fallback: Prevent sync crash if title is still missing
-                        if (!mergedLocal.title) {
-                            mergedLocal.title = "Untitled Set";
-                        }
+                        // Auto-Recovery details...
+                        if (!mergedLocal.title && cloudItem?.title) mergedLocal.title = cloudItem.title;
+                        if (!mergedLocal.title) mergedLocal.title = "Untitled Set";
 
                         mergedSets.push(mergedLocal);
-                        upsertQueue.push(convertToRow(mergedLocal, userId));
+                        upsertQueue.push(convertToRow(mergedLocal, userId, defaultTargetLanguage));
                     } else {
                         // Cloud is newer -> Pull to Local
                         mergedSets.push({ ...cloudItem });
                     }
                 } else if (cloudItem) {
-                    // Cloud only -> Pull to Local (Sync it)
+                    // Cloud only -> Pull to Local
                     mergedSets.push(cloudItem);
                 } else if (local) {
                     // Local only
                     if (local.isSynced) {
-                        // Marked for sync -> Push to Cloud
-                        // Ensure title exists before pushing
-                        if (!local.title) {
-                            local.title = "Untitled Set";
-                        }
-                        upsertQueue.push(convertToRow(local, userId));
+                        if (!local.title) local.title = "Untitled Set";
+                        upsertQueue.push(convertToRow(local, userId, defaultTargetLanguage));
                         mergedSets.push({ ...local, isSynced: true });
                     } else {
-                        // Keep local
                         mergedSets.push(local);
                     }
                 }
@@ -132,7 +145,7 @@ export const useStudySetSync = (userId: string | undefined) => {
                 if (upsertError) throw upsertError;
             }
 
-            // 5. Update Local Storage with final merged state
+            // 5. Update Local Storage
             overwriteAllSets(userId, mergedSets);
             setSets(mergedSets);
             setLastSyncTime(new Date());
@@ -157,28 +170,35 @@ export const useStudySetSync = (userId: string | undefined) => {
         // 2. Perform Cloud Action
         try {
             if (shouldSync) {
+                // Fetch default lang just in case
+                let defaultTargetLanguage = "German";
+                try {
+                    const profile = await userService.getProfile();
+                    if (profile?.targetLanguage) defaultTargetLanguage = profile.targetLanguage;
+                } catch (e) {
+                    // ignore
+                }
+
                 // Syncing: Push to cloud
                 const set = updatedSets.find(s => s.id === setId);
                 if (set) {
-                    // Check limit before pushing? 
-                    // For single toggle, we trust the database trigger or error, but let's be safe
-                    const { count } = await supabase.from('study_sets').select('*', { count: 'exact', head: true }).eq('user_id', userId);
+                    const { count } = await supabase.from('study_sets').select('id', { count: 'exact', head: true }).eq('user_id', userId);
                     if ((count || 0) >= SYNC_LIMIT) {
                         throw new Error(`Cloud storage full (${SYNC_LIMIT} sets). Desync other sets first.`);
                     }
 
-                    const { error } = await supabase.from('study_sets').upsert(convertToRow(set, userId));
+                    const { error } = await supabase.from('study_sets').upsert(convertToRow(set, userId, defaultTargetLanguage));
                     if (error) throw error;
                 }
             } else {
-                // Desyncing: Remove from cloud
+                // Desyncing...
                 const { error } = await supabase.from('study_sets').delete().match({ id: setId, user_id: userId });
                 if (error) throw error;
             }
         } catch (err: any) {
-            console.error("Toggle sync failed:", err);
-            setSyncError(err.message);
-            // Revert on error
+            console.error("Toggle sync failed:", JSON.stringify(err));
+            setSyncError(typeof err === 'object' ? JSON.stringify(err) : String(err));
+            // Revert
             overwriteAllSets(userId, currentSets);
             setSets(currentSets);
         }
@@ -195,15 +215,18 @@ export const useStudySetSync = (userId: string | undefined) => {
 };
 
 // Helper: Convert App Type to DB Row
-const convertToRow = (set: StudySet, userId: string) => {
+const convertToRow = (set: StudySet, userId: string, defaultTargetLanguage: string) => {
     // Strip content fields for the 'content' JSONB column
-    const { id, title, userId: uid, isSynced, lastModified, ...content } = set;
+    const { id, title, userId: uid, isSynced, lastModified, targetLanguage, ...content } = set;
+
+    const finalTargetLanguage = targetLanguage || defaultTargetLanguage;
 
     return {
         id,
         user_id: userId,
         title,
-        content: content, // Full object minus ID/Title is stored in JSONB
+        target_language: finalTargetLanguage,
+        data: { ...content, targetLanguage: finalTargetLanguage },
         updated_at: new Date().toISOString()
     };
 };
