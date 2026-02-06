@@ -4,6 +4,7 @@ import { BookOpen, Layers, Upload, Book, Pilcrow, GraduationCap, Activity, Messa
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { GlobalTranslationHandler } from '../Common/GlobalTranslationHandler';
 import { loadDictionary } from '../../lib/dictionary';
 import { FixedBottomDock } from './FixedBottomDock';
 import { AppDrawerModal } from './AppDrawerModal';
@@ -102,6 +103,9 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             "pb-[calc(40px+env(safe-area-inset-bottom))]",
             isBloomMode ? "h-screen overflow-hidden py-0" : "" // Bloom mode handles its own layout
         )}>
+            {/* Global Translation Handler - Renders floating translate button on selection */}
+            <GlobalTranslationHandler />
+
             {/* Gamification HUD - REMOVED per user request */}
 
             <div className={cn(

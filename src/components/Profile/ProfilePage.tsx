@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Calendar, Shield, Trash2, Globe, AlertTriangle, Loader2 } from 'lucide-react';
+import { Mail, Calendar, Trash2, Globe, AlertTriangle, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/auth';
 import { userService } from '../../lib/userService';
 import { PageLayout } from '../Layout/PageLayout';
@@ -110,18 +110,41 @@ const ProfilePage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="bg-bg-surface border border-border-default p-5 rounded-2xl">
                         <div className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
-                            <Globe size={14} /> Target Language
+                            <Globe size={14} /> Native Language
                         </div>
-                        <div className="text-xl font-bold text-text-primary">
-                            {profile?.targetLanguage || 'Not set'}
-                        </div>
+                        <select
+                            value={profile?.nativeLanguage || 'English'}
+                            onChange={async (e) => {
+                                const newVal = e.target.value;
+                                setProfile({ ...profile, nativeLanguage: newVal });
+                                await userService.updateProfile({ ...profile, nativeLanguage: newVal });
+                            }}
+                            className="w-full bg-bg-elevated text-text-primary px-3 py-2 rounded-lg text-sm border border-border-default focus:border-primary outline-none"
+                        >
+                            {['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Russian', 'Japanese', 'Chinese', 'Korean', 'Hindi', 'Arabic'].map(l => (
+                                <option key={l} value={l}>{l}</option>
+                            ))}
+                        </select>
                     </div>
                     <div className="bg-bg-surface border border-border-default p-5 rounded-2xl">
                         <div className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
-                            <Shield size={14} /> Current Level
+                            <Globe size={14} /> Target Language
                         </div>
-                        <div className="text-xl font-bold text-text-primarycapitalize">
-                            {profile?.level || 'Beginner'}
+                        <select
+                            value={profile?.targetLanguage || 'Spanish'}
+                            onChange={async (e) => {
+                                const newVal = e.target.value;
+                                setProfile({ ...profile, targetLanguage: newVal });
+                                await userService.updateProfile({ ...profile, targetLanguage: newVal });
+                            }}
+                            className="w-full bg-bg-elevated text-text-primary px-3 py-2 rounded-lg text-sm border border-border-default focus:border-primary outline-none"
+                        >
+                            {['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Russian', 'Japanese', 'Chinese', 'Korean', 'Hindi', 'Arabic'].map(l => (
+                                <option key={l} value={l}>{l}</option>
+                            ))}
+                        </select>
+                        <div className="mt-2 text-xs text-text-muted">
+                            Current Level: <span className="text-primary font-bold capitalize">{profile?.level || 'Beginner'}</span>
                         </div>
                     </div>
                 </div>

@@ -1,10 +1,11 @@
 // Say It Right Card - Pronunciation practice with TTS
 // Uses new design system with larger typography and gradients
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Volume2 } from 'lucide-react';
 import type { BloomCard } from '../../../types/schema';
 import { CardBase, RevealWrapper, TapToReveal, MainContent, Subtext } from './CardBase';
+import { useTTS } from '../../../hooks/useTTS';
 
 interface Props {
     card: BloomCard;
@@ -14,15 +15,15 @@ interface Props {
 }
 
 const SayItRightCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const { speak, isSpeaking } = useTTS();
+    // Local state to track if *this* specific card is playing, 
+    // though useTTS is global. For simple UI feedback we can use isSpeaking 
+    // or just trust the global state if we had a unique ID. 
+    // For now, simple isSpeaking check is okay, or we just rely on the audio playing.
 
     const playAudio = () => {
-        if ('speechSynthesis' in window && card.back.audioText) {
-            setIsPlaying(true);
-            const utterance = new SpeechSynthesisUtterance(card.back.audioText);
-            utterance.rate = 0.8; // Slower for learning
-            utterance.onend = () => setIsPlaying(false);
-            speechSynthesis.speak(utterance);
+        if (card.back.audioText) {
+            speak(card.back.audioText);
         }
     };
 
@@ -43,13 +44,13 @@ const SayItRightCard: React.FC<Props> = ({ card, isRevealed, onReveal }) => {
                     onClick={(e) => { e.stopPropagation(); playAudio(); }}
                     className={`
                         mt-8 p-6 sm:p-8 rounded-full transition-all transform hover:scale-110 active:scale-95 shadow-2xl
-                        ${isPlaying
+                        ${isSpeaking
                             ? 'bg-accent text-white animate-pulse shadow-accent/50'
                             : 'bg-bg-elevated text-text-primary hover:bg-bg-elevated-hover border border-border-subtle'
                         }
                     `}
                 >
-                    <Volume2 size={48} className={isPlaying ? "animate-bounce" : ""} />
+                    <Volume2 size={48} className={isSpeaking ? "animate-bounce" : ""} />
                 </button>
 
                 {card.front.subtext && (

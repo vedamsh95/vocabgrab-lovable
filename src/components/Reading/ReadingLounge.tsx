@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Play, Pause, Volume2, VolumeX, Maximize2, Minimize2, Clock, Eye, EyeOff, BarChart3, CheckCircle, Share2, X } from 'lucide-react';
+import { Play, Pause, X, Share2, Volume2, VolumeX, Eye, EyeOff, Maximize2, Minimize2, CheckCircle, ScanSearch, Clock, BarChart3 } from 'lucide-react';
+import { NativeTranslation } from '../../lib/native/translation';
+import { Capacitor } from '@capacitor/core';
 import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
@@ -28,9 +30,11 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
     const [xRayMode, setXRayMode] = useState(false);
     const [isMissingInkMode, setIsMissingInkMode] = useState(false);
     const [focusMode, setFocusMode] = useState(false);
+    const [isWordMode, setIsWordMode] = useState(false); // New Word Mode State
     const [autoPlay, setAutoPlay] = useState(false); // New: Toggle for Auto-TTS
     const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
     const [selectedWord, setSelectedWord] = useState<{ word: string; translation: string; grammarTip?: string } | null>(null);
+    const [quickTranslation, setQuickTranslation] = useState<{ word: string; translation: string } | null>(null);
 
     // --- State: Gamification ---
     const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
@@ -175,6 +179,16 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
 
     const handleWordClick = async (word: string, e: React.MouseEvent) => {
         e.stopPropagation();
+
+        // Mobile: strict check for Word Mode
+        if (Capacitor.isNativePlatform() && !isWordMode) return;
+
+        // If not mobile, let them click easily, OR enforce word mode if you prefer consistency.
+        // User request: "when people go in to word mode" -> implies mode is required.
+        // Let's enforce it generally for clarity, or at least on mobile.
+        if (!isWordMode && window.innerWidth < 1024) return;
+
+        // 1. Dictionary Check (Local)
         const dictEntry = lookupWord(word);
         if (dictEntry) {
             setSelectedWord({ word: dictEntry.word, translation: dictEntry.definition, grammarTip: dictEntry.pos || "Dictionary" });
@@ -182,8 +196,33 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
         }
 
         setSelectedWord({ word: word, translation: "Translating...", grammarTip: "Neural AI" });
+
+        // 2. Translation (Native vs Web)
         try {
-            if (translationClientRef.current) {
+            if (Capacitor.isNativePlatform()) {
+                // Translate TO the user's native language (assumed English if not set, or fetch profile)
+                // content.targetLanguage is the SOURCE (e.g. German)
+                // We want to translate German -> English
+                // TODO: Fetch user's actual native language preference if available, defaulting to English
+                // Source: content.targetLanguage (e.g. German)
+                // Target: User's native language (e.g. English) -> 'en'
+                // We use getLanguageCode() to ensure we get a valid code (e.g. 'de-DE') then split.
+                const sourceLangCode = getLanguageCode(content.targetLanguage).split('-')[0];
+                const translation = await NativeTranslation.translate(word, 'en', sourceLangCode);
+
+                if (isWordMode) {
+                    // Close the "Translating..." placeholder (Inspector)
+                    setSelectedWord(null);
+                    setQuickTranslation({ word, translation: translation || "Offline" });
+                    return; // STOP here, don't open full inspector
+                }
+
+                if (translation) {
+                    setSelectedWord({ word: word, translation: translation, grammarTip: "Native Translation" });
+                } else {
+                    setSelectedWord({ word: word, translation: "Offline", grammarTip: "Error" });
+                }
+            } else if (translationClientRef.current) {
                 const nllbCode = getNLLBCode(content.targetLanguage);
                 const translation = await translationClientRef.current.translate(word, nllbCode, 'eng_Latn');
                 setModelLoading(false);
@@ -279,6 +318,27 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                             >
                                 <div className={clsx("w-3 h-3 border-2 rounded-full", isMissingInkMode ? "border-amber-500 bg-amber-500" : "border-current")} />
                                 Missing Ink
+                            </button>
+
+                            {/* Word Mode Toggle */}
+                            <button
+                                onClick={() => {
+                                    const next = !isWordMode;
+                                    setIsWordMode(next);
+                                    setSelectionMode(next ? 'word' : 'sentence');
+                                    // Clear any existing selection to reset UI
+                                    setSelectedWord(null);
+                                    setSelectedSentence(null);
+                                }}
+                                className={clsx(
+                                    "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap border",
+                                    isWordMode
+                                        ? "bg-purple-500/10 text-purple-500 border-purple-500/20"
+                                        : "bg-bg-elevated border-transparent text-text-muted hover:text-text-primary"
+                                )}
+                            >
+                                <ScanSearch size={16} />
+                                Word Mode
                             </button>
                         </div>
                     </div>
@@ -407,6 +467,39 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {/* Quick Translation Sheet (Word Mode) */}
+                <AnimatePresence>
+                    {quickTranslation && (
+                        <>
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                onClick={() => setQuickTranslation(null)}
+                                className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
+                            />
+                            <motion.div
+                                initial={{ y: '100%' }}
+                                animate={{ y: '0%' }}
+                                exit={{ y: '100%' }}
+                                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                                className="fixed inset-x-0 bottom-0 z-[101] bg-bg-surface border-t border-border-default rounded-t-3xl shadow-xl flex flex-col p-6"
+                            >
+                                <div className="flex justify-center -mt-2 mb-4" onClick={() => setQuickTranslation(null)}>
+                                    <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
+                                </div>
+
+                                <div className="text-center">
+                                    <h3 className="text-2xl font-bold text-text-primary mb-2">{quickTranslation.word}</h3>
+                                    <div className="h-px w-16 bg-border-default mx-auto mb-4" />
+                                    <p className="text-xl text-primary font-medium">{quickTranslation.translation}</p>
+                                </div>
+                            </motion.div>
+                        </>
+                    )}
+                </AnimatePresence>
+
                 {/* Backdrop for Sheet */}
                 <AnimatePresence>
                     {(selectedWord || selectedSentence) && (
@@ -598,6 +691,83 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                     content={getShareableContent()}
                 />
             )}
+
+            {/* Mobile Action Sheet Drawer */}
+            <AnimatePresence>
+                {(selectedWord || selectedSentence) && (
+                    <div className="xl:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center pointer-events-none">
+                        {/* Backdrop */}
+                        <motion.div
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            className="absolute inset-0 bg-black/50 backdrop-blur-sm pointer-events-auto"
+                            onClick={() => { setSelectedWord(null); setSelectedSentence(null); }}
+                        />
+
+                        {/* Sheet */}
+                        <motion.div
+                            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+                            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                            className="pointer-events-auto bg-bg-surface w-full sm:w-[500px] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col"
+                        >
+                            {/* Handle Bar */}
+                            <div className="h-1.5 w-12 bg-border-active rounded-full mx-auto my-3 opacity-50 block sm:hidden" />
+
+                            <div className="p-4 overflow-y-auto">
+                                <ReadingInspector
+                                    selectedWord={selectedWord}
+                                    selectedSentence={selectedSentence}
+                                    onCloseWord={() => setSelectedWord(null)}
+                                    onCloseSentence={() => setSelectedSentence(null)}
+                                    targetLanguage={content.targetLanguage || 'German'}
+                                    modelLoading={modelLoading}
+                                    modelProgress={modelProgress}
+                                />
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+            {/* Quick Translation Sheet (Word Mode) */}
+            <AnimatePresence>
+                {quickTranslation && (
+                    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center pointer-events-none">
+                        <motion.div
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            className="absolute inset-0 bg-black/30 backdrop-blur-sm pointer-events-auto"
+                            onClick={() => setQuickTranslation(null)}
+                        />
+                        <motion.div
+                            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+                            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                            className="pointer-events-auto bg-bg-surface w-full sm:w-[400px] rounded-t-2xl sm:rounded-2xl shadow-2xl p-6 pb-8 flex flex-col gap-4"
+                        >
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="text-text-secondary text-sm font-medium mb-1">Translation</p>
+                                    <h3 className="text-2xl font-bold text-text-primary">{quickTranslation.word}</h3>
+                                </div>
+                                <button onClick={() => setQuickTranslation(null)} className="p-2 bg-bg-elevated rounded-full hover:bg-bg-elevated-hover">
+                                    <X size={20} className="text-text-muted" />
+                                </button>
+                            </div>
+
+                            <div className="p-4 bg-primary/10 rounded-xl border border-primary/20">
+                                <p className="text-xl font-bold text-primary">{quickTranslation.translation}</p>
+                            </div>
+
+                            <button
+                                onClick={() => {
+                                    // Add to flashcards logic here if needed, for now just close
+                                    setQuickTranslation(null);
+                                }}
+                                className="w-full py-3 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+                            >
+                                Got it
+                            </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
