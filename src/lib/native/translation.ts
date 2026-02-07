@@ -28,11 +28,22 @@ export const NativeTranslation = {
             }
 
             console.log("Calling Native Translate with:", JSON.stringify(options));
-            const result = await Translation.translate(options);
+
+            // Timeout after 30 seconds (Model download can be slow)
+            const TIMEOUT_MS = 30000;
+            const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error("Translation timed out (Model download might be slow)")), TIMEOUT_MS)
+            );
+
+            const result: any = await Promise.race([
+                Translation.translate(options),
+                timeoutPromise
+            ]);
+
             console.log("Native Translate Result:", JSON.stringify(result));
             return result.text;
         } catch (e) {
-            console.error('Translation Error:', e);
+            console.error('NativeTranslation Error:', e);
             return null;
         }
     },

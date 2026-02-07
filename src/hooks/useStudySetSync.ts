@@ -41,6 +41,7 @@ export const useStudySetSync = (userId: string | undefined) => {
         }
         setIsSyncing(true);
         setSyncError(null);
+        console.log("Sync: Starting triggerSync for user", userId);
 
         try {
             // 0. Fetch User Profile for Default Language

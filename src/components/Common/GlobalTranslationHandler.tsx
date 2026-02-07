@@ -21,7 +21,21 @@ export const GlobalTranslationHandler: React.FC = () => {
     // Load user preference on mount
     useEffect(() => {
         userService.getProfile().then(p => {
-            if (p?.nativeLanguage) setTargetLang(p.nativeLanguage);
+            if (p?.nativeLanguage) {
+                setTargetLang(p.nativeLanguage);
+
+                // Proactively download models for smoother first-time experience
+                const targetCode = getLanguageCode(p.nativeLanguage).split('-')[0];
+                console.log(`Pre-loading translation models for ${targetCode} and en...`);
+
+                // Download Target (e.g., 'es')
+                NativeTranslation.downloadModel(targetCode);
+                // Download Source (heuristic default is 'en' or 'de')
+                // Safe to always download 'en' as it's the pivot or common source
+                NativeTranslation.downloadModel('en');
+                // Also download German if it's the learning language (heuristic)
+                NativeTranslation.downloadModel('de');
+            }
         });
     }, []);
 
@@ -45,7 +59,7 @@ export const GlobalTranslationHandler: React.FC = () => {
                 const rect = range.getBoundingClientRect();
                 setSelection({ text, rect });
             } catch (e) {
-                console.error(e);
+                console.error("GlobalHandler Selection Error:", e);
             }
         };
 
