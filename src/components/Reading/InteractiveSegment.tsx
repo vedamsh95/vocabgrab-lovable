@@ -84,7 +84,13 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
 
     return (
         <span
-            onClick={onActivate}
+            onClick={() => {
+                // Only allow sentence activation if NOT in word mode
+                // This prevents "fat finger" clicks on the segment padding from triggering the sheet
+                if (selectionMode !== 'word') {
+                    onActivate();
+                }
+            }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             className={clsx(
@@ -147,13 +153,15 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                                         }}
                                         className={clsx(
                                             "mr-1.5 transition-all duration-200 rounded px-0.5",
+                                            // Prevent native selection to stop GlobalTranslationHandler/Browser Menu from firing on tap
+                                            "select-none",
                                             // X-Ray Logic: Show if Global Toggle IS ON OR (Hovering Group AND Global Toggle OFF but 'Peek' wanted? Plan said Hover-X-Ray. Let's make it simple: XRay always works, but adding hover effect)
                                             // Actually, new plan: "Hover-X-Ray".
                                             // If xRayMode is FALSE, show colors on Group Hover?
                                             // For now, adhere to existing xRayMode prop, but add hover enhancement if requested.
                                             getXRayColor(word),
 
-                                            (selectionMode === 'word' || isMissingInkMode) && "hover:bg-bg-elevated-hover hover:text-text-primary cursor-pointer",
+                                            (selectionMode === 'word' || isMissingInkMode) && "hover:bg-bg-elevated-hover hover:text-text-primary cursor-pointer active:scale-95", // Added scale feedback
 
                                             // Solved State feedback
                                             solvedIndices[i] && "text-primary font-bold"

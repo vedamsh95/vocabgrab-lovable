@@ -47,15 +47,37 @@ function AppContent() {
   const isFullScreen = location.pathname.startsWith('/onboarding') || location.pathname === '/login';
 
   useEffect(() => {
+    let subscription: { unsubscribe: () => void } | null = null;
+
     // Dynamically import to avoid circular deps
     import('./lib/auth').then(({ supabase }) => {
+      // 1. Initial Check
       supabase.auth.getUser().then(({ data }) => {
         if (data.user?.id) {
+          console.log("App: Initial user check found", data.user.id);
           setUser(data.user.id);
           checkStreak();
+        } else {
+          console.log("App: Initial user check found no user");
         }
       });
+
+      // 2. Listen for Auth Changes (Sign In, Sign Out, Token Refresh, Mobile Restore)
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        console.log("App: Auth state change:", event, session?.user?.id);
+        if (session?.user?.id) {
+          setUser(session.user.id);
+          checkStreak();
+        } else {
+          // Optionally handle sign out (setUser(null)) but check your store logic
+        }
+      });
+      subscription = data.subscription;
     });
+
+    return () => {
+      if (subscription) subscription.unsubscribe();
+    };
   }, [checkStreak, setUser]);
 
   return (
