@@ -111,9 +111,8 @@ const JsonImporter: React.FC = () => {
   // Returning JSX
   return (
     <PageLayout
-      variant={mode === 'ai' ? 'full' : 'centered'}
+      variant="centered"
       className={mode === 'ai' ? "h-full overflow-hidden bg-bg-base" : ""}
-      noPadding={mode === 'ai'}
     >
       {mode !== 'ai' && (
         <PageHeader

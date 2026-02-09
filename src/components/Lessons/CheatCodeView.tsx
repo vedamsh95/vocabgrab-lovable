@@ -156,26 +156,40 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
     return (
         <div className="fixed inset-0 z-50 bg-bg-surface text-text-secondary font-sans flex flex-col overflow-hidden">
             {/* Top Bar / Terminal Header */}
-            <div className="p-4 border-b border-border-default bg-bg-elevated flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
-                <div className="flex items-center gap-4">
-                    {/* Button Removed from Header */}
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <Terminal size={16} className="text-primary" />
-                            <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
-                                {lesson.title || 'UNKNOWN_PROTOCOL'}
-                            </h1>
+            <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full">
+                <div className="max-w-4xl mx-auto w-full">
+                    {/* Title Row */}
+                    <div className="px-4 py-4 flex items-center justify-between text-center">
+                        <div className="flex items-center gap-4">
+                            {/* Button Removed from Header */}
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <Terminal size={16} className="text-primary" />
+                                    <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
+                                        {lesson.title || 'UNKNOWN_PROTOCOL'}
+                                    </h1>
+                                </div>
+                                <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
+                                    <span>ID: {lesson.topic_id || 'NULL'}</span>
+                                    <span>LANG: {lesson.target_language.toUpperCase()}</span>
+                                    <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
-                            <span>ID: {lesson.topic_id || 'NULL'}</span>
-                            <span>LANG: {lesson.target_language.toUpperCase()}</span>
-                            <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
-                        </div>
+                    </div>
+
+                    {/* Desktop Navigation (Sticky Tabs - Integrated) */}
+                    <div className="hidden md:flex items-center gap-6 px-8 overflow-x-auto no-scrollbar border-t border-border-default/10">
+                        <TabButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={18} />} label="01. The Pain Point" subtitle="Scenario Analysis" color="blue" />
+                        <TabButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={18} />} label="02. Pattern Rec." subtitle="Inductive Discovery" color="purple" />
+                        <TabButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={18} />} label="03. The Toolbox" subtitle="Grammar Mechanics" color="emerald" />
+                        <TabButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={18} />} label="04. Logic Traps" subtitle="Contrastive Analysis" color="orange" />
+                        <TabButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={18} />} label="05. System Test" subtitle="Verification" color="blue" />
                     </div>
                 </div>
             </div>
 
-            <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+            <div className="flex-1 flex flex-col overflow-hidden">
                 {/* Mobile Navigation Tabs (Horizontal Scroll) */}
                 <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
                     <MobileNavTab active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={14} />} label="Pain Point" />
@@ -183,18 +197,6 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                     <MobileNavTab active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={14} />} label="Toolbox" />
                     <MobileNavTab active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={14} />} label="Traps" />
                     <MobileNavTab active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={14} />} label="Test" />
-                </div>
-
-
-                {/* Desktop Navigation (Sticky Tabs - No Sidebar) */}
-                <div className="hidden md:block w-full border-b border-border-default bg-bg-surface/95 backdrop-blur z-40 sticky top-0 px-8">
-                    <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
-                        <TabButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={18} />} label="01. The Pain Point" subtitle="Scenario Analysis" color="blue" />
-                        <TabButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={18} />} label="02. Pattern Rec." subtitle="Inductive Discovery" color="purple" />
-                        <TabButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={18} />} label="03. The Toolbox" subtitle="Grammar Mechanics" color="emerald" />
-                        <TabButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={18} />} label="04. Logic Traps" subtitle="Contrastive Analysis" color="orange" />
-                        <TabButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={18} />} label="05. System Test" subtitle="Verification" color="blue" />
-                    </div>
                 </div>
 
                 {/* Main Content Area */}

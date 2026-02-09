@@ -198,7 +198,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
         const dictEntry = lookupWord(word);
         if (dictEntry) {
             // On Mobile or Word Mode, use the Toast
-            if (Capacitor.isNativePlatform() || isWordMode) {
+            if (Capacitor.isNativePlatform() || isWordMode || (window.innerWidth < 1024)) {
                 setQuickTranslation({ word: dictEntry.word, translation: dictEntry.definition });
                 setSelectedWord(null);
             } else {
@@ -208,7 +208,10 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
         }
 
         // 2. Prepare Loading State
-        if (Capacitor.isNativePlatform() || isWordMode) {
+        // MOBILE (< 1024px) or Native App or Word Mode -> Use Toast
+        const isMobile = window.innerWidth < 1024;
+
+        if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
             setQuickTranslation({ word: word, translation: "Translating..." });
             setSelectedWord(null);
         } else {
@@ -230,7 +233,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                 const nllbCode = getNLLBCode(content.targetLanguage);
                 const translation = await translationClientRef.current.translate(word, nllbCode, 'eng_Latn');
 
-                if (Capacitor.isNativePlatform() || isWordMode) {
+                if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
                     setQuickTranslation({ word, translation });
                 } else {
                     setModelLoading(false);
@@ -238,7 +241,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                     setSelectedWord({ word: word, translation: translation, grammarTip: "Direct Translation" });
                 }
             } else {
-                if (Capacitor.isNativePlatform() || isWordMode) {
+                if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
                     setQuickTranslation({ word, translation: "Model not ready" });
                 } else {
                     setSelectedWord({ word: word, translation: "Model not ready", grammarTip: "Offline" });
@@ -246,7 +249,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
             }
         } catch (err) {
             console.error("WordClick Error:", err);
-            if (Capacitor.isNativePlatform() || isWordMode) {
+            if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
                 setQuickTranslation({ word, translation: "Error" });
             } else {
                 setSelectedWord({ word: word, translation: "Error translating", grammarTip: "Offline Mode" });
@@ -396,9 +399,9 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
 
                 {/* OLD FLOATING ACTIONS REMOVED - NOW IN HEADER TABS */}
 
-                {/* MOBILE INSPECTOR SHEET (Overlay) */}
+                {/* MOBILE INSPECTOR SHEET (Overlay) - NOW SENTENCE ONLY */}
                 <AnimatePresence>
-                    {(selectedWord || selectedSentence) && (
+                    {(selectedSentence) && (
                         <motion.div
                             initial={{ y: '100%' }}
                             animate={{ y: '0%' }}
@@ -407,124 +410,76 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                             className="fixed inset-x-0 bottom-0 z-[100] bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col"
                         >
                             {/* Drag Handle */}
-                            <div className="flex justify-center pt-3 pb-1" onClick={() => { setSelectedWord(null); setSelectedSentence(null); }}>
+                            <div className="flex justify-center pt-3 pb-1" onClick={() => { setSelectedSentence(null); }}>
                                 <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
                             </div>
 
                             {/* Actions Header */}
                             <div className="flex items-center justify-between px-4 py-2 border-b border-border-subtle shrink-0">
-                                {selectedWord ? (
-                                    <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-                                        Word Analysis
-                                    </span>
-                                ) : (
-                                    // Sentence Mode: Tabs
-                                    <div className="flex bg-bg-elevated rounded-lg p-1">
-                                        <button
-                                            onClick={() => setActiveTab('reference')}
-                                            className={clsx(
-                                                "px-3 py-1 rounded-md text-xs font-bold transition-all",
-                                                activeTab !== 'lab' ? "bg-bg-surface shadow text-primary" : "text-text-muted"
-                                            )}
-                                        >
-                                            Analysis
-                                        </button>
-                                        <button
-                                            onClick={() => setActiveTab('lab')}
-                                            className={clsx(
-                                                "px-3 py-1 rounded-md text-xs font-bold transition-all",
-                                                activeTab === 'lab' ? "bg-bg-surface shadow text-primary" : "text-text-muted"
-                                            )}
-                                        >
-                                            Practice
-                                        </button>
-                                    </div>
-                                )}
+                                {/* Sentence Mode: Tabs */}
+                                <div className="flex bg-bg-elevated rounded-lg p-1">
+                                    <button
+                                        onClick={() => setActiveTab('reference')}
+                                        className={clsx(
+                                            "px-3 py-1 rounded-md text-xs font-bold transition-all",
+                                            activeTab !== 'lab' ? "bg-bg-surface shadow text-primary" : "text-text-muted"
+                                        )}
+                                    >
+                                        Analysis
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('lab')}
+                                        className={clsx(
+                                            "px-3 py-1 rounded-md text-xs font-bold transition-all",
+                                            activeTab === 'lab' ? "bg-bg-surface shadow text-primary" : "text-text-muted"
+                                        )}
+                                    >
+                                        Practice
+                                    </button>
+                                </div>
 
-                                <button onClick={() => { setSelectedWord(null); setSelectedSentence(null); }} className="p-2 bg-bg-elevated rounded-full text-text-muted hover:text-text-primary">
+                                <button onClick={() => { setSelectedSentence(null); }} className="p-2 bg-bg-elevated rounded-full text-text-muted hover:text-text-primary">
                                     <X size={16} />
                                 </button>
                             </div>
 
                             <div className="overflow-y-auto p-4 pb-12">
-                                {selectedWord ? (
-                                    <ReadingInspector
-                                        selectedWord={selectedWord}
-                                        selectedSentence={null}
-                                        onCloseWord={() => setSelectedWord(null)}
-                                        onCloseSentence={() => setSelectedSentence(null)}
-                                        targetLanguage={content.targetLanguage || 'German'}
-                                        modelLoading={modelLoading}
-                                        modelProgress={modelProgress}
-                                    />
-                                ) : (
-                                    <>
-                                        {/* Mobile Tab Switching for Sentence */}
-                                        <div className={activeTab === 'lab' ? 'hidden' : 'block'}>
-                                            <ReadingInspector
-                                                selectedWord={null}
-                                                selectedSentence={selectedSentence}
-                                                onCloseWord={() => setSelectedWord(null)}
-                                                onCloseSentence={() => setSelectedSentence(null)}
-                                                targetLanguage={content.targetLanguage || 'German'}
-                                                modelLoading={modelLoading}
-                                                modelProgress={modelProgress}
-                                            />
-                                        </div>
-                                        <div className={activeTab === 'lab' ? 'block' : 'hidden'}>
-                                            <ReadingLab
-                                                selectedSentence={selectedSentence}
-                                                content={content}
-                                                targetLanguage={content.targetLanguage || 'German'}
-                                            />
-                                        </div>
-                                    </>
-                                )}
+                                <>
+                                    {/* Mobile Tab Switching for Sentence */}
+                                    <div className={activeTab === 'lab' ? 'hidden' : 'block'}>
+                                        <ReadingInspector
+                                            selectedWord={null}
+                                            selectedSentence={selectedSentence}
+                                            onCloseWord={() => setSelectedWord(null)}
+                                            onCloseSentence={() => setSelectedSentence(null)}
+                                            targetLanguage={content.targetLanguage || 'German'}
+                                            modelLoading={modelLoading}
+                                            modelProgress={modelProgress}
+                                        />
+                                    </div>
+                                    <div className={activeTab === 'lab' ? 'block' : 'hidden'}>
+                                        <ReadingLab
+                                            selectedSentence={selectedSentence}
+                                            content={content}
+                                            targetLanguage={content.targetLanguage || 'German'}
+                                        />
+                                    </div>
+                                </>
                             </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
 
-                {/* Quick Translation Sheet (Word Mode) */}
-                <AnimatePresence>
-                    {quickTranslation && (
-                        <>
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                onClick={() => setQuickTranslation(null)}
-                                className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
-                            />
-                            <motion.div
-                                initial={{ y: '100%' }}
-                                animate={{ y: '0%' }}
-                                exit={{ y: '100%' }}
-                                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                                className="fixed inset-x-0 bottom-0 z-[101] bg-bg-surface border-t border-border-default rounded-t-3xl shadow-xl flex flex-col p-6"
-                            >
-                                <div className="flex justify-center -mt-2 mb-4" onClick={() => setQuickTranslation(null)}>
-                                    <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
-                                </div>
-
-                                <div className="text-center">
-                                    <h3 className="text-2xl font-bold text-text-primary mb-2">{quickTranslation.word}</h3>
-                                    <div className="h-px w-16 bg-border-default mx-auto mb-4" />
-                                    <p className="text-xl text-primary font-medium">{quickTranslation.translation}</p>
-                                </div>
-                            </motion.div>
-                        </>
-                    )}
-                </AnimatePresence>
+                {/* Quick Translation Sheet REMOVED - Using Toast instead */}
 
                 {/* Backdrop for Sheet */}
                 <AnimatePresence>
-                    {(selectedWord || selectedSentence) && (
+                    {(selectedSentence) && (
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            onClick={() => { setSelectedWord(null); setSelectedSentence(null); }}
+                            onClick={() => { setSelectedSentence(null); }}
                             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
                         />
                     )}

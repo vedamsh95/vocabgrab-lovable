@@ -22,21 +22,7 @@ interface LessonGroup {
     blueprints: BlueprintLesson[];
 }
 
-// Enhanced View Component matching CheatCodeView
-const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
-    <button
-        onClick={onClick}
-        className={clsx(
-            "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border",
-            active
-                ? "bg-primary/10 text-primary border-primary/20"
-                : "text-text-muted hover:text-text-primary border-transparent bg-bg-elevated"
-        )}
-    >
-        {icon}
-        {label}
-    </button>
-);
+
 
 
 
@@ -263,59 +249,34 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
 
     return (
         <div className="flex flex-col h-full overflow-hidden font-sans text-text-secondary bg-bg-surface">
-            {/* 1. Header (Cheat Code Style) */}
-            <div className="p-4 border-b border-border-default bg-bg-elevated flex items-center justify-between backdrop-blur-md sticky top-0 z-10">
-                <div className="flex items-center gap-4">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <div className="inline-flex items-center gap-2 text-primary">
-                                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                                <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
-                                    BLUEPRINT // {lesson.title.substring(0, 20)}...
-                                </h1>
+            {/* Header */}
+            <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full">
+                <div className="max-w-4xl mx-auto w-full">
+                    <div className="flex items-center justify-between px-6 py-4">
+                        <div className="flex items-center gap-4">
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <div className="inline-flex items-center gap-2 text-primary">
+                                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                                        <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
+                                            BLUEPRINT // {lesson.title.substring(0, 25)}...
+                                        </h1>
+                                    </div>
+                                </div>
+                                <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
+                                    <span>ID: {index + 1}</span>
+                                    <span>LANG: {(targetLanguage || 'EN').toUpperCase()}</span>
+                                    <span>OBJ: {(lesson.objectives?.length || 0)}</span>
+                                </div>
                             </div>
                         </div>
-                        <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
-                            <span>ID: {index + 1}</span>
-                            <span>LANG: {(targetLanguage || 'EN').toUpperCase()}</span>
-                            <span>OBJ: {(lesson.objectives?.length || 0)}</span>
-                        </div>
+                        <button onClick={onClose} className="px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-elevated-hover border border-border-default text-xs font-bold transition-colors">
+                            EXIT
+                        </button>
                     </div>
-                </div>
-            </div>
 
-            <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                {/* 2. Mobile Navigation Tabs (Horizontal Scroll) */}
-                <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
-                    <MobileNavTab
-                        active={activeTab === 'immersion'}
-                        onClick={() => setActiveTab('immersion')}
-                        icon={<MessageCircle size={14} />}
-                        label="Scenario"
-                    />
-                    <MobileNavTab
-                        active={activeTab === 'deconstruction'}
-                        onClick={() => setActiveTab('deconstruction')}
-                        icon={<Book size={14} />}
-                        label="Vocab"
-                    />
-                    <MobileNavTab
-                        active={activeTab === 'stress_mode'}
-                        onClick={() => setActiveTab('stress_mode')}
-                        icon={<Swords size={14} />}
-                        label="Gauntlet"
-                    />
-                    <MobileNavTab
-                        active={activeTab === 'mission_brief'}
-                        onClick={() => setActiveTab('mission_brief')}
-                        icon={<Flag size={14} />}
-                        label="Brief"
-                    />
-                </div>
-
-                {/* 3. Desktop Navigation (Sticky Tabs - No Sidebar) */}
-                <div className="hidden md:block w-full border-b border-border-default bg-bg-surface/95 backdrop-blur z-40 sticky top-0 px-8">
-                    <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+                    {/* Tabs */}
+                    <div className="flex items-center gap-6 px-6 overflow-x-auto no-scrollbar">
                         <TabButton
                             active={activeTab === 'immersion'}
                             onClick={() => setActiveTab('immersion')}
@@ -350,7 +311,8 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                         />
                     </div>
                 </div>
-
+            </div>
+            <div className="flex-1 flex flex-col overflow-hidden">
                 {/* 4. Main Content Area */}
                 <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
                     <div className="max-w-4xl mx-auto pb-32 md:pb-20">
