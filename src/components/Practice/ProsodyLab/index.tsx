@@ -357,7 +357,7 @@ const ProsodyLab: React.FC = () => {
     return (
         <PageLayout variant="full" className="h-[calc(100vh-64px)] pb-20 md:pb-0" noPadding>
             {/* Header */}
-            <div className="bg-bg-elevated border-b border-border-subtle p-4 flex items-center justify-between shadow-sm sticky top-0 z-20">
+            <div className="bg-bg-elevated border-b border-border-subtle p-4 flex items-center justify-between shadow-sm sticky top-0 z-20 pt-[max(20px,env(safe-area-inset-top))]">
                 <PageHeader
                     title="Prosody Lab"
                     subtitle="Master the music of language"

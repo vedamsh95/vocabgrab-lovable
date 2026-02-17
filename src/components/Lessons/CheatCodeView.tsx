@@ -156,7 +156,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
     return (
         <div className="fixed inset-0 z-50 bg-bg-surface text-text-secondary font-sans flex flex-col overflow-hidden">
             {/* Top Bar / Terminal Header */}
-            <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full">
+            <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full pt-[max(20px,env(safe-area-inset-top))]">
                 <div className="max-w-4xl mx-auto w-full">
                     {/* Title Row */}
                     <div className="px-4 py-4 flex items-center justify-between text-center">

@@ -547,7 +547,7 @@ const RoleplayArena: React.FC = () => {
     const immersiveState = getImmersiveState();
 
     return (
-        <PageLayout variant="full" noPadding className="min-h-screen bg-bg-base relative">
+        <PageLayout variant="full" noPadding className="h-screen xl:min-h-screen bg-bg-base relative overflow-hidden xl:overflow-auto">
             <div className="hidden xl:block">
                 <PageHeader
                     title="Roleplay Arena"
@@ -558,11 +558,11 @@ const RoleplayArena: React.FC = () => {
             </div>
             {/* Mobile: Auto height. Desktop: Fixed height for side-by-side. */}
             {/* Main Wrapper: Responsive Natural Flow */}
-            <div className="max-w-[1600px] mx-auto w-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
+            <div className="max-w-[1600px] mx-auto w-full h-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
 
                 {/* MOBILE HEADER (Fixed Top) */}
                 <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[80]">
-                    <div className="flex flex-col w-full h-full pt-safe">
+                    <div className="flex flex-col w-full h-full pt-[max(20px,env(safe-area-inset-top))]">
                         {/* 1. Top Row: Identity & Navigation */}
                         <div className="flex items-center justify-between px-4 py-3">
                             <button onClick={() => window.history.back()} className="p-2 -ml-2 text-text-muted hover:text-text-primary">
@@ -601,15 +601,25 @@ const RoleplayArena: React.FC = () => {
                                 {isWalkieTalkie ? 'Chat' : 'Walkie'}
                             </button>
                             <button
-                                onClick={() => setActiveMobileTab('lessons')}
-                                className="px-4 py-1.5 bg-bg-elevated text-text-muted rounded-full text-xs font-bold hover:text-text-primary border border-transparent"
+                                onClick={() => setActiveMobileTab(activeMobileTab === 'lessons' ? 'chat' : 'lessons')}
+                                className={clsx(
+                                    "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
+                                    activeMobileTab === 'lessons'
+                                        ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
+                                        : "bg-bg-elevated text-text-muted border-transparent hover:text-text-primary"
+                                )}
                             >
                                 <BookOpen size={14} className="inline mr-1" />
                                 Lessons
                             </button>
                             <button
-                                onClick={() => setActiveMobileTab('settings')}
-                                className="px-4 py-1.5 bg-bg-elevated text-text-muted rounded-full text-xs font-bold hover:text-text-primary border border-transparent"
+                                onClick={() => setActiveMobileTab(activeMobileTab === 'settings' ? 'chat' : 'settings')}
+                                className={clsx(
+                                    "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
+                                    activeMobileTab === 'settings'
+                                        ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
+                                        : "bg-bg-elevated text-text-muted border-transparent hover:text-text-primary"
+                                )}
                             >
                                 <Target size={14} className="inline mr-1" />
                                 Overview
@@ -673,7 +683,7 @@ const RoleplayArena: React.FC = () => {
                 <motion.div
                     layout
                     className={clsx(
-                        "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 xl:rounded-3xl border-0 xl:border",
+                        "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 xl:rounded-3xl border-0 xl:border overflow-hidden",
                         immersiveState.color
                     )}
                 >
@@ -723,11 +733,11 @@ const RoleplayArena: React.FC = () => {
                     </AnimatePresence>
 
                     {/* CHAT INTERFACE AREA */}
-                    <div className="flex-1 flex flex-col bg-transparent">
+                    <div className="flex-1 flex flex-col bg-transparent overflow-hidden">
 
-                        {/* Message Natural Flow Area */}
+                        {/* Message Scrollable Area */}
                         <div className={clsx(
-                            "flex-1 p-4 md:p-6 space-y-6",
+                            "flex-1 overflow-y-auto p-4 md:p-6 space-y-6",
                             "xl:pt-6 pt-[140px]", // Header offset
                             "pb-[calc(139px+env(safe-area-inset-bottom))] xl:pb-40"
                         )}>
@@ -889,19 +899,219 @@ const RoleplayArena: React.FC = () => {
                                         </button>
                                     </div>
 
-                                    <MissionIntelPanel
-                                        scenario={selectedPreset}
-                                        mode={roleplayMode}
-                                        stressContext={stressContext}
-                                        latestFeedback={latestFeedback}
-                                        messageCount={messages.length}
-                                        completedObjectives={completedObjectives}
-                                        onToggleVoice={() => setAutoPlay(!autoPlay)}
-                                        isVoiceEnabled={autoPlay}
-                                        onReset={handleRestart}
-                                        onOpenSettings={() => setShowSettingsDrawer(true)}
-                                        onBack={handleBack}
-                                    />
+                                    {activeMobileTab === 'settings' ? (
+                                        <MissionIntelPanel
+                                            scenario={selectedPreset}
+                                            mode={roleplayMode}
+                                            stressContext={stressContext}
+                                            latestFeedback={latestFeedback}
+                                            messageCount={messages.length}
+                                            completedObjectives={completedObjectives}
+                                            onToggleVoice={() => setAutoPlay(!autoPlay)}
+                                            isVoiceEnabled={autoPlay}
+                                            onReset={handleRestart}
+                                            onOpenSettings={() => setShowSettingsDrawer(true)}
+                                            onBack={handleBack}
+                                        />
+                                    ) : (
+                                        /* Lessons Tab: Show AI Feedback / Lesson Panel Content */
+                                        <div className="space-y-6">
+                                            {roleplayMode === 'social_sim' ? (
+                                                <div className="space-y-6">
+                                                    {/* Persona Sync Meter */}
+                                                    <div className="space-y-2">
+                                                        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                                            <User size={14} /> Persona Sync
+                                                        </h3>
+                                                        <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+                                                            <motion.div
+                                                                className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
+                                                                initial={{ width: 0 }}
+                                                                animate={{ width: `${latestFeedback?.turn_analysis?.persona_sync_score || 100}%` }}
+                                                                transition={{ duration: 0.5 }}
+                                                            />
+                                                        </div>
+                                                        <div className="text-center font-mono text-xs text-text-muted">
+                                                            {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Strategic Hints */}
+                                                    <ErrorBoundary label="Strategic Hints">
+                                                        <StrategicHintsPanel
+                                                            isVisible={true}
+                                                            turnAnalysis={latestFeedback?.turn_analysis}
+                                                            nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
+                                                            betterResponseOptions={latestFeedback?.turn_analysis?.better_response}
+                                                        />
+                                                    </ErrorBoundary>
+
+                                                    {/* Director Feedback */}
+                                                    {latestFeedback?.director_feedback && (
+                                                        <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                                                            <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
+                                                        </div>
+                                                    )}
+
+                                                    {/* End Mission Button */}
+                                                    <div className="pt-6 border-t border-border-default">
+                                                        <button
+                                                            onClick={handleEndMission}
+                                                            disabled={isAnalyzing || messages.length < 2}
+                                                            className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                                        >
+                                                            {isAnalyzing ? (
+                                                                <><RotateCcw className="animate-spin" size={14} /> Analyzing...</>
+                                                            ) : (
+                                                                <><Award size={14} /> Generate Forensic Report</>
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : roleplayMode === 'stress' ? (
+                                                <div className="space-y-6">
+                                                    {/* Sentiment Gauge */}
+                                                    <div className="space-y-2">
+                                                        <div className="flex justify-between text-xs text-text-muted uppercase font-bold tracking-wider">
+                                                            <span>Hostile</span>
+                                                            <span>Neutral</span>
+                                                            <span>Friendly</span>
+                                                        </div>
+                                                        <div className="h-2 bg-bg-elevated rounded-full overflow-hidden relative">
+                                                            <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-border-default -translate-x-1/2" />
+                                                            <motion.div
+                                                                className={clsx(
+                                                                    "h-full transition-all duration-500",
+                                                                    (latestFeedback?.sentiment_score || 0) < 0 ? "bg-red-500" : "bg-emerald-500"
+                                                                )}
+                                                                style={{
+                                                                    width: `${Math.abs(latestFeedback?.sentiment_score || 0) * 10}%`,
+                                                                    left: (latestFeedback?.sentiment_score || 0) < 0 ? 'auto' : '50%',
+                                                                    right: (latestFeedback?.sentiment_score || 0) < 0 ? '50%' : 'auto',
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div className="text-center font-mono text-xs text-text-muted">
+                                                            Score: {latestFeedback?.sentiment_score || 0}
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Strategic Hints */}
+                                                    <ErrorBoundary label="Strategic Hints">
+                                                        <StrategicHintsPanel
+                                                            isVisible={true}
+                                                            turnAnalysis={latestFeedback?.turn_analysis}
+                                                            nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
+                                                            betterResponseOptions={latestFeedback?.better_response}
+                                                        />
+                                                    </ErrorBoundary>
+
+                                                    {/* Director Feedback */}
+                                                    {latestFeedback?.director_feedback && (
+                                                        <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                                                            <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
+                                                        </div>
+                                                    )}
+
+                                                    {/* End Mission Button */}
+                                                    <div className="pt-6 border-t border-border-default">
+                                                        <button
+                                                            onClick={handleEndMission}
+                                                            disabled={isAnalyzing || messages.length < 2}
+                                                            className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                                        >
+                                                            {isAnalyzing ? (
+                                                                <><RotateCcw className="animate-spin" size={14} /> Analyzing...</>
+                                                            ) : (
+                                                                <><Flag size={14} /> End Mission Report</>
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                /* Standard Mode - Grammar & Feedback */
+                                                !latestFeedback ? (
+                                                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted opacity-50">
+                                                        <Lightbulb size={48} className="mb-4" />
+                                                        <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
+                                                    </div>
+                                                ) : (
+                                                    <AnimatePresence mode="wait">
+                                                        <motion.div
+                                                            key={messages.length}
+                                                            initial={{ opacity: 0, x: 20 }}
+                                                            animate={{ opacity: 1, x: 0 }}
+                                                            className="space-y-6"
+                                                        >
+                                                            {/* Grammar Correction */}
+                                                            <div className="space-y-2">
+                                                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                                                    <CheckCircle size={14} /> Grammar Check
+                                                                </h3>
+                                                                <div className={clsx(
+                                                                    "p-3 rounded-xl text-sm border",
+                                                                    latestFeedback.grammar_correction
+                                                                        ? "bg-red-500/10 border-red-500/20 text-red-200"
+                                                                        : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
+                                                                )}>
+                                                                    {latestFeedback.grammar_correction ? (
+                                                                        <>
+                                                                            <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
+                                                                            <div className="font-medium">{latestFeedback.grammar_correction}</div>
+                                                                        </>
+                                                                    ) : (
+                                                                        "Perfect grammar! 🎉"
+                                                                    )}
+                                                                </div>
+                                                                <p className="text-xs text-text-muted leading-relaxed">
+                                                                    {latestFeedback.explanation}
+                                                                </p>
+                                                            </div>
+
+                                                            {/* Better Ways to Say It */}
+                                                            <div className="space-y-2">
+                                                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                                                    <MessageCircle size={14} /> Better Phrasing
+                                                                </h3>
+                                                                <div className="space-y-2">
+                                                                    {(latestFeedback.better_ways_to_say || []).map((phrase: string, i: number) => (
+                                                                        <div key={i} className="p-3 rounded-xl bg-bg-elevated border border-border-default text-sm text-text-secondary">
+                                                                            {phrase}
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Pragmatic Analysis */}
+                                                            <div className="space-y-2">
+                                                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                                                    <Sparkles size={14} /> Tone Analysis
+                                                                </h3>
+                                                                <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-700 leading-relaxed">
+                                                                    {latestFeedback.pragmatic_analysis}
+                                                                </div>
+                                                            </div>
+
+                                                            {/* End Session Button */}
+                                                            <div className="pt-6 border-t border-border-default">
+                                                                <button
+                                                                    onClick={handleEndMission}
+                                                                    disabled={isAnalyzing || messages.length < 2}
+                                                                    className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                >
+                                                                    {isAnalyzing ? (
+                                                                        <><RotateCcw className="animate-spin" size={14} /> Analyzing...</>
+                                                                    ) : (
+                                                                        <><Award size={14} /> Generate Session Report</>
+                                                                    )}
+                                                                </button>
+                                                            </div>
+                                                        </motion.div>
+                                                    </AnimatePresence>
+                                                )
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </motion.div>
                         </>

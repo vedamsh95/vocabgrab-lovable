@@ -407,7 +407,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                             animate={{ y: '0%' }}
                             exit={{ y: '100%' }}
                             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className="fixed inset-x-0 bottom-0 z-[100] bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col"
+                            className="fixed inset-x-0 bottom-0 z-[100] bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col pb-[env(safe-area-inset-bottom)]"
                         >
                             {/* Drag Handle */}
                             <div className="flex justify-center pt-3 pb-1" onClick={() => { setSelectedSentence(null); }}>
@@ -706,7 +706,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
-                        className="fixed bottom-24 inset-x-4 z-[200] pointer-events-none flex justify-center"
+                        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] inset-x-4 z-[200] pointer-events-none flex justify-center"
                     >
                         <div
                             className="bg-bg-inverse text-bg-base px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto cursor-pointer border border-white/10"

@@ -20,7 +20,7 @@ const HeroSection = () => {
     const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
     return (
-        <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden px-6 pt-20">
+        <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden px-6 pt-[calc(80px+env(safe-area-inset-top))]">
             {/* Kinetic Typography Layer */}
             <motion.div style={{ y: y1, opacity }} className="relative z-10 text-center max-w-5xl mx-auto">
                 <motion.div
@@ -266,7 +266,7 @@ const LandingPage = () => {
             </div>
 
             {/* Navbar */}
-            <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-6 transition-all duration-300 bg-gradient-to-b from-bg-base/80 to-transparent backdrop-blur-[2px]">
+            <nav className="fixed top-0 left-0 right-0 z-50 px-6 pb-6 pt-[calc(24px+env(safe-area-inset-top))] transition-all duration-300 bg-gradient-to-b from-bg-base/80 to-transparent backdrop-blur-[2px]">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <VocabGrabLogo className="h-8 text-white" />

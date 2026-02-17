@@ -102,7 +102,7 @@ const CheatCodePage: React.FC = () => {
     }
 
     return (
-        <PageLayout variant="centered">
+        <PageLayout variant="centered" className="pt-[max(20px,env(safe-area-inset-top))]">
             <PageHeader
                 title="Cheat Code Anthology"
                 subtitle="Master the hidden rules"

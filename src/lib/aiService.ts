@@ -1,5 +1,6 @@
 
 import { supabase } from "./auth";
+import { repairJson } from "./jsonRepair";
 
 interface BaseGenerationParams {
     targetLanguage: string;
@@ -78,7 +79,18 @@ async function callGenerateAI<T extends BaseGenerationParams>(type: ContentType,
         const err = await response.json();
         throw new Error(err.error || "AI generation failed");
     }
-    return await response.json();
+    const text = await response.text();
+    try {
+        return JSON.parse(text);
+    } catch (e) {
+        console.warn("AI Service JSON Parse failed, attempting repair...", e);
+        try {
+            const repaired = repairJson(text);
+            return JSON.parse(repaired);
+        } catch (repairErr) {
+            throw new Error(`JSON Syntax Error in AI Response: ${(e as Error).message}`);
+        }
+    }
 }
 
 export const aiService = {

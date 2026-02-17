@@ -55,7 +55,7 @@ const VocabularyStudio: React.FC = () => {
     return (
         <PageLayout variant="full" noPadding className="min-h-screen bg-bg-base">
             {/* 1. FIXED HEADER & TABS GROUP */}
-            <div className="fixed top-0 left-0 right-0 z-50 bg-bg-base shadow-sm">
+            <div className="fixed top-0 left-0 right-0 z-50 bg-bg-base shadow-sm pt-[max(20px,env(safe-area-inset-top))]">
 
                 {/* Header Title Row */}
                 {/* Header Title Row */}
@@ -128,7 +128,7 @@ const VocabularyStudio: React.FC = () => {
             </div>
 
             {/* 2. SCROLLABLE CONTENT BODY (Native Scroll) */}
-            <div className="max-w-7xl mx-auto pt-[130px] pb-12 animate-in fade-in duration-500">
+            <div className="max-w-7xl mx-auto pt-[calc(130px+max(20px,env(safe-area-inset-top)))] pb-12 animate-in fade-in duration-500">
                 {activeTab === 'lexicon' && (
                     <div className="p-4 md:p-8">
                         <ErrorBoundary label="Vocabulary Table" showRetry>

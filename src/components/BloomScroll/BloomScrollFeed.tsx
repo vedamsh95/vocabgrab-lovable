@@ -62,7 +62,7 @@ const BloomScrollFeed: React.FC = () => {
     return (
         <div className="fixed inset-0 bg-bg-surface overflow-hidden">
             {/* Stats Bar (Floating Overlay) */}
-            <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none p-4 pb-0">
+            <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none p-4 pb-0 pt-[calc(16px+max(20px,env(safe-area-inset-top)))]">
                 <div className="max-w-md mx-auto pointer-events-auto">
                     <div className="flex items-center justify-between bg-bg-surface/80 backdrop-blur-md border border-border-default rounded-full px-4 py-2 shadow-lg">
                         <div className="flex items-center gap-4">
