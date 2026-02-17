@@ -29,6 +29,10 @@ import ProfilePage from './components/Profile/ProfilePage';
 import LandingPage from './components/Landing/LandingPage';
 import ScrollToTop from './components/Common/ScrollToTop';
 
+import { AdminLayout } from './components/Admin/AdminLayout';
+import { AdminUsersPage } from './components/Admin/AdminUsersPage';
+import { AdminUserDetailPage } from './components/Admin/AdminUserDetailPage';
+
 function App() {
   return (
     <Router>
@@ -86,6 +90,13 @@ function AppContent() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthPage />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
+
+      {/* Admin Routes (Protected by AdminLayout internal check) */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<div className="text-center py-20 text-slate-500">Dashboard Overview Coming Soon</div>} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="users/:userId" element={<AdminUserDetailPage />} />
+      </Route>
 
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
