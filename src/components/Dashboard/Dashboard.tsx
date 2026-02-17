@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Upload, Sparkles, Activity, BookOpen, Clock, Play, Plus, ArrowRight, Zap, MessagesSquare } from 'lucide-react';
+import { Upload, Sparkles, Activity, BookOpen, Clock, Play, Plus, ArrowRight, Zap, MessagesSquare, ShieldAlert } from 'lucide-react';
 import { getAllSets, getActiveSet, setActiveSetId } from '../../lib/storage';
 import { syncGamificationState } from '../../lib/gamification';
 import type { StudySet } from '../../types/schema';
@@ -149,6 +149,7 @@ const Dashboard: React.FC = () => {
     const [activeSet, setActiveSetState] = useState<StudySet | null>(null);
     const [userId, setUserId] = useState<string | null>(null);
     const [userName] = useState<string>('Agent');
+    const [isAdmin, setIsAdmin] = useState(false);
 
     // Check for streak via store (mock for now, or could link to backend)
 
@@ -169,6 +170,10 @@ const Dashboard: React.FC = () => {
 
             // Sync Gamification (XP/Streak) from Supabase
             syncGamificationState(currentUserId);
+
+            // Check Admin Status
+            const { data } = await supabase.from('profiles').select('is_admin').eq('id', currentUserId).single();
+            if (data?.is_admin) setIsAdmin(true);
         }
     };
 
@@ -276,6 +281,21 @@ const Dashboard: React.FC = () => {
                                 </div>
                             </div>
                         </div>
+                        {/* Admin Panel (Conditionally Rendered) */}
+                        {isAdmin && (
+                            <div onClick={() => navigate('/admin')} className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-red-500/30">
+                                <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500 group-hover:scale-110 transition-transform shrink-0">
+                                    <ShieldAlert size={28} />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-red-500 transition-colors truncate">Admin Panel</h3>
+                                    <p className="text-xs text-text-muted leading-relaxed line-clamp-2">Manage users & analytics.</p>
+                                </div>
+                                <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-red-500/20 group-hover:text-red-500 transition-colors shrink-0">
+                                    <ArrowRight size={14} />
+                                </div>
+                            </div>
+                        )}
                     </div>
                     {/* LEFT COLUMN (Library) */}
                     <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">

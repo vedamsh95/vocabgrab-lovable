@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { getAllSets } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
 import type { StudySet } from '../../types/schema';
+import { logActivity } from '../../lib/analytics';
 
 const SmartSearch: React.FC = () => {
     const [query, setQuery] = useState('');
@@ -34,6 +35,9 @@ const SmartSearch: React.FC = () => {
     const filteredFeatures = query ? features.filter(f => f.label.toLowerCase().includes(query.toLowerCase())) : [];
 
     const handleNavigate = (path: string) => {
+        if (query.trim()) {
+            logActivity('SEARCH_SELECT', { query, path });
+        }
         setQuery('');
         navigate(path);
     };
@@ -49,7 +53,14 @@ const SmartSearch: React.FC = () => {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => setIsFocused(true)}
-                    onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                    onBlur={() => {
+                        if (query.trim()) {
+                            // Delayed log to see if they select something first? 
+                            // Simplify: just log query.
+                            logActivity('SEARCH_QUERY', { query });
+                        }
+                        setTimeout(() => setIsFocused(false), 200);
+                    }}
                     placeholder="Search features, sets..."
                     className="input w-full pl-10 pr-12"
                 />

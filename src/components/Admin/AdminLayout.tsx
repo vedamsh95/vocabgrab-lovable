@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/auth';
-import { Users, ShieldAlert, LayoutDashboard, LogOut } from 'lucide-react';
+import { Users, ShieldAlert, LayoutDashboard, LogOut, Activity } from 'lucide-react';
 import { clsx } from 'clsx';
 
 export const AdminLayout: React.FC = () => {
@@ -66,7 +66,13 @@ export const AdminLayout: React.FC = () => {
                         <Users size={20} />
                         Users Management
                     </NavLink>
-                    {/* Add Analytics later */}
+                    <NavLink
+                        to="/admin/activity"
+                        className={({ isActive }) => clsx("flex items-center gap-3 px-4 py-3 rounded-lg transition-all", isActive ? "bg-red-500/10 text-red-500 border border-red-500/20" : "hover:bg-slate-900")}
+                    >
+                        <Activity size={20} />
+                        Activity Feed
+                    </NavLink>
                 </nav>
 
                 <div className="p-4 border-t border-slate-800">

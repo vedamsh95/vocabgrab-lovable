@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, Layers, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, X, Sun, Moon, User, HelpCircle, LogOut } from 'lucide-react';
+import { BookOpen, Layers, Pilcrow, GraduationCap, Activity, MessagesSquare, X, Sun, Moon, User, HelpCircle, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -15,7 +15,7 @@ interface AppDrawerModalProps {
     onClose: () => void;
     theme: 'dark' | 'light';
     onToggleTheme: () => void;
-    isAdmin: boolean;
+
 }
 
 interface DrawerItemProps {
@@ -46,7 +46,7 @@ const DrawerItem: React.FC<DrawerItemProps> = ({ to, icon, label, isActive, onCl
     );
 };
 
-export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({ isOpen, onClose, theme, onToggleTheme, isAdmin }) => {
+export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({ isOpen, onClose, theme, onToggleTheme }) => {
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -137,15 +137,7 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({ isOpen, onClose,
                                 isActive={location.pathname === '/prosody'}
                                 onClick={onClose}
                             />
-                            {isAdmin && (
-                                <DrawerItem
-                                    to="/analytics"
-                                    icon={<BarChart3 className="w-6 h-6" />}
-                                    label="Analytics"
-                                    isActive={location.pathname === '/analytics'}
-                                    onClick={onClose}
-                                />
-                            )}
+
                         </div>
 
                         {/* Profile Section */}

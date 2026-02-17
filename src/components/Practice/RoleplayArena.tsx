@@ -29,6 +29,7 @@ import { supabase } from '../../lib/auth';
 import { useUsageStore } from '../../store/useUsageStore';
 import { UsageBadge } from '../Common/UsageBadge';
 import { LimitModal } from '../Common/LimitModal';
+import { logActivity } from '../../lib/analytics';
 
 
 
@@ -466,6 +467,13 @@ const RoleplayArena: React.FC = () => {
 
         clearChat();
         setMissionStarted(true);
+        // Analytics
+        logActivity('ROLEPLAY_START', {
+            scenario: scenario.scenario_name,
+            mode,
+            difficulty: difficulty || 'Normal',
+            target_lang: targetLanguage
+        }, scenario.id);
     };
 
     const handleBack = () => {
