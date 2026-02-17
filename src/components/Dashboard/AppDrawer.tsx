@@ -1,4 +1,8 @@
-import { supabase } from '../../lib/auth'; // Import supabase
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { LayoutGrid, X, BookOpen, Activity, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare, ShieldAlert } from 'lucide-react';
+import { supabase } from '../../lib/auth';
 
 const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigger }) => {
     const [isOpen, setIsOpen] = useState(false);
