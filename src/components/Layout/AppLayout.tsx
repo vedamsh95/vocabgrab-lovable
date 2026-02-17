@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Layers, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, BarChart3, Sparkles, ChevronDown, Menu, Sun, Moon } from 'lucide-react';
+import { BookOpen, Layers, Upload, Book, Pilcrow, GraduationCap, Activity, MessagesSquare, Sparkles, ChevronDown, Menu, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -136,7 +136,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <DockItem to="/roleplay" icon={<MessagesSquare className="w-6 h-6" />} label="Arena" isActive={location.pathname.startsWith('/roleplay')} />
                             <DockItem to="/prosody" icon={<Activity className="w-6 h-6" />} label="Prosody" isActive={location.pathname.startsWith('/prosody')} />
                             {isAdmin && (
-                                <DockItem to="/analytics" icon={<BarChart3 className="w-6 h-6" />} label="Analytics" isActive={location.pathname.startsWith('/analytics')} />
+                                <DockItem to="/admin" icon={<ShieldAlert className="w-6 h-6" />} label="Admin" isActive={location.pathname.startsWith('/admin')} />
                             )}
                             <DockItem to="/bloom" icon={<Sparkles className="w-6 h-6" />} label="BloomScroll" isActive={location.pathname.startsWith('/bloom')} />
                             <div className="w-px h-8 bg-border-default mx-2 shrink-0" />
@@ -219,7 +219,6 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 onClose={() => setIsDrawerOpen(false)}
                 theme={theme}
                 onToggleTheme={toggleTheme}
-                isAdmin={isAdmin}
             />
         </div >
     );

@@ -32,6 +32,8 @@ import ScrollToTop from './components/Common/ScrollToTop';
 import { AdminLayout } from './components/Admin/AdminLayout';
 import { AdminUsersPage } from './components/Admin/AdminUsersPage';
 import { AdminUserDetailPage } from './components/Admin/AdminUserDetailPage';
+import { AdminActivityFeed } from './components/Admin/AdminActivityFeed';
+import { AdminAnalyticsDashboard } from './components/Admin/AdminAnalyticsDashboard';
 
 function App() {
   return (
@@ -93,9 +95,10 @@ function AppContent() {
 
       {/* Admin Routes (Protected by AdminLayout internal check) */}
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<div className="text-center py-20 text-slate-500">Dashboard Overview Coming Soon</div>} />
+        <Route index element={<AdminAnalyticsDashboard />} />
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="users/:userId" element={<AdminUserDetailPage />} />
+        <Route path="activity" element={<AdminActivityFeed />} />
       </Route>
 
       {/* Protected Routes */}

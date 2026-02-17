@@ -1,26 +1,16 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { LayoutGrid, X, BookOpen, Activity, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare, ShieldAlert } from 'lucide-react';
-import { supabase } from '../../lib/auth';
+import { LayoutGrid, X, BookOpen, Activity, Brain, Zap, FileText, Database, Table, Layers, GraduationCap, MessagesSquare } from 'lucide-react';
+
 
 const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigger }) => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isAdmin, setIsAdmin] = useState(false); // Add state
     const navigate = useNavigate();
 
-    // Check Admin Status
-    React.useEffect(() => {
-        checkAdmin();
-    }, [isOpen]); // Check when drawer opens
+    // Check Admin Status REMOVED
 
-    const checkAdmin = async () => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
 
-        const { data } = await supabase.from('profiles').select('is_admin').eq('id', user.id).single();
-        if (data?.is_admin) setIsAdmin(true);
-    };
 
     const features = [
         { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid, path: '/dashboard', color: 'text-info', bg: 'bg-info/10', border: 'border-info/20' },
@@ -36,9 +26,7 @@ const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigge
         { id: 'import', label: 'Import Studio', icon: Database, path: '/import?mode=ai', color: 'text-secondary', bg: 'bg-secondary/10', border: 'border-secondary/20' },
     ];
 
-    if (isAdmin) {
-        features.push({ id: 'admin', label: 'Admin Panel', icon: ShieldAlert, path: '/admin', color: 'text-red-500', bg: 'bg-red-500/10', border: 'border-red-500/20' });
-    }
+
 
     const handleNavigate = (path: string) => {
         setIsOpen(false);
