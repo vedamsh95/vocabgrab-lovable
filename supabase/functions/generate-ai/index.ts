@@ -90,8 +90,8 @@ Deno.serve(async (req) => {
     }
 
     // 3. Get model from app_config
-    // Updated to gemini-2.5-flash on 2025-01-27
-    let modelName = "gemini-2.5-flash"; // Default fallback
+    // Updated to gemini-2.5-flash-lite on 2026-02-17
+    let modelName = "gemini-2.5-flash-lite"; // Default fallback
     try {
       const { data: configRow } = await supabaseClient
         .from('app_config')
