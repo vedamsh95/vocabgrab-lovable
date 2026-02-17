@@ -5,7 +5,8 @@ import {
     HelpCircle,
     GraduationCap,
     AlertCircle,
-    Save
+    Save,
+    Bug
 } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
@@ -15,6 +16,7 @@ import { aiService } from '../../lib/aiService';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
 import { useUsageStore } from '../../store/useUsageStore';
+import { repairJson } from '../../lib/jsonRepair';
 import { UsageBadge } from '../Common/UsageBadge';
 import { LimitModal } from '../Common/LimitModal';
 
@@ -82,7 +84,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     // Admin mode state
     const [useCustomKey, setUseCustomKey] = useState(false);
     const [userId, setUserId] = useState<string | undefined>();
-    const { fetchUsage, isLimitReached } = useUsageStore();
+    const { fetchUsage, isLimitReached, incrementUsage } = useUsageStore();
     const [showLimitModal, setShowLimitModal] = useState(false);
 
     useEffect(() => {
@@ -338,7 +340,17 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                 const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/```\n([\s\S]*?)\n```/);
                 const jsonString = jsonMatch ? jsonMatch[1] : text;
-                parsed = JSON.parse(jsonString);
+                try {
+                    parsed = JSON.parse(jsonString);
+                } catch (jsonErr) {
+                    console.warn("JSON Parse failed, attempting repair...", jsonErr);
+                    try {
+                        const repaired = repairJson(jsonString);
+                        parsed = JSON.parse(repaired);
+                    } catch (repairErr) {
+                        throw new Error(`JSON Syntax Error: ${(jsonErr as Error).message}`);
+                    }
+                }
             }
 
             // Common Validation & Normalization
@@ -429,6 +441,21 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             setGeneratedJson(null);
         } catch (err) {
             setError("Failed to import: " + (err as Error).message);
+        }
+    };
+
+    const handleReportError = async () => {
+        if (!error) return;
+        setIsLoading(true);
+        setError(null);
+        try {
+            // Refund 1 credit
+            await incrementUsage('ai_generations', -1);
+            // Retry generation
+            await handleGenerate();
+        } catch (err) {
+            setError("Retry failed: " + (err as Error).message);
+            setIsLoading(false);
         }
     };
 
@@ -967,9 +994,21 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                         )}
 
                         {error && (
-                            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-start gap-2">
-                                <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                                <p>{error}</p>
+                            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex flex-col gap-2">
+                                <div className="flex items-start gap-2">
+                                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                                    <p>{error}</p>
+                                </div>
+                                {(error.toLowerCase().includes('json') || error.toLowerCase().includes('syntax') || error.toLowerCase().includes('expected') || error.toLowerCase().includes('position')) && (
+                                    <div className="flex justify-end mt-1">
+                                        <button
+                                            onClick={handleReportError}
+                                            className="bg-red-500/20 hover:bg-red-500/30 text-red-300 px-3 py-1.5 rounded-lg text-xs font-bold border border-red-500/30 transition-all flex items-center gap-2"
+                                        >
+                                            <Bug size={14} /> Report & Retry (+1 Credit Refund)
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         )}
 

@@ -116,7 +116,7 @@ const BlueprintView: React.FC = () => {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -20 }}
-                        className="h-full overflow-y-auto pb-24 lg:pb-0"
+                        className="h-full overflow-y-auto pb-24 lg:pb-0 pt-[max(20px,env(safe-area-inset-top))]"
                     >
                         {/* Desktop Header included in PageLayout usually, but here we can add custom if needed */}
                         {/* We'll use a standardized header for list view */}
@@ -250,7 +250,7 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
     return (
         <div className="flex flex-col h-full overflow-hidden font-sans text-text-secondary bg-bg-surface">
             {/* Header */}
-            <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full">
+            <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full pt-[max(20px,env(safe-area-inset-top))]">
                 <div className="max-w-4xl mx-auto w-full">
                     <div className="flex items-center justify-between px-6 py-4">
                         <div className="flex items-center gap-4">

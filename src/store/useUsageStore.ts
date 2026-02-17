@@ -24,7 +24,7 @@ interface UsageStore {
     getLimit: (feature: keyof UserUsage) => number;
     isLimitReached: (feature: keyof UserUsage) => boolean;
     getRemaining: (feature: keyof UserUsage) => number;
-    incrementUsage: (feature: keyof UserUsage) => Promise<void>;
+    incrementUsage: (feature: keyof UserUsage, amount?: number) => Promise<void>;
 }
 
 // Limits Configuration
@@ -104,20 +104,27 @@ export const useUsageStore = create<UsageStore>((set, get) => ({
         return Math.max(0, limit - current);
     },
 
-    incrementUsage: async (feature: keyof UserUsage) => {
+    incrementUsage: async (feature: keyof UserUsage, amount: number = 1) => {
         // Optimistic update
         const { usage } = get();
         if (usage) {
-            const updated = { ...usage, [feature]: (usage[feature] as number) + 1 };
+            const updated = { ...usage, [feature]: (usage[feature] as number) + amount };
             set({ usage: updated });
         }
 
         // Call RPC
         try {
-            const { error } = await supabase.rpc('increment_usage', { feature_name: feature });
+            // Updated to use check_and_increment_usage with explicit amount if store uses that, 
+            // OR assuming increment_usage wrapper exists. 
+            // Based on migration, the function is check_and_increment_usage. 
+            // I will switch to check_and_increment_usage to be safe and explicit.
+            const { error } = await supabase.rpc('check_and_increment_usage', {
+                feature_name: feature,
+                increment_amount: amount
+            });
             if (error) throw error;
         } catch (err: any) {
-            console.error("Failed to increment usage", err);
+            console.error("Failed to update usage", err);
             // Revert? For now just log.
         }
     }

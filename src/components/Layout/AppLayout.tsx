@@ -96,11 +96,13 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 
 
+
+
     return (
         <div className={cn(
             "min-h-screen w-full max-w-full overflow-x-hidden bg-bg-base text-text-secondary font-sans selection:bg-primary/30",
-            // Global Safe Area Padding (Bottom 40px + safe area to clear dock)
-            "pb-[calc(40px+env(safe-area-inset-bottom))]",
+            // Global Safe Area Padding (Bottom 80px + safe area to clear dock)
+            "pb-[calc(80px+env(safe-area-inset-bottom))]",
             isBloomMode ? "h-screen overflow-hidden py-0" : "" // Bloom mode handles its own layout
         )}>
             {/* Global Translation Handler - Renders floating translate button on selection */}

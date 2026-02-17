@@ -70,7 +70,7 @@ const ReadingPage: React.FC = () => {
 
     // ANTHOLOGY VIEW (Grid/Feed)
     return (
-        <PageLayout variant="full" noPadding className="min-h-screen pb-32 xl:pb-0">
+        <PageLayout variant="full" noPadding className="min-h-screen pb-32 xl:pb-0 pt-[max(20px,env(safe-area-inset-top))]">
             <PageHeader
                 title="Reading Anthology"
                 subtitle={activeSet?.title || "Library"}
@@ -128,7 +128,7 @@ const ReadingPage: React.FC = () => {
                 // Z-Index 49 to sit just below dock (50) if we want dock visible, or 60 to cover.
                 // User mentioned content hiding BEHIND nav, so nav is likely intended to be visible.
                 // We add overflow-y-auto to enable scrolling of this fixed layer.
-                <div className="fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300 overflow-y-auto overscroll-y-contain scrollbar-hide">
+                <div className="fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300 overflow-y-auto overscroll-y-contain scrollbar-hide pt-[max(20px,env(safe-area-inset-top))]">
                     <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
                         <ReadingLounge
                             content={selectedSection}

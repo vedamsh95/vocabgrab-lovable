@@ -29,8 +29,8 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
             widthClass,
             // Horizontal padding (responsive)
             !noPadding && variant !== 'full' && "px-4 sm:px-6 lg:px-8",
-            // Top padding for spacing below header (prevents content sticking to header)
-            // !noPadding && !noTopPadding && "pt-4 md:pt-6", // Removed to fix header gap
+            // Top padding for safe area (mobile)
+            !noPadding && "pt-[max(20px,env(safe-area-inset-top))]",
             // Bottom padding for bottom nav bar (clear 30px spacing requested)
             !noPadding && "pb-32 lg:pb-12",
             // For full width, we might still want some padding depending on content
