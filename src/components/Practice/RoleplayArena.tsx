@@ -799,7 +799,7 @@ const RoleplayArena: React.FC = () => {
                                         // Re-adding but carefully.
                                         onKeyDown={handleKeyDown}
                                         placeholder={`Say something in ${targetLanguage}...`}
-                                        className="flex-1 bg-transparent text-text-primary placeholder-text-muted focus:outline-none text-base selection:bg-primary/30 min-h-[44px]"
+                                        className="flex-1 bg-transparent text-text-primary placeholder-text-muted outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-lg text-base selection:bg-primary/30 min-h-[44px]"
                                         disabled={isLoading || isRecording || isTranscribing}
                                     />
 
@@ -1157,7 +1157,7 @@ const RoleplayArena: React.FC = () => {
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
-                                    className="w-full max-w-md bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
+                                    className="w-full max-w-md bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
                                 >
                                     <div className="flex items-center justify-between mb-6">
                                         <div className="flex items-center gap-3">
@@ -1225,7 +1225,7 @@ const RoleplayArena: React.FC = () => {
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
-                                    className="w-full max-w-2xl bg-[#0f111a] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                                    className="w-full max-w-2xl bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
                                 >
                                     {/* Header */}
                                     <div className={clsx(

@@ -119,7 +119,7 @@ const ProfilePage: React.FC = () => {
                                 setProfile({ ...profile, nativeLanguage: newVal });
                                 await userService.updateProfile({ ...profile, nativeLanguage: newVal });
                             }}
-                            className="w-full bg-bg-elevated text-text-primary px-3 py-2 rounded-lg text-sm border border-border-default focus:border-primary outline-none"
+                            className="w-full bg-bg-elevated text-text-primary px-3 py-2 rounded-lg text-sm border border-border-default focus:border-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                         >
                             {['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Russian', 'Japanese', 'Chinese', 'Korean', 'Hindi', 'Arabic'].map(l => (
                                 <option key={l} value={l}>{l}</option>
@@ -137,7 +137,7 @@ const ProfilePage: React.FC = () => {
                                 setProfile({ ...profile, targetLanguage: newVal });
                                 await userService.updateProfile({ ...profile, targetLanguage: newVal });
                             }}
-                            className="w-full bg-bg-elevated text-text-primary px-3 py-2 rounded-lg text-sm border border-border-default focus:border-primary outline-none"
+                            className="w-full bg-bg-elevated text-text-primary px-3 py-2 rounded-lg text-sm border border-border-default focus:border-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                         >
                             {['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Russian', 'Japanese', 'Chinese', 'Korean', 'Hindi', 'Arabic'].map(l => (
                                 <option key={l} value={l}>{l}</option>
@@ -175,7 +175,7 @@ const ProfilePage: React.FC = () => {
                                     type="text"
                                     value={deleteInput}
                                     onChange={(e) => setDeleteInput(e.target.value)}
-                                    className="flex-1 bg-bg-elevated border border-border-default rounded-lg px-3 py-2 text-sm focus:border-red-500/50 outline-none transition-colors font-mono"
+                                    className="flex-1 bg-bg-elevated border border-border-default rounded-lg px-3 py-2 text-sm focus:border-red-500/50 outline-none focus-visible:ring-2 focus-visible:ring-red-500/50 transition-colors font-mono"
                                     placeholder="DELETE"
                                 />
                                 <button

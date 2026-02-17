@@ -193,7 +193,7 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ em
                             setSearchTerm(e.target.value);
                             setCurrentPage(1);
                         }}
-                        className="w-full pl-12 pr-4 py-3 bg-bg-elevated border-none rounded-2xl text-text-primary placeholder:text-text-muted focus:ring-2 focus:ring-primary/50 outline-none text-base shadow-sm"
+                        className="w-full pl-12 pr-4 py-3 bg-bg-elevated border-none rounded-2xl text-text-primary placeholder:text-text-muted focus-visible:ring-2 focus-visible:ring-primary/50 outline-none text-base shadow-sm"
                     />
                 </div>
             </div>

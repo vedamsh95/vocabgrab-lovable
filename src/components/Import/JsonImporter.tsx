@@ -183,7 +183,7 @@ const JsonImporter: React.FC = () => {
                   value={jsonInput}
                   onChange={(e) => setJsonInput(e.target.value)}
                   placeholder="Paste your JSON content here..."
-                  className="flex-1 bg-transparent border-none resize-none p-6 text-sm font-mono text-text-secondary focus:ring-0 focus:outline-none placeholder:text-text-muted/50"
+                  className="flex-1 bg-transparent border-none resize-none p-6 text-sm font-mono text-text-secondary focus:ring-0 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted/50"
                   spellCheck={false}
                 />
               </div>

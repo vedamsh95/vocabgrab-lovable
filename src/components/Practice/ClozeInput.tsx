@@ -67,7 +67,7 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
                         disabled={status !== 'idle'}
                         style={{ width: `${width}px` }}
                         className={clsx(
-                            "bg-transparent border-b-2 outline-none text-center font-medium text-lg transition-all duration-300",
+                            "bg-transparent border-b-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 text-center font-medium text-lg transition-all duration-300",
                             status === 'idle' && "border-border-default text-text-primary focus:border-primary",
                             status === 'correct' && "border-success text-success font-bold",
                             status === 'incorrect' && "border-error text-error"

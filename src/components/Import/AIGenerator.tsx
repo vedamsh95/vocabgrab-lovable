@@ -552,7 +552,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                                         className="w-full bg-transparent border-none p-0 text-text-primary focus:ring-0 font-mono text-sm cursor-pointer"
                                                     >
                                                         {GROQ_MODELS.map(m => (
-                                                            <option key={m.id} value={m.id} className="bg-[#0a0c14]">
+                                                            <option key={m.id} value={m.id} className="bg-bg-surface">
                                                                 {m.name}
                                                             </option>
                                                         ))}
@@ -719,7 +719,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 <select
                                     value={sourceLanguage}
                                     onChange={(e) => setSourceLanguage(e.target.value)}
-                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-2.5 text-sm text-text-primary focus:outline-none focus:border-primary/50 appearance-none transition-all"
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50 appearance-none transition-all"
                                 >
                                     <option value="English">English</option>
                                     <option value="Spanish">Spanish</option>
@@ -740,7 +740,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 <select
                                     value={targetLanguage}
                                     onChange={(e) => setTargetLanguage(e.target.value)}
-                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-2.5 text-sm text-text-primary focus:outline-none focus:border-primary/50 appearance-none transition-all"
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50 appearance-none transition-all"
                                 >
                                     <option value="Spanish">Spanish</option>
                                     <option value="French">French</option>
@@ -820,7 +820,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 <select
                                     value={difficulty}
                                     onChange={(e) => setDifficulty(e.target.value)}
-                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-3 text-sm text-text-primary focus:outline-none focus:border-primary/50 appearance-none transition-all"
+                                    className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50 appearance-none transition-all"
                                 >
                                     <option value="Beginner" className="bg-bg-elevated">Beginner (A1-A2)</option>
                                     <option value="Intermediate" className="bg-bg-elevated">Intermediate (B1-B2)</option>
@@ -871,7 +871,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                         <select
                                             value={learningStyle}
                                             onChange={(e) => setLearningStyle(e.target.value)}
-                                            className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-primary/50"
+                                            className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50"
                                         >
                                             <option value="General" className="bg-bg-elevated">General</option>
                                             <option value="Travel Survival" className="bg-bg-elevated">Travel Survival</option>
@@ -940,7 +940,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                             <select
                                                 value={scenarioType}
                                                 onChange={(e) => setScenarioType(e.target.value)}
-                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500/50"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus:border-emerald-500/50"
                                             >
                                                 <option value="General" className="bg-slate-900">General</option>
                                                 <option value="Business" className="bg-slate-900">Business / Professional</option>
@@ -1049,7 +1049,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             )}
 
                             {showPreview && (
-                                <div className="flex-1 bg-[#02040a] rounded-xl p-4 overflow-y-auto mb-4 border border-white/10 animate-in slide-in-from-top-2">
+                                <div className="flex-1 bg-bg-base rounded-xl p-4 overflow-y-auto mb-4 border border-white/10 animate-in slide-in-from-top-2">
                                     <pre className="text-xs font-mono text-slate-300 whitespace-pre-wrap">
                                         {generatedJson}
                                     </pre>

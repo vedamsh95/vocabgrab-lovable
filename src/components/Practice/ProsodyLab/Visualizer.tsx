@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { BRAND_COLORS } from '../../../lib/brandColors';
 
 interface VisualizerProps {
     analyserRef: React.MutableRefObject<AnalyserNode | null>;
@@ -34,7 +35,7 @@ const Visualizer: React.FC<VisualizerProps> = ({ analyserRef, isRecording, isPla
             ctx.fillRect(0, 0, width, height);
 
             // Draw Grid Lines (Retro aesthetics)
-            ctx.strokeStyle = '#1e293b';
+            ctx.strokeStyle = BRAND_COLORS.slateDark;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(0, height / 2);
@@ -52,13 +53,13 @@ const Visualizer: React.FC<VisualizerProps> = ({ analyserRef, isRecording, isPla
 
             // Dynamic Color based on state
             if (isRecording) {
-                ctx.strokeStyle = '#ef4444'; // Red for user recording
-                ctx.shadowColor = '#ef4444';
+                ctx.strokeStyle = BRAND_COLORS.error; // Red for user recording
+                ctx.shadowColor = BRAND_COLORS.error;
             } else if (isPlaying) {
-                ctx.strokeStyle = '#22c55e'; // Green for ghost/reference
-                ctx.shadowColor = '#22c55e';
+                ctx.strokeStyle = BRAND_COLORS.green; // Green for ghost/reference
+                ctx.shadowColor = BRAND_COLORS.green;
             } else {
-                ctx.strokeStyle = '#64748b'; // Idle
+                ctx.strokeStyle = BRAND_COLORS.slateLight; // Idle
                 ctx.shadowColor = 'transparent';
             }
 

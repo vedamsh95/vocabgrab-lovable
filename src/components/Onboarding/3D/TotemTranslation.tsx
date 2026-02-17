@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text, RoundedBox } from '@react-three/drei';
 import { Group } from 'three';
+import { BRAND_COLORS } from '../../../lib/brandColors';
 import { useSpring, animated } from '@react-spring/three';
 
 interface TotemTranslationProps {
@@ -54,12 +55,12 @@ export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, 
                 {/* Front Side (Native) */}
                 <group position={[0, 0, 0.1]}>
                     <RoundedBox args={[3.5, 2, 0.1]} radius={0.1} smoothness={4}>
-                        <meshStandardMaterial color="#ffffff" roughness={0.2} metalness={0.1} />
+                        <meshStandardMaterial color={BRAND_COLORS.white} roughness={0.2} metalness={0.1} />
                     </RoundedBox>
                     <Text
                         position={[0, 0.2, 0.06]}
                         fontSize={0.25}
-                        color="#1e293b"
+                        color={BRAND_COLORS.slateDark}
                         // font="/fonts/Inter-Bold.ttf" // Removed missing font
                         anchorX="center"
                         anchorY="middle"
@@ -71,7 +72,7 @@ export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, 
                     <Text
                         position={[0, -0.4, 0.06]}
                         fontSize={0.15}
-                        color="#64748b"
+                        color={BRAND_COLORS.slateLight}
                         anchorX="center"
                     >
                         {nativeLang}
@@ -81,12 +82,12 @@ export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, 
                 {/* Back Side (Target) */}
                 <group rotation={[0, Math.PI, 0]} position={[0, 0, 0.1]}>
                     <RoundedBox args={[3.5, 2, 0.1]} radius={0.1} smoothness={4}>
-                        <meshStandardMaterial color="#10b981" roughness={0.2} metalness={0.1} />
+                        <meshStandardMaterial color={BRAND_COLORS.primary} roughness={0.2} metalness={0.1} />
                     </RoundedBox>
                     <Text
                         position={[0, 0.2, 0.06]}
                         fontSize={0.25}
-                        color="#ffffff"
+                        color={BRAND_COLORS.white}
                         anchorX="center"
                         anchorY="middle"
                         maxWidth={3}
@@ -97,7 +98,7 @@ export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, 
                     <Text
                         position={[0, -0.4, 0.06]}
                         fontSize={0.15}
-                        color="#ecfdf5"
+                        color={BRAND_COLORS.primaryLighter}
                         anchorX="center"
                     >
                         {targetLang}

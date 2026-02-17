@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Torus, Sphere } from '@react-three/drei';
 import type { Mesh } from 'three';
+import { BRAND_COLORS } from '../../../lib/brandColors';
 
 
 export const TotemCalendar: React.FC = () => {
@@ -34,22 +35,22 @@ export const TotemCalendar: React.FC = () => {
         <group>
             {/* Outer Ring: Year */}
             <Torus ref={outerRing} args={[2, 0.05, 16, 100]} rotation={[Math.PI / 2, 0, 0]}>
-                <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.2} />
+                <meshStandardMaterial color={BRAND_COLORS.slateLight} metalness={0.8} roughness={0.2} />
             </Torus>
 
             {/* Middle Ring: Month */}
             <Torus ref={middleRing} args={[1.5, 0.08, 16, 100]}>
-                <meshStandardMaterial color="#3b82f6" metalness={0.6} roughness={0.2} />
+                <meshStandardMaterial color={BRAND_COLORS.info} metalness={0.6} roughness={0.2} />
             </Torus>
 
             {/* Inner Ring: Day */}
             <Torus ref={innerRing} args={[1, 0.1, 16, 100]}>
-                <meshStandardMaterial color="#10b981" metalness={0.5} roughness={0.2} emissive="#10b981" emissiveIntensity={0.2} />
+                <meshStandardMaterial color={BRAND_COLORS.primary} metalness={0.5} roughness={0.2} emissive={BRAND_COLORS.primary} emissiveIntensity={0.2} />
             </Torus>
 
             {/* Core: Time/Heart */}
             <Sphere ref={core} args={[0.5, 32, 32]}>
-                <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.5} wireframe />
+                <meshStandardMaterial color={BRAND_COLORS.white} emissive={BRAND_COLORS.white} emissiveIntensity={0.5} wireframe />
             </Sphere>
 
             {/* Ambient Particles */}
@@ -75,7 +76,7 @@ const MeshParticle = ({ index }: { index: number }) => {
 
     return (
         <Sphere ref={mesh} args={[0.05, 8, 8]}>
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.4} />
+            <meshBasicMaterial color={BRAND_COLORS.white} transparent opacity={0.4} />
         </Sphere>
     );
 }

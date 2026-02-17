@@ -79,7 +79,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                     <select
                         value={language}
                         onChange={(e) => setLanguage(e.target.value as Language)}
-                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-border-strong"
+                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all hover:border-border-strong"
                     >
                         {['English', 'Spanish', 'French', 'German', 'Japanese', 'Hindi'].map(l => <option key={l}>{l}</option>)}
                     </select>
@@ -90,7 +90,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                     <select
                         value={difficulty}
                         onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-border-strong"
+                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all hover:border-border-strong"
                     >
                         <option value="Rookie">Rookie</option>
                         <option value="Intermediate">Intermediate</option>
@@ -106,7 +106,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                     <select
                         value={speakingPace}
                         onChange={(e) => setSpeakingPace(e.target.value as SpeakingPace)}
-                        className="w-full bg-prosody/10 border border-prosody/30 rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-prosody/50 transition-all hover:border-prosody/50"
+                        className="w-full bg-prosody/10 border border-prosody/30 rounded-xl px-4 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-prosody/50 transition-all hover:border-prosody/50"
                     >
                         <option value="Slow">Slow</option>
                         <option value="Moderate">Moderate</option>
@@ -119,7 +119,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                     <select
                         value={topic}
                         onChange={(e) => setTopic(e.target.value as Topic)}
-                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-border-strong"
+                        className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all hover:border-border-strong"
                     >
                         <option value="General">General</option>
                         <option value="Business">Business</option>
@@ -135,7 +135,7 @@ const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                             value={customText}
                             onChange={(e) => setCustomText(e.target.value)}
                             placeholder="Paste text here..."
-                            className="w-full h-full bg-bg-elevated border border-border-default rounded-xl p-3 text-sm text-text-primary focus:outline-none focus:border-prosody resize-none"
+                            className="w-full h-full bg-bg-elevated border border-border-default rounded-xl p-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-prosody/50 focus:border-prosody resize-none"
                         />
                     </div>
                 )}

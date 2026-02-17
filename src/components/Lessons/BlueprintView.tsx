@@ -708,7 +708,7 @@ const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwr
                                     <div
                                         key={i}
                                         className={clsx(
-                                            "flex-1 border-r border-[#0a0c14] last:border-0 transition-colors duration-500",
+                                            "flex-1 border-r border-border-default last:border-0 transition-colors duration-500",
                                             i < (item.logic?.pragmatic_intensity?.scale_1_to_10 || 0)
                                                 ? (i > 7 ? "bg-error" : i > 4 ? "bg-warning" : "bg-primary")
                                                 : "bg-transparent"

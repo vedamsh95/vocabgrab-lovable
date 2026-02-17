@@ -1,5 +1,6 @@
 import React from 'react';
 import { twMerge } from 'tailwind-merge';
+import { BRAND_COLORS } from '../../lib/brandColors';
 
 interface VocabGrabIconProps {
     className?: string;
@@ -8,9 +9,9 @@ interface VocabGrabIconProps {
 
 export const VocabGrabIcon: React.FC<VocabGrabIconProps> = ({ className, size = 64 }) => {
     // Colors
-    const darkColor = '#0a0c14';
-    const accentColor = '#10b981';
-    const subCharColor = '#F9F7F2';
+    const darkColor = BRAND_COLORS.bgBase;
+    const accentColor = BRAND_COLORS.primary;
+    const subCharColor = BRAND_COLORS.offWhite;
 
     // Scaling factor based on default size of 64px
     // We design on a 64x64 viewBox

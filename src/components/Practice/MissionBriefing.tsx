@@ -150,7 +150,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     <select
                                         value={targetLanguage}
                                         onChange={(e) => onLanguageChange(e.target.value)}
-                                        className="bg-transparent text-text-primary text-sm font-bold outline-none cursor-pointer [&>option]:bg-bg-surface"
+                                        className="bg-transparent text-text-primary text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded cursor-pointer [&>option]:bg-bg-surface"
                                     >
                                         {SUPPORTED_LANGUAGES.map(lang => (
                                             <option key={lang.value} value={lang.value}>
@@ -168,7 +168,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     <select
                                         value={nativeLanguage}
                                         onChange={(e) => onNativeLanguageChange(e.target.value)}
-                                        className="bg-transparent text-text-primary text-sm font-bold outline-none cursor-pointer [&>option]:bg-bg-surface"
+                                        className="bg-transparent text-text-primary text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded cursor-pointer [&>option]:bg-bg-surface"
                                     >
                                         {SUPPORTED_NATIVE_LANGUAGES.map(lang => (
                                             <option key={lang.value} value={lang.value}>

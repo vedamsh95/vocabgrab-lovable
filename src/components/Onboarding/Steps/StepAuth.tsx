@@ -61,7 +61,7 @@ const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full bg-bg-elevated border border-border-default rounded-xl py-3 pl-12 pr-4 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-text-muted/50"
+                            className="w-full bg-bg-elevated border border-border-default rounded-xl py-3 pl-12 pr-4 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all placeholder:text-text-muted/50"
                             placeholder="agent@quantico.com"
                         />
                     </div>
@@ -76,7 +76,7 @@ const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full bg-bg-elevated border border-border-default rounded-xl py-3 pl-12 pr-4 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all placeholder:text-text-muted/50"
+                            className="w-full bg-bg-elevated border border-border-default rounded-xl py-3 pl-12 pr-4 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all placeholder:text-text-muted/50"
                             placeholder="••••••••"
                         />
                     </div>
