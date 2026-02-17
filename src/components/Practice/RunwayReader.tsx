@@ -68,7 +68,7 @@ const RunwayReader: React.FC<RunwayReaderProps> = ({ text, initialWpm = 300, onC
         <div className="flex flex-col items-center justify-center min-h-[400px] w-full max-w-2xl mx-auto p-4">
 
             {/* The Stage */}
-            <div className="relative w-full aspect-video bg-[#0a0c14] border border-white/10 rounded-2xl shadow-2xl flex flex-col items-center justify-center overflow-hidden mb-8 group">
+            <div className="relative w-full aspect-video bg-bg-surface border border-white/10 rounded-2xl shadow-2xl flex flex-col items-center justify-center overflow-hidden mb-8 group">
 
                 {/* Fixation Guides */}
                 <div className="absolute top-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-red-500/20" />

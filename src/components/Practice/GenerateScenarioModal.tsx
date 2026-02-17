@@ -88,9 +88,9 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
             <div className="absolute inset-0 bg-bg-base/80 backdrop-blur-sm" onClick={handleClose} />
 
             {/* Modal */}
-            <div className="relative bg-[#0f111a] border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div className="relative bg-bg-elevated border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
                 {/* Header */}
-                <div className="sticky top-0 bg-[#0f111a] border-b border-white/10 p-6 flex items-center justify-between z-10">
+                <div className="sticky top-0 bg-bg-elevated border-b border-white/10 p-6 flex items-center justify-between z-10">
                     <div className="flex items-center gap-3">
                         <span className="text-2xl">{config.emoji}</span>
                         <div>
@@ -125,7 +125,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                             value={theme}
                             onChange={(e) => setTheme(e.target.value)}
                             placeholder={mode === 'stress' ? 'e.g., returning a defective product' : 'e.g., ordering coffee, meeting a friend'}
-                            className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
+                            className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary"
                         />
                     </div>
 
@@ -234,7 +234,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                                 <select
                                     value={socialContext}
                                     onChange={(e) => setSocialContext(e.target.value)}
-                                    className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary focus:border-primary focus:outline-none"
+                                    className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary"
                                 >
                                     <option value="workplace">Workplace</option>
                                     <option value="family">Family</option>

@@ -134,7 +134,7 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                                             type="text"
                                             value={guesses[i] || ''}
                                             onChange={(e) => handleGuess(i, word, e.target.value)}
-                                            className="bg-accent/20 border-b-2 border-accent text-center text-text-primary text-sm focus:outline-none focus:bg-accent/40 transition-all rounded-t min-w-[40px]"
+                                            className="bg-accent/20 border-b-2 border-accent text-center text-text-primary text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus:bg-accent/40 transition-all rounded-t min-w-[40px]"
                                             style={{ width: `${Math.max(word.length * 10, 40)}px` }}
                                             maxLength={word.length + 2}
                                             autoFocus={isActive && i === 0} // Auto-focus first word if segment active? Maybe annoying.

@@ -393,7 +393,7 @@ const Library: React.FC = () => {
                                     <select
                                         value={filterLang}
                                         onChange={(e) => setFilterLang(e.target.value)}
-                                        className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary focus:outline-none focus:border-primary/50"
+                                        className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                                     >
                                         <option value="all">All Languages</option>
                                         {Array.from(new Set(sets.map(s => s.targetLanguage))).map(lang => (
@@ -403,7 +403,7 @@ const Library: React.FC = () => {
                                     <select
                                         value={sortBy}
                                         onChange={(e) => setSortBy(e.target.value as any)}
-                                        className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary focus:outline-none focus:border-primary/50"
+                                        className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                                     >
                                         <option value="smart">✨ Smart Sort</option>
                                         <option value="date">Date Created</option>
@@ -716,7 +716,7 @@ const Library: React.FC = () => {
                         <input
                             type="text"
                             placeholder="Collection Name (e.g., German 101)"
-                            className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-accent mb-6"
+                            className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus:border-accent mb-6"
                             value={newGroupName}
                             onChange={(e) => setNewGroupName(e.target.value)}
                             autoFocus
@@ -755,7 +755,7 @@ const Library: React.FC = () => {
                                 value={renamingTitle}
                                 onChange={e => setRenamingTitle(e.target.value)}
                                 onKeyDown={e => e.key === 'Enter' && handleRenameSubmit()}
-                                className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors mb-6"
+                                className="w-full bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary transition-colors mb-6"
                             />
                             <div className="flex justify-end gap-3">
                                 <button

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { Group } from 'three';
+import { BRAND_COLORS } from '../../../lib/brandColors';
 
 export const TotemIdentity: React.FC = () => {
     const ref = useRef<Group>(null);
@@ -18,7 +19,7 @@ export const TotemIdentity: React.FC = () => {
             {/* ID Card */}
             <RoundedBox args={[2, 1.2, 0.1]} radius={0.1} smoothness={4}>
                 <meshPhysicalMaterial
-                    color="#ffffff"
+                    color={BRAND_COLORS.white}
                     roughness={0.2}
                     metalness={0.1}
                     transmission={0.2}
@@ -29,23 +30,23 @@ export const TotemIdentity: React.FC = () => {
             {/* Chip */}
             <mesh position={[-0.7, 0.2, 0.06]}>
                 <boxGeometry args={[0.3, 0.2, 0.01]} />
-                <meshStandardMaterial color="#fbbf24" metalness={1} roughness={0.3} />
+                <meshStandardMaterial color={BRAND_COLORS.gold} metalness={1} roughness={0.3} />
             </mesh>
 
             {/* Photo Placeholder */}
             <mesh position={[0.5, 0, 0.06]}>
                 <circleGeometry args={[0.3, 32]} />
-                <meshStandardMaterial color="#e5e7eb" />
+                <meshStandardMaterial color={BRAND_COLORS.grayLight} />
             </mesh>
 
             {/* Text Lines */}
             <mesh position={[-0.4, -0.2, 0.06]}>
                 <planeGeometry args={[0.8, 0.05]} />
-                <meshStandardMaterial color="#9ca3af" />
+                <meshStandardMaterial color={BRAND_COLORS.grayMid} />
             </mesh>
             <mesh position={[-0.4, -0.35, 0.06]}>
                 <planeGeometry args={[0.6, 0.05]} />
-                <meshStandardMaterial color="#9ca3af" />
+                <meshStandardMaterial color={BRAND_COLORS.grayMid} />
             </mesh>
         </group>
     );

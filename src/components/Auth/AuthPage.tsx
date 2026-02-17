@@ -88,7 +88,7 @@ const AuthPage: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen w-full bg-gradient-to-br from-[#0D1117] via-[#161B22] to-[#1A1D23] relative overflow-hidden flex items-center justify-center p-4">
+        <div className="min-h-screen w-full bg-gradient-to-br from-bg-base via-bg-surface to-bg-elevated relative overflow-hidden flex items-center justify-center p-4">
             {/* Floating Language Scripts Background */}
             <FloatingScripts density={50} />
 
@@ -189,7 +189,7 @@ const AuthPage: React.FC = () => {
                                                     required
                                                     value={name}
                                                     onChange={(e) => setName(e.target.value)}
-                                                    className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
+                                                    className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-transparent transition-all"
                                                     placeholder="What should we call you?"
                                                 />
                                             </div>
@@ -209,7 +209,7 @@ const AuthPage: React.FC = () => {
                                         required
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
-                                        className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
+                                        className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-transparent transition-all"
                                         placeholder="hello@example.com"
                                     />
                                 </div>
@@ -226,7 +226,7 @@ const AuthPage: React.FC = () => {
                                         required
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
-                                        className="block w-full pl-11 pr-12 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all"
+                                        className="block w-full pl-11 pr-12 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-transparent transition-all"
                                         placeholder="••••••••"
                                     />
                                     <button
@@ -252,7 +252,7 @@ const AuthPage: React.FC = () => {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full flex items-center justify-center py-4 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-primary to-purple-500 hover:from-primary-hover hover:to-purple-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/25 group"
+                                className="w-full flex items-center justify-center py-4 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-primary to-purple-500 hover:from-primary-hover hover:to-purple-400 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/25 group"
                             >
                                 <span className="flex items-center gap-2">
                                     {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}

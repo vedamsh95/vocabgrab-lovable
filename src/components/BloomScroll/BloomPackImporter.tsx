@@ -274,7 +274,7 @@ const BloomPackImporter: React.FC = () => {
                                 value={packName}
                                 onChange={(e) => setPackName(e.target.value)}
                                 placeholder="e.g., Spanish Restaurant Vocab"
-                                className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted focus:border-accent focus:outline-none"
+                                className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus:border-accent"
                             />
                         </div>
                         <div>
@@ -286,7 +286,7 @@ const BloomPackImporter: React.FC = () => {
                                 value={language}
                                 onChange={(e) => setLanguage(e.target.value)}
                                 placeholder="e.g., German, Spanish, French"
-                                className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted focus:border-accent focus:outline-none"
+                                className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus:border-accent"
                             />
                         </div>
                     </div>
@@ -303,7 +303,7 @@ const BloomPackImporter: React.FC = () => {
                             }}
                             placeholder='Paste your JSON array here...\n\n[\n  {\n    "type": "quick_recall",\n    "front": { "icon": "🧠", "title": "QUICK RECALL", "content": "..." },\n    ...\n  }\n]'
                             rows={12}
-                            className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted font-mono text-sm focus:border-accent focus:outline-none resize-none"
+                            className="w-full px-4 py-3 rounded-xl bg-bg-surface border border-border-default text-text-primary placeholder-text-muted font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus:border-accent resize-none"
                         />
                     </div>
 

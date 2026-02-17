@@ -111,7 +111,7 @@ const OnboardingLayout: React.FC = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="relative w-full h-screen bg-[#0a0a0a] overflow-hidden"
+                    className="relative w-full h-screen bg-bg-base overflow-hidden"
                 >
                     <StepSuccess
                         data={data}
@@ -125,10 +125,10 @@ const OnboardingLayout: React.FC = () => {
     }
 
     return (
-        <div className="relative w-full h-screen bg-[#0a0a0a] overflow-hidden text-text-primary font-sans">
+        <div className="relative w-full h-screen bg-bg-base overflow-hidden text-text-primary font-sans">
 
             {/* Background Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0a] via-[#111111] to-[#1a1a1a] -z-20"></div>
+            <div className="absolute inset-0 bg-gradient-to-br from-bg-base via-bg-surface to-bg-elevated -z-20"></div>
 
             {/* Main Grid Layout */}
             <div className="grid grid-cols-12 h-screen w-full relative z-10">
@@ -202,11 +202,11 @@ const OnboardingLayout: React.FC = () => {
                         </div>
                     </div>
                     {/* Overlay Vignette */}
-                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0a0a0a] to-transparent pointer-events-none"></div>
+                    <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-bg-base to-transparent pointer-events-none"></div>
                 </div>
 
                 {/* Column 3: Live LangID (4 cols) */}
-                <div className="col-span-12 lg:col-span-4 h-full relative hidden lg:flex items-center justify-center p-12 bg-gradient-to-l from-[#0f0f0f] to-transparent">
+                <div className="col-span-12 lg:col-span-4 h-full relative hidden lg:flex items-center justify-center p-12 bg-gradient-to-l from-bg-surface to-transparent">
                     <div className="w-full max-w-md">
                         <div className="mb-6 text-center opacity-40 font-mono text-xs uppercase tracking-[0.2em]">Realtime Identity Preview</div>
                         <LangIDCard data={data} className="w-full" />

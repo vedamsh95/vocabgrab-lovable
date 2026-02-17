@@ -1,5 +1,6 @@
 import React from 'react';
 import { twMerge } from 'tailwind-merge';
+import { BRAND_COLORS } from '../../lib/brandColors';
 
 interface VocabGrabLogoProps {
     className?: string;
@@ -23,9 +24,9 @@ export const VocabGrabLogo: React.FC<VocabGrabLogoProps> = ({ className, size = 
     const { width, height } = activeDimensions;
 
     // Colors
-    const darkColor = '#0a0c14';
-    const accentColor = '#10b981';
-    const subCharColor = '#F9F7F2';
+    const darkColor = BRAND_COLORS.bgBase;
+    const accentColor = BRAND_COLORS.primary;
+    const subCharColor = BRAND_COLORS.offWhite;
 
     // Character mapping for "Vocab" and "Grab"
     // "Vocab" chars: V, o, c, a, b -> В, Ô, K, అ, B

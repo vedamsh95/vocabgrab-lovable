@@ -125,7 +125,7 @@ const SmartSpeakingLab: React.FC = () => {
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                             placeholder="Type here or use the microphone..."
-                            className="flex-1 bg-transparent border-none resize-none text-xl text-white placeholder:text-slate-600 focus:ring-0 focus:outline-none leading-relaxed"
+                            className="flex-1 bg-transparent border-none resize-none text-xl text-white placeholder:text-slate-600 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-lg leading-relaxed"
                         />
 
                         <div className="mt-4 flex items-center justify-between">

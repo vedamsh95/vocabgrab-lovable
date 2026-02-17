@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { BRAND_COLORS } from '../../../lib/brandColors';
 import type { WaveformAnalysis, PauseEvent, SpeakingPace } from './types';
 import { Clock, Pause, Zap, ArrowUpRight } from 'lucide-react';
 
@@ -37,7 +38,7 @@ const WaveformComparison: React.FC<WaveformComparisonProps> = ({ referenceBuffer
 
         // Draw background line
         ctx.beginPath();
-        ctx.strokeStyle = '#334155'; // slate-700
+        ctx.strokeStyle = BRAND_COLORS.slate; // slate-700
         ctx.lineWidth = 1;
         ctx.moveTo(0, height / 2);
         ctx.lineTo(width, height / 2);
@@ -76,10 +77,10 @@ const WaveformComparison: React.FC<WaveformComparisonProps> = ({ referenceBuffer
 
     useEffect(() => {
         if (refCanvasRef.current && referenceBuffer) {
-            drawWaveform(referenceBuffer, refCanvasRef.current, '#10b981', analysis?.refPauses);
+            drawWaveform(referenceBuffer, refCanvasRef.current, BRAND_COLORS.primary, analysis?.refPauses);
         }
         if (userCanvasRef.current && userBuffer) {
-            drawWaveform(userBuffer, userCanvasRef.current, '#ef4444', analysis?.userPauses);
+            drawWaveform(userBuffer, userCanvasRef.current, BRAND_COLORS.error, analysis?.userPauses);
         }
     }, [referenceBuffer, userBuffer, analysis]);
 

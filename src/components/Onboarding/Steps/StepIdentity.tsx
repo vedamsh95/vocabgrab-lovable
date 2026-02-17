@@ -16,7 +16,7 @@ const StepIdentity: React.FC<StepProps> = ({ data, updateData }) => {
                     placeholder="Your Name (e.g. Sarah)"
                     value={data.name}
                     onChange={(e) => updateData({ name: e.target.value })}
-                    className="w-full bg-bg-elevated border border-border-default rounded-2xl p-6 text-2xl text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all text-center font-bold"
+                    className="w-full bg-bg-elevated border border-border-default rounded-2xl p-6 text-2xl text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all text-center font-bold"
                 />
 
                 <div className="text-center text-text-muted text-sm italic">

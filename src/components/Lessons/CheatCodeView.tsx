@@ -647,7 +647,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                             initial={{ scale: 0.9, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 0.9, y: 20 }}
-                            className="bg-[#0a0c14] border border-primary/30 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden"
+                            className="bg-bg-surface border border-primary/30 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden"
                         >
                             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary" />
 

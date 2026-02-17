@@ -501,15 +501,18 @@ Provide your analysis in the JSON schema described above.`;
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       } catch (backupError) {
-        throw new Error(`Both primary and backup models failed. Primary: ${primaryError.message}. Backup: ${backupError.message}`);
+        const primaryMsg = primaryError instanceof Error ? primaryError.message : String(primaryError);
+        const backupMsg = backupError instanceof Error ? backupError.message : String(backupError);
+        throw new Error(`Both primary and backup models failed. Primary: ${primaryMsg}. Backup: ${backupMsg}`);
       }
     }
 
   } catch (error) {
     console.error("Generation error:", error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return new Response(JSON.stringify({ error: errorMessage }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: error.message.includes("Unauthorized") ? 401 : 500,
+      status: errorMessage.includes("Unauthorized") ? 401 : 500,
     });
   }
 });

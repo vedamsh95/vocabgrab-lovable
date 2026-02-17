@@ -128,10 +128,15 @@
 
 @layer base {
 
+    html {
+        color-scheme: dark;
+    }
+
     /* ============================================
        LIGHT MODE (Beige/Creme Edition)
        ============================================ */
     [data-theme='light'] {
+        color-scheme: light;
         /* === BACKGROUND SURFACES (The "Creme" Base) === */
         --color-bg-base: #F9F7F2;
         /* Soft Almond/Creme */
@@ -256,6 +261,7 @@
     h5,
     h6 {
         @apply text-text-primary font-bold tracking-tight;
+        text-wrap: balance;
     }
 
     /* Better Typography Defaults */
@@ -502,7 +508,7 @@
 
     /* === INPUTS === */
     .input {
-        @apply bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all;
+        @apply bg-bg-elevated border border-border-default rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary transition-all;
     }
 
     .input-error {
@@ -516,6 +522,10 @@
 
     .text-gradient-accent {
         @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-pink-400 font-extrabold;
+    }
+
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
     }
 
     /* === LAYOUT UTILITIES === */
@@ -679,4 +689,17 @@
 
 .bg-noise {
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* ── Reduced Motion ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

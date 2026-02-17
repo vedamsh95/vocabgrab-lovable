@@ -138,7 +138,7 @@ const SentenceBuilderGame: React.FC<SentenceBuilderGameProps> = ({ vocabulary })
 
                 {/* Answer Area */}
                 <div className="min-h-[80px] bg-bg-elevated rounded-xl p-4 flex flex-wrap gap-2 justify-center items-center border-2 border-dashed border-border-default transition-colors duration-300"
-                    style={{ borderColor: status === 'correct' ? '#10b981' : status === 'incorrect' ? '#ef4444' : '' }}
+                    style={{ borderColor: status === 'correct' ? 'var(--color-status-success)' : status === 'incorrect' ? 'var(--color-status-error)' : '' }}
                 >
                     {builtSentence.length === 0 && (
                         <span className="text-text-disabled text-sm">Tap words to build the sentence</span>

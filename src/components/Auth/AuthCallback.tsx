@@ -77,7 +77,7 @@ const AuthCallback: React.FC = () => {
     }, [navigate, searchParams]);
 
     return (
-        <div className="min-h-screen w-full bg-[#0a0a0a] flex items-center justify-center">
+        <div className="min-h-screen w-full bg-bg-base flex items-center justify-center">
             <div className="text-center">
                 {status === 'loading' && (
                     <>

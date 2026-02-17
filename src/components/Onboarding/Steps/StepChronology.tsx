@@ -21,7 +21,7 @@ const StepChronology: React.FC<StepProps> = ({ data, updateData }) => {
                     type="date"
                     value={data.birthDate}
                     onChange={(e) => updateData({ birthDate: e.target.value })}
-                    className="w-full bg-bg-elevated border border-border-default rounded-2xl p-6 text-xl text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-mono"
+                    className="w-full bg-bg-elevated border border-border-default rounded-2xl p-6 text-xl text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all font-mono"
                 />
 
                 {/* Cultural Trivia Card */}
