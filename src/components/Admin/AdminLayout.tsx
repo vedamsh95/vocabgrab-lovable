@@ -20,9 +20,14 @@ export const AdminLayout: React.FC = () => {
             return;
         }
 
-        // Hardcoded check for MVP - matching the RPC policy
-        const adminEmails = ['vedamsh96@gmail.com', 'citiescraper@gmail.com'];
-        if (user.email && adminEmails.includes(user.email)) {
+        // DB-based check
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', user.id)
+            .single();
+
+        if (profile?.is_admin) {
             setIsAdmin(true);
         } else {
             // Redirect non-admins
