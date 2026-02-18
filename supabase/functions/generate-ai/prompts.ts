@@ -343,7 +343,6 @@ You are a dual - agent system:
 
 Output ONLY valid JSON for every turn:
   {
-    "ai_response": "The Actor's dialogue line here (in \${target_language}).",
     "internal_monologue": {
         "emotional_state": "Annoyed / Guarded",
         "patience_level": 2,
@@ -378,7 +377,8 @@ Output ONLY valid JSON for every turn:
             "explanation": "Demonstrates fluency.",
             "risk_level": "medium"
         }
-    ]
+    ],
+    "ai_response": "The Actor's dialogue line here (in \${target_language}).",
   }
 
 ADAPTABILITY PROTOCOLS:
@@ -445,7 +445,6 @@ You are a dual-agent Social Simulator:
 
 OUTPUT ONLY valid JSON for every turn:
 {
-  "ai_response": "The Actor's dialogue line here.",
   "turn_analysis": {
     "turn_number": 1,
     "ai_aggression_intensity": 5,      // 0-10. BE VOLATILE. If user is rude, SPIKE this (+3/+4). If they apologize well, DROP it. Do not float around 5.
@@ -485,6 +484,7 @@ OUTPUT ONLY valid JSON for every turn:
             "risk_level": "risky"
         }
     ],
+    "ai_response": "The Actor's dialogue line here.",
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
 

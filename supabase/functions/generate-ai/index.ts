@@ -418,7 +418,7 @@ Provide your analysis in the JSON schema described above.`;
                 1. Roleplay naturally in ${targetLanguage}.
                 2. Adapt tone to Register Level.
                 3. Analyze the USER'S last message: "${inputText || userMessage || "Start of conversation"}".
-                4. Output JSON: { "roleplay_response": "...", "feedback": { ... } }
+                4. Output JSON: { "feedback": { ... }, "roleplay_response": "..." }
               `;
           }
           userPrompt = `[System: Context Info - Register:${registerLevel || 50}/100, Difficulty:${effectiveDifficulty}]\n\nUSER_MESSAGE: "${inputText || userMessage}"`;
