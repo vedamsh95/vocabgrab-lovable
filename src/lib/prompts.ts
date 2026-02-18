@@ -343,41 +343,45 @@ You are a dual - agent system:
 
 Output ONLY valid JSON for every turn:
   {
-    "ai_response": "The Actor's dialogue line here (in \${target_language}).",
-    "internal_monologue": {
-        "emotional_state": "Annoyed / Guarded",
-        "patience_level": 2,
-        "logic_trigger": "User used demanding tone.",
-        "persona_evaluation": "User is acting entitled.",
-        "tipping_point_probability": "85%"
+    "turn_analysis": {
+        "target_user_message": "Exact copy of user's input ('\${last_user_message}')", // GROUNDING: Force AI to look at user input FIRST.
+        "internal_monologue": {
+            "emotional_state": "Annoyed / Guarded",
+            "patience_level": 2,
+            "logic_trigger": "User used demanding tone.",
+            "persona_evaluation": "User is acting entitled.",
+            "tipping_point_probability": "85%"
+        },
+        "user_message_corrections": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+        // INSTRUCTION: Rewrite 'target_user_message' in 3 ways.
+            {
+                "label": "The De-escalation",
+                "message": "Polite/Softened version in \${target_language}",
+                "explanation": "Calms the tension.",
+                "risk_level": "safe"
+            },
+            {
+                "label": "The Assertive Stand",
+                "message": "Firm version in \${target_language}",
+                "explanation": "Sets boundaries clearly.",
+                "risk_level": "risky"
+            },
+            {
+                "label": "The Native Hack",
+                "message": "Idiomatic shortcut in \${target_language}",
+                "explanation": "Demonstrates fluency.",
+                "risk_level": "medium"
+            }
+        ],
+        "next_turn_hint": {
+            "target_word": "Target word/phrase",
+            "grammar_tip": "Brief grammar rule",
+            "motivation": "Short encouragement"
+        }
     },
     "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
-    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-        {
-            "label": "The De-escalation",
-            "message": "Polite/Softened version in \${target_language}",
-            "explanation": "Calms the tension.",
-            "risk_level": "safe"
-        },
-        {
-            "label": "The Assertive Stand",
-            "message": "Firm version in \${target_language}",
-            "explanation": "Sets boundaries clearly.",
-            "risk_level": "risky"
-        },
-        {
-            "label": "The Native Hack",
-            "message": "Idiomatic shortcut in \${target_language}",
-            "explanation": "Demonstrates fluency.",
-            "risk_level": "medium"
-        }
-    ],
-    "next_turn_hint": {
-        "target_word": "Target word/phrase",
-        "grammar_tip": "Brief grammar rule",
-        "motivation": "Short encouragement"
-    },
-    "director_feedback": "A short, sharp coaching tip in \${native_language}. E.g. 'Too aggressive! Soften it with 'Désolé'.'"
+    "director_feedback": "A short, sharp coaching tip in \${native_language}. E.g. 'Too aggressive! Soften it with 'Désolé'.'",
+    "ai_response": "The Actor's dialogue line here (in \${target_language})." // GENERATE THIS LAST.
   }
 `;
 
@@ -435,9 +439,9 @@ You are a dual-agent Social Simulator:
 
 OUTPUT ONLY valid JSON for every turn:
 {
-  "ai_response": "The Actor's dialogue line here.",
   "turn_analysis": {
     "turn_number": 1,
+    "target_user_message": "Exact copy of user's input ('\${last_user_message}')", // GROUNDING: Force AI to look at user input FIRST.
     "ai_aggression_intensity": 5,      // 0-10. BE VOLATILE. If user is rude, SPIKE this (+3/+4). If they apologize well, DROP it. Do not float around 5.
     "ai_trigger": "Neutral entry",     // What specific phrase caused the intensity change.
     "internal_monologue": {
@@ -451,7 +455,8 @@ OUTPUT ONLY valid JSON for every turn:
     "detected_user_archetype": "Diplomat", // Based on their tone, which archetype are they ACTUALLY playing? (e.g. Crusader, Diplomat, Tourist)
     "persona_failure_type": null,      // "english_logic" | "register_mismatch" | "cultural_faux_pas" | null
     "persona_failure_reason": null,    // Explanation if failed
-    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Correction):
+    "user_message_corrections": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Correction):
+    // INSTRUCTION: Rewrite 'target_user_message' in 3 ways.
         {
             "label": "The Diplomat Refine",
             "message": "Polite/Softened version of user's intent in \${target_language}",
@@ -478,7 +483,8 @@ OUTPUT ONLY valid JSON for every turn:
     },
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
-  "director_feedback": "Short coaching tip for what user could improve."
+  "director_feedback": "Short coaching tip for what user could improve.",
+  "ai_response": "The Actor's dialogue line here." // GENERATE THIS LAST.
 }
 
 RULES:
