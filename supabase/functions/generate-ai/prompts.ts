@@ -344,27 +344,27 @@ You are a dual - agent system:
 Output ONLY valid JSON for every turn:
   {
     "thought_process": "Brief analysis of the user's message: '\${last_user_message}'...",
-    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-    // CRITICAL: Base this ONLY on the user's message analyzed in 'thought_process'.
+    "better_response": [       // REWRITE the USER'S message ("\${last_user_message}") into 3 native versions. DO NOT REPLY.
+    // CRITICAL: You are acting as a script doctor fixing the user's line.
         {
             "label": "The De-escalation",
-            "message": "Polite/Softened version in \${target_language}",
+            "message": "Rewritten user line (Polite) in \${target_language}",
             "explanation": "Calms the tension.",
             "risk_level": "safe"
         },
         {
             "label": "The Assertive Stand",
-            "message": "Firm version in \${target_language}",
+            "message": "Rewritten user line (Firm) in \${target_language}",
             "explanation": "Sets boundaries clearly.",
             "risk_level": "risky"
         },
         {
             "label": "The Native Hack",
-            "message": "Idiomatic shortcut in \${target_language}",
+            "message": "Rewritten user line (Idiomatic) in \${target_language}",
             "explanation": "Demonstrates fluency.",
             "risk_level": "medium"
         }
-    ],
+    ]
     "ai_response": "The Actor's dialogue line here (in \${target_language}).",
     "internal_monologue": {
         "emotional_state": "Annoyed / Guarded",
@@ -466,23 +466,23 @@ OUTPUT ONLY valid JSON for every turn:
     "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
-    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-    // CRITICAL: Base this ONLY on the user's message analyzed in 'thought_process'.
+    "better_response": [       // REWRITE the USER'S message ("\${last_user_message}") into 3 native versions. DO NOT REPLY.
+    // CRITICAL: You are acting as a script doctor fixing the user's line.
         {
             "label": "The Diplomat Refine",
-            "message": "Polite/Softened version of user's intent in \${target_language}",
+            "message": "Rewritten user line (Polite) in \${target_language}",
             "explanation": "Native insight on why softer was better here.",
             "risk_level": "safe"
         },
         {
             "label": "The Direct Fix",
-            "message": "Clear/Firm version of user's intent in \${target_language}",
+            "message": "Rewritten user line (Clear) in \${target_language}",
             "explanation": "How to include the missing keyword.",
             "risk_level": "medium"
         },
         {
             "label": "The Native Hack",
-            "message": "Idiomatic/Slang version of user's intent in \${target_language}",
+            "message": "Rewritten user line (Slang) in \${target_language}",
             "explanation": "The 'street' way to say it.",
             "risk_level": "risky"
         }

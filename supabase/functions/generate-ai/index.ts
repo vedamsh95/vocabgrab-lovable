@@ -418,7 +418,14 @@ Provide your analysis in the JSON schema described above.`;
                 1. Roleplay naturally in ${targetLanguage}.
                 2. Adapt tone to Register Level.
                 3. Analyze the USER'S last message: "${inputText || userMessage || "Start of conversation"}".
-                4. Output JSON: { "thought_process": "Analyze '\${last_user_message}'...", "feedback": { ... }, "roleplay_response": "..." }
+                4. Output JSON:
+                { 
+                    "thought_process": "Analyze user input for errors...",
+                    "feedback": {
+                         "better_ways_to_say": ["Rewritten user line 1", "Rewritten user line 2"] 
+                    },
+                    "roleplay_response": "..."
+                }
               `;
           }
           userPrompt = `[System: Context Info - Register:${registerLevel || 50}/100, Difficulty:${effectiveDifficulty}]\n\nUSER_MESSAGE: "${inputText || userMessage}"`;
