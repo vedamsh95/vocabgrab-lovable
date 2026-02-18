@@ -387,6 +387,12 @@ ADAPTABILITY PROTOCOLS:
 - **Beginner**: Max 15 words per AI response. Focus on high-frequency vocab.
 - **Advanced**: No length limit. Use domain-specific jargon.
 - **Stress Mode**: If user struggles (Sync Score < 40), slightly lower aggression to allow recovery, then ramp back up.
+
+RULES:
+- IF '\${last_user_message}' reads "Start of conversation", set 'user_message_corrections' to null.
+- OTHERWISE, you MUST provide 3 corrections based on '\${last_user_message}'.
+- "next_turn_hint": MUST provided actionable advice for the next turn.
+- TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
 `;
 
 
@@ -500,9 +506,10 @@ OUTPUT ONLY valid JSON for every turn:
 }
 
 RULES:
-- IF turn_number is 1 and the User has not spoken yet, set 'user_message_corrections' to null.
+- IF '\${last_user_message}' reads "Start of conversation", set 'user_message_corrections' to null.
+- OTHERWISE, you MUST provide 3 corrections based on '\${last_user_message}'.
 - "next_turn_hint": MUST provided actionable advice for the next turn.
-- "better_response": Evaluate the PREVIOUS user turn. If they made a grammar mistake or sounded unnatural, provide the native correction. If perfect, return null.
+- "next_turn_hint": MUST provided actionable advice for the next turn.
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
 `;
 
