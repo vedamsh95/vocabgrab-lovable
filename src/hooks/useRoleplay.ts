@@ -137,6 +137,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         internal_monologue: parsed.internal_monologue,
                         // NEW: Map Stress Mode Options
                         better_response: parsed.user_message_corrections || parsed.better_response,
+                        user_message_corrections: parsed.user_message_corrections || parsed.better_response,
                         turn_analysis: {
                             turn_number: 0, // Placeholder
                             ai_aggression_intensity: 0,
@@ -163,6 +164,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                             ...parsed.turn_analysis,
                             // NEW: Map Social Sim Options
                             better_response: parsed.turn_analysis?.user_message_corrections || parsed.turn_analysis?.better_response,
+                            user_message_corrections: parsed.turn_analysis?.user_message_corrections || parsed.turn_analysis?.better_response,
                             next_turn_hint: parsed.next_turn_hint
                         }
                     };
