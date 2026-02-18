@@ -114,7 +114,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     className={clsx(
                                         "flex-1 py-2 text-xs font-bold rounded-lg transition-all",
                                         difficulty === level
-                                            ? "bg-bg-surface text-white shadow-sm ring-1 ring-white/10"
+                                            ? "bg-bg-surface text-gray-900 dark:text-white shadow-sm ring-1 ring-white/10"
                                             : "text-text-muted hover:text-text-secondary hover:bg-white/5"
                                     )}
                                 >
@@ -198,7 +198,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     </span>
                                 </div>
 
-                                <h3 className="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors">
+                                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary transition-colors">
                                     {scenario.scenario_name}
                                 </h3>
                                 <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">
@@ -219,7 +219,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 scenario={detailsScenario}
                 onStart={handleStartFromModal}
             />
-        </div>
+        </div >
     );
 };
 

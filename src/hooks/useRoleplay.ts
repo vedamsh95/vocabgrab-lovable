@@ -362,7 +362,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                                     suggested_correction: undefined,
                                     cheat_code_used: undefined,
                                     influence_delta: 0,
-                                    completed_objectives: [],
+                                    completed_objectives: parsed.turn_analysis?.completed_objectives || parsed.completed_objectives || [],
                                     next_turn_hint: parsed.turn_analysis?.next_turn_hint || parsed.next_turn_hint
                                 }
                             };
@@ -373,6 +373,16 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                                 director_feedback: parsed.director_feedback,
                                 turn_analysis: parsed.turn_analysis
                             };
+
+                            // Capture objectives from social sim too
+                            const socialObjectives = parsed.turn_analysis?.completed_objectives || [];
+                            if (socialObjectives && socialObjectives.length > 0) {
+                                setCompletedObjectives(prev => {
+                                    const newSet = new Set(prev);
+                                    socialObjectives.forEach((idx: number) => newSet.add(idx));
+                                    return Array.from(newSet);
+                                });
+                            }
                         } else {
                             aiText = parsed.roleplay_response;
                             feedback = parsed.feedback;
