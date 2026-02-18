@@ -4,7 +4,8 @@ import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { RotateCcw, User, Mic, Star, Sparkles, Send, X, Lightbulb, CheckCircle, MessageCircle, Activity, BookOpen, Zap, Award, Target, Brain, Flag, Briefcase, Coffee, Heart, Bot, AlertCircle, MessageSquare, ChevronLeft, Radio } from 'lucide-react';
+import { Mic, Send, RotateCcw, AlertCircle, Sparkles, Wand2, Zap, Briefcase, Coffee, Heart, Star, Activity, ChevronLeft, Radio, BookOpen, Target, MessageSquare, Bot, X, User, Award, Flag, Lightbulb, CheckCircle, MessageCircle, Brain } from 'lucide-react';
+import { useNano } from '../../hooks/useNano';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport, SocialSimDifficulty } from '../../types/behavioral_forensics';
@@ -100,6 +101,10 @@ const RoleplayArena: React.FC = () => {
     // State
     const [scenariosList, setScenariosList] = useState<ScenarioItem[]>(SCENARIOS);
     const [sttProvider] = useState<'groq' | 'local'>('groq');
+    // Gemini Nano Integration
+    const { isReady: isNanoReady, checkGrammar, generateReplies } = useNano();
+    const [suggestedReplies, setSuggestedReplies] = useState<string[]>([]);
+    const [isNanoProcessing, setIsNanoProcessing] = useState(false);
 
 
     const [input, setInput] = useState('');
@@ -346,8 +351,37 @@ const RoleplayArena: React.FC = () => {
         }
     };
 
+
+
+    // Generate Smart Replies when AI speaks
+    useEffect(() => {
+        if (!isNanoReady || messages.length === 0) return;
+
+        const lastMsg = messages[messages.length - 1];
+        if (lastMsg.role === 'model') {
+            generateReplies(lastMsg.text).then(replies => {
+                setSuggestedReplies(replies);
+            });
+        }
+    }, [messages, isNanoReady]);
+
+    const handleMagicWand = async () => {
+        if (!input.trim() || !isNanoReady) return;
+        setIsNanoProcessing(true);
+        try {
+            const corrected = await checkGrammar(input);
+            setInput(corrected);
+        } catch (err) {
+            console.error('Grammar check failed', err);
+        } finally {
+            setIsNanoProcessing(false);
+        }
+    };
+
     const handleSend = () => {
         if (!input.trim() || isLoading) return;
+
+        setSuggestedReplies([]); // Clear suggestions on send
 
         // Usage Check
         if (!isAdmin && isLimitReached('roleplay_turns')) {
@@ -802,6 +836,21 @@ const RoleplayArena: React.FC = () => {
                         )}>
                             {/* Wrapper for pointer events */}
                             <div className="pointer-events-auto max-w-4xl mx-auto w-full">
+                                {/* Smart Replies (Nano) */}
+                                {isNanoReady && suggestedReplies.length > 0 && (
+                                    <div className="flex flex-wrap gap-2 mb-3 px-4 justify-center">
+                                        {suggestedReplies.map((reply, idx) => (
+                                            <button
+                                                key={idx}
+                                                onClick={() => setInput(reply)}
+                                                className="px-3 py-1.5 rounded-full bg-bg-elevated/80 backdrop-blur-md border border-border-subtle text-xs text-text-secondary hover:border-primary hover:text-primary transition-colors flex items-center gap-1.5 animate-in fade-in slide-in-from-bottom-2 shadow-sm"
+                                            >
+                                                <Zap size={10} className="text-warning" />
+                                                {reply}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
                                 <motion.div
                                     layout
                                     className={clsx(
@@ -823,6 +872,17 @@ const RoleplayArena: React.FC = () => {
 
                                     {/* Controls Group */}
                                     <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
+                                        {/* Magic Wand (Grammar Check) */}
+                                        {isNanoReady && input.length > 0 && (
+                                            <button
+                                                onClick={handleMagicWand}
+                                                disabled={isNanoProcessing}
+                                                className="w-9 h-9 rounded-full transition-all flex items-center justify-center text-text-muted hover:text-purple-400 hover:bg-purple-400/10"
+                                                title="Instant Grammar Fix (Local AI)"
+                                            >
+                                                <Wand2 size={16} className={isNanoProcessing ? "animate-pulse" : ""} />
+                                            </button>
+                                        )}
                                         <button
                                             onClick={handleToggleRecording}
                                             className={clsx(
