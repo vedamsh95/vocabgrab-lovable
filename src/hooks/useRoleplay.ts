@@ -34,6 +34,7 @@ export interface Feedback {
 
     // Unified AI Guidance (NEW)
     better_response?: BetterResponseOption[]; // For Stress Mode (Top Level)
+    user_message_corrections?: BetterResponseOption[]; // Renamed for clarity
     next_turn_hint?: NextTurnHint;
 
     // Internal Monologue (Shared across modes)
@@ -135,8 +136,7 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         director_feedback: parsed.director_feedback,
                         internal_monologue: parsed.internal_monologue,
                         // NEW: Map Stress Mode Options
-                        // NEW: Map Stress Mode Options
-                        better_response: parsed.better_response,
+                        better_response: parsed.user_message_corrections || parsed.better_response,
                         turn_analysis: {
                             turn_number: 0, // Placeholder
                             ai_aggression_intensity: 0,
@@ -161,6 +161,8 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                         director_feedback: parsed.director_feedback,
                         turn_analysis: {
                             ...parsed.turn_analysis,
+                            // NEW: Map Social Sim Options
+                            better_response: parsed.turn_analysis?.user_message_corrections || parsed.turn_analysis?.better_response,
                             next_turn_hint: parsed.next_turn_hint
                         }
                     };
@@ -170,7 +172,11 @@ export const useRoleplay = ({ apiKey, model, provider = 'gemini' }: UseRoleplayP
                     }
                 } else {
                     aiText = parsed.roleplay_response;
-                    feedback = parsed.feedback;
+                    feedback = {
+                        ...parsed.feedback,
+                        // NEW: Map Standard Mode Options
+                        better_ways_to_say: parsed.feedback?.user_message_corrections || parsed.feedback?.better_ways_to_say
+                    };
                 }
 
             } else {
@@ -284,7 +290,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                     "feedback": {
                         "grammar_correction": "Corrected sentence in ${targetLanguage} or null if perfect",
                         "explanation": "Brief explanation of the error or suggestion in ${nativeLanguage}",
-                        "better_ways_to_say": ["Alternative 1", "Alternative 2"],
+                        "user_message_corrections": ["Alternative 1", "Alternative 2"],
                         "pragmatic_analysis": "Brief comment on tone/appropriateness in ${nativeLanguage}"
                     }
                 }

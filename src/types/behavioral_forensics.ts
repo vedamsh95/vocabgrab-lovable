@@ -134,6 +134,7 @@ export interface TurnAnalysis {
 
     // NEW: Better Response (3 Distinct Corrections for the PREVIOUS turn)
     better_response?: BetterResponseOption[];
+    user_message_corrections?: BetterResponseOption[]; // Renamed for clarity in Social Sim
 
     // NEW: Next Turn Guidance (Single Hint)
     next_turn_hint?: NextTurnHint;
