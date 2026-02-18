@@ -370,6 +370,9 @@ Provide your analysis in the JSON schema described above.`;
 
           const proficiencyInstruction = getProficiencyInstruction(effectiveDifficulty);
 
+          // UNIFIED PROMPT CONSTRUCTION
+          userPrompt = `[System: Context Info - Register:${registerLevel || 50}/100, Difficulty:${effectiveDifficulty}]\n\nUSER_MESSAGE: "${inputText || userMessage}"`;
+
           if (modeLabel === 'stress') {
             const persona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
             systemPrompt = SYSTEM_PROMPT_ROLEPLAY_STRESS
@@ -422,7 +425,7 @@ Provide your analysis in the JSON schema described above.`;
                 { 
                     "thought_process": "Analyze user input for errors...",
                     "feedback": {
-                         "better_ways_to_say": ["Rewritten user line 1", "Rewritten user line 2"] 
+                         "better_ways_to_say": ["Option 1", "Option 2"] (Return [] if input is 'Start of conversation')
                     },
                     "roleplay_response": "..."
                 }
