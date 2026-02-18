@@ -355,6 +355,20 @@ Provide your analysis in the JSON schema described above.`;
       case 'roleplay_chat':
         {
           const modeLabel = mode || 'standard';
+          const effectiveDifficulty = socialDifficulty || difficulty || 'Intermediate';
+
+          // Helper to get proficiency instructions
+          const getProficiencyInstruction = (level: string): string => {
+            switch (level) {
+              case 'Beginner': return "PROFICIENCY: BEGINNER. Speak simply. STRICT CONSTRAINT: Max 8 words per response.";
+              case 'Intermediate': return "PROFICIENCY: INTERMEDIATE. Natural but concise. STRICT CONSTRAINT: Max 12 words per response.";
+              case 'Advanced': return "PROFICIENCY: ADVANCED. Native speed and flow. STRICT CONSTRAINT: Max 15 words per response.";
+              case 'Elite': return "PROFICIENCY: ELITE. Full native fluency, complex sentences allowed. No length limit.";
+              default: return "PROFICIENCY: INTERMEDIATE. Max 12 words per response.";
+            }
+          };
+
+          const proficiencyInstruction = getProficiencyInstruction(effectiveDifficulty);
 
           if (modeLabel === 'stress') {
             const persona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
@@ -363,7 +377,10 @@ Provide your analysis in the JSON schema described above.`;
               .replace(/\${persona_disposition}/g, persona.disposition)
               .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
               .replace(/\${target_language}/g, targetLanguage)
-              .replace(/\${native_language}/g, nativeLanguage);
+              .replace(/\${native_language}/g, nativeLanguage)
+              .replace(/\${difficulty_instruction}/g, proficiencyInstruction)
+              .replace(/\${last_user_message}/g, inputText || userMessage || "Start of conversation");
+
           } else if (modeLabel === 'social_sim') {
             // Import SYSTEM_PROMPT_SOCIAL_SIMULATOR logic
             const aiPersona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
@@ -374,15 +391,6 @@ Provide your analysis in the JSON schema described above.`;
               objectivesList = JSON.stringify(scenario.objectives);
             }
 
-            // Duplicate the difficulty function logic or simplify
-            const getDifficultyInstruction = (level: string): string => {
-              // Simplified for brevity, could expand
-              if (level === 'Elite') return "DIFFICULTY: ELITE. Hostile, difficult, uncooperative.";
-              if (level === 'Advanced') return "DIFFICULTY: ADVANCED. Strict, fast, impatient.";
-              if (level === 'Beginner') return "DIFFICULTY: BEGINNER. Helpful, patient, slow.";
-              return "DIFFICULTY: INTERMEDIATE. Realistic conversation partner.";
-            };
-
             systemPrompt = SYSTEM_PROMPT_SOCIAL_SIMULATOR
               .replace(/\${persona_name}/g, aiPersona.name)
               .replace(/\${persona_disposition}/g, aiPersona.disposition)
@@ -392,8 +400,9 @@ Provide your analysis in the JSON schema described above.`;
               .replace(/\${target_language}/g, targetLanguage)
               .replace(/\${native_language}/g, nativeLanguage)
               .replace(/\${native_hack_example}/g, nativeHackExample)
-              .replace(/\${difficulty_instruction}/g, getDifficultyInstruction(difficulty || 'Intermediate'))
-              .replace(/\${objectives_list}/g, objectivesList);
+              .replace(/\${difficulty_instruction}/g, proficiencyInstruction)
+              .replace(/\${objectives_list}/g, objectivesList)
+              .replace(/\${last_user_message}/g, inputText || userMessage || "Start of conversation");
 
           } else {
             // Standard
@@ -402,16 +411,17 @@ Provide your analysis in the JSON schema described above.`;
                 You are a roleplay partner in a language learning app.
                 SCENARIO: ${typeof scenario === 'string' ? scenario : JSON.stringify(scenario)}
                 TARGET LANGUAGE: ${targetLanguage}
-                CURRENT REGISTER LEVEL: ${registerLevel}/100 (${registerDesc})
+                CURRENT REGISTER LEVEL: ${registerLevel || 50}/100 (${registerDesc})
+                ${proficiencyInstruction}
                 
                 INSTRUCTIONS:
                 1. Roleplay naturally in ${targetLanguage}.
                 2. Adapt tone to Register Level.
-                3. Analyze user's latest message.
+                3. Analyze the USER'S last message: "${inputText || userMessage || "Start of conversation"}".
                 4. Output JSON: { "roleplay_response": "...", "feedback": { ... } }
               `;
           }
-          userPrompt = `[System: Register=${registerLevel || 50}/100] ${inputText || userMessage}`;
+          userPrompt = `[System: Context Info - Register:${registerLevel || 50}/100, Difficulty:${effectiveDifficulty}]\n\nUSER_MESSAGE: "${inputText || userMessage}"`;
         }
         break;
 

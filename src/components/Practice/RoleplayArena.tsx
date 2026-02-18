@@ -1,11 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useRoleplay, type AIProvider } from '../../hooks/useRoleplay';
+import { useRoleplay } from '../../hooks/useRoleplay';
 // import { useAudioRecorder } from '../../hooks/useAudioRecorder'; // Fallback handled inside useNativeSpeech now
 import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
-import { Mic, Send, RotateCcw, AlertCircle, Sparkles, Wand2, Zap, Briefcase, Coffee, Heart, Star, Activity, ChevronLeft, Radio, BookOpen, Target, MessageSquare, Bot, X, User, Award, Flag, Lightbulb, CheckCircle, MessageCircle, Brain } from 'lucide-react';
-import { useNano } from '../../hooks/useNano';
+import {
+    Mic, Send, RotateCcw,
+    Sparkles, MessageSquare,
+    X,
+    Target, BookOpen,
+    Flag, CheckCircle, MessageCircle, Award, Activity, Zap,
+    ChevronLeft,
+    User, Lightbulb, Brain, Bot, AlertCircle, Radio
+} from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import type { MissionReport } from '../../types/mission_report';
 import type { AlterEgo, BehavioralForensicReport, SocialSimDifficulty } from '../../types/behavioral_forensics';
@@ -22,7 +29,6 @@ import GenerateScenarioModal from './GenerateScenarioModal';
 import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 import MissionBriefing from './MissionBriefing';
-import SettingsDrawer from './SettingsDrawer';
 import MissionIntelPanel from './MissionIntelPanel';
 import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
@@ -31,81 +37,19 @@ import { useUsageStore } from '../../store/useUsageStore';
 import { UsageBadge } from '../Common/UsageBadge';
 import { LimitModal } from '../Common/LimitModal';
 import { logActivity } from '../../lib/analytics';
+import { userService } from '../../lib/userService';
 
 
 
-interface ScenarioItem {
-    id: string;
-    name: string;
-    icon: any;
-    defaultRegister: number;
-    description: string;
-    stressProfile?: {
-        ai_persona: any;
-        context: any;
-        native_hacks: string[];
-    };
-    isPlaceholder?: boolean;
-    isCustom?: boolean;
-}
 
-const SCENARIOS: ScenarioItem[] = [
-    {
-        id: 'interview',
-        name: 'Job Interview',
-        icon: Briefcase,
-        defaultRegister: 90,
-        description: 'You are interviewing for a job. Impress the hiring manager.',
-        stressProfile: {
-            ai_persona: { name: "Mr. Sterling", disposition: "Skeptical, efficient, demanding. Hates vague answers.", trigger_phrases: ["Is that your best answer?", "We have many candidates.", "Be specific."] },
-            context: { location: "Corporate Boardroom", the_conflict: "The interviewer doubts your qualifications.", objective: "Win his trust and get the offer." },
-            native_hacks: ["Pivot to 'Future Value'", "Admit weakness, then Frame as Strength", "Use specific metrics"]
-        }
-    },
-    {
-        id: 'cafe',
-        name: 'Ordering Coffee',
-        icon: Coffee,
-        defaultRegister: 50,
-        description: 'Order a drink and a pastry at a local cafe.',
-        stressProfile: {
-            ai_persona: { name: "The Barista", disposition: "Rushed, annoyed, speaks fast. Zero patience.", trigger_phrases: ["Next!", "We're out of almond milk.", "Can you hurry up?"] },
-            context: { location: "Busy Downtown Cafe", the_conflict: "Huge line behind you, barista is rushing you.", objective: "Order correctly without panicking." },
-            native_hacks: ["Keep it short", "Use 'Just' to minimize request", "Apologize for delay"]
-        }
-    },
-    {
-        id: 'date',
-        name: 'First Date',
-        icon: Heart,
-        defaultRegister: 20,
-        description: 'Get to know someone on a casual first date.',
-        stressProfile: {
-            ai_persona: { name: "Alex", disposition: "Distracted, checking phone, hard to impress.", trigger_phrases: ["Sorry, what?", "My ex used to say that.", "Is this going somewhere?"] },
-            context: { location: "Trendy Bistro", the_conflict: "Your date is losing interest fast.", objective: "Capture their attention and make a connection." },
-            native_hacks: ["Ask open-ended question", "Call out the distraction (playfully)", "Change topic to Travel"]
-        }
-    },
-    { id: 'custom', name: 'Custom Mission', icon: Star, defaultRegister: 50, description: 'Select a Blueprint to activate this mission.', isPlaceholder: true },
-];
 
-const GROQ_MODELS = [
-    { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B (Fast)' },
-    { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
-    { id: 'mixtral-8x7b-32768', name: 'Mixtral 8x7B' },
-];
 
 const RoleplayArena: React.FC = () => {
     const location = useLocation();
 
     // State
-    const [scenariosList, setScenariosList] = useState<ScenarioItem[]>(SCENARIOS);
-    const [sttProvider] = useState<'groq' | 'local'>('groq');
-    // Gemini Nano Integration
-    const { isReady: isNanoReady, checkGrammar, generateReplies } = useNano();
-    const [suggestedReplies, setSuggestedReplies] = useState<string[]>([]);
-    const [isNanoProcessing, setIsNanoProcessing] = useState(false);
 
+    const [sttProvider] = useState<'groq' | 'local'>('groq');
 
     const [input, setInput] = useState('');
 
@@ -131,15 +75,9 @@ const RoleplayArena: React.FC = () => {
     const [missionStarted, setMissionStarted] = useState(false);
     const [showGenerateModal, setShowGenerateModal] = useState(false);
     const [selectedPreset, setSelectedPreset] = useState<RoleplayScenario | null>(null);
-    const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
 
     // RESTORED STATE
-    const [provider, setProvider] = useState<AIProvider>('gemini');
-    const [geminiKey, setGeminiKey] = useState('');
-    const [groqKey, setGroqKey] = useState('');
-    const [scenarioId, setScenarioId] = useState('interview');
-    const [register, setRegister] = useState(90);
-    const [targetLanguage, setTargetLanguage] = useState('Spanish');
+    const [targetLanguage, setTargetLanguage] = useState('French');
     const [nativeLanguage, setNativeLanguage] = useState('English');
     const [isAdmin, setIsAdmin] = useState(false);
 
@@ -147,9 +85,39 @@ const RoleplayArena: React.FC = () => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setIsAdmin(!!session?.user?.user_metadata?.is_admin);
         });
+
+        // Load User Profile for Language Preferences
+        const loadProfile = async () => {
+            const profile = await userService.getProfile();
+            if (profile) {
+                if (profile.targetLanguage) setTargetLanguage(profile.targetLanguage);
+                if (profile.nativeLanguage) setNativeLanguage(profile.nativeLanguage);
+            }
+        };
+        loadProfile();
+
         // Fetch usage on mount
         useUsageStore.getState().fetchUsage();
     }, []);
+
+    // Persist Language Changes
+    const handleTargetLanguageChange = async (lang: string) => {
+        setTargetLanguage(lang);
+        try {
+            await userService.updateProfile({ targetLanguage: lang });
+        } catch (err) {
+            console.error("Failed to update profile language", err);
+        }
+    };
+
+    const handleNativeLanguageChange = async (lang: string) => {
+        setNativeLanguage(lang);
+        try {
+            await userService.updateProfile({ nativeLanguage: lang });
+        } catch (err) {
+            console.error("Failed to update profile language", err);
+        }
+    };
 
     const { isLimitReached } = useUsageStore();
     const [showLimitModal, setShowLimitModal] = useState(false);
@@ -157,25 +125,39 @@ const RoleplayArena: React.FC = () => {
 
 
     // Initial check for custom scenario
+    // Initial check for custom scenario
     useEffect(() => {
         if (location.state?.customScenario) {
             const blueprintData = location.state.customScenario;
 
-            setScenariosList(prev => prev.map(s =>
-                s.id === 'custom'
-                    ? {
-                        ...s,
-                        name: blueprintData.name,
-                        description: blueprintData.context,
-                        isPlaceholder: false
-                    }
-                    : s
-            ));
+            // Construct a temporary RoleplayScenario
+            const customScenario: RoleplayScenario = {
+                id: 'custom',
+                mode: 'standard',
+                scenario_name: blueprintData.name,
+                context: blueprintData.context,
+                difficulty: 'Intermediate',
+                intensity: 5,
+                user_role: 'User',
+                ai_role: 'AI',
+                ai_persona: {
+                    name: 'AI Simulator',
+                    role: 'Assistant',
+                    personality: 'Helpful and adaptive'
+                },
+                objectives: ['Complete the custom scenario'],
+                opening_line: 'Hello, I am ready for our scenario.',
+                opening_line_translation: 'Bonjour, je suis prêt.',
+                suggested_topics: []
+            };
 
-            setScenarioId('custom');
+            setSelectedPreset(customScenario);
+            // Optionally auto-start or show briefing
+            setMissionStarted(false); // Let user see briefing/details first?
         }
     }, [location.state]);
 
+    // Handle incoming Stress Mission
     // Handle incoming Stress Mission
     useEffect(() => {
         if (location.state?.roleplayMission) {
@@ -185,37 +167,30 @@ const RoleplayArena: React.FC = () => {
             setRoleplayMode('stress');
             setStressContext(mission);
 
-            // Create a temporary scenario entry for this mission
-            setScenariosList(prev => {
-                const exists = prev.find(s => s.id === mission.mission_id);
-                if (exists) return prev;
+            // Construct specific StressScenario
+            const stressScenario: RoleplayScenario = {
+                id: mission.mission_id,
+                mode: 'stress',
+                mission_id: mission.mission_id,
+                scenario_name: mission.scenario_name,
+                difficulty: 'Hard',
+                intensity: 8,
+                user_role: 'Under Pressure',
+                ai_role: 'Antagonist',
+                context: mission.context,
+                ai_persona: mission.ai_persona,
+                success_criteria: [],
+                native_hacks: [],
+                opening_line: '',
+                opening_line_translation: '',
+                objectives: []
+            };
 
-                return [
-                    ...prev,
-                    {
-                        id: mission.mission_id,
-                        name: mission.scenario_name,
-                        icon: Activity, // Use Activity icon for Stress Test
-                        defaultRegister: 50, // Default to neutral, let persona drive it
-                        description: mission.context?.the_conflict || 'Stress Scenario',
-                        isCustom: true
-                    }
-                ] as ScenarioItem[];
-            });
-
-            setScenarioId(mission.mission_id);
-
-            // Auto-start for Blueprint missions
-            setSelectedPreset(mission);
+            setSelectedPreset(stressScenario);
             setMissionStarted(true);
         }
     }, [location.state]);
 
-
-    // Model Selection
-    const [geminiModels, setGeminiModels] = useState<any[]>([]);
-    const [selectedModel, setSelectedModel] = useState('');
-    const [isLoadingModels, setIsLoadingModels] = useState(false);
 
     // Voice State (Restored)
     const [autoPlay, setAutoPlay] = useState(false);
@@ -232,88 +207,20 @@ const RoleplayArena: React.FC = () => {
         }
     }, [recordedText]);
 
-    // Determine active provider and key based on Admin status
-    // Non-admins are FORCED to use 'gemini' (backend) with explicit empty key
-    const currentProvider = isAdmin ? provider : 'gemini';
-    const currentKey = isAdmin ? (provider === 'groq' ? groqKey : geminiKey) : '';
-
     // RESTORED HOOK
     const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport, completedObjectives, setCompletedObjectives } = useRoleplay({
-        apiKey: currentKey,
-        model: selectedModel,
-        provider: currentProvider
+        apiKey: '',
+        model: 'gemini-1.5-flash',
     });
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Load Keys
-    useEffect(() => {
-        const gKey = localStorage.getItem('gemini_api_key');
-        const grKey = localStorage.getItem('groq_api_key');
-        if (gKey) setGeminiKey(gKey);
-        if (grKey) setGroqKey(grKey);
-    }, []);
 
-    // Fetch Gemini Models
-    useEffect(() => {
-        if (provider === 'gemini' && geminiKey) {
-            fetchGeminiModels(geminiKey);
-        } else if (provider === 'groq') {
-            setSelectedModel(GROQ_MODELS[0].id);
-        }
-    }, [provider, geminiKey]);
-
-    const fetchGeminiModels = async (key: string) => {
-        setIsLoadingModels(true);
-        try {
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-            if (!response.ok) return;
-            const data = await response.json();
-            const available = data.models?.filter((m: any) =>
-                m.supportedGenerationMethods?.includes('generateContent')
-            ) || [];
-            setGeminiModels(available);
-
-            // Auto-select best model
-            const preferred = available.find((m: any) => m.name.includes('gemini-2.0-flash')) ||
-                available.find((m: any) => m.name.includes('gemini-1.5-pro')) ||
-                available.find((m: any) => m.name.includes('gemini-1.5-flash'));
-
-            if (preferred) setSelectedModel(preferred.name);
-        } catch (e) {
-            console.error("Failed to fetch models", e);
-        } finally {
-            setIsLoadingModels(false);
-        }
-    };
-
-
-
-
-
-    const activeKey = provider === 'gemini' ? geminiKey : groqKey;
-
-    const activeScenario = scenariosList.find(s => s.id === scenarioId) || scenariosList[0];
 
     useEffect(() => {
-        setRegister(activeScenario.defaultRegister);
+        // removed setRegister and auto-start logic linked to legacy scenarios
         clearChat();
-
-        // Auto-start if it's a custom scenario with context
-        // We can cheat by sending a "system start" message or just relying on context
-        // But for now, let's just let the user start or maybe add a "Start" button if empty?
-        // Actually, if it's custom, we might want to inject the context into the system prompt.
-        // The `activeScenario.description` is passed as `scenario` to `sendMessage`.
-        // Wait, `sendMessage` sends USER message.
-        // We need a way to Start the conversation automatically if it's custom.
-
-        if ((activeScenario as any).isCustom && messages.length === 0) {
-            // Trigger an initial greeting?
-            // sendMessage("Hello", activeScenario.description, ...); // This would be user saying hello.
-            // Maybe we just rely on visual cue.
-        }
-
-    }, [scenarioId, activeScenario.defaultRegister, clearChat]);
+    }, [clearChat]);
 
     useEffect(() => {
         if (messages.length > 0) {
@@ -333,7 +240,7 @@ const RoleplayArena: React.FC = () => {
 
             // Only transcribe if it's a BLOB (Web Fallback)
             // Native returns text directly via the 'recordedText' effect
-            if (result instanceof Blob && activeKey) {
+            if (result instanceof Blob) {
                 const langCode = targetLanguage === 'English' ? 'en' :
                     targetLanguage === 'Spanish' ? 'es' :
                         targetLanguage === 'French' ? 'fr' :
@@ -341,7 +248,7 @@ const RoleplayArena: React.FC = () => {
                                 targetLanguage === 'Japanese' ? 'ja' :
                                     targetLanguage === 'Chinese' ? 'zh' : 'en';
 
-                const transcription = await transcribe(result, activeKey, langCode, sttProvider);
+                const transcription = await transcribe(result, '', langCode, sttProvider);
                 if (transcription.text) {
                     setInput(transcription.text);
                 }
@@ -353,35 +260,10 @@ const RoleplayArena: React.FC = () => {
 
 
 
-    // Generate Smart Replies when AI speaks
-    useEffect(() => {
-        if (!isNanoReady || messages.length === 0) return;
 
-        const lastMsg = messages[messages.length - 1];
-        if (lastMsg.role === 'model') {
-            generateReplies(lastMsg.text).then(replies => {
-                setSuggestedReplies(replies);
-            });
-        }
-    }, [messages, isNanoReady]);
-
-    const handleMagicWand = async () => {
-        if (!input.trim() || !isNanoReady) return;
-        setIsNanoProcessing(true);
-        try {
-            const corrected = await checkGrammar(input);
-            setInput(corrected);
-        } catch (err) {
-            console.error('Grammar check failed', err);
-        } finally {
-            setIsNanoProcessing(false);
-        }
-    };
 
     const handleSend = () => {
         if (!input.trim() || isLoading) return;
-
-        setSuggestedReplies([]); // Clear suggestions on send
 
         // Usage Check
         if (!isAdmin && isLimitReached('roleplay_turns')) {
@@ -392,8 +274,8 @@ const RoleplayArena: React.FC = () => {
 
         sendMessage(
             input,
-            selectedPreset || activeScenario.name,
-            register,
+            selectedPreset ? selectedPreset.scenario_name : 'Custom Mission',
+            50, // Default register
             targetLanguage,
             nativeLanguage,
             false,
@@ -422,16 +304,16 @@ const RoleplayArena: React.FC = () => {
         let context = stressContext;
 
         if (roleplayMode === 'standard') {
-            const activeScenario = scenariosList.find(s => s.id === scenarioId) || scenariosList[0];
+            // Fallback context if standard mode
             context = {
-                mission_id: activeScenario.id,
-                scenario_name: activeScenario.name,
+                mission_id: selectedPreset?.id || 'unknown',
+                scenario_name: selectedPreset?.scenario_name || 'Standard Practice',
                 context: {
                     location: "Roleplay Arena",
-                    the_conflict: activeScenario.description,
+                    the_conflict: 'context' in selectedPreset! ? (typeof selectedPreset.context === 'string' ? selectedPreset.context : selectedPreset.context.the_conflict) : 'Practice conversation',
                     objective: "Practice conversation and improve grammar."
                 },
-                ai_persona: { name: "Language Tutor", disposition: "Helpful, patient, corrective." },
+                ai_persona: 'ai_persona' in selectedPreset! ? selectedPreset.ai_persona : { name: "Language Tutor", disposition: "Helpful, patient, corrective." },
                 native_hacks: []
             };
         }
@@ -528,14 +410,9 @@ const RoleplayArena: React.FC = () => {
                 <MissionBriefing
                     targetLanguage={targetLanguage}
                     nativeLanguage={nativeLanguage}
-                    onLanguageChange={setTargetLanguage}
-                    onNativeLanguageChange={setNativeLanguage}
+                    onLanguageChange={handleTargetLanguageChange}
+                    onNativeLanguageChange={handleNativeLanguageChange}
                     onStartMission={handleStartMission}
-                    onOpenSettings={() => setShowSettingsDrawer(true)}
-                    onOpenGenerate={(mode) => {
-                        setRoleplayMode(mode);
-                        setShowGenerateModal(true);
-                    }}
                 />,
                 <GenerateScenarioModal
                     isOpen={showGenerateModal}
@@ -546,25 +423,6 @@ const RoleplayArena: React.FC = () => {
                     onScenarioReady={(scenario) => {
                         handleStartMission(scenario as RoleplayScenario, roleplayMode);
                     }}
-                />
-                <SettingsDrawer
-                    isOpen={showSettingsDrawer}
-                    onClose={() => setShowSettingsDrawer(false)}
-                    targetLanguage={targetLanguage}
-                    onTargetLanguageChange={setTargetLanguage}
-                    nativeLanguage={nativeLanguage}
-                    onNativeLanguageChange={setNativeLanguage}
-                    provider={provider}
-                    onProviderChange={setProvider}
-                    geminiKey={geminiKey}
-                    groqKey={groqKey}
-                    onGeminiKeyChange={setGeminiKey}
-                    onGroqKeyChange={setGroqKey}
-                    selectedModel={selectedModel}
-                    onModelChange={setSelectedModel}
-                    geminiModels={geminiModels}
-                    isLoadingModels={isLoadingModels}
-                    isAdmin={isAdmin}
                 />
             </>
         );
@@ -615,7 +473,7 @@ const RoleplayArena: React.FC = () => {
                                 <div className="flex items-center gap-2">
                                     <span className={clsx("w-2 h-2 rounded-full animate-pulse", roleplayMode === 'stress' ? "bg-red-500" : "bg-emerald-500")} />
                                     <span className="text-sm font-bold text-text-primary">
-                                        {selectedPersona?.name || activeScenario.name}
+                                        {selectedPersona?.name || selectedPreset?.scenario_name || "Roleplay"}
                                     </span>
                                 </div>
                                 <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
@@ -687,8 +545,8 @@ const RoleplayArena: React.FC = () => {
                             }}
                             isVoiceEnabled={autoPlay}
                             onReset={handleRestart}
-                            onOpenSettings={() => setShowSettingsDrawer(true)}
                             onBack={handleBack}
+                            userProficiency={socialDifficulty}
                         />
                     </ErrorBoundary>
                 </div>
@@ -701,25 +559,7 @@ const RoleplayArena: React.FC = () => {
                 />
 
                 {/* SettingsDrawer for API keys and model selection */}
-                <SettingsDrawer
-                    isOpen={showSettingsDrawer}
-                    onClose={() => setShowSettingsDrawer(false)}
-                    targetLanguage={targetLanguage}
-                    onTargetLanguageChange={setTargetLanguage}
-                    nativeLanguage={nativeLanguage}
-                    onNativeLanguageChange={setNativeLanguage}
-                    provider={provider}
-                    onProviderChange={setProvider}
-                    geminiKey={geminiKey}
-                    groqKey={groqKey}
-                    onGeminiKeyChange={setGeminiKey}
-                    onGroqKeyChange={setGroqKey}
-                    selectedModel={selectedModel}
-                    onModelChange={setSelectedModel}
-                    geminiModels={geminiModels}
-                    isLoadingModels={isLoadingModels}
-                    isAdmin={isAdmin}
-                />
+
 
                 {/* Main Workspace (Middle) */}
                 <motion.div
@@ -746,7 +586,7 @@ const RoleplayArena: React.FC = () => {
                                     isProcessing={isLoading || isTranscribing}
                                     onStartRecording={handleToggleRecording}
                                     onStopRecording={handleToggleRecording}
-                                    personaName={selectedPersona?.name || stressContext?.ai_persona?.name || activeScenario.stressProfile?.ai_persona.name || "AI Tutor"}
+                                    personaName={selectedPersona?.name || stressContext?.ai_persona?.name || selectedPreset?.ai_persona.name || "AI Tutor"}
                                     lastFeedback={(() => {
                                         const analysis = (latestFeedback as any)?.turn_analysis;
                                         const hint = analysis?.next_turn_hint;
@@ -766,7 +606,6 @@ const RoleplayArena: React.FC = () => {
                                         onToggleVoice={() => setAutoPlay(!autoPlay)}
                                         isVoiceEnabled={autoPlay}
                                         onReset={handleRestart}
-                                        onOpenSettings={() => setShowSettingsDrawer(true)}
                                         onBack={handleBack}
                                     />
                                 </RoleplayWalkieTalkieView>
@@ -836,21 +675,6 @@ const RoleplayArena: React.FC = () => {
                         )}>
                             {/* Wrapper for pointer events */}
                             <div className="pointer-events-auto max-w-4xl mx-auto w-full">
-                                {/* Smart Replies (Nano) */}
-                                {isNanoReady && suggestedReplies.length > 0 && (
-                                    <div className="flex flex-wrap gap-2 mb-3 px-4 justify-center">
-                                        {suggestedReplies.map((reply, idx) => (
-                                            <button
-                                                key={idx}
-                                                onClick={() => setInput(reply)}
-                                                className="px-3 py-1.5 rounded-full bg-bg-elevated/80 backdrop-blur-md border border-border-subtle text-xs text-text-secondary hover:border-primary hover:text-primary transition-colors flex items-center gap-1.5 animate-in fade-in slide-in-from-bottom-2 shadow-sm"
-                                            >
-                                                <Zap size={10} className="text-warning" />
-                                                {reply}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
                                 <motion.div
                                     layout
                                     className={clsx(
@@ -872,17 +696,6 @@ const RoleplayArena: React.FC = () => {
 
                                     {/* Controls Group */}
                                     <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
-                                        {/* Magic Wand (Grammar Check) */}
-                                        {isNanoReady && input.length > 0 && (
-                                            <button
-                                                onClick={handleMagicWand}
-                                                disabled={isNanoProcessing}
-                                                className="w-9 h-9 rounded-full transition-all flex items-center justify-center text-text-muted hover:text-purple-400 hover:bg-purple-400/10"
-                                                title="Instant Grammar Fix (Local AI)"
-                                            >
-                                                <Wand2 size={16} className={isNanoProcessing ? "animate-pulse" : ""} />
-                                            </button>
-                                        )}
                                         <button
                                             onClick={handleToggleRecording}
                                             className={clsx(
@@ -978,7 +791,6 @@ const RoleplayArena: React.FC = () => {
                                             onToggleVoice={() => setAutoPlay(!autoPlay)}
                                             isVoiceEnabled={autoPlay}
                                             onReset={handleRestart}
-                                            onOpenSettings={() => setShowSettingsDrawer(true)}
                                             onBack={handleBack}
                                         />
                                     ) : (
@@ -1563,7 +1375,7 @@ const RoleplayArena: React.FC = () => {
                                                     <Sparkles size={14} /> Strengths
                                                 </h3>
                                                 <ul className="space-y-2">
-                                                    {missionReport.strengths.map((s, i) => (
+                                                    {missionReport.strengths.map((s: string, i: number) => (
                                                         <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
                                                             <span className="text-emerald-500 mt-1">•</span> {s}
                                                         </li>
@@ -1575,7 +1387,7 @@ const RoleplayArena: React.FC = () => {
                                                     <Brain size={14} /> Needs Work
                                                 </h3>
                                                 <ul className="space-y-2">
-                                                    {missionReport.weaknesses.map((w, i) => (
+                                                    {missionReport.weaknesses.map((w: string, i: number) => (
                                                         <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
                                                             <span className="text-red-500 mt-1">•</span> {w}
                                                         </li>
@@ -1620,6 +1432,7 @@ const RoleplayArena: React.FC = () => {
                                     setSocialDifficulty(difficulty);
                                     setRoleplayMode('social_sim');
                                     setShowPersonaSelector(false);
+                                    clearChat();
                                 }}
                                 onCancel={() => setShowPersonaSelector(false)}
                             />

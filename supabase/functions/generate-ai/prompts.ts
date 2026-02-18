@@ -359,7 +359,7 @@ Output ONLY valid JSON for every turn:
         "motivation": "Short encouragement"
     },
     "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-    // CRITICAL: Analyze the USER'S last message (the one right before this response). Do NOT correct your own previous AI output.never correct your response, correct only user's response.
+    // CRITICAL: Analyze the USER'S last message: "\${last_user_message}". Do NOT correct your own previous AI output. Correct ONLY this specific user message.
         {
             "label": "The De-escalation",
             "message": "Polite/Softened version in \${target_language}",
@@ -465,7 +465,7 @@ OUTPUT ONLY valid JSON for every turn:
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
     "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
-    // CRITICAL: Analyze the USER'S last message. Do NOT correct your own output.never correct your response, correct only user's response.
+    // CRITICAL: Analyze the USER'S last message: "\${last_user_message}". Do NOT correct your own output. Correct ONLY this specific user message.
         {
             "label": "The Diplomat Refine",
             "message": "Polite/Softened version of user's intent in \${target_language}",

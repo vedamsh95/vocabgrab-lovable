@@ -14,6 +14,9 @@ export interface StandardScenario {
     context: string;
     difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
     intensity: number;
+    user_role: string; // NEW
+    user_role_description?: string; // NEW
+    ai_role: string;   // NEW
     ai_persona: {
         name: string;
         role: string;
@@ -32,6 +35,9 @@ export interface StressScenario {
     scenario_name: string;
     difficulty: 'Moderate' | 'Hard' | 'Elite';
     intensity: number;
+    user_role: string; // NEW
+    user_role_description?: string; // NEW
+    ai_role: string;   // NEW
     context: {
         location: string;
         the_conflict: string;
@@ -58,6 +64,9 @@ export interface SocialSimScenario {
     power_dynamic: 'You have leverage' | 'They have leverage' | 'Equal';
     stakes: 'Low' | 'Medium' | 'High';
     intensity: number;
+    user_role: string; // NEW
+    user_role_description?: string; // NEW
+    ai_role: string;   // NEW
     ai_persona: {
         name: string;
         archetype_label: string;
@@ -89,6 +98,8 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         context: 'You walk into a cozy neighborhood café. The barista greets you warmly. Practice ordering drinks and making small talk.',
         difficulty: 'Beginner',
         intensity: 3,
+        user_role: 'Customer',
+        ai_role: 'Barista (Sofia)',
         ai_persona: {
             name: 'Sofia',
             role: 'Friendly barista at a local café',
@@ -110,6 +121,8 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         context: 'You\'re a tourist looking for a famous landmark. A helpful local notices you looking at your phone and offers assistance.',
         difficulty: 'Beginner',
         intensity: 2,
+        user_role: 'Lost Tourist',
+        ai_role: 'Helpful Local (Marco)',
         ai_persona: {
             name: 'Marco',
             role: 'Friendly local resident',
@@ -131,6 +144,8 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         context: 'You just moved into a new apartment. Your neighbor from across the hall introduces themselves while you\'re carrying boxes.',
         difficulty: 'Intermediate',
         intensity: 4,
+        user_role: 'New Resident',
+        ai_role: 'Neighbor (Elena)',
         ai_persona: {
             name: 'Elena',
             role: 'Neighbor and long-time resident',
@@ -152,6 +167,8 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         context: 'You\'re at a local market buying fresh produce. The vendor is friendly and eager to help you find the best items.',
         difficulty: 'Beginner',
         intensity: 3,
+        user_role: 'Shopper',
+        ai_role: 'Market Vendor (Carlos)',
         ai_persona: {
             name: 'Carlos',
             role: 'Fruit and vegetable vendor',
@@ -173,6 +190,8 @@ export const STANDARD_PRESETS: StandardScenario[] = [
         context: 'You\'re at a friend\'s birthday party and don\'t know many people. Someone approaches you to start a conversation.',
         difficulty: 'Intermediate',
         intensity: 5,
+        user_role: 'Party Guest',
+        ai_role: 'Fellow Guest (Ana)',
         ai_persona: {
             name: 'Ana',
             role: 'Friend of a friend at the party',
@@ -201,6 +220,8 @@ export const STRESS_PRESETS: StressScenario[] = [
         scenario_name: 'The Refund Standoff',
         difficulty: 'Hard',
         intensity: 7,
+        user_role: 'Dissatisfied Customer',
+        ai_role: 'Store Manager (Ricardo)',
         context: {
             location: 'Electronics store service desk, busy Saturday afternoon',
             the_conflict: 'You bought headphones a week ago. They stopped working. The manager claims you damaged them yourself.',
@@ -221,7 +242,7 @@ export const STRESS_PRESETS: StressScenario[] = [
         ],
         native_hacks: [], // Removed static hacks
         opening_line: 'Let\'s see, what exactly is the problem?',
-        opening_line_translation: 'A ver, ¿cuál es el problema exactamente?', // Keep translation as Spanish for now or remove? keeping as reference
+        opening_line_translation: 'A ver, ¿cuál es el problema exactamente?',
         objectives: [
             'Explain the defect clearly without anger',
             'Refuse the initial denial firmly',
@@ -235,6 +256,8 @@ export const STRESS_PRESETS: StressScenario[] = [
         scenario_name: 'The Midnight Drummer',
         difficulty: 'Moderate',
         intensity: 5,
+        user_role: 'Sleep-deprived Neighbor',
+        ai_role: 'Loud Neighbor (Javier)',
         context: {
             location: 'Hallway outside your apartment, 11:30 PM',
             the_conflict: 'Your neighbor has been playing loud music every night for a week. You need to confront them without starting a feud.',
@@ -269,6 +292,8 @@ export const STRESS_PRESETS: StressScenario[] = [
         scenario_name: 'The Scenic Route',
         difficulty: 'Hard',
         intensity: 6,
+        user_role: 'Alert Passenger',
+        ai_role: 'Taxi Driver (Miguel)',
         context: {
             location: 'Inside a taxi arriving at your destination',
             the_conflict: 'The driver took a much longer route and the meter shows triple the expected fare. You suspect a scam.',
@@ -303,6 +328,8 @@ export const STRESS_PRESETS: StressScenario[] = [
         scenario_name: 'The Annual Review',
         difficulty: 'Elite',
         intensity: 8,
+        user_role: 'Employee',
+        ai_role: 'Boss (Laura)',
         context: {
             location: 'Your boss\'s office during performance review',
             the_conflict: 'You\'ve exceeded all targets but your boss just denied your raise citing "budget constraints."',
@@ -337,6 +364,8 @@ export const STRESS_PRESETS: StressScenario[] = [
         scenario_name: 'The Border Question',
         difficulty: 'Elite',
         intensity: 9,
+        user_role: 'Traveler',
+        ai_role: 'Customs Officer (Fernández)',
         context: {
             location: 'Customs checkpoint at international airport',
             the_conflict: 'The officer is suspicious about your trip purpose and asking pointed questions. You have nothing to hide but need to stay calm.',
@@ -380,6 +409,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'Equal',
         stakes: 'Medium',
         intensity: 5,
+        user_role: 'Overwhelmed Colleague',
+        ai_role: 'The Diplomat (Kenji)',
         ai_persona: {
             name: 'Kenji',
             archetype_label: 'The Diplomat',
@@ -409,6 +440,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'They have leverage',
         stakes: 'High',
         intensity: 6,
+        user_role: 'Car Seller',
+        ai_role: 'The Straight Shooter (Frans)',
         ai_persona: {
             name: 'Frans',
             archetype_label: 'The Straight Shooter',
@@ -438,6 +471,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'They have leverage',
         stakes: 'High',
         intensity: 7,
+        user_role: 'Startup Founder',
+        ai_role: 'The Skeptic (Victoria)',
         ai_persona: {
             name: 'Victoria',
             archetype_label: 'The Skeptic',
@@ -467,6 +502,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'They have leverage',
         stakes: 'High',
         intensity: 7,
+        user_role: 'Employee',
+        ai_role: 'The Authority (Director Morales)',
         ai_persona: {
             name: 'Director Morales',
             archetype_label: 'The Authority',
@@ -496,6 +533,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'Equal',
         stakes: 'Medium',
         intensity: 6,
+        user_role: 'Child',
+        ai_role: 'The Victim (Mamá)',
         ai_persona: {
             name: 'Mamá',
             archetype_label: 'The Victim',
@@ -525,6 +564,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'Equal',
         stakes: 'Medium',
         intensity: 5,
+        user_role: 'Industry Professional',
+        ai_role: 'The Charmer (Daniel)',
         ai_persona: {
             name: 'Daniel',
             archetype_label: 'The Charmer',
@@ -554,6 +595,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'Equal',
         stakes: 'Medium',
         intensity: 6,
+        user_role: 'Excluded Coworker',
+        ai_role: 'The Passive-Aggressive (Marta)',
         ai_persona: {
             name: 'Marta',
             archetype_label: 'The Passive-Aggressive',
@@ -583,6 +626,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'They have leverage',
         stakes: 'High',
         intensity: 6,
+        user_role: 'Urgent Visitor',
+        ai_role: 'The Gatekeeper (Señora Pérez)',
         ai_persona: {
             name: 'Señora Pérez',
             archetype_label: 'The Gatekeeper',
@@ -612,6 +657,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'Equal',
         stakes: 'Medium',
         intensity: 8,
+        user_role: 'Support Agent',
+        ai_role: 'The Hothead (Roberto)',
         ai_persona: {
             name: 'Roberto',
             archetype_label: 'The Hothead',
@@ -641,6 +688,8 @@ export const SOCIAL_SIM_PRESETS: SocialSimScenario[] = [
         power_dynamic: 'Equal',
         stakes: 'High',
         intensity: 7,
+        user_role: 'Concerned Partner',
+        ai_role: 'The Stone Wall (Alex)',
         ai_persona: {
             name: 'Alex',
             archetype_label: 'The Stone Wall',
