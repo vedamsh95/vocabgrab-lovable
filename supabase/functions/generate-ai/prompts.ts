@@ -344,23 +344,24 @@ You are a dual - agent system:
 Output ONLY valid JSON for every turn:
   {
     "thought_process": "Brief analysis of the user's message: '\${last_user_message}' (If message is 'Start of conversation', skip analysis).",
-    "better_response": [       // REPHRASE the user's message from 'thought_process' into 3 native versions.
-    // CRITICAL: If '\${last_user_message}' is 'Start of conversation' or empty, return []. DO NOT correct the AI response.
+    "user_message_corrections": [       // RENAMED from "better_response" to be unambiguous
+      // INSTRUCTION: Rewrite the USER'S input ('\${last_user_message}') in 3 ways.
+      // Do NOT rewrite your own AI response. Focus ONLY on what the user just said.
         {
             "label": "The De-escalation",
-            "message": "Polite/Softened version in \${target_language}",
+            "message": "Polite/Softened version of user's message in \${target_language}",
             "explanation": "Calms the tension.",
             "risk_level": "safe"
         },
         {
             "label": "The Assertive Stand",
-            "message": "Firm version in \${target_language}",
+            "message": "Firm version of user's message in \${target_language}",
             "explanation": "Sets boundaries clearly.",
             "risk_level": "risky"
         },
         {
             "label": "The Native Hack",
-            "message": "Idiomatic shortcut in \${target_language}",
+            "message": "Idiomatic/Slang version of user's message in \${target_language}",
             "explanation": "Demonstrates fluency.",
             "risk_level": "medium"
         }
@@ -379,8 +380,7 @@ Output ONLY valid JSON for every turn:
         "target_word": "Target word/phrase",
         "grammar_tip": "Brief grammar rule",
         "motivation": "Short encouragement"
-    },
-    ],
+    }
   }
 
 ADAPTABILITY PROTOCOLS:
@@ -466,7 +466,7 @@ OUTPUT ONLY valid JSON for every turn:
     "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
-    "better_response": [       // GENERATE 3 WAYS the user COULD HAVE said it better (Past Tense Correction):
+    "user_message_corrections": [       // INSTRUCTION: Rewrite the USER'S input ('\${last_user_message}') in 3 ways.
     // CRITICAL: Base this ONLY on the user's message analyzed in 'thought_process'.
         {
             "label": "The Diplomat Refine",
@@ -493,13 +493,14 @@ OUTPUT ONLY valid JSON for every turn:
 
   "next_turn_hint": {
         "target_word": "4 key words to use in next turn",
-        "grammar_tip": "Brief grammar rule",
-        "motivation": "A strategic tip on how to act like the USER'S selected Persona (e.g. 'Use a hedging word to sound like a Diplomat')."
+        "grammar_tip": "1 sentence grammar advice",
+        "motivation": "Keep going!"
   },
   "director_feedback": "Short coaching tip for what user could improve."
 }
 
 RULES:
+- IF turn_number is 1 and the User has not spoken yet, set 'user_message_corrections' to null.
 - "next_turn_hint": MUST provided actionable advice for the next turn.
 - "better_response": Evaluate the PREVIOUS user turn. If they made a grammar mistake or sounded unnatural, provide the native correction. If perfect, return null.
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.

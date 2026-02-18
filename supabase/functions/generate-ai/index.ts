@@ -423,12 +423,16 @@ Provide your analysis in the JSON schema described above.`;
                 3. Analyze the USER'S last message: "${inputText || userMessage || "Start of conversation"}".
                 4. Output JSON:
                 { 
-                    "thought_process": "Analyze user input for errors...",
+                    "thought_process": "Analyze user input for errors... (Input: '${inputText || userMessage || "Start of conversation"}')",
                     "feedback": {
-                         "better_ways_to_say": ["Option 1", "Option 2"] (Return [] if input is 'Start of conversation')
+                         "user_message_corrections": ["Option 1", "Option 2"] 
                     },
                     "roleplay_response": "..."
                 }
+
+                RULES:
+                - IF the input is 'Start of conversation', set 'user_message_corrections' to [].
+                - Do NOT rewrite your own AI response.
               `;
           }
           userPrompt = `[System: Context Info - Register:${registerLevel || 50}/100, Difficulty:${effectiveDifficulty}]\n\nUSER_MESSAGE: "${inputText || userMessage}"`;

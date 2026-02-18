@@ -1038,7 +1038,7 @@ const RoleplayArena: React.FC = () => {
                                         isVisible={true}
                                         turnAnalysis={latestFeedback?.turn_analysis}
                                         nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
-                                        betterResponseOptions={latestFeedback?.turn_analysis?.better_response}
+                                        betterResponseOptions={latestFeedback?.turn_analysis?.user_message_corrections || latestFeedback?.turn_analysis?.better_response}
                                     />
                                 </ErrorBoundary>
 
@@ -1103,7 +1103,7 @@ const RoleplayArena: React.FC = () => {
                                         isVisible={true}
                                         turnAnalysis={latestFeedback?.turn_analysis}
                                         nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
-                                        betterResponseOptions={latestFeedback?.better_response}
+                                        betterResponseOptions={latestFeedback?.user_message_corrections || latestFeedback?.better_response}
                                     />
                                 </ErrorBoundary>
 
