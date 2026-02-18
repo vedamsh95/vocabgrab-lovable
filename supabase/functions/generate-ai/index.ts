@@ -431,7 +431,7 @@ Provide your analysis in the JSON schema described above.`;
                 }
 
                 RULES:
-                - IF the input is 'Start of conversation', set 'user_message_corrections' to [].
+                - ALWAYS provide 'user_message_corrections' for the input.
                 - Do NOT rewrite your own AI response.
               `;
           }
