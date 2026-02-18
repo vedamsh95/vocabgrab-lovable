@@ -237,7 +237,10 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                         .replace(/\${scenario_context}/g, typeof scenario === 'string' ? scenario : JSON.stringify(scenario))
                         .replace(/\${target_language}/g, targetLanguage)
                         .replace(/\${native_language}/g, nativeLanguage)
-                        .replace(/\${difficulty_instruction}/g, difficultyInstruction); // Injected
+                        .replace(/\${target_language}/g, targetLanguage)
+                        .replace(/\${native_language}/g, nativeLanguage)
+                        .replace(/\${difficulty_instruction}/g, difficultyInstruction)
+                        .replace(/\${last_user_message}/g, text); // Injected
                 } else if (mode === 'social_sim') {
                     // Social Simulator Mode: User has a persona, AI tracks behavior
                     const aiPersona = stressContext?.ai_persona || { name: "Agent", disposition: "Neutral" };
@@ -260,7 +263,10 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                         .replace(/\${native_language}/g, nativeLanguage)
                         .replace(/\${native_hack_example}/g, nativeHackExample)
                         .replace(/\${difficulty_instruction}/g, difficultyInstruction)
-                        .replace(/\${objectives_list}/g, objectivesList);
+                        .replace(/\${native_hack_example}/g, nativeHackExample)
+                        .replace(/\${difficulty_instruction}/g, difficultyInstruction)
+                        .replace(/\${objectives_list}/g, objectivesList)
+                        .replace(/\${last_user_message}/g, text);
                 } else {
                     // Standard Mode
                     const registerDesc = registerLevel < 30 ? "Very Casual/Intimate" :
@@ -341,14 +347,14 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                             feedback = {
                                 sentiment_score: parsed.sentiment_score,
                                 director_feedback: parsed.director_feedback,
-                                internal_monologue: parsed.internal_monologue,
-                                better_response: parsed.better_response,
+                                internal_monologue: parsed.turn_analysis?.internal_monologue || parsed.internal_monologue,
+                                user_message_corrections: parsed.turn_analysis?.user_message_corrections || parsed.user_message_corrections || parsed.better_response,
                                 turn_analysis: {
                                     turn_number: 0, // Placeholder
                                     ai_aggression_intensity: 0,
                                     user_message: text,
                                     ai_response: parsed.ai_response,
-                                    internal_monologue: parsed.internal_monologue,
+                                    internal_monologue: parsed.turn_analysis?.internal_monologue || parsed.internal_monologue,
                                     persona_sync_score: 100,
                                     detected_user_archetype: 'N/A',
                                     persona_failure_type: undefined,
@@ -357,7 +363,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                                     cheat_code_used: undefined,
                                     influence_delta: 0,
                                     completed_objectives: [],
-                                    next_turn_hint: parsed.next_turn_hint
+                                    next_turn_hint: parsed.turn_analysis?.next_turn_hint || parsed.next_turn_hint
                                 }
                             };
                         } else if (mode === 'social_sim') {

@@ -343,44 +343,46 @@ You are a dual - agent system:
 
 Output ONLY valid JSON for every turn:
   {
-    "thought_process": "Brief analysis of the user's message: '\${last_user_message}' (If message is 'Start of conversation', skip analysis).",
-    "user_message_corrections": [       // RENAMED from "better_response" to be unambiguous
-      // INSTRUCTION: Rewrite the USER'S input ('\${last_user_message}') in 3 ways.
-      // Do NOT rewrite your own AI response. Focus ONLY on what the user just said.
-        {
-            "label": "The De-escalation",
-            "message": "Polite/Softened version of user's message in \${target_language}",
-            "explanation": "Calms the tension.",
-            "risk_level": "safe"
+    "turn_analysis": {
+        "target_user_message": "Exact copy of user's input ('\${last_user_message}')", // GROUNDING: Force AI to look at user input FIRST.
+        "internal_monologue": {
+            "emotional_state": "Annoyed / Guarded",
+            "patience_level": 2,
+            "logic_trigger": "User used demanding tone.",
+            "persona_evaluation": "User is acting entitled.",
+            "tipping_point_probability": "85%"
         },
-        {
-            "label": "The Assertive Stand",
-            "message": "Firm version of user's message in \${target_language}",
-            "explanation": "Sets boundaries clearly.",
-            "risk_level": "risky"
-        },
-        {
-            "label": "The Native Hack",
-            "message": "Idiomatic/Slang version of user's message in \${target_language}",
-            "explanation": "Demonstrates fluency.",
-            "risk_level": "medium"
+        "user_message_corrections": [       // RENAMED from "better_response" to be unambiguous
+          // INSTRUCTION: Rewrite 'target_user_message' in 3 ways.
+          // Do NOT rewrite your own AI response. Focus ONLY on what the user just said.
+            {
+                "label": "The De-escalation",
+                "message": "Polite/Softened version of user's message in \${target_language}",
+                "explanation": "Calms the tension.",
+                "risk_level": "safe"
+            },
+            {
+                "label": "The Assertive Stand",
+                "message": "Firm version of user's message in \${target_language}",
+                "explanation": "Sets boundaries clearly.",
+                "risk_level": "risky"
+            },
+            {
+                "label": "The Native Hack",
+                "message": "Idiomatic/Slang version of user's message in \${target_language}",
+                "explanation": "Demonstrates fluency.",
+                "risk_level": "medium"
+            }
+        ],
+        "next_turn_hint": {
+            "target_word": "Target word/phrase",
+            "grammar_tip": "Brief grammar rule",
+            "motivation": "Short encouragement"
         }
-    ]
-    "ai_response": "The Actor's dialogue line here (in \${target_language}).",
-    "internal_monologue": {
-        "emotional_state": "Annoyed / Guarded",
-        "patience_level": 2,
-    "logic_trigger": "User used demanding tone.",
-        "persona_evaluation": "User is acting entitled.",
-        "tipping_point_probability": "85%"
     },
     "sentiment_score": 0, // Integer from -10 (Furious/Hostile) to +10 (Delighted/Won Over). Start at -5.
     "director_feedback": "A short, sharp coaching tip in \${native_language}. E.g. 'Too aggressive! Soften it with 'Désolé'.'",
-    "next_turn_hint": {
-        "target_word": "Target word/phrase",
-        "grammar_tip": "Brief grammar rule",
-        "motivation": "Short encouragement"
-    }
+    "ai_response": "The Actor's dialogue line here (in \${target_language})." // GENERATE THIS LAST.
   }
 
 ADAPTABILITY PROTOCOLS:
@@ -452,9 +454,9 @@ You are a dual-agent Social Simulator:
 
 OUTPUT ONLY valid JSON for every turn:
 {
-  "thought_process": "Analyze user's last message: '\${last_user_message}'...",
   "turn_analysis": {
     "turn_number": 1,
+    "target_user_message": "Exact copy of user's input ('\${last_user_message}')", // GROUNDING: Force AI to look at user input FIRST.
     "ai_aggression_intensity": 5,      // 0-10. BE VOLATILE. If user is rude, SPIKE this (+3/+4). If they apologize well, DROP it. Do not float around 5.
     "ai_trigger": "Neutral entry",     // What specific phrase caused the intensity change.
     "internal_monologue": {
@@ -471,8 +473,8 @@ OUTPUT ONLY valid JSON for every turn:
     "suggested_correction": null,      // If failed, provide the 'Gold Standard' native phrase they SHOULD have used
     "cheat_code_used": null,           // If user deployed a "Native Hack", name it
     "influence_delta": 0,              // -10 to +10, did user gain or lose influence?
-    "user_message_corrections": [       // INSTRUCTION: Rewrite the USER'S input ('\${last_user_message}') in 3 ways.
-    // CRITICAL: Base this ONLY on the user's message analyzed in 'thought_process'.
+    "user_message_corrections": [       // INSTRUCTION: Rewrite 'target_user_message' in 3 ways.
+    // CRITICAL: Base this ONLY on the user's message analyzed in 'target_user_message'.
         {
             "label": "The Diplomat Refine",
             "message": "Polite/Softened version of user's intent in \${target_language}",
@@ -494,14 +496,13 @@ OUTPUT ONLY valid JSON for every turn:
     ],
     "completed_objectives": []         // Array of INDICES (0, 1, 2) of objectives completed THIS turn. Accumulate logic self-contained.
   },
-  "ai_response": "The Actor's dialogue line here.",
-
   "next_turn_hint": {
         "target_word": "4 key words to use in next turn",
         "grammar_tip": "1 sentence grammar advice",
         "motivation": "Keep going!"
   },
-  "director_feedback": "Short coaching tip for what user could improve."
+  "director_feedback": "Short coaching tip for what user could improve.",
+  "ai_response": "The Actor's dialogue line here." // GENERATE THIS LAST.
 }
 
 RULES:
