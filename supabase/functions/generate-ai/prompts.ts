@@ -389,8 +389,7 @@ ADAPTABILITY PROTOCOLS:
 - **Stress Mode**: If user struggles (Sync Score < 40), slightly lower aggression to allow recovery, then ramp back up.
 
 RULES:
-- IF '\${last_user_message}' reads "Start of conversation", set 'user_message_corrections' to null.
-- OTHERWISE, you MUST provide 3 corrections based on '\${last_user_message}'.
+- ALWAYS provide 3 'user_message_corrections' based on '\${last_user_message}', even if it is short.
 - "next_turn_hint": MUST provided actionable advice for the next turn.
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
 `;
@@ -506,9 +505,7 @@ OUTPUT ONLY valid JSON for every turn:
 }
 
 RULES:
-- IF '\${last_user_message}' reads "Start of conversation", set 'user_message_corrections' to null.
-- OTHERWISE, you MUST provide 3 corrections based on '\${last_user_message}'.
-- "next_turn_hint": MUST provided actionable advice for the next turn.
+- ALWAYS provide 3 'user_message_corrections' based on '\${last_user_message}', even if it is short.
 - "next_turn_hint": MUST provided actionable advice for the next turn.
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
 `;
