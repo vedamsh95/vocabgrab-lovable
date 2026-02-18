@@ -72,32 +72,32 @@ const StrategicHintsPanel: React.FC<Props> = ({ isVisible, turnAnalysis, nextTur
                 >
                     <div className="flex items-center gap-2 mb-3">
                         <div className="p-1.5 rounded-lg bg-indigo-500/20">
-                            <Lightbulb size={16} className="text-indigo-300" />
+                            <Lightbulb size={16} className="text-indigo-600 dark:text-indigo-300" />
                         </div>
-                        <h3 className="text-sm font-bold text-white uppercase tracking-wider">Next Move</h3>
+                        <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Next Move</h3>
                     </div>
 
                     <div className="space-y-3">
                         {/* Target Word */}
                         <div className="flex flex-col gap-1">
-                            <span className="text-[10px] font-bold text-indigo-300 uppercase">Try using:</span>
-                            <div className="text-lg font-bold text-white font-mono tracking-tight">
+                            <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-300 uppercase">Try using:</span>
+                            <div className="text-lg font-bold text-gray-900 dark:text-white font-mono tracking-tight">
                                 {nextTurnHint.target_word}
                             </div>
                         </div>
 
                         {/* Grammar Tip */}
-                        <div className="p-2 rounded-lg bg-bg-base/50 border border-indigo-500/10">
+                        <div className="p-2 rounded-lg bg-white/50 dark:bg-bg-base/50 border border-indigo-500/10">
                             <div className="flex gap-2">
-                                <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
-                                <p className="text-xs text-indigo-100/90 leading-relaxed">
+                                <Sparkles size={14} className="text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
+                                <p className="text-xs text-indigo-900/90 dark:text-indigo-100/90 leading-relaxed">
                                     {nextTurnHint.grammar_tip}
                                 </p>
                             </div>
                         </div>
 
                         {/* Motivation */}
-                        <div className="text-xs text-indigo-200 italic text-center mt-1">
+                        <div className="text-xs text-indigo-700 dark:text-indigo-200 italic text-center mt-1">
                             "{nextTurnHint.motivation}"
                         </div>
                     </div>
@@ -112,10 +112,10 @@ const StrategicHintsPanel: React.FC<Props> = ({ isVisible, turnAnalysis, nextTur
                     className="p-3 rounded-xl bg-red-500/10 border border-red-500/20"
                 >
                     <div className="flex items-center gap-2 mb-1">
-                        <XCircle size={14} className="text-red-400" />
-                        <span className="text-xs font-bold text-red-400 uppercase tracking-wider">Analysis</span>
+                        <XCircle size={14} className="text-red-600 dark:text-red-400" />
+                        <span className="text-xs font-bold text-red-600 dark:text-red-400 uppercase tracking-wider">Analysis</span>
                     </div>
-                    <p className="text-sm text-red-200/90">
+                    <p className="text-sm text-red-800/90 dark:text-red-200/90">
                         {turnAnalysis.persona_failure_reason || `Lost ${Math.abs(turnAnalysis.influence_delta || 0)} influence points this turn.`}
                     </p>
                 </motion.div>

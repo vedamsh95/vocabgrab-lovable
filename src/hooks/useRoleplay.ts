@@ -277,7 +277,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                 INSTRUCTIONS:
                 1. Roleplay the scenario naturally in ${targetLanguage}.
                 2. Adapt your tone and vocabulary strictly to the Register Level.
-                3. Analyze the user's latest message for grammar and pragmatics.
+                3. Analyze the user's latest message (the one provided in the prompt) for grammar and pragmatics.
                 4. Provide your response AND feedback in the following JSON format:
                 {
                     "roleplay_response": "Your character's reply in ${targetLanguage}",
@@ -288,7 +288,7 @@ CRITICAL INSTRUCTION: You are an actively hostile or obtuse antagonist.
                         "pragmatic_analysis": "Brief comment on tone/appropriateness in ${nativeLanguage}"
                     }
                 }
-                5. Do NOT act as an AI assistant in the 'roleplay_response' UNLESS correcting an error in Interrupt Mode.
+                5. Do NOT act as an AI assistant in the 'roleplay_response'.
                 6. Ensure the output is valid JSON.
                 `;
                 }

@@ -58,8 +58,8 @@ export const AnimatedMessage: React.FC<AnimatedMessageProps> = ({ message }) => 
                     <div className={clsx(
                         "p-4 rounded-3xl backdrop-blur-md transition-all duration-500 relative overflow-hidden",
                         isUser
-                            ? "bg-indigo-500/10 text-white rounded-tr-sm border border-indigo-500/20"
-                            : `bg-bg-elevated/60 text-slate-200 rounded-tl-sm border ${sentimentColor} shadow-lg`
+                            ? "bg-indigo-500/10 text-text-primary rounded-tr-sm border border-indigo-500/20"
+                            : `bg-bg-elevated/60 text-text-primary rounded-tl-sm border ${sentimentColor} shadow-lg`
                     )}>
                         {/* Living Border Pulse (AI Only) */}
                         {!isUser && (
