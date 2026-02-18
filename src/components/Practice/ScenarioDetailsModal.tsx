@@ -79,7 +79,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                             {getModeIcon(scenario.mode)}
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-white leading-tight">{scenario.scenario_name}</h2>
+                            <h2 className="text-2xl font-black text-gray-900 dark:text-white leading-tight">{scenario.scenario_name}</h2>
                             <div className="flex items-center gap-2 mt-1">
                                 <span className={clsx("text-xs font-bold px-2 py-0.5 rounded border", getDifficultyColor('difficulty' in scenario ? scenario.difficulty : scenario.stakes))}>
                                     {'difficulty' in scenario ? scenario.difficulty : scenario.stakes}
@@ -105,7 +105,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                                 {getLocation()}
                             </div>
                         )}
-                        <p className="text-lg text-slate-200 leading-relaxed">
+                        <p className="text-lg text-gray-700 dark:text-slate-200 leading-relaxed">
                             {getContextText()}
                         </p>
                     </div>
@@ -118,7 +118,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                                 <User size={20} />
                                 <h3 className="font-bold uppercase tracking-wider text-sm">Your Role</h3>
                             </div>
-                            <p className="text-white font-bold text-lg">{scenario.user_role}</p>
+                            <p className="text-gray-900 dark:text-white font-bold text-lg">{scenario.user_role}</p>
                             {'user_goal' in scenario && (
                                 <p className="text-slate-400 text-sm mt-1">{scenario.user_goal}</p>
                             )}
@@ -130,7 +130,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                                 <Bot size={20} />
                                 <h3 className="font-bold uppercase tracking-wider text-sm">AI Role</h3>
                             </div>
-                            <p className="text-white font-bold text-lg">{scenario.ai_role}</p>
+                            <p className="text-gray-900 dark:text-white font-bold text-lg">{scenario.ai_role}</p>
                             <p className="text-slate-400 text-sm mt-1">
                                 {'disposition' in scenario.ai_persona
                                     ? scenario.ai_persona.disposition
@@ -141,7 +141,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
 
                     {/* Objectives */}
                     <div>
-                        <div className="flex items-center gap-2 mb-3 text-slate-300">
+                        <div className="flex items-center gap-2 mb-3 text-gray-600 dark:text-slate-300">
                             <Target size={20} />
                             <h3 className="font-bold uppercase tracking-wider text-sm">Mission Objectives</h3>
                         </div>
@@ -151,7 +151,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                                     <div className="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 mt-0.5 shrink-0">
                                         {idx + 1}
                                     </div>
-                                    <span className="text-slate-300">{objective}</span>
+                                    <span className="text-gray-700 dark:text-slate-300">{objective}</span>
                                 </div>
                             ))}
                         </div>
