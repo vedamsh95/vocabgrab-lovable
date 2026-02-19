@@ -90,7 +90,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                             </div>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-2 rounded-full hover:bg-white/5 transition-colors text-slate-400 hover:text-white">
+                    <button onClick={onClose} className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white">
                         <X size={24} />
                     </button>
                 </div>

@@ -46,7 +46,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 {/* Header Section */}
                 <div className="flex items-center justify-between mb-8">
                     <div>
-                        <h1 className="text-3xl font-black text-white tracking-tight mb-2">
+                        <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-2">
                             Mission Control
                         </h1>
                         <p className="text-text-secondary">
