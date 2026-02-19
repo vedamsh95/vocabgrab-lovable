@@ -48,8 +48,8 @@ export const PricingSection: React.FC = () => {
                         </span>
                         <div className="w-12 h-[2px] bg-emerald-500/30"></div>
                     </div>
-                    <h2 className="font-display text-4xl md:text-5xl lg:text-6xl mb-6 leading-tight font-bold">
-                        Acquire a <span className="text-emerald-500 italic">Global Identity</span>.
+                    <h2 className="font-display !text-[32px] md:!text-[60px] mb-6 leading-tight font-bold text-ink-900">
+                        Acquire a <span className="text-emerald-500 italic !text-[32px] md:!text-[60px]">Global Identity</span>.
                     </h2>
                     <p className="font-sans text-ink-600 text-lg font-medium leading-relaxed">
                         Choose the depth of your immersion. Fluency isn't a subscription; it's a commitment to a broader world.
@@ -90,12 +90,12 @@ export const PricingSection: React.FC = () => {
                                 ))}
                             </ul>
 
-                            <button className={`w-full py-4 rounded-xl font-sans font-bold text-sm transition-all duration-300 ${plan.highlighted
+                            <a href="/login" className={`w-full py-4 rounded-xl font-sans font-bold text-sm transition-all duration-300 inline-block text-center ${plan.highlighted
                                 ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600'
                                 : 'bg-almond-50 text-ink-700 border border-almond-200 hover:bg-almond-100 hover:text-ink-900'
                                 }`}>
                                 {plan.buttonText}
-                            </button>
+                            </a>
                         </div>
                     ))}
                 </div>

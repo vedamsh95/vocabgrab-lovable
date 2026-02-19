@@ -421,7 +421,7 @@ export const FeaturesSection: React.FC = () => {
 
     return (
         // 1. Container Dimensioning: 600vh height
-        <section ref={containerRef} style={{ height: `${FEATURES_DATA.length * 100}vh` }} className="relative bg-almond-50">
+        <section id="features" ref={containerRef} style={{ height: `${FEATURES_DATA.length * 100}vh` }} className="relative bg-almond-50">
 
             {/* 2. Sticky Wrapper: Locks the UI to the screen */}
             <div className="sticky top-0 h-screen w-full flex flex-col md:flex-row overflow-hidden">
