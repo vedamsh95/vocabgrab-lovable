@@ -46,7 +46,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 {/* Header Section */}
                 <div className="flex items-center justify-between mb-8">
                     <div>
-                        <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight mb-2">
+                        <h1 className="text-3xl font-black text-text-primary tracking-tight mb-2">
                             Mission Control
                         </h1>
                         <p className="text-text-secondary">
@@ -57,14 +57,14 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 </div>
 
                 {/* Mode Selection */}
-                <div className="grid grid-cols-3 gap-3 mb-8 p-1.5 bg-bg-elevated rounded-2xl border border-gray-200 dark:border-white/5">
+                <div className="grid grid-cols-3 gap-3 mb-8 p-1.5 bg-bg-elevated rounded-2xl border border-border-default">
                     <button
                         onClick={() => setSelectedMode('standard')}
                         className={clsx(
                             "flex flex-col items-center gap-2 py-4 rounded-xl transition-all",
                             selectedMode === 'standard'
                                 ? "bg-bg-surface text-blue-400 shadow-sm ring-1 ring-white/10"
-                                : "text-text-muted hover:text-text-secondary hover:bg-black/5 dark:hover:bg-white/5"
+                                : "text-text-muted hover:text-text-primary hover:bg-interactive-hover"
                         )}
                     >
                         <MessageCircle size={24} />
@@ -76,7 +76,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                             "flex flex-col items-center gap-2 py-4 rounded-xl transition-all",
                             selectedMode === 'stress'
                                 ? "bg-bg-surface text-amber-400 shadow-sm ring-1 ring-white/10"
-                                : "text-text-muted hover:text-text-secondary hover:bg-black/5 dark:hover:bg-white/5"
+                                : "text-text-muted hover:text-text-primary hover:bg-interactive-hover"
                         )}
                     >
                         <Zap size={24} />
@@ -88,7 +88,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                             "flex flex-col items-center gap-2 py-4 rounded-xl transition-all",
                             selectedMode === 'social_sim'
                                 ? "bg-bg-surface text-purple-400 shadow-sm ring-1 ring-white/10"
-                                : "text-text-muted hover:text-text-secondary hover:bg-black/5 dark:hover:bg-white/5"
+                                : "text-text-muted hover:text-text-primary hover:bg-interactive-hover"
                         )}
                     >
                         <Brain size={24} />
@@ -99,7 +99,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 {/* Settings Section (Inline) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     {/* Proficiency Selector */}
-                    <div className="p-4 bg-bg-elevated rounded-2xl border border-gray-200 dark:border-white/5">
+                    <div className="p-4 bg-bg-elevated rounded-2xl border border-border-default">
                         <div className="flex items-center gap-2 mb-3">
                             <Sparkles size={18} className="text-primary" />
                             <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
@@ -114,8 +114,8 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     className={clsx(
                                         "flex-1 py-2 text-xs font-bold rounded-lg transition-all",
                                         difficulty === level
-                                            ? "bg-bg-surface text-gray-900 dark:text-white shadow-sm ring-1 ring-white/10"
-                                            : "text-text-muted hover:text-text-secondary hover:bg-black/5 dark:hover:bg-white/5"
+                                            ? "bg-bg-surface text-text-primary shadow-sm ring-1 ring-white/10"
+                                            : "text-text-muted hover:text-text-primary hover:bg-interactive-hover"
                                     )}
                                 >
                                     {level}
@@ -131,7 +131,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                     </div>
 
                     {/* Language Selector */}
-                    <div className="p-4 bg-bg-elevated rounded-2xl border border-gray-200 dark:border-white/5">
+                    <div className="p-4 bg-bg-elevated rounded-2xl border border-border-default">
                         <div className="flex items-center gap-2 mb-3">
                             <Globe size={18} className="text-secondary" />
                             <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">
@@ -139,7 +139,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                             </h3>
                         </div>
                         <div className="space-y-3">
-                            <div className="flex justify-between items-center bg-bg-base/50 p-2 px-3 rounded-lg border border-gray-200 dark:border-white/5">
+                            <div className="flex justify-between items-center bg-bg-base/50 p-2 px-3 rounded-lg border border-border-default">
                                 <span className="text-xs text-text-muted">Target Language</span>
                                 <select
                                     value={targetLanguage}
@@ -151,7 +151,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     ))}
                                 </select>
                             </div>
-                            <div className="flex justify-between items-center bg-bg-base/50 p-2 px-3 rounded-lg border border-gray-200 dark:border-white/5">
+                            <div className="flex justify-between items-center bg-bg-base/50 p-2 px-3 rounded-lg border border-border-default">
                                 <span className="text-xs text-text-muted">Native Language</span>
                                 <select
                                     value={nativeLanguage}
@@ -175,7 +175,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                             onClick={() => handleScenarioClick(scenario)}
                             className="group relative p-1 rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98]"
                         >
-                            <div className="absolute inset-0 bg-gradient-to-br from-black/5 to-transparent dark:from-white/5 dark:to-white/0 rounded-2xl border border-gray-200 dark:border-white/5 group-hover:border-primary/30 transition-colors" />
+                            <div className="absolute inset-0 bg-gradient-to-br from-interactive-hover to-transparent rounded-2xl border border-border-default group-hover:border-primary/30 transition-colors" />
                             <div className="relative p-5 text-left h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
                                     <div className={clsx(
@@ -198,7 +198,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                                     </span>
                                 </div>
 
-                                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary transition-colors">
+                                <h3 className="text-lg font-bold text-text-primary mb-2 group-hover:text-primary transition-colors">
                                     {scenario.scenario_name}
                                 </h3>
                                 <p className="text-sm text-text-secondary line-clamp-2 leading-relaxed">
