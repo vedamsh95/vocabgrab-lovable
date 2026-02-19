@@ -9,8 +9,10 @@ export default {
         extend: {
             colors: {
                 background: "var(--color-bg-base)", // Mapping legacy
-                glass: "rgba(255, 255, 255, 0.05)",
-                "glass-border": "rgba(255, 255, 255, 0.1)",
+                glass: "var(--color-glass)",
+                "glass-border": "var(--color-glass-border)",
+                "interactive-hover": "var(--color-int-hover)",
+                "interactive-active": "var(--color-int-active)",
 
                 // Mapped from index.css variables
                 bg: {
