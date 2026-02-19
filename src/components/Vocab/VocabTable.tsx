@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
 import { clsx } from 'clsx';
-import Logo from '../Common/Logo';
+import { Logo } from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
 import MorphologyViewer from '../Grammar/MorphologyViewer';
@@ -201,7 +201,7 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({ em
             {!embedded && (
                 <div className="hidden md:flex mb-8 flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <Logo size="small" />
+                        <Logo iconClassName="w-6 h-6" />
                         <Link to="/dashboard" className="p-2 bg-bg-elevated rounded-full hover:bg-bg-elevated-hover transition-colors">
                             <ArrowLeft className="w-5 h-5 text-text-muted" />
                         </Link>

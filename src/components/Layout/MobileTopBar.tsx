@@ -9,7 +9,7 @@ interface MobileTopBarProps {
     children?: React.ReactNode;
 }
 
-import { VocabGrabLogo } from '../Common/VocabGrabLogo';
+import { Logo } from '../Common/Logo';
 
 export const MobileTopBar: React.FC<MobileTopBarProps> = ({
     title,
@@ -30,7 +30,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
 
                 {/* Logo & Title Combo */}
                 <div className="flex items-center gap-2">
-                    <VocabGrabLogo type="icon" size="small" className="h-6 w-auto" />
+                    <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
                     {title && (
                         <h1 className="text-lg font-bold text-text-primary tracking-tight">
                             {title}

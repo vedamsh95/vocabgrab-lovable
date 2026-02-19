@@ -8,7 +8,7 @@ import { GlobalTranslationHandler } from '../Common/GlobalTranslationHandler';
 import { loadDictionary } from '../../lib/dictionary';
 import { FixedBottomDock } from './FixedBottomDock';
 import { AppDrawerModal } from './AppDrawerModal';
-import { VocabGrabIcon } from '../Common/VocabGrabIcon';
+import { Logo } from '../Common/Logo';
 import DockProfileMenu from '../Navigation/DockProfileMenu';
 import { initializeStorage } from '../../lib/storage';
 
@@ -128,7 +128,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             exit={{ y: 100, opacity: 0 }}
                             className="bg-bg-surface/90 backdrop-blur-xl border border-border-default px-4 py-3 sm:px-6 rounded-3xl flex items-center gap-2 sm:gap-4 shadow-2xl shadow-black/20 overflow-x-auto max-w-[95vw] no-scrollbar"
                         >
-                            <DockItem to="/dashboard" icon={<VocabGrabIcon size={24} className="rounded-md" />} label="Home" isActive={location.pathname === '/dashboard'} />
+                            <DockItem to="/dashboard" icon={<div className="w-6 h-6 flex items-center justify-center"><Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" /></div>} label="Home" isActive={location.pathname === '/dashboard'} />
                             <DockItem to="/study" icon={<Layers className="w-6 h-6" />} label="Vocabulary" isActive={location.pathname.startsWith('/study')} />
                             <DockItem to="/reading" icon={<BookOpen className="w-6 h-6" />} label="Reading" isActive={location.pathname.startsWith('/reading')} />
                             <DockItem to="/cheat-codes" icon={<Pilcrow className="w-6 h-6" />} label="Cheat Codes" isActive={location.pathname.startsWith('/cheat-codes')} />

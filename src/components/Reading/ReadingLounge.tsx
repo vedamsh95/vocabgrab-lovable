@@ -8,7 +8,7 @@ import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
 import type { ReadingContent, AnalyzedSentence } from '../../types/schema';
-import Logo from '../Common/Logo';
+import { Logo } from '../Common/Logo';
 
 import { useReadStore } from '../../store/useReadStore';
 import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages';
@@ -504,7 +504,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                             >
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
                             </button>
-                            <Logo size="small" />
+                            <Logo iconClassName="w-6 h-6" />
                             <div className="flex flex-col">
                                 <h2 className="text-lg font-bold text-text-primary truncate max-w-sm">{content.title}</h2>
                                 <div className="flex items-center gap-3 text-xs text-text-muted">

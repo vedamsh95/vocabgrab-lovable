@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/auth';
 import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, ArrowRight, Github, Loader2, User, Eye, EyeOff } from 'lucide-react';
-import { VocabGrabLogo } from '../Common/VocabGrabLogo';
+import { Logo } from '../Common/Logo';
 import FloatingScripts from '../Common/FloatingScripts';
 
 const AuthPage: React.FC = () => {
@@ -115,7 +115,7 @@ const AuthPage: React.FC = () => {
                         transition={{ delay: 0.2, duration: 0.5 }}
                     >
                         <div className="p-4 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl">
-                            <VocabGrabLogo className="h-10 text-primary" />
+                            <Logo showText={false} iconClassName="w-12 h-12" />
                         </div>
                     </motion.div>
 

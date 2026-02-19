@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import Logo from '../Common/Logo';
+import { Logo } from '../Common/Logo';
 
 interface PageHeaderProps {
     title: string;
@@ -80,11 +80,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                 <div className="flex items-center justify-end md:justify-center order-3 md:order-none">
                     {/* Mobile Logo */}
                     <div className="md:hidden scale-110 transform origin-right">
-                        <Logo size="small" showText={false} />
+                        <Logo iconClassName="w-6 h-6" showText={false} />
                     </div>
                     {/* Desktop Logo */}
                     <div className="hidden md:block scale-125 transform origin-center">
-                        <Logo size="medium" showText={false} />
+                        <Logo iconClassName="w-10 h-10" showText={false} />
                     </div>
                 </div>
 
