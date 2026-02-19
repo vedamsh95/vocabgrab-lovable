@@ -71,9 +71,9 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
             <div className="absolute inset-0 bg-bg-base/90 backdrop-blur-sm" onClick={onClose} />
 
             {/* Modal */}
-            <div className="relative bg-bg-elevated border border-white/10 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative bg-bg-elevated border border-gray-200 dark:border-white/10 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
                 {/* Header */}
-                <div className="sticky top-0 bg-bg-elevated border-b border-white/10 p-6 flex items-center justify-between z-10">
+                <div className="sticky top-0 bg-bg-elevated border-b border-gray-200 dark:border-white/10 p-6 flex items-center justify-between z-10">
                     <div className="flex items-center gap-4">
                         <div className={clsx("p-3 rounded-xl border", getModeColor(scenario.mode))}>
                             {getModeIcon(scenario.mode)}
@@ -84,7 +84,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                                 <span className={clsx("text-xs font-bold px-2 py-0.5 rounded border", getDifficultyColor('difficulty' in scenario ? scenario.difficulty : scenario.stakes))}>
                                     {'difficulty' in scenario ? scenario.difficulty : scenario.stakes}
                                 </span>
-                                <span className="text-slate-500 text-xs uppercase tracking-wider font-bold">
+                                <span className="text-gray-500 dark:text-slate-500 text-xs uppercase tracking-wider font-bold">
                                     • Intensity {scenario.intensity}/10
                                 </span>
                             </div>
@@ -98,14 +98,14 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                 {/* Body */}
                 <div className="p-6 space-y-6">
                     {/* Scenario Context */}
-                    <div className="p-5 bg-bg-surface/50 rounded-2xl border border-white/5">
+                    <div className="p-5 bg-bg-surface/50 rounded-2xl border border-gray-200 dark:border-white/5">
                         {getLocation() && (
-                            <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">
+                            <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">
                                 <MapPin size={12} />
                                 {getLocation()}
                             </div>
                         )}
-                        <p className="text-lg text-gray-700 dark:text-slate-200 leading-relaxed">
+                        <p className="text-lg text-gray-900 dark:text-slate-200 leading-relaxed">
                             {getContextText()}
                         </p>
                     </div>
@@ -120,7 +120,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                             </div>
                             <p className="text-gray-900 dark:text-white font-bold text-lg">{scenario.user_role}</p>
                             {'user_goal' in scenario && (
-                                <p className="text-slate-400 text-sm mt-1">{scenario.user_goal}</p>
+                                <p className="text-gray-500 dark:text-slate-400 text-sm mt-1">{scenario.user_goal}</p>
                             )}
                         </div>
 
@@ -131,7 +131,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                                 <h3 className="font-bold uppercase tracking-wider text-sm">AI Role</h3>
                             </div>
                             <p className="text-gray-900 dark:text-white font-bold text-lg">{scenario.ai_role}</p>
-                            <p className="text-slate-400 text-sm mt-1">
+                            <p className="text-gray-600 dark:text-slate-400 text-sm mt-1">
                                 {'disposition' in scenario.ai_persona
                                     ? scenario.ai_persona.disposition
                                     : 'personality' in scenario.ai_persona ? scenario.ai_persona.personality : ''}
@@ -147,11 +147,11 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                         </div>
                         <div className="space-y-3">
                             {scenario.objectives.map((objective, idx) => (
-                                <div key={idx} className="flex items-start gap-3 p-3 bg-bg-surface rounded-xl border border-white/5">
+                                <div key={idx} className="flex items-start gap-3 p-3 bg-bg-surface rounded-xl border border-gray-200 dark:border-white/5">
                                     <div className="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold text-slate-400 mt-0.5 shrink-0">
                                         {idx + 1}
                                     </div>
-                                    <span className="text-gray-700 dark:text-slate-300">{objective}</span>
+                                    <span className="text-gray-900 dark:text-slate-300">{objective}</span>
                                 </div>
                             ))}
                         </div>
@@ -161,7 +161,7 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div className="sticky bottom-0 bg-bg-elevated border-t border-white/10 p-6 z-10">
+                <div className="sticky bottom-0 bg-bg-elevated border-t border-gray-200 dark:border-white/10 p-6 z-10">
                     <button
                         onClick={onStart}
                         className={clsx(
