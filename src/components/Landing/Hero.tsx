@@ -77,12 +77,12 @@ export const Hero: React.FC = () => {
 
                 {/* Call to Action - Highly Convertible */}
                 <div className="flex flex-col items-center space-y-4 animate-fade-in-up" style={{ animationDelay: '0.8s' }}>
-                    <button className="bg-emerald-500 hover:bg-emerald-600 text-white text-lg font-bold font-sans px-10 py-5 rounded-full animate-breathe flex items-center gap-3 transition-colors">
+                    <a href="/login" className="bg-emerald-500 hover:bg-emerald-600 text-white text-lg font-bold font-sans px-10 py-5 rounded-full animate-breathe flex items-center gap-3 transition-colors">
                         Start Learning for Free
                         <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
-                    </button>
+                    </a>
 
 
                 </div>
