@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VocabGrab - Learn On Your Terms</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Manrope:wght@300;400;600;800&family=Noto+Naskh+Arabic&family=Noto+Sans+JP:wght@300;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Cinzel', 'serif'],
+              sans: ['Manrope', 'sans-serif'],
+              arabic: ['"Noto Naskh Arabic"', 'serif'],
+              jp: ['"Noto Sans JP"', 'sans-serif'],
+            },
+            colors: {
+              almond: {
+                50: '#FDFBF7',  // Very light cream
+                100: '#F5EDE2', // Almond cream base
+                200: '#E8D5C4', // Darker almond for borders
+                900: '#3A2E24', // Deep brown for subtle text
+              },
+              emerald: {
+                50: '#ECFDF5',
+                100: '#D1FAE5',
+                400: '#34D399',
+                500: '#10B981', // Main CTA
+                600: '#059669', // Hover CTA
+              },
+              ink: {
+                900: '#111827', // Almost black for high contrast text
+                800: '#1F2937',
+                700: '#374151',
+                500: '#6B7280',
+              },
+              clay: '#E27D60',
+              azure: '#41729F',
+            },
+            animation: {
+              'float-slow': 'float 20s ease-in-out infinite',
+              'float-medium': 'float 15s ease-in-out infinite',
+              'float-fast': 'float 10s ease-in-out infinite',
+              'pulse-bar': 'pulse-bar 1s ease-in-out infinite alternate',
+              'fade-in-up': 'fadeInUp 1s ease-out forwards',
+              'typing': 'typing 2s steps(40, end)',
+              'blink': 'blink 1s step-end infinite',
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'swipe-out': 'swipeOut 0.5s ease-out forwards',
+              'breathe': 'breathe 3s ease-in-out infinite',
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0) translateX(0) rotate(0deg)' },
+                '33%': { transform: 'translateY(-20px) translateX(10px) rotate(2deg)' },
+                '66%': { transform: 'translateY(15px) translateX(-15px) rotate(-1deg)' },
+              },
+              'pulse-bar': {
+                '0%': { transform: 'scaleY(0.2)', opacity: '0.5' },
+                '100%': { transform: 'scaleY(1)', opacity: '1' },
+              },
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              typing: {
+                '0%': { width: '0' },
+                '100%': { width: '100%' },
+              },
+              blink: {
+                '0%, 100%': { borderColor: 'transparent' },
+                '50%': { borderColor: '#10B981' },
+              },
+              swipeOut: {
+                '0%': { transform: 'translateX(0) rotate(0)', opacity: '1' },
+                '100%': { transform: 'translateX(120%) rotate(15deg)', opacity: '0' },
+              },
+              breathe: {
+                '0%, 100%': { transform: 'scale(1)', boxShadow: '0 10px 15px -3px rgba(16, 185, 129, 0.3), 0 4px 6px -2px rgba(16, 185, 129, 0.15)' },
+                '50%': { transform: 'scale(1.02)', boxShadow: '0 20px 25px -5px rgba(16, 185, 129, 0.4), 0 10px 10px -5px rgba(16, 185, 129, 0.2)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #FDFBF7; /* almond-50 */
+        color: #111827; /* ink-900 */
+        overflow-x: hidden;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #FDFBF7;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #E8D5C4;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #10B981;
+      }
+
+      input[type=range] {
+        -webkit-appearance: none;
+        width: 100%;
+        background: transparent;
+      }
+      input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        background: #10B981;
+        cursor: pointer;
+        margin-top: -8px;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      }
+      input[type=range]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 4px;
+        cursor: pointer;
+        background: #E8D5C4;
+        border-radius: 2px;
+      }
+
+      .perspective-1000 {
+        perspective: 1000px;
+      }
+      .transform-style-3d {
+        transform-style: preserve-3d;
+      }
+      .backface-hidden {
+        backface-visibility: hidden;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="antialiased selection:bg-emerald-100 selection:text-emerald-600">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
