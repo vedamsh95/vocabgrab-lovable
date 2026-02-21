@@ -1,0 +1,2 @@
+src/components/Lessons/BlueprintView.tsx(7,58): error TS6133: 'MapPin' is declared but its value is never read.
+src/components/Lessons/CheatCodeView.tsx(5,144): error TS6133: 'Anchor' is declared but its value is never read.

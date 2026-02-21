@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
-import { Terminal, Shield, Cpu, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search, Share2 } from 'lucide-react';
+import { Terminal, Shield, Cpu, Zap, AlertTriangle, PlayCircle, Database, FileX, CheckCircle, Search, Share2, Activity, BrainCircuit, Compass, Pin } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
@@ -217,6 +217,16 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                 "{lesson.pedagogy.hook.description}"
                                             </p>
 
+                                            {lesson.pedagogy.hook.emotional_stakes && (
+                                                <div className="mb-6 flex items-center justify-between bg-error/10 border border-error/20 p-4 rounded-xl">
+                                                    <div className="flex items-center gap-3">
+                                                        <Activity className="text-error" size={20} />
+                                                        <span className="font-bold text-text-primary text-sm uppercase tracking-wider">Social Tension</span>
+                                                    </div>
+                                                    <span className="text-error font-mono font-bold">{lesson.pedagogy.hook.emotional_stakes}</span>
+                                                </div>
+                                            )}
+
                                             <div className="space-y-6">
                                                 {(lesson.pedagogy.hook.scenarios || []).map((scene: any, idx: number) => (
                                                     <div key={idx} className="relative pl-6 border-l-2 border-border-subtle">
@@ -340,6 +350,17 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                     </div>
                                                 ))}
                                             </div>
+
+                                            {/* SOTA: Cognitive Bridge Reveal */}
+                                            {isFullyDecrypted && lesson.pedagogy.inductive_discovery.cognitive_bridge && (
+                                                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mt-8 bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/20 p-6 rounded-2xl shadow-lg">
+                                                    <div className="flex items-center gap-3 mb-3">
+                                                        <BrainCircuit className="text-primary" size={24} />
+                                                        <h4 className="text-sm font-black text-primary uppercase tracking-widest">Cognitive Bridge Established</h4>
+                                                    </div>
+                                                    <p className="text-text-primary leading-relaxed text-lg">{lesson.pedagogy.inductive_discovery.cognitive_bridge}</p>
+                                                </motion.div>
+                                            )}
                                         </div>
                                     ) : (
                                         <EmptyState title="No Patterns Found" message="Inductive discovery data is missing." icon={FileX} />
@@ -469,6 +490,16 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                                     <SmartList text={tool.usage_scenario} className="text-base text-text-secondary leading-relaxed" />
                                                                 </div>
 
+                                                                {tool.spatial_metaphor && (
+                                                                    <div className="bg-bg-surface p-5 rounded-xl border border-border-default flex items-start gap-4 shadow-sm">
+                                                                        <div className="p-2 bg-primary/10 text-primary rounded-lg shrink-0 mt-1"><Compass size={20} /></div>
+                                                                        <div>
+                                                                            <h4 className="text-xs font-bold text-text-primary uppercase tracking-widest mb-1.5 flex items-center gap-2">Spatial Metaphor</h4>
+                                                                            <p className="text-text-secondary leading-relaxed">{tool.spatial_metaphor}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+
                                                                 {/* Interactive Examples (New v2) */}
                                                                 {tool.interactive_examples && tool.interactive_examples.length > 0 ? (
                                                                     <div className="mt-8 space-y-6">
@@ -544,14 +575,23 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                 <div className="grid md:grid-cols-2 gap-6">
                                                     {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
                                                         <ErrorBoundary key={i} label={`Logic Trap ${i + 1}`} compact>
-                                                            <LogicSwapSlider
-                                                                label={trap.label}
-                                                                trap={trap.trap}
-                                                                solution={trap.solution}
-                                                                explanation={trap.explanation}
-                                                                ghostSentence={trap.ghost_sentence}
-                                                                solutionTranslation={trap.solution_translation}
-                                                            />
+                                                            <div className="flex flex-col gap-4">
+                                                                <LogicSwapSlider
+                                                                    label={trap.label}
+                                                                    trap={trap.trap}
+                                                                    solution={trap.solution}
+                                                                    explanation={trap.explanation}
+                                                                    ghostSentence={trap.ghost_sentence}
+                                                                    solutionTranslation={trap.solution_translation}
+                                                                />
+                                                                {trap.memory_anchor && (
+                                                                    <div className="bg-orange-500/10 border border-orange-500/30 p-4 rounded-xl flex items-start gap-4 shadow-sm relative overflow-hidden">
+                                                                        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl -mr-10 -mt-10" />
+                                                                        <Pin className="text-orange-400 shrink-0 mt-0.5 relative z-10" size={18} />
+                                                                        <span className="text-sm text-text-secondary leading-relaxed relative z-10"><strong className="text-orange-400">Memory Anchor &mdash;</strong> {trap.memory_anchor}</span>
+                                                                    </div>
+                                                                )}
+                                                            </div>
                                                         </ErrorBoundary>
                                                     ))}
                                                 </div>

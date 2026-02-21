@@ -6,6 +6,7 @@ interface VocabGrabLogoProps {
     className?: string;
     hideText?: boolean;
     type?: 'full' | 'icon'; // compatibility
+    size?: number | string;
 }
 
 export const VocabGrabLogo: React.FC<VocabGrabLogoProps> = ({ className, hideText, type = 'full' }) => {

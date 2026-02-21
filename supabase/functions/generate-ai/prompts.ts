@@ -101,36 +101,38 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
       "difficulty": "Estimate CEFR Level (e.g., A2, B1)",
       "pedagogy": {
         "hook": {
-          "prompt_instruction": "Generate a 'Pain Point' scenario. Create a script with two actors: 'The Rookie' (who fails using \${sourceLanguage} logic/literal translation) and 'The Pro' (who succeeds using target logic). Explicitly analyze the social consequence of the error.",
+          "prompt_instruction": "Generate a 'Pain Point' scenario. Create a script with two actors: 'The Rookie' (who fails using \${sourceLanguage} logic/literal translation) and 'The Pro' (who succeeds using target logic). Explicitly analyze the social consequence of the error and define its 'emotional_stakes' (e.g. Embarrassment level 8/10).",
           "required_fields": [
             "description",
+            "emotional_stakes",
             "scenarios (array of objects with: actor, line, reaction, analysis)"
           ]
         },
         "inductive_discovery": {
-          "prompt_instruction": "Provide 3 examples. MANDATORY: Every example MUST include an 'interrogation' object - no exceptions. The 'sentence' must be NATURAL text (no brackets). For 'interrogation', generate a unique learning-focused question for each. Vary types: 'Why does X happen?', 'What would break if Y?', 'Which rule enables Z?'. correctIndex (0-2) marks the right answer.",
+          "prompt_instruction": "Provide 3 examples. MANDATORY: Every example MUST include an 'interrogation' object - no exceptions. The 'sentence' must be NATURAL text (no brackets). For 'interrogation', generate a unique learning-focused question for each. Vary types: 'Why does X happen?', 'What would break if Y?', 'Which rule enables Z?'. correctIndex (0-2) marks the right answer. Include a 'cognitive_bridge' that connects the target pattern to the user's native logic.",
           "required_fields": [
             "description",
             "pattern_hint",
+            "cognitive_bridge",
             "examples (array: context, sentence, translation, logic_tag, pattern_indices[numbers], interrogation { question, options[3 strings], correctIndex: 0|1|2, explanation })"
           ]
         },
         "the_toolbox": {
-          "prompt_instruction": "Define 3-5 essential 'Mental Tools'. Assign a 'frequency_level' (1=Literary, 5=Daily Essential) to guide student priority. Generate 'interactive_examples' for each.",
+          "prompt_instruction": "Define 3-5 essential 'Mental Tools'. Assign a 'frequency_level' (1=Literary, 5=Daily Essential) to guide student priority. Provide a 'spatial_metaphor' to help visual/kinesthetic learners. Generate 'interactive_examples' for each.",
           "required_fields": [
             "description",
-            "tool_1 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_2 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_3 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_4 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_5 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_1 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_2 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_3 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_4 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "tool_5 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])"
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: 'label' must be the Concept Name (e.g. 'False Friend: Event'). 'trap' must be an INCORRECT SENTENCE (e.g. 'I visit the event'). 'solution' must be the CORRECT SENTENCE. 'solution_translation' is the English meaning of the correct sentence. 'ghost_sentence' is the LITERAL translation of the target logic. 'explanation' must clearly explain the difference.",
+          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: 'label' must be the Concept Name (e.g. 'False Friend: Event'). 'trap' must be an INCORRECT SENTENCE (e.g. 'I visit the event'). 'solution' must be the CORRECT SENTENCE. 'solution_translation' is the English meaning of the correct sentence. 'ghost_sentence' is the LITERAL translation of the target logic. 'explanation' must clearly explain the difference. Provide a 'memory_anchor' for each trap to make it stick mentally.",
           "required_fields": [
             "description",
-            "traps (array of 5 objects with: label, trap, solution, solution_translation, ghost_sentence, explanation)"
+            "traps (array of 5 objects with: label, trap, solution, solution_translation, ghost_sentence, explanation, memory_anchor)"
           ]
         },
         "interactive_practice": {
@@ -173,7 +175,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           
           "immersion": {
             "prompt_instruction": "Generate a 'Conversation'. It must be 8-12 lines long. It must have conflict or tension (not just polite agreement). Include 'Director Notes' (toneNote) for every line to guide the actor.",
-            "settingDescription": "Set the scene vividly. Smells, sounds, lighting.",
+            "settingDescription": "Set the scene vividly. Emphasize 'sensory_anchors' (smells, sounds, lighting) to ground the user.",
             "culturalContext": "Explain the Social Dynamic here(Native vs Textbook). Which is better? What is the unspoken rule?",
             "dialogueScript": [
                { "speaker": "Name", "nativeText": "Line", "translation": "Meaning", "toneNote": "Sarcastic/Hesitant/etc" }
@@ -182,7 +184,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
 
           "deconstruction": {
             "nativePhrases": {
-               "prompt_instruction": "Select 8-10 'Native Phrases' (not just words, but chunks/idioms) from the Conversation. For each, apply the 'Native Hack Logic'.",
+               "prompt_instruction": "Select 8-10 'Native Phrases' (not just words, but chunks/idioms) from the Conversation. For each, apply the 'Native Hack Logic' including a 'neuro_linguistic_anchor' (a physical gesture or body language cue).",
                "items": [
                   { 
                     "phrase": "Bah, en fait", 
@@ -196,7 +198,8 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                             "scale_1_to_10": 3,
                             "social_consequence": "Safe with friends, slightly filler-ish in formal settings."
                         },
-                        "the_unspoken_rule": "French people use this as a 'thinking noise' rather than an actual contradiction."
+                        "the_unspoken_rule": "French people use this as a 'thinking noise' rather than an actual contradiction.",
+                        "neuro_linguistic_anchor": "Slight shoulder shrug and a subtle tilt of the head."
                     }
                   }
                ]
@@ -211,14 +214,15 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
 
 
           "roleplayScenario": {
-             "prompt_instruction": "Create a 'Stress Test' Mission. The goal is to survive a social conflict. Define the AI Persona with specific triggers.",
+             "prompt_instruction": "Create a 'Stress Test' Mission. The goal is to survive a social conflict. Define the AI Persona with specific triggers. Include a 'future_pacing_trigger'.",
              "mission_id": "URL_SAFE_ID",
              "scenario_name": "The High-Stakes Name",
              "difficulty": "Elite (Pragmatic Focus)",
              "context": {
                 "location": "Vivid setting description",
                 "the_conflict": "The core problem (e.g. Someone accuses you of X)",
-                "objective": "What counts as a win?"
+                "objective": "What counts as a win?",
+                "future_pacing_trigger": "What should the user visualize for real life? (e.g. 'Next time you talk to a waiter, remember to look them in the eye and say X.')"
              },
              "ai_persona": {
                 "name": "Character Name",
