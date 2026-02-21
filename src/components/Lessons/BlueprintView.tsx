@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import { supabase } from '../../lib/supabaseClient';
-import { Book, Brain, Globe, CheckCircle, MessageCircle, MapPin, Zap, LayoutGrid, MessageSquare, Shield, Flag, Swords, Share2 } from 'lucide-react';
+import { Book, Brain, Globe, CheckCircle, MessageCircle, Zap, LayoutGrid, MessageSquare, Shield, Flag, Swords, Share2, Eye, Activity, Target } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { BlueprintLesson } from '../../types/schema';
@@ -448,12 +448,15 @@ const Phase1Immersion: React.FC<{ lesson: BlueprintLesson, targetLanguage?: stri
 
         <div className="grid md:grid-cols-2 gap-6">
             {lesson.immersion?.settingDescription && (
-                <div className="bg-gradient-to-br from-indigo-900/20 to-slate-900/20 p-6 rounded-2xl border border-border-default relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-3 opacity-10"><MapPin size={80} /></div>
-                    <h5 className="font-bold text-info uppercase text-xs mb-3 flex items-center gap-2">
-                        <MapPin size={14} /> Setting the Scene
-                    </h5>
-                    <p className="text-text-secondary italic leading-relaxed">{lesson.immersion.settingDescription}</p>
+                <div className="bg-gradient-to-br from-indigo-900/30 to-slate-900/30 p-6 rounded-2xl border border-indigo-500/30 relative overflow-hidden shadow-lg">
+                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 mix-blend-overlay" />
+                    <div className="absolute top-0 right-0 p-3 opacity-10 text-indigo-400"><Eye size={80} /></div>
+                    <div className="relative z-10">
+                        <h5 className="font-black text-indigo-400 uppercase text-xs tracking-widest mb-3 flex items-center gap-2">
+                            <Activity size={14} className="animate-pulse" /> Sensory Immersion Active
+                        </h5>
+                        <p className="text-indigo-100/90 italic leading-relaxed text-lg font-serif">"{lesson.immersion.settingDescription}"</p>
+                    </div>
                 </div>
             )}
 
@@ -729,6 +732,19 @@ const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwr
                             </p>
                         </div>
 
+                        {/* 4. Neuro-Linguistic Anchor */}
+                        {item.logic?.neuro_linguistic_anchor && (
+                            <div className="flex items-center gap-4 bg-accent/10 border border-accent/20 p-4 rounded-xl shadow-sm">
+                                <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center text-accent shrink-0">
+                                    <Activity size={20} />
+                                </div>
+                                <div>
+                                    <div className="text-[10px] text-accent font-bold uppercase tracking-widest mb-1">Physical Anchor</div>
+                                    <p className="text-text-primary font-medium">{item.logic.neuro_linguistic_anchor}</p>
+                                </div>
+                            </div>
+                        )}
+
                     </div>
                 )}
             </button>
@@ -832,6 +848,12 @@ const Phase4Mission: React.FC<{ lesson: BlueprintLesson }> = ({ lesson }) => {
                                 <h4 className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">Objective</h4>
                                 <p className="text-emerald-400 font-bold text-lg">{scenario.context.objective}</p>
                             </div>
+                            {scenario.context.future_pacing_trigger && (
+                                <div className="mt-6 bg-orange-500/10 border border-orange-500/20 p-4 rounded-xl shadow-sm">
+                                    <h4 className="text-[10px] font-bold text-orange-400 uppercase tracking-widest mb-2 flex items-center gap-2"><Target size={14} /> Future Pacing</h4>
+                                    <p className="text-text-primary italic font-serif leading-relaxed text-lg">"{scenario.context.future_pacing_trigger}"</p>
+                                </div>
+                            )}
                         </div>
 
                         <button

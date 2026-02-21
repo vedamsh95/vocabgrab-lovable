@@ -232,6 +232,7 @@ export interface NativeHackLogic {
         social_consequence: string;
     };
     the_unspoken_rule: string;
+    neuro_linguistic_anchor?: string;
 }
 
 export interface NativePhrase {
@@ -253,6 +254,7 @@ export interface RoleplayMission {
         location: string;
         the_conflict: string;
         objective: string;
+        future_pacing_trigger?: string;
     };
     ai_persona: {
         name: string;
@@ -334,6 +336,7 @@ export interface CheatCodeScenario {
 
 export interface CheatCodeHook {
     description: string;
+    emotional_stakes?: string;
     scenarios: CheatCodeScenario[];
 }
 
@@ -356,6 +359,7 @@ export interface CheatCodeInductiveInterrogation {
 export interface CheatCodeInductive {
     description: string;
     pattern_hint?: string; // Hint for the pattern detective game
+    cognitive_bridge?: string;
     examples: CheatCodeInductiveExample[];
 }
 
@@ -364,6 +368,7 @@ export interface CheatCodeTool {
     frequency_level?: number; // 1-5 (SOTA: Rarity Badge)
     frequency_label?: string; // e.g. "Daily Essential"
     structure_formula: string;
+    spatial_metaphor?: string;
     usage_scenario: string;
     example: string;
     interactive_examples?: {
@@ -428,6 +433,7 @@ export interface CheatCodeTrap {
     solution_translation: string; // SOTA: English meaning of the solution
     ghost_sentence?: string; // SOTA: Literal English Translation
     explanation: string;
+    memory_anchor?: string;
 }
 
 export interface CheatCodeContrastive {

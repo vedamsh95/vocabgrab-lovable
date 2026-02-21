@@ -4,6 +4,7 @@ import { Logo } from './Logo';
 
 interface VocabGrabIconProps {
     className?: string;
+    size?: number | string;
 }
 
 export const VocabGrabIcon: React.FC<VocabGrabIconProps> = ({ className }) => {
