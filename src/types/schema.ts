@@ -426,18 +426,30 @@ export interface CheatCodeMorphology {
     examples: CheatCodeMorphologyExample[];
 }
 
-export interface CheatCodeTrap {
-    label?: string; // SOTA: Concept Name (e.g. "False Friend")
+export interface CheatCodeTrapExercise {
     trap: string;
     solution: string;
-    solution_translation: string; // SOTA: English meaning of the solution
-    ghost_sentence?: string; // SOTA: Literal English Translation
+    solution_translation: string; // SOTA: Native meaning of the solution
+    ghost_sentence: string; // SOTA: Literal Native Translation
     explanation: string;
+}
+
+export interface CheatCodeTrap {
+    label?: string; // SOTA: Concept Name (e.g. "False Friend")
     memory_anchor?: string;
+    exercises?: CheatCodeTrapExercise[];
+
+    // Legacy fields
+    trap?: string;
+    solution?: string;
+    solution_translation?: string; // SOTA: Native meaning of the solution
+    ghost_sentence?: string; // SOTA: Literal Native Translation
+    explanation?: string;
 }
 
 export interface CheatCodeContrastive {
-    description: string;
+    introduction?: string; // New Master flow intro
+    description?: string; // Legacy
     traps?: CheatCodeTrap[];
 
     // Legacy v1 - Optional
@@ -461,14 +473,115 @@ export interface CheatCodePractice {
     items: CheatCodePracticeItem[];
 }
 
+// --- MASTER BUILDER (NEW 4-PHASE FLOW) ---
+
+export interface BlueprintConstructorBlueprint {
+    id: string;
+    name: string; // e.g., "Defensive Approach", "Textbook Apology"
+    structure_formula: string;
+    is_correct: boolean;
+    explanation_xray: string;
+    example_sentence: string;
+    translation?: string;
+}
+
+export interface BlueprintConstructorExercise {
+    scenario_goal: string;
+    blueprints: BlueprintConstructorBlueprint[];
+}
+
+export interface BlueprintConstructorPhase {
+    introduction: string;
+    exercises: BlueprintConstructorExercise[];
+}
+
+export interface SyntaxBalanceChunk {
+    id: string;
+    text: string;
+    grammatical_role: string;
+    dependency_link_id?: string;
+}
+
+export interface SyntaxBalanceSentence {
+    target_sentence: string;
+    translation: string;
+    explanation?: string;
+    chunks: SyntaxBalanceChunk[];
+}
+
+export interface SyntaxBalanceExercise {
+    pattern_name: string;
+    structure_formula: string;
+    sentences: SyntaxBalanceSentence[];
+}
+
+export interface SyntaxBalanceScalePhase {
+    introduction: string;
+    exercises: SyntaxBalanceExercise[];
+}
+
+export interface LogicSwitch {
+    id: string;
+    name: string;
+    description: string;
+    transformed_sentence: string;
+    transformed_translation: string;
+    structural_change_explanation: string;
+}
+
+export interface PracticeSentence {
+    base_sentence: string;
+    base_translation: string;
+    logic_switches: LogicSwitch[];
+}
+
+export interface MasterTool {
+    name: string;
+    structure_formula?: string; // SOTA: visual formula representation
+    spatial_metaphor: string;
+    usage_scenario: string;
+    practice_sentences: PracticeSentence[];
+}
+
+export interface MasterToolboxPhase {
+    introduction: string;
+    tool_1: MasterTool;
+    tool_2: MasterTool;
+    tool_3: MasterTool;
+    tool_4?: MasterTool;
+    tool_5?: MasterTool;
+}
+
+export interface RealWorldSituation {
+    context: string;
+    target_sentence: string;
+    translation: string;
+    grammar_tool_used: string;
+    explanation?: string;
+}
+
+export interface RealWorldPracticePhase {
+    introduction: string;
+    scenario_context: string;
+    situations: RealWorldSituation[];
+}
+
 export interface CheatCodePedagogy {
-    hook: CheatCodeHook;
-    inductive_discovery: CheatCodeInductive;
-    the_toolbox: CheatCodeToolbox;
+    // New Master Builder Flow (Optional for backward compat)
+    blueprint_constructor?: BlueprintConstructorPhase;
+    syntax_balance_scale?: SyntaxBalanceScalePhase;
+
+    // Shared Phases (Updated for Master Builder)
+    the_toolbox?: CheatCodeToolbox | MasterToolboxPhase; // Supports legacy toolbox or new master toolbox 
+    contrastive_analysis?: CheatCodeContrastive;
+    interactive_practice?: CheatCodePractice;
+    real_world_practice?: RealWorldPracticePhase;
+
+    // Legacy Flow Only
+    hook?: CheatCodeHook;
+    inductive_discovery?: CheatCodeInductive;
     syntax_demystification?: CheatCodeSyntax;
     morphology_focus?: CheatCodeMorphology;
-    contrastive_analysis: CheatCodeContrastive;
-    interactive_practice: CheatCodePractice;
 }
 
 export interface CheatCodeLesson {

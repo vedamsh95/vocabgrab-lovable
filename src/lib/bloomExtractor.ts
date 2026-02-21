@@ -183,7 +183,7 @@ function extractGrammarTips(set: StudySet): BloomCard[] {
                     },
                     back: {
                         content: tool.usage_scenario,
-                        tip: tool.example ? `Example: ${tool.example}` : undefined
+                        tip: ('example' in tool && tool.example) ? `Example: ${tool.example}` : undefined
                     },
                     interaction: 'tap_reveal',
                     language: lesson.target_language,
@@ -210,6 +210,7 @@ function extractPitfalls(set: StudySet): BloomCard[] {
         const traps = lesson.pedagogy?.contrastive_analysis?.traps;
         if (traps && Array.isArray(traps)) {
             for (const trap of traps) {
+                if (!trap || !trap.trap) continue;
                 cards.push({
                     id: genId(),
                     type: 'false_friend',

@@ -1,4 +1,4 @@
-
+/// <reference lib="deno.ns" />
 import { createCorsHeaders } from "../_shared/cors.ts";
 import { GoogleGenerativeAI } from "npm:@google/generative-ai";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -18,7 +18,7 @@ import {
   SYSTEM_PROMPT_BEHAVIORAL_FORENSICS
 } from "./prompts.ts";
 
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   const corsHeaders = createCorsHeaders(req);
 
   if (req.method === 'OPTIONS') {
