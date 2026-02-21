@@ -100,48 +100,44 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
       "target_language": "\${targetLanguage}",
       "difficulty": "Estimate CEFR Level (e.g., A2, B1)",
       "pedagogy": {
-        "hook": {
-          "prompt_instruction": "Generate a 'Pain Point' scenario. Create a script with two actors: 'The Rookie' (who fails using \${sourceLanguage} logic/literal translation) and 'The Pro' (who succeeds using target logic). Explicitly analyze the social consequence of the error and define its 'emotional_stakes' (e.g. Embarrassment level 8/10).",
+        "blueprint_constructor": {
+          "prompt_instruction": "Phase 1: The Blueprint Constructor. Provide an 'introduction' explaining what structure is being taught. Then provide exactly 5 distinct 'exercises'. For each exercise, provide a 'scenario_goal' and 3 'blueprints'. Each blueprint must represent a distinctly named communication strategy (e.g., 'Defensive Approach', 'Textbook Apology', 'Accountability & Action'). Only one strategy is socially and grammatically correct. The others should fail.",
           "required_fields": [
-            "description",
-            "emotional_stakes",
-            "scenarios (array of objects with: actor, line, reaction, analysis)"
+            "introduction",
+            "exercises (array of 5 objects with: scenario_goal, blueprints[ array of 3 objects with: id, name, structure_formula, is_correct, explanation_xray, example_sentence, translation ])"
           ]
         },
-        "inductive_discovery": {
-          "prompt_instruction": "Provide 3 examples. MANDATORY: Every example MUST include an 'interrogation' object - no exceptions. The 'sentence' must be NATURAL text (no brackets). For 'interrogation', generate a unique learning-focused question for each. Vary types: 'Why does X happen?', 'What would break if Y?', 'Which rule enables Z?'. correctIndex (0-2) marks the right answer. Include a 'cognitive_bridge' that connects the target pattern to the user's native logic.",
+        "syntax_balance_scale": {
+          "prompt_instruction": "Phase 2: The Syntax Balance Scale. This is a direct continuation of Phase 1 where the user physically constructs the winning blueprints. Provide an 'introduction' explaining this. The 5 'exercises' MUST correspond exactly to the 5 CORRECT blueprints from Phase 1. For each exercise, provide the 'pattern_name' and 'structure_formula' from Phase 1. Then, generate exactly 3 'sentences' for this pattern to build muscle memory. The FIRST sentence must exactly match the winning blueprint's 'example_sentence'. The next 2 sentences must be new examples using the EXACT SAME 'structure_formula'. Break each sentence into sequentially ordered 'chunks'. Crucially, the 'grammatical_role' for EACH chunk MUST perfectly mirror the labeled components of the 'structure_formula' (e.g. if the formula is [Acknowledgment] + [Action], chunk 1 role is 'Acknowledgment').",
           "required_fields": [
-            "description",
-            "pattern_hint",
-            "cognitive_bridge",
-            "examples (array: context, sentence, translation, logic_tag, pattern_indices[numbers], interrogation { question, options[3 strings], correctIndex: 0|1|2, explanation })"
+            "introduction",
+            "exercises (array of 5 objects with: pattern_name, structure_formula, sentences[ array of 3 objects with: target_sentence, translation, explanation, chunks[ array of objects with: id, text, grammatical_role, dependency_link_id ] ])"
           ]
         },
         "the_toolbox": {
-          "prompt_instruction": "Define 3-5 essential 'Mental Tools'. Assign a 'frequency_level' (1=Literary, 5=Daily Essential) to guide student priority. Provide a 'spatial_metaphor' to help visual/kinesthetic learners. Generate 'interactive_examples' for each.",
+          "prompt_instruction": "Phase 3: The Toolbox. Provide an 'introduction'. Define 3-5 essential 'Grammar Tools'. Provide a 'spatial_metaphor'. For each tool, provide exactly 5 'practice_sentences'. For each practice sentence, provide a 'base_sentence' and 3 interactive 'logic_switches' (e.g., 'Make it Formal') to show how applying the tool transforms the sentence.",
           "required_fields": [
-            "description",
-            "tool_1 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_2 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_3 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_4 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_5 (object with: name, frequency_level[1-5], frequency_label, structure_formula, spatial_metaphor, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])"
+            "introduction",
+            "tool_1 (object with: name, structure_formula, spatial_metaphor, usage_scenario, practice_sentences[ array of 5 objects with: base_sentence, base_translation, logic_switches[ array of objects with: id, name, description, transformed_sentence, transformed_translation, structural_change_explanation ] ])",
+            "tool_2 (object with: name, structure_formula, spatial_metaphor, usage_scenario, practice_sentences[ array of 5 objects with: base_sentence, base_translation, logic_switches[ array of objects with: id, name, description, transformed_sentence, transformed_translation, structural_change_explanation ] ])",
+            "tool_3 (object with: name, structure_formula, spatial_metaphor, usage_scenario, practice_sentences[ array of 5 objects with: base_sentence, base_translation, logic_switches[ array of objects with: id, name, description, transformed_sentence, transformed_translation, structural_change_explanation ] ])",
+            "tool_4 (object with: name, structure_formula, spatial_metaphor, usage_scenario, practice_sentences[ array of 5 objects with: base_sentence, base_translation, logic_switches[ array of objects with: id, name, description, transformed_sentence, transformed_translation, structural_change_explanation ] ])",
+            "tool_5 (object with: name, structure_formula, spatial_metaphor, usage_scenario, practice_sentences[ array of 5 objects with: base_sentence, base_translation, logic_switches[ array of objects with: id, name, description, transformed_sentence, transformed_translation, structural_change_explanation ] ])"
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: 'label' must be the Concept Name (e.g. 'False Friend: Event'). 'trap' must be an INCORRECT SENTENCE (e.g. 'I visit the event'). 'solution' must be the CORRECT SENTENCE. 'solution_translation' is the English meaning of the correct sentence. 'ghost_sentence' is the LITERAL translation of the target logic. 'explanation' must clearly explain the difference. Provide a 'memory_anchor' for each trap to make it stick mentally.",
+          "prompt_instruction": "Phase 4: THE LOGIC MINEFIELD (5 CONCEPTS). Identify 5 'Logic Traps' where the source language logic fails when translated directly from the user's native language. CRITICAL: For each trap, provide a 'label' (Concept Name) and a visual 'memory_anchor'. Then provide exactly 3 'exercises' for this specific concept. For each exercise, 'trap' must be an INCORRECT SENTENCE using direct native language logic. 'solution' must be the CORRECT SENTENCE. Provide its 'solution_translation' (in the user's native language), a 'ghost_sentence' (literal word-for-word translation of the correct target sentence back into the native language to show why it feels unnatural), and an 'explanation'.",
           "required_fields": [
-            "description",
-            "traps (array of 5 objects with: label, trap, solution, solution_translation, ghost_sentence, explanation, memory_anchor)"
+            "introduction",
+            "traps (array of 5 objects with: label, memory_anchor, exercises[ array of 3 objects with: trap, solution, solution_translation, ghost_sentence, explanation ])"
           ]
         },
-        "interactive_practice": {
-          "prompt_instruction": "Create a 'Decryption Sprint' dataset. 5-7 items. Each must be a 'Binary Choice' related to the lesson's traps or tools. Example: 'Which is natural?'. Provide 2 options: One Trap (English Logic), One Correct (Target Logic).",
+        "real_world_practice": {
+          "prompt_instruction": "Phase 5: Real World Practice. Provide an 'introduction' and an overarching 'scenario_context' (e.g., 'At the Airport'). Provide exactly 5 distinct 'situations' within this scenario. Each situation must map to one of the Grammar Tools taught in Phase 3. Provide a 'context' (what is happening) and the exact 'target_sentence' the user will unjumble.",
           "required_fields": [
-            "type",
-            "instruction",
-            "sprint_mode (boolean: true)",
-            "items (array of objects with: prompt, options[string, string], correct_index, reasoning)"
+            "introduction",
+            "scenario_context",
+            "situations (array of 5 objects with: context, target_sentence, translation, grammar_tool_used, explanation)"
           ]
         }
       }

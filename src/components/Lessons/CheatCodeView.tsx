@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import type { CheatCodeLesson } from '../../types/schema';
 import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
@@ -13,6 +12,11 @@ import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 import SyntaxLab from '../Gamification/SyntaxLab';
 import ClickableSentence from '../Gamification/ClickableSentence';
 import DecryptionSprint from '../Gamification/DecryptionSprint';
+import BlueprintConstructor from '../Gamification/BlueprintConstructor';
+import SyntaxBalanceScale from '../Gamification/SyntaxBalanceScale';
+import LogicSwitchboard from '../Gamification/LogicSwitchboard';
+import RealWorldPractice from '../Gamification/RealWorldPractice';
+import LogicTrapMinefield from '../Gamification/LogicTrapMinefield';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) => (
@@ -87,6 +91,7 @@ const SectionHeader = ({ title, subtitle, icon, actions }: { title: string, subt
 );
 
 const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; userId?: string }> = ({ lesson, onClose, userId }) => {
+    const isMasterFlow = !!lesson.pedagogy?.blueprint_constructor;
     const [activeSection, setActiveSection] = useState<'hook' | 'inductive' | 'toolbox' | 'syntax' | 'contrast' | 'practice'>('hook');
 
     // Animation variants
@@ -180,9 +185,9 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
 
                     {/* Desktop Navigation (Sticky Tabs - Integrated) */}
                     <div className="hidden md:flex items-center gap-6 px-8 overflow-x-auto no-scrollbar border-t border-border-default/10">
-                        <TabButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={18} />} label="01. The Pain Point" subtitle="Scenario Analysis" color="blue" />
-                        <TabButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={18} />} label="02. Pattern Rec." subtitle="Inductive Discovery" color="purple" />
-                        <TabButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={18} />} label="03. The Toolbox" subtitle="Grammar Mechanics" color="emerald" />
+                        <TabButton active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={18} />} label={isMasterFlow ? "01. The Blueprint" : "01. The Pain Point"} subtitle={isMasterFlow ? "Structural Foundation" : "Scenario Analysis"} color="blue" />
+                        <TabButton active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={18} />} label={isMasterFlow ? "02. Syntax Balance" : "02. Pattern Rec."} subtitle={isMasterFlow ? "Word Order & Dependencies" : "Inductive Discovery"} color="purple" />
+                        <TabButton active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={18} />} label="03. The Toolbox" subtitle={isMasterFlow ? "Logic Switchboard" : "Grammar Mechanics"} color="emerald" />
                         <TabButton active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={18} />} label="04. Logic Traps" subtitle="Contrastive Analysis" color="orange" />
                         <TabButton active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={18} />} label="05. System Test" subtitle="Verification" color="blue" />
                     </div>
@@ -190,11 +195,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
             </div>
 
             <div className="flex-1 flex flex-col overflow-hidden">
-                {/* Mobile Navigation Tabs (Horizontal Scroll) */}
                 <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
-                    <MobileNavTab active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={14} />} label="Pain Point" />
-                    <MobileNavTab active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={14} />} label="Patterns" />
-                    <MobileNavTab active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={14} />} label="Toolbox" />
+                    <MobileNavTab active={activeSection === 'hook'} onClick={() => setActiveSection('hook')} icon={<PlayCircle size={14} />} label={isMasterFlow ? "Blueprint" : "Pain Point"} />
+                    <MobileNavTab active={activeSection === 'inductive'} onClick={() => setActiveSection('inductive')} icon={<Database size={14} />} label={isMasterFlow ? "Syntax Balance" : "Patterns"} />
+                    <MobileNavTab active={activeSection === 'toolbox'} onClick={() => setActiveSection('toolbox')} icon={<Cpu size={14} />} label={isMasterFlow ? "Toolbox" : "Syntax Lab"} />
                     <MobileNavTab active={activeSection === 'contrast'} onClick={() => setActiveSection('contrast')} icon={<AlertTriangle size={14} />} label="Traps" />
                     <MobileNavTab active={activeSection === 'practice'} onClick={() => setActiveSection('practice')} icon={<Zap size={14} />} label="Test" />
                 </div>
@@ -208,9 +212,11 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                         <AnimatePresence mode="wait">
                             {activeSection === 'hook' && (
                                 <motion.div key="hook" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="THE PAIN POINT" subtitle="Scenario Analysis" icon={<PlayCircle />} />
+                                    <SectionHeader title={isMasterFlow ? "BLUEPRINT CONSTRUCTOR" : "THE PAIN POINT"} subtitle={isMasterFlow ? "Phase 1: Structural Foundation" : "Scenario Analysis"} icon={<PlayCircle />} />
 
-                                    {lesson.pedagogy?.hook ? (
+                                    {isMasterFlow && lesson.pedagogy?.blueprint_constructor ? (
+                                        <BlueprintConstructor data={lesson.pedagogy.blueprint_constructor} onComplete={() => setActiveSection('inductive')} />
+                                    ) : lesson.pedagogy?.hook ? (
                                         <div className="bg-bg-elevated border border-border-subtle rounded-xl p-6 relative overflow-hidden">
                                             <div className="absolute top-0 left-0 w-1 h-full bg-error/50" />
                                             <p className="text-lg text-text-muted mb-8 font-light italic leading-relaxed">
@@ -251,16 +257,18 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                             </div>
                                         </div>
                                     ) : (
-                                        <EmptyState title="No Scenarios Found" message="This module doesn't have a hook scenario yet." icon={FileX} />
+                                        <EmptyState title="No Data Found" message="This phase is structurally empty." icon={FileX} />
                                     )}
                                 </motion.div>
                             )}
 
                             {activeSection === 'inductive' && (
                                 <motion.div key="inductive" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="PATTERN RECOGNITION" subtitle="Inductive Discovery" icon={<Database />} />
+                                    <SectionHeader title={isMasterFlow ? "SYNTAX BALANCE SCALE" : "PATTERN RECOGNITION"} subtitle={isMasterFlow ? "Phase 2: Word Order & Dependencies" : "Inductive Discovery"} icon={<Database />} />
 
-                                    {lesson.pedagogy?.inductive_discovery ? (
+                                    {isMasterFlow && lesson.pedagogy?.syntax_balance_scale ? (
+                                        <SyntaxBalanceScale data={lesson.pedagogy.syntax_balance_scale} onComplete={() => setActiveSection('toolbox')} />
+                                    ) : lesson.pedagogy?.inductive_discovery ? (
                                         <div className="grid gap-6">
                                             {/* Description - Blurred until Decrypted */}
                                             <div className="relative">
@@ -308,7 +316,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                                         onVerify={(success) => {
                                                                             if (success) {
                                                                                 // MANDATORY MODAL: Always show interrogation
-                                                                                const currentInterrogation = lesson.pedagogy.inductive_discovery.examples[i].interrogation;
+                                                                                const currentInterrogation = lesson.pedagogy?.inductive_discovery?.examples?.[i]?.interrogation;
                                                                                 // Use data or fallback
                                                                                 const interrogationData = currentInterrogation || {
                                                                                     question: "Why does this pattern work in this context?",
@@ -363,7 +371,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                             )}
                                         </div>
                                     ) : (
-                                        <EmptyState title="No Patterns Found" message="Inductive discovery data is missing." icon={FileX} />
+                                        <EmptyState title="No Data Found" message="Syntax or pattern data is missing." icon={FileX} />
                                     )}
                                 </motion.div>
                             )}
@@ -372,7 +380,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                 <motion.div key="tools" {...fadeIn} className="space-y-8">
                                     <SectionHeader
                                         title="THE TOOLBOX"
-                                        subtitle="Mental Algorithms"
+                                        subtitle={isMasterFlow ? "Logic Switchboard" : "Mental Algorithms"}
                                         icon={<Cpu />}
                                         actions={
                                             <button
@@ -384,9 +392,11 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                         }
                                     />
 
-                                    {lesson.pedagogy?.the_toolbox ? (
+                                    {isMasterFlow && lesson.pedagogy?.the_toolbox && 'practice_sentences' in (lesson.pedagogy.the_toolbox.tool_1 as any || {}) ? (
+                                        <LogicSwitchboard data={lesson.pedagogy.the_toolbox as any} onComplete={() => setActiveSection('contrast')} />
+                                    ) : lesson.pedagogy?.the_toolbox ? (
                                         <div className="flex flex-col space-y-6">
-                                            <p className="text-text-muted">{lesson.pedagogy.the_toolbox.description}</p>
+                                            <p className="text-text-muted">{(lesson.pedagogy.the_toolbox as any).description}</p>
 
                                             {/* --- TAB NAVIGATION --- */}
                                             <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar border-b border-border-default">
@@ -410,14 +420,14 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                         >
                                                             Tool {index + 1}
                                                             {/* SOTA: Signal Bar */}
-                                                            {tool.frequency_level !== undefined && (
-                                                                <span className="ml-2 flex gap-0.5" title={`Frequency Level: ${tool.frequency_level}/5`}>
+                                                            {(tool as any).frequency_level !== undefined && (
+                                                                <span className="ml-2 flex gap-0.5" title={`Frequency Level: ${(tool as any).frequency_level}/5`}>
                                                                     {[1, 2, 3, 4, 5].map(level => (
                                                                         <div
                                                                             key={level}
                                                                             className={clsx(
                                                                                 "w-1 h-2 rounded-sm",
-                                                                                level <= (tool.frequency_level ?? 0)
+                                                                                level <= ((tool as any).frequency_level ?? 0)
                                                                                     ? (activeToolIndex === index ? "bg-white" : "bg-primary")
                                                                                     : "bg-white/10"
                                                                             )}
@@ -475,7 +485,7 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                                                         ← PREV
                                                                     </button>
                                                                     <button
-                                                                        disabled={i === 4 || !lesson.pedagogy.the_toolbox[`tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox]}
+                                                                        disabled={i === 4 || !(lesson.pedagogy?.the_toolbox as any)[`tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox]}
                                                                         onClick={(e) => { e.stopPropagation(); setActiveToolIndex(prev => prev + 1); }}
                                                                         className="px-4 py-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed border border-primary/30 text-xs font-bold uppercase transition-all flex items-center gap-2"
                                                                     >
@@ -557,69 +567,86 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
 
                             {activeSection === 'contrast' && (
                                 <motion.div key="contrast" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="LOGIC TRAPS" subtitle="Contrastive Analysis" icon={<AlertTriangle />} />
+                                    {isMasterFlow && lesson.pedagogy?.contrastive_analysis ? (
+                                        <LogicTrapMinefield
+                                            data={lesson.pedagogy.contrastive_analysis}
+                                            onComplete={() => setActiveSection('practice')}
+                                        />
+                                    ) : (
+                                        <>
+                                            <SectionHeader title="LOGIC TRAPS" subtitle="Contrastive Analysis" icon={<AlertTriangle />} />
 
-                                    {lesson.pedagogy?.contrastive_analysis ? (
-                                        <div className="space-y-8">
-                                            {/* Header Card */}
-                                            <div className="bg-error/5 border border-error/20 rounded-2xl p-8 text-center">
-                                                <Shield size={48} className="mx-auto text-error mb-6" />
-                                                <h3 className="text-2xl font-bold text-text-primary mb-4">Warning: English Logic Detected</h3>
-                                                <p className="text-lg text-text-muted max-w-2xl mx-auto">
-                                                    {lesson.pedagogy.contrastive_analysis.description}
-                                                </p>
-                                            </div>
+                                            {lesson.pedagogy?.contrastive_analysis ? (
+                                                <div className="space-y-8">
+                                                    {/* Header Card */}
+                                                    <div className="bg-error/5 border border-error/20 rounded-2xl p-8 text-center">
+                                                        <Shield size={48} className="mx-auto text-error mb-6" />
+                                                        <h3 className="text-2xl font-bold text-text-primary mb-4">Warning: English Logic Detected</h3>
+                                                        <p className="text-lg text-text-muted max-w-2xl mx-auto">
+                                                            {lesson.pedagogy.contrastive_analysis.description}
+                                                        </p>
+                                                    </div>
 
-                                            {/* v2: 5 Detailed Traps */}
-                                            {lesson.pedagogy.contrastive_analysis.traps && lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
-                                                <div className="grid md:grid-cols-2 gap-6">
-                                                    {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
-                                                        <ErrorBoundary key={i} label={`Logic Trap ${i + 1}`} compact>
-                                                            <div className="flex flex-col gap-4">
-                                                                <LogicSwapSlider
-                                                                    label={trap.label}
-                                                                    trap={trap.trap}
-                                                                    solution={trap.solution}
-                                                                    explanation={trap.explanation}
-                                                                    ghostSentence={trap.ghost_sentence}
-                                                                    solutionTranslation={trap.solution_translation}
-                                                                />
-                                                                {trap.memory_anchor && (
-                                                                    <div className="bg-orange-500/10 border border-orange-500/30 p-4 rounded-xl flex items-start gap-4 shadow-sm relative overflow-hidden">
-                                                                        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl -mr-10 -mt-10" />
-                                                                        <Pin className="text-orange-400 shrink-0 mt-0.5 relative z-10" size={18} />
-                                                                        <span className="text-sm text-text-secondary leading-relaxed relative z-10"><strong className="text-orange-400">Memory Anchor &mdash;</strong> {trap.memory_anchor}</span>
+                                                    {/* v2: 5 Detailed Traps */}
+                                                    {lesson.pedagogy.contrastive_analysis.traps && lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
+                                                        <div className="grid md:grid-cols-2 gap-6">
+                                                            {lesson.pedagogy.contrastive_analysis.traps.map((trap: any, i: number) => (
+                                                                <ErrorBoundary key={i} label={`Logic Trap ${i + 1}`} compact>
+                                                                    <div className="flex flex-col gap-4">
+                                                                        <LogicSwapSlider
+                                                                            label={trap.label}
+                                                                            trap={trap.trap}
+                                                                            solution={trap.solution}
+                                                                            explanation={trap.explanation}
+                                                                            ghostSentence={trap.ghost_sentence}
+                                                                            solutionTranslation={trap.solution_translation}
+                                                                        />
+                                                                        {trap.memory_anchor && (
+                                                                            <div className="bg-orange-500/10 border border-orange-500/30 p-4 rounded-xl flex items-start gap-4 shadow-sm relative overflow-hidden">
+                                                                                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl -mr-10 -mt-10" />
+                                                                                <Pin className="text-orange-400 shrink-0 mt-0.5 relative z-10" size={18} />
+                                                                                <span className="text-sm text-text-secondary leading-relaxed relative z-10"><strong className="text-orange-400">Memory Anchor &mdash;</strong> {trap.memory_anchor}</span>
+                                                                            </div>
+                                                                        )}
                                                                     </div>
-                                                                )}
+                                                                </ErrorBoundary>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        /* v1: Legacy Single Trap Fallback */
+                                                        <div className="grid md:grid-cols-2 gap-8 text-left">
+                                                            <div className="bg-bg-elevated p-6 rounded-xl border border-error/30">
+                                                                <div className="text-error font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
+                                                                <p className="text-sm text-text-secondary">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
                                                             </div>
-                                                        </ErrorBoundary>
-                                                    ))}
+                                                            <div className="bg-primary/10 p-6 rounded-xl border border-primary/30">
+                                                                <div className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
+                                                                <p className="text-sm text-text-secondary">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             ) : (
-                                                /* v1: Legacy Single Trap Fallback */
-                                                <div className="grid md:grid-cols-2 gap-8 text-left">
-                                                    <div className="bg-bg-elevated p-6 rounded-xl border border-error/30">
-                                                        <div className="text-error font-bold mb-2 uppercase tracking-wider text-xs">The Trap (Pitfall)</div>
-                                                        <p className="text-sm text-text-secondary">{lesson.pedagogy.contrastive_analysis.pitfall_explanation}</p>
-                                                    </div>
-                                                    <div className="bg-primary/10 p-6 rounded-xl border border-primary/30">
-                                                        <div className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">The Fix (Strategy)</div>
-                                                        <p className="text-sm text-text-secondary">{lesson.pedagogy.contrastive_analysis.correction_strategy}</p>
-                                                    </div>
-                                                </div>
+                                                <EmptyState title="No Traps Detected" message="Contrastive analysis data is undefined." icon={CheckCircle} />
                                             )}
-                                        </div>
-                                    ) : (
-                                        <EmptyState title="No Traps Detected" message="Contrastive analysis data is undefined." icon={CheckCircle} />
+                                        </>
                                     )}
                                 </motion.div>
                             )}
 
                             {activeSection === 'practice' && (
                                 <motion.div key="practice" {...fadeIn} className="space-y-8">
-                                    <SectionHeader title="SYSTEM TEST" subtitle="Decryption Sprint" icon={<Zap />} />
+                                    <SectionHeader title="SYSTEM TEST" subtitle="Real World Practice" icon={<Zap />} />
 
-                                    {lesson.pedagogy?.interactive_practice ? (
+                                    {isMasterFlow && lesson.pedagogy?.real_world_practice ? (
+                                        <RealWorldPractice
+                                            data={lesson.pedagogy.real_world_practice}
+                                            onComplete={() => {
+                                                // Handle complete
+                                                onClose();
+                                            }}
+                                        />
+                                    ) : lesson.pedagogy?.interactive_practice ? (
                                         lesson.pedagogy.interactive_practice.sprint_mode ? (
                                             <ErrorBoundary label="Decryption Sprint" showRetry>
                                                 <DecryptionSprint
