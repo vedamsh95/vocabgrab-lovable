@@ -2,15 +2,35 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings2, ArrowRight, Wrench, Lightbulb, BookOpen, RefreshCw } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { MasterToolboxPhase, MasterTool } from '../../types/schema';
+import type { ConceptBreakdownPhase, ConceptMechanic } from '../../types/schema';
 
 interface LogicSwitchboardProps {
-    data: MasterToolboxPhase;
+    conceptData?: ConceptBreakdownPhase;
+    legacyData?: any;
     onComplete?: () => void;
 }
 
-export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComplete }) => {
-    const tools = [data.tool_1, data.tool_2, data.tool_3, data.tool_4, data.tool_5].filter(Boolean) as MasterTool[];
+export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ conceptData, legacyData, onComplete }) => {
+    const intro = conceptData?.topic_introduction || legacyData?.introduction;
+    const tools: ConceptMechanic[] = conceptData?.mechanics || [legacyData?.tool_1, legacyData?.tool_2, legacyData?.tool_3, legacyData?.tool_4, legacyData?.tool_5].filter(Boolean).map((t: any) => ({
+        name: t.name,
+        rule_formula: t.structure_formula || '',
+        mental_model: t.spatial_metaphor || '',
+        usage_scenario: t.usage_scenario || '',
+        practice_examples: (t.practice_sentences || []).map((ps: any) => ({
+            base_phrase: ps.base_sentence,
+            base_translation: ps.base_translation,
+            dynamic_transformations: (ps.logic_switches || []).map((ls: any) => ({
+                id: ls.id,
+                transformation_type: ls.name || ls.id,
+                description: ls.description,
+                transformed_phrase: ls.transformed_sentence,
+                transformed_translation: ls.transformed_translation,
+                grammatical_impact_explanation: ls.structural_change_explanation
+            }))
+        }))
+    }));
+
     const [activeToolIndex, setActiveToolIndex] = useState(0);
     const [currentSentenceIndex, setCurrentSentenceIndex] = useState(0);
     const [activeSwitchId, setActiveSwitchId] = useState<string | null>(null);
@@ -18,18 +38,18 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
     const activeTool = tools[activeToolIndex];
     if (!activeTool) return null;
 
-    const activeSentence = activeTool.practice_sentences?.[currentSentenceIndex];
+    const activeSentence = activeTool.practice_examples?.[currentSentenceIndex];
     if (!activeSentence) return null;
 
     const currentDisplaySentence = activeSwitchId
-        ? activeSentence.logic_switches.find(s => s.id === activeSwitchId)?.transformed_sentence
-        : activeSentence.base_sentence;
+        ? activeSentence.dynamic_transformations.find(s => (s as any).id === activeSwitchId || s.transformation_type === activeSwitchId)?.transformed_phrase
+        : activeSentence.base_phrase;
 
     const currentDisplayTranslation = activeSwitchId
-        ? activeSentence.logic_switches.find(s => s.id === activeSwitchId)?.transformed_translation
+        ? activeSentence.dynamic_transformations.find(s => (s as any).id === activeSwitchId || s.transformation_type === activeSwitchId)?.transformed_translation
         : activeSentence.base_translation;
 
-    const activeSwitchData = activeSentence.logic_switches.find(s => s.id === activeSwitchId);
+    const activeSwitchData = activeSentence.dynamic_transformations.find(s => (s as any).id === activeSwitchId || s.transformation_type === activeSwitchId);
 
     const handleSwitchToggle = (switchId: string) => {
         if (activeSwitchId === switchId) {
@@ -46,7 +66,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
     };
 
     const handleNextSentence = () => {
-        if (currentSentenceIndex < (activeTool.practice_sentences?.length || 0) - 1) {
+        if (currentSentenceIndex < (activeTool.practice_examples?.length || 0) - 1) {
             setCurrentSentenceIndex(prev => prev + 1);
             setActiveSwitchId(null);
         }
@@ -64,7 +84,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
                     <h3 className="text-sm font-bold tracking-widest text-amber-500 uppercase">Grammar Toolbox</h3>
                 </div>
                 <p className="text-sm font-medium text-slate-400 leading-snug">
-                    {data.introduction}
+                    {intro}
                 </p>
             </div>
 
@@ -103,10 +123,10 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
                             <div>
                                 <span className="text-sm font-bold text-amber-800 dark:text-amber-400 block mb-1">Mental Blueprint</span>
                                 <span className="text-sm text-amber-900/80 dark:text-amber-200/80">
-                                    {activeTool.spatial_metaphor}
-                                    {activeTool.structure_formula && (
+                                    {activeTool.mental_model}
+                                    {activeTool.rule_formula && (
                                         <div className="mt-2 font-mono text-xs bg-amber-500/10 border border-amber-500/20 p-2 rounded text-amber-700 dark:text-amber-300">
-                                            {activeTool.structure_formula}
+                                            {activeTool.rule_formula}
                                         </div>
                                     )}
                                 </span>
@@ -118,7 +138,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
                             <div className="text-center">
                                 <span className="text-xs font-bold text-slate-400 uppercase block mb-1">Scenario</span>
                                 <span className="text-lg font-bold text-slate-700 dark:text-slate-300">
-                                    {currentSentenceIndex + 1} / {activeTool.practice_sentences?.length || 1}
+                                    {currentSentenceIndex + 1} / {activeTool.practice_examples?.length || 1}
                                 </span>
                             </div>
                         </div>
@@ -160,7 +180,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
                     </div>
 
                     {/* Next Scenario Button */}
-                    {currentSentenceIndex < (activeTool.practice_sentences?.length || 0) - 1 && (
+                    {currentSentenceIndex < (activeTool.practice_examples?.length || 0) - 1 && (
                         <div className="flex justify-end">
                             <button
                                 onClick={handleNextSentence}
@@ -184,7 +204,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
                                     <BookOpen className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
                                     <div>
                                         <span className="text-sm font-bold text-indigo-800 dark:text-indigo-400 block mb-1">Structural Change</span>
-                                        <span className="text-sm text-indigo-900/80 dark:text-indigo-200/80">{activeSwitchData.structural_change_explanation}</span>
+                                        <span className="text-sm text-indigo-900/80 dark:text-indigo-200/80">{activeSwitchData.grammatical_impact_explanation}</span>
                                     </div>
                                 </div>
                             </motion.div>
@@ -193,12 +213,13 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
 
                     {/* The Switches */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        {activeSentence.logic_switches.map((logicSwitch) => {
-                            const isActive = activeSwitchId === logicSwitch.id;
+                        {activeSentence.dynamic_transformations.map((logicSwitch) => {
+                            const switchIdKey = (logicSwitch as any).id || logicSwitch.transformation_type;
+                            const isActive = activeSwitchId === switchIdKey;
                             return (
                                 <button
-                                    key={logicSwitch.id}
-                                    onClick={() => handleSwitchToggle(logicSwitch.id)}
+                                    key={switchIdKey}
+                                    onClick={() => handleSwitchToggle(switchIdKey)}
                                     className={clsx(
                                         "relative flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all duration-300 group overflow-hidden",
                                         isActive
@@ -213,9 +234,9 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({ data, onComp
                                     )} />
 
                                     <Settings2 className={clsx("w-6 h-6 mb-2 transition-transform duration-500", isActive && "rotate-90")} />
-                                    <span className="text-sm font-bold tracking-tight mb-1">{logicSwitch.name}</span>
+                                    <span className="text-sm font-bold tracking-tight mb-1">{logicSwitch.transformation_type}</span>
                                     <span className={clsx("text-xs opacity-80 leading-tight", isActive ? "text-amber-100" : "text-slate-500")}>
-                                        {logicSwitch.description}
+                                        {(logicSwitch as any).description || 'Apply structural transformation'}
                                     </span>
                                 </button>
                             );

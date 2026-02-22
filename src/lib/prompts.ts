@@ -100,46 +100,43 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
       "target_language": "\${targetLanguage}",
       "difficulty": "Estimate CEFR Level (e.g., A2, B1)",
       "pedagogy": {
-        "hook": {
-          "prompt_instruction": "Generate a 'Pain Point' scenario. Create a script with two actors: 'The Rookie' (who fails using \${sourceLanguage} logic/literal translation) and 'The Pro' (who succeeds using target logic). Explicitly analyze the social consequence of the error.",
+        "blueprint_constructor": {
+          "prompt_instruction": "Phase 1: Pattern Recognition (Structural Context). Provide an 'introduction' explaining what grammatical structure is being taught. Then provide exactly 5 distinct 'exercises'. For each exercise, provide a 'scenario_goal' (what the user is trying to say) and 3 'blueprints'. Each blueprint must represent a grammatically distinct approach. Only one blueprint must correctly apply the target grammar concept. The other two must be structurally flawed, unnatural, or grammatically incorrect distractors. For each blueprint, provide a 'name' (e.g., 'Direct Object Placement', 'Literal Trap'), the 'structure_formula' used, whether it 'is_correct', an 'explanation_xray' of why it works or fails, the 'example_sentence', and its 'translation'.",
           "required_fields": [
-            "description",
-            "scenarios (array of objects with: actor, line, reaction, analysis)"
+            "introduction",
+            "exercises (array of 5 objects with: scenario_goal, blueprints[ array of 3 objects with: id, name, structure_formula, is_correct, explanation_xray, example_sentence, translation ])"
           ]
         },
-        "inductive_discovery": {
-          "prompt_instruction": "Provide 3 examples. MANDATORY: Every example MUST include an 'interrogation' object - no exceptions. The 'sentence' must be NATURAL text (no brackets). For 'interrogation', generate a unique learning-focused question for each. Vary types: 'Why does X happen?', 'What would break if Y?', 'Which rule enables Z?'. correctIndex (0-2) marks the right answer.",
+        "syntax_balance_scale": {
+          "prompt_instruction": "Phase 2: Syntax Assembly. This is a direct continuation of Phase 1 where the user physically constructs the winning grammatical patterns. Provide an 'introduction' explaining this. The 5 'exercises' MUST correspond exactly to the 5 CORRECT blueprints from Phase 1. For each exercise, provide the 'pattern_name' and 'structure_formula' from Phase 1. Then, generate exactly 3 'sentences' for this pattern to build muscle memory. The FIRST sentence must exactly match the winning blueprint's 'example_sentence'. The next 2 sentences must be new examples using the EXACT SAME 'structure_formula'. Break each sentence into sequentially ordered 'chunks'. Crucially, the 'grammatical_role' for EACH chunk MUST perfectly mirror the labeled components of the 'structure_formula' (e.g., if the formula is [Subject] + [Auxiliary] + [Verb], chunk 1 role is 'Subject'). This prepares them for Phase 3 Concept Breakdown.",
           "required_fields": [
-            "description",
-            "pattern_hint",
-            "examples (array: context, sentence, translation, logic_tag, pattern_indices[numbers], interrogation { question, options[3 strings], correctIndex: 0|1|2, explanation })"
+            "introduction",
+            "exercises (array of 5 objects with: pattern_name, structure_formula, sentences[ array of 3 objects with: target_sentence, translation, explanation, chunks[ array of objects with: id, text, grammatical_role, dependency_link_id ] ])"
           ]
         },
-        "the_toolbox": {
-          "prompt_instruction": "Define 3-5 essential 'Mental Tools'. Assign a 'frequency_level' (1=Literary, 5=Daily Essential) to guide student priority. Generate 'interactive_examples' for each.",
+        "concept_breakdown": {
+          "prompt_instruction": "Phase 3: The Concept Breakdown. You are an expert linguist and language teacher. Your task is to teach the requested grammar concept by breaking it down into its core mechanics. Provide a 'topic_introduction'. Define 3-5 'Core Mechanics' (rules, patterns, or syntax structures). For each mechanic, provide a 'mental_model' to help the user remember it. For each mechanic, provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
           "required_fields": [
-            "description",
-            "tool_1 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_2 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_3 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_4 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
-            "tool_5 (object with: name, frequency_level[1-5], frequency_label, structure_formula, usage_scenario, interactive_examples[ {target_sentence, translation, explanation, blocks[{token, hint}] } ])",
+            "topic_introduction (string: Hook the learner and explain why this specific grammar concept matters for fluency.)",
+            "mechanics (array of objects: each representing a distinct rule or pattern of the grammar topic)",
+            "mechanic_structure (object inside mechanics: name, rule_formula, mental_model, usage_scenario)",
+            "practice_examples (array of 4 objects inside each mechanic: base_phrase, base_translation)",
+            "dynamic_transformations (array of 3 objects inside practice_examples: transformation_type (e.g., 'Make Negative'), transformed_phrase, transformed_translation, grammatical_impact_explanation (Explain EXACTLY what changed structurally and why))"
           ]
         },
         "contrastive_analysis": {
-          "prompt_instruction": "LOGIC TRAPS (5 EXAMPLES). Identify 'Logic Traps' where \${sourceLanguage} logic fails. CRITICAL: 'label' must be the Concept Name (e.g. 'False Friend: Event'). 'trap' must be an INCORRECT SENTENCE (e.g. 'I visit the event'). 'solution' must be the CORRECT SENTENCE. 'solution_translation' is the English meaning of the correct sentence. 'ghost_sentence' is the LITERAL translation of the target logic. 'explanation' must clearly explain the difference.",
+          "prompt_instruction": "Phase 4: THE LOGIC MINEFIELD (Native Interference). Identify 5 'Logic Traps' where the source language logic fails when translated directly from the user's native language. CRITICAL: For each trap, provide a 'label' (Concept Name) and a visual 'memory_anchor'. Then provide exactly 3 'exercises' for this specific concept. For each exercise, focus on Native Interference. Provide the 'english_thought' (what the user wants to say), the 'common_trap' (the direct incorrect translation they naturally make), the 'correct_phrase' (how a native speaker actually says it), and a 'mental_pivot' (explaining the cognitive shift required, e.g., 'In Spanish, you don\\'t ARE an age, you HAVE years').",
           "required_fields": [
-            "description",
-            "traps (array of 5 objects with: label, trap, solution, solution_translation, ghost_sentence, explanation)"
+            "introduction",
+            "traps (array of 5 objects with: label, memory_anchor, exercises[ array of 3 objects with: english_thought, common_trap, correct_phrase, mental_pivot ])"
           ]
         },
-        "interactive_practice": {
-          "prompt_instruction": "Create a 'Decryption Sprint' dataset. 5-7 items. Each must be a 'Binary Choice' related to the lesson's traps or tools. Example: 'Which is natural?'. Provide 2 options: One Trap (English Logic), One Correct (Target Logic).",
+        "real_world_practice": {
+          "prompt_instruction": "Phase 5: Real World Practice. Provide an 'introduction' and an overarching 'scenario_context' (e.g., 'At the Airport'). Provide exactly 5 distinct 'situations' within this scenario. Each situation must map to one of the Grammar Tools taught in Phase 3. Provide a 'context' (what is happening) and the exact 'target_sentence' the user will unjumble.",
           "required_fields": [
-            "type",
-            "instruction",
-            "sprint_mode (boolean: true)",
-            "items (array of objects with: prompt, options[string, string], correct_index, reasoning)"
+            "introduction",
+            "scenario_context",
+            "situations (array of 5 objects with: context, target_sentence, translation, grammar_tool_used, explanation)"
           ]
         }
       }

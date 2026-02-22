@@ -25,10 +25,15 @@ export const LogicTrapMinefield: React.FC<LogicTrapMinefieldProps> = ({ data, on
         }
         if (currentTrap.trap && currentTrap.solution) {
             return [{
-                trap: currentTrap.trap,
-                solution: currentTrap.solution,
-                solution_translation: currentTrap.solution_translation || '',
+                english_thought: currentTrap.solution_translation || '',
+                common_trap: currentTrap.trap || '',
+                correct_phrase: currentTrap.solution || '',
+                mental_pivot: currentTrap.explanation || '',
                 ghost_sentence: currentTrap.ghost_sentence || '',
+                // Legacy support proxies
+                trap: currentTrap.trap || '',
+                solution: currentTrap.solution || '',
+                solution_translation: currentTrap.solution_translation || '',
                 explanation: currentTrap.explanation || ''
             }];
         }
@@ -41,8 +46,8 @@ export const LogicTrapMinefield: React.FC<LogicTrapMinefieldProps> = ({ data, on
     const buttons = useMemo(() => {
         if (!currentExercise) return [];
         const opts = [
-            { type: 'trap', text: currentExercise.trap },
-            { type: 'solution', text: currentExercise.solution }
+            { type: 'trap', text: currentExercise.common_trap || currentExercise.trap },
+            { type: 'solution', text: currentExercise.correct_phrase || currentExercise.solution }
         ];
         return opts.sort(() => Math.random() - 0.5);
     }, [currentExercise]);
@@ -114,7 +119,7 @@ export const LogicTrapMinefield: React.FC<LogicTrapMinefieldProps> = ({ data, on
                     <h3 className="text-xs font-bold tracking-widest text-rose-400 uppercase">Target Meaning</h3>
                 </div>
                 <p className="text-xl md:text-3xl font-bold text-slate-800 dark:text-slate-100 leading-snug">
-                    "{currentExercise.solution_translation}"
+                    "{currentExercise.english_thought || currentExercise.solution_translation}"
                 </p>
             </div>
 
@@ -197,13 +202,15 @@ export const LogicTrapMinefield: React.FC<LogicTrapMinefieldProps> = ({ data, on
                                     <p className="text-emerald-700 dark:text-emerald-300">
                                         You correctly identified the false logic. Let's analyze why it fails.
                                     </p>
-                                    <div className="bg-emerald-100 dark:bg-emerald-800/30 p-4 rounded-xl font-mono text-sm md:text-base text-emerald-800 dark:text-emerald-200 flex flex-col">
-                                        <span className="text-xs uppercase tracking-widest block font-bold mb-1 opacity-70">Literal Ghost Meaning</span>
-                                        "{currentExercise.ghost_sentence}"
+                                    <div className="bg-emerald-100 dark:bg-emerald-800/30 p-4 rounded-xl font-mono text-sm md:text-base text-emerald-800 dark:text-emerald-200 flex flex-col my-4">
+                                        <span className="text-xs uppercase tracking-widest block font-bold mb-1 opacity-70">Mental Pivot</span>
+                                        {currentExercise.mental_pivot || currentExercise.explanation}
                                     </div>
-                                    <p className="text-emerald-700 dark:text-emerald-300/80 italic text-sm md:text-base border-l-2 border-emerald-400 pl-4 py-1">
-                                        {currentExercise.explanation}
-                                    </p>
+                                    {currentExercise.ghost_sentence && (
+                                        <p className="text-emerald-700 dark:text-emerald-300/80 italic text-sm md:text-base border-l-2 border-emerald-400 pl-4 py-1">
+                                            Literal Trap: "{currentExercise.ghost_sentence}"
+                                        </p>
+                                    )}
                                     {currentTrap.label && (
                                         <div className="mt-4 pt-4 border-t border-emerald-500/20 flex items-center justify-between text-emerald-800/60 dark:text-emerald-400/60 text-xs font-bold uppercase tracking-widest">
                                             <span>Concept Label</span>
@@ -214,16 +221,18 @@ export const LogicTrapMinefield: React.FC<LogicTrapMinefieldProps> = ({ data, on
                             ) : (
                                 <>
                                     <p className="text-rose-700 dark:text-rose-300">
-                                        You accidentally selected the <strong>correct native phrase</strong> ("{currentExercise.solution}").
+                                        You accidentally selected the <strong>correct native phrase</strong> ("{currentExercise.correct_phrase || currentExercise.solution}").
                                         Your brain fell for the logic trap.
                                     </p>
-                                    <p className="text-rose-700 dark:text-rose-300/80 italic text-sm md:text-base border-l-2 border-rose-400 pl-4 py-1">
-                                        {currentExercise.explanation}
+                                    <p className="text-rose-700 dark:text-rose-300/80 italic text-sm md:text-base border-l-2 border-rose-400 pl-4 py-1 mt-4">
+                                        {currentExercise.mental_pivot || currentExercise.explanation}
                                     </p>
-                                    <div className="bg-rose-100 dark:bg-rose-800/30 p-4 rounded-xl font-mono text-sm md:text-base text-rose-800 dark:text-rose-200 flex flex-col mt-4">
-                                        <span className="text-xs uppercase tracking-widest block font-bold mb-1 opacity-70">Avoid The Ghost Meaning</span>
-                                        "{currentExercise.ghost_sentence}"
-                                    </div>
+                                    {currentExercise.ghost_sentence && (
+                                        <div className="bg-rose-100 dark:bg-rose-800/30 p-4 rounded-xl font-mono text-sm md:text-base text-rose-800 dark:text-rose-200 flex flex-col mt-4">
+                                            <span className="text-xs uppercase tracking-widest block font-bold mb-1 opacity-70">Avoid The Ghost Meaning</span>
+                                            "{currentExercise.ghost_sentence}"
+                                        </div>
+                                    )}
                                 </>
                             )}
                         </div>

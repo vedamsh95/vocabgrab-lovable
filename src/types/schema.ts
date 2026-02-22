@@ -423,18 +423,13 @@ export interface CheatCodeInductive {
 
 export interface CheatCodeTool {
     name: string;
-    frequency_level?: number; // 1-5 (SOTA: Rarity Badge)
-    frequency_label?: string; // e.g. "Daily Essential"
+    frequency_level?: number;
+    frequency_label?: string;
     structure_formula: string;
     spatial_metaphor?: string;
     usage_scenario: string;
     example: string;
-    interactive_examples?: {
-        target_sentence: string;
-        translation: string;
-        explanation?: string;
-        blocks: CheatCodeSyntaxBlock[];
-    }[];
+    interactive_examples?: any;
 }
 
 export interface CheatCodeToolbox {
@@ -444,6 +439,32 @@ export interface CheatCodeToolbox {
     tool_3?: CheatCodeTool;
     tool_4?: CheatCodeTool;
     tool_5?: CheatCodeTool;
+}
+
+export interface ConceptMechanic {
+    name: string;
+    rule_formula: string;
+    mental_model: string;
+    usage_scenario: string;
+    practice_examples: ConceptPracticeExample[];
+}
+
+export interface ConceptPracticeExample {
+    base_phrase: string;
+    base_translation: string;
+    dynamic_transformations: ConceptTransformation[];
+}
+
+export interface ConceptTransformation {
+    transformation_type: string;
+    transformed_phrase: string;
+    transformed_translation: string;
+    grammatical_impact_explanation: string;
+}
+
+export interface ConceptBreakdownPhase {
+    topic_introduction: string;
+    mechanics: ConceptMechanic[];
 }
 
 export interface CheatCodeSyntaxBlock {
@@ -485,23 +506,30 @@ export interface CheatCodeMorphology {
 }
 
 export interface CheatCodeTrapExercise {
-    trap: string;
-    solution: string;
-    solution_translation: string; // SOTA: Native meaning of the solution
-    ghost_sentence: string; // SOTA: Literal Native Translation
-    explanation: string;
+    // New Native Interference fields
+    english_thought?: string;
+    common_trap?: string;
+    correct_phrase?: string;
+    mental_pivot?: string;
+
+    // Legacy fields
+    trap?: string;
+    solution?: string;
+    solution_translation?: string;
+    ghost_sentence?: string;
+    explanation?: string;
 }
 
 export interface CheatCodeTrap {
-    label?: string; // SOTA: Concept Name (e.g. "False Friend")
+    label?: string; // Concept Name
     memory_anchor?: string;
     exercises?: CheatCodeTrapExercise[];
 
     // Legacy fields
     trap?: string;
     solution?: string;
-    solution_translation?: string; // SOTA: Native meaning of the solution
-    ghost_sentence?: string; // SOTA: Literal Native Translation
+    solution_translation?: string;
+    ghost_sentence?: string;
     explanation?: string;
 }
 
@@ -578,37 +606,7 @@ export interface SyntaxBalanceScalePhase {
     exercises: SyntaxBalanceExercise[];
 }
 
-export interface LogicSwitch {
-    id: string;
-    name: string;
-    description: string;
-    transformed_sentence: string;
-    transformed_translation: string;
-    structural_change_explanation: string;
-}
-
-export interface PracticeSentence {
-    base_sentence: string;
-    base_translation: string;
-    logic_switches: LogicSwitch[];
-}
-
-export interface MasterTool {
-    name: string;
-    structure_formula?: string; // SOTA: visual formula representation
-    spatial_metaphor: string;
-    usage_scenario: string;
-    practice_sentences: PracticeSentence[];
-}
-
-export interface MasterToolboxPhase {
-    introduction: string;
-    tool_1: MasterTool;
-    tool_2: MasterTool;
-    tool_3: MasterTool;
-    tool_4?: MasterTool;
-    tool_5?: MasterTool;
-}
+// Replaced by ConceptBreakdownPhase
 
 export interface RealWorldSituation {
     context: string;
@@ -630,7 +628,8 @@ export interface CheatCodePedagogy {
     syntax_balance_scale?: SyntaxBalanceScalePhase;
 
     // Shared Phases (Updated for Master Builder)
-    the_toolbox?: CheatCodeToolbox | MasterToolboxPhase; // Supports legacy toolbox or new master toolbox 
+    the_toolbox?: CheatCodeToolbox; // Legacy Flow
+    concept_breakdown?: ConceptBreakdownPhase; // New SOTA Phase 3
     contrastive_analysis?: CheatCodeContrastive;
     interactive_practice?: CheatCodePractice;
     real_world_practice?: RealWorldPracticePhase;
