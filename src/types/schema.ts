@@ -358,7 +358,7 @@ export interface BlueprintTactic {
     prompt_statement: string; // "When they ask what you want..."
     target_phrase: string;
     phonetic: string;
-    literal_translation: string;
+    native_perception: string; // e.g. "Makes you sound like a 19th-century aristocrat."
     pragmatic_translation: string;
     intensity: number; // 1-10
 }

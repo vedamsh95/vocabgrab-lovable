@@ -180,24 +180,24 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
              "correct_answer": "Option B",
              "unspoken_rule": "The true cultural reason why this is correct."
           },
-          "tactical_arsenal": [
-             {
-                "prompt_instruction": "Generate 5 distinct scenarios related to this archetype (e.g. 1. Ordering, 2. Asking for a refund, 3. Ordering more, etc.). For EACH scenario, provide: 'step_name', 'trigger_statement' (what the AI says), 'trigger_translation', and an array of 5 'tactics' (replies). Tactics must be MISMATCHED (e.g. 'Hyper-Formal', 'Casual Direct', 'Childish', 'Analytical', 'Overly Friendly').",
-                "step_name": "Name of the scenario (e.g. Ordering)",
-                "trigger_statement": "The opening line or question from the AI for this scenario",
-                "trigger_translation": "Native translation of trigger",
-                "tactics": [
-                   {
-                      "approach_name": "Name of Tactic",
-                      "target_phrase": "The Target Language phrase to use",
-                      "phonetic": "How it sounds phonetically",
-                      "literal_translation": "Literal word-for-word translation",
-                      "pragmatic_translation": "What it actually means",
-                      "intensity": 5
-                   }
-                ]
-             }
-          ],
+               "tactical_arsenal": [
+                  {
+                     "prompt_instruction": "Generate 5 distinct scenarios related to this archetype (e.g. 1. Ordering, 2. Asking for a refund, 3. Ordering more, etc.). For EACH scenario, provide: 'step_name', 'trigger_statement' (what the AI says), 'trigger_translation', and an array of 5 'tactics' (replies). Tactics must be MISMATCHED (e.g. 'Hyper-Formal', 'Casual Direct', 'Childish', 'Analytical', 'Overly Friendly').",
+                     "step_name": "Name of the scenario (e.g. Ordering)",
+                     "trigger_statement": "The opening line or question from the AI for this scenario",
+                     "trigger_translation": "Native translation of trigger",
+                     "tactics": [
+                        {
+                           "approach_name": "Name of Tactic",
+                           "target_phrase": "The Target Language phrase to use",
+                           "phonetic": "How it sounds phonetically",
+                           "native_perception": "How a native speaker will view you (e.g., 'Makes you sound like a 19th-century aristocrat. They will think you are mocking them.')",
+                           "pragmatic_translation": "What it actually means",
+                           "intensity": 5
+                        }
+                     ]
+                  }
+               ],
           "tactical_gauntlet": {
              "prompt_instruction": "Generate a 3-Turn 'Tactical Gauntlet'. This is the main simulator. The user must deploy tactics against THIS specific archetype. SCORING: score_impact must be an integer: 2 (Perfect), 1 (Passable), or 0 (Fail).",
              "gauntlet_id": "UNIQUE_ID",
