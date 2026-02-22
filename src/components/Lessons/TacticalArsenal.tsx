@@ -184,10 +184,10 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                                                             <BookOpen size={14} />
                                                         </div>
                                                         <span className="text-[9px] font-bold uppercase tracking-widest text-text-muted block mb-0.5">
-                                                            Literal Translation (X-Ray)
+                                                            Native Perception
                                                         </span>
                                                         <p className="text-text-secondary italic text-sm">
-                                                            "{tactic.literal_translation}"
+                                                            "{tactic.native_perception || (tactic as any).literal_translation}"
                                                         </p>
                                                     </div>
 
