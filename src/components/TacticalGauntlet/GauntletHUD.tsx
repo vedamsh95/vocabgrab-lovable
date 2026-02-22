@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Activity, TrendingUp, TrendingDown } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { type GauntletPhaseType, GAUNTLET_PHASES } from '../../types/tactical_gauntlet';
 import { clsx } from 'clsx';
 
@@ -57,12 +57,16 @@ const GauntletHUD: React.FC<GauntletHUDProps> = ({ currentPhase, score, loading 
                 {/* Right: Vibe Score & Pulse */}
                 <div className="flex items-center gap-6">
 
-                    {/* Vibe Score */}
-                    <div className="text-right">
-                        <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-0.5">Vibe / Trust</div>
-                        <div className={clsx("text-xl font-mono font-bold flex items-center justify-end gap-2", scoreColor)}>
-                            {score.pragmatic}/10
-                            {score.pragmatic >= 5 ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                    {/* Social HP / Patience Bar */}
+                    <div className="text-right flex flex-col items-end gap-1.5 min-w-[120px]">
+                        <div className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-1.5">
+                            Social HP <span className={clsx("font-mono text-xs", scoreColor)}>{score.pragmatic}/10</span>
+                        </div>
+                        <div className="h-2 w-full bg-border-subtle rounded-full overflow-hidden flex">
+                            <div
+                                className={clsx("h-full transition-all duration-500", score.pragmatic >= 8 ? 'bg-success' : score.pragmatic >= 5 ? 'bg-warning' : 'bg-error')}
+                                style={{ width: `${(Math.max(0, score.pragmatic) / 10) * 100}%` }}
+                            />
                         </div>
                     </div>
 

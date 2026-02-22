@@ -5,6 +5,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import { supabase } from '../../lib/supabaseClient';
 import { Book, Brain, Globe, CheckCircle, MessageCircle, Zap, LayoutGrid, MessageSquare, Shield, Flag, Swords, Share2, Eye, Activity, Target } from 'lucide-react';
+import { SocialDynamics } from './SocialDynamics';
+import { TacticalArsenal } from './TacticalArsenal';
+import { Phase4Curveball } from './Phase4Curveball';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { BlueprintLesson } from '../../types/schema';
@@ -223,6 +226,7 @@ const BlueprintView: React.FC = () => {
 const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLanguage?: string, onClose: () => void }> = ({ lesson, index, targetLanguage, onClose }) => {
     const [activeTab, setActiveTab] = useState<'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'>('immersion');
     const [showShareModal, setShowShareModal] = useState(false);
+    const [activePathIndex, setActivePathIndex] = useState<number>(0);
 
     // Animation variants
     const fadeIn = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0 } };
@@ -281,34 +285,45 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                             active={activeTab === 'immersion'}
                             onClick={() => setActiveTab('immersion')}
                             icon={<MessageCircle size={18} />}
-                            label="01. The Scenario"
-                            subtitle="Context & Dialogue"
+                            label={lesson.specialist_paths ? "01. Read the Room" : "01. The Scenario"}
+                            subtitle={lesson.specialist_paths ? "Social Dynamics" : "Context & Dialogue"}
                             color="blue"
                         />
                         <TabButton
                             active={activeTab === 'deconstruction'}
                             onClick={() => setActiveTab('deconstruction')}
                             icon={<Book size={18} />}
-                            label="02. Smart Vocab"
-                            subtitle="Vocab & Hacks"
+                            label={lesson.specialist_paths ? "02. The Arsenal" : "02. Smart Vocab"}
+                            subtitle={lesson.specialist_paths ? "Tactics & Decryption" : "Vocab & Hacks"}
                             color="purple"
                         />
                         <TabButton
                             active={activeTab === 'stress_mode'}
                             onClick={() => setActiveTab('stress_mode')}
                             icon={<Swords size={18} />}
-                            label="03. Stress Mode"
+                            label={lesson.specialist_paths ? "03. The Simulator" : "03. Stress Mode"}
                             subtitle="The Gauntlet"
                             color="emerald"
                         />
-                        <TabButton
-                            active={activeTab === 'mission_brief'}
-                            onClick={() => setActiveTab('mission_brief')}
-                            icon={<Flag size={18} />}
-                            label="04. Mission Brief"
-                            subtitle="Roleplay Logic"
-                            color="orange"
-                        />
+                        {lesson.specialist_paths ? (
+                            <TabButton
+                                active={activeTab === 'mission_brief'}
+                                onClick={() => setActiveTab('mission_brief')}
+                                icon={<Zap size={18} />}
+                                label="04. The Curveball"
+                                subtitle="Unpredictability Drill"
+                                color="orange"
+                            />
+                        ) : (
+                            <TabButton
+                                active={activeTab === 'mission_brief'}
+                                onClick={() => setActiveTab('mission_brief')}
+                                icon={<Flag size={18} />}
+                                label="04. Mission Brief"
+                                subtitle="Roleplay Logic"
+                                color="orange"
+                            />
+                        )}
                     </div>
                 </div>
             </div>
@@ -328,20 +343,29 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                             {activeTab === 'immersion' && (
                                 <motion.div key="immersion" {...fadeIn}>
                                     <SectionHeader
-                                        title="THE SCENARIO"
-                                        subtitle="Context & Dialogue"
+                                        title={lesson.specialist_paths ? "READ THE ROOM" : "THE SCENARIO"}
+                                        subtitle={lesson.specialist_paths ? "Social Dynamics" : "Context & Dialogue"}
                                         icon={<MessageCircle />}
                                     />
                                     <ErrorBoundary label="Phase 1: Scenario" showRetry>
-                                        <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />
+                                        {lesson.specialist_paths ? (
+                                            <SocialDynamics
+                                                lesson={lesson}
+                                                activePathIndex={activePathIndex}
+                                                setActivePathIndex={setActivePathIndex}
+                                                onComplete={() => setActiveTab('deconstruction')}
+                                            />
+                                        ) : (
+                                            <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />
+                                        )}
                                     </ErrorBoundary>
                                 </motion.div>
                             )}
                             {activeTab === 'deconstruction' && (
                                 <motion.div key="deconstruction" {...fadeIn}>
                                     <SectionHeader
-                                        title="SMART VOCAB"
-                                        subtitle="Vocab & Hacks"
+                                        title={lesson.specialist_paths ? "THE ARSENAL" : "SMART VOCAB"}
+                                        subtitle={lesson.specialist_paths ? "Tactics & Decryption" : "Vocab & Hacks"}
                                         icon={<Book />}
                                         actions={
                                             <button
@@ -352,32 +376,40 @@ const LessonDetail: React.FC<{ lesson: BlueprintLesson, index: number, targetLan
                                             </button>
                                         }
                                     />
-                                    <ErrorBoundary label="Phase 2: Smart Vocab" showRetry>
-                                        <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />
+                                    <ErrorBoundary label="Phase 2: Smart Vocab / Arsenal" showRetry>
+                                        {lesson.specialist_paths ? (
+                                            <TacticalArsenal lesson={lesson} activePathIndex={activePathIndex} targetLanguage={targetLanguage} />
+                                        ) : (
+                                            <Phase2Deconstruction lesson={lesson} targetLanguage={targetLanguage} />
+                                        )}
                                     </ErrorBoundary>
                                 </motion.div>
                             )}
                             {activeTab === 'stress_mode' && (
                                 <motion.div key="stress" {...fadeIn}>
                                     <SectionHeader
-                                        title="STRESS MODE"
-                                        subtitle="The Gauntlet"
+                                        title={lesson.specialist_paths ? "THE SIMULATOR" : "STRESS MODE"}
+                                        subtitle={lesson.specialist_paths ? "Social Combat" : "The Gauntlet"}
                                         icon={<Swords />}
                                     />
-                                    <ErrorBoundary label="Phase 3: Stress Mode" showRetry>
-                                        <Phase3StressMode lesson={lesson} />
+                                    <ErrorBoundary label="Phase 3: The Simulator" showRetry>
+                                        <Phase3StressMode lesson={lesson} activePathIndex={activePathIndex} targetLanguage={targetLanguage} />
                                     </ErrorBoundary>
                                 </motion.div>
                             )}
                             {activeTab === 'mission_brief' && (
                                 <motion.div key="brief" {...fadeIn}>
                                     <SectionHeader
-                                        title="MISSION BRIEF"
-                                        subtitle="Roleplay Logic"
-                                        icon={<Flag />}
+                                        title={lesson.specialist_paths ? "THE CURVEBALL" : "MISSION BRIEF"}
+                                        subtitle={lesson.specialist_paths ? "Unpredictability Drill" : "Roleplay Logic"}
+                                        icon={lesson.specialist_paths ? <Zap /> : <Flag />}
                                     />
-                                    <ErrorBoundary label="Phase 4: Mission Brief" showRetry>
-                                        <Phase4Mission lesson={lesson} />
+                                    <ErrorBoundary label="Phase 4: Curveball / Mission Brief" showRetry>
+                                        {lesson.specialist_paths ? (
+                                            <Phase4Curveball lesson={lesson} activePathIndex={activePathIndex} targetLanguage={targetLanguage} />
+                                        ) : (
+                                            <Phase4Mission lesson={lesson} />
+                                        )}
                                     </ErrorBoundary>
                                 </motion.div>
                             )}
@@ -753,28 +785,48 @@ const XRayCard: React.FC<{ item: any, handwritingStyle: any }> = ({ item, handwr
 };
 
 
-const Phase3StressMode: React.FC<{ lesson: BlueprintLesson, targetLanguage?: string }> = ({ lesson, targetLanguage }) => {
-    // Data check
-    const scenario = lesson.roleplayScenario;
-    const hasScenario = !!scenario;
+const Phase3StressMode: React.FC<{ lesson: BlueprintLesson, activePathIndex: number, targetLanguage?: string }> = ({ lesson, activePathIndex, targetLanguage }) => {
+    // Data check: Priority goes to new specialist path
+    const activePath = lesson.specialist_paths?.[activePathIndex];
+    const gauntletData = activePath?.tactical_gauntlet || lesson.tacticalGauntlet;
+
+    // We construct a mock scenario if roleplayScenario doesn't exist but we have a specialist_path
+    const baseScenario = lesson.roleplayScenario;
+    const scenario = baseScenario || (activePath ? {
+        mission_id: "sim-" + Date.now(),
+        scenario_name: lesson.title || "The Simulation",
+        difficulty: "Dynamic",
+        context: {
+            location: lesson.title || "Unknown",
+            the_conflict: activePath.archetype.failure_stakes,
+            objective: "Navigate the conversation successfully"
+        },
+        ai_persona: {
+            name: activePath.archetype.name,
+            disposition: activePath.archetype.trait,
+            trigger_phrases: []
+        },
+        success_criteria: []
+    } : null);
+
+    const hasScenario = !!scenario && !!gauntletData;
 
     return (
         <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
 
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3 text-primary">
-                    <span className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
-                    <span className="text-xl font-bold text-text-primary">The Tactical Gauntlet</span>
+                <div className="flex items-center gap-3 text-emerald-500">
+                    <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">Phase 3</span>
+                    <span className="text-xl font-bold text-text-primary">The Simulator</span>
                 </div>
             </div>
 
             {hasScenario ? (
                 <div className="space-y-6">
                     <p className="text-text-muted text-lg leading-relaxed max-w-3xl">
-                        Enter the arena. Navigate the 5 Phases of the conversation.
-                        Your goal is not just "correct grammar", but
-                        <span className="text-primary font-bold"> Social Victory</span>.
+                        Enter the simulation. Your Social HP represents their patience.
+                        Make the wrong moves, and they will walk away.
                     </p>
 
                     {/* The Gauntlet UI */}
@@ -784,7 +836,7 @@ const Phase3StressMode: React.FC<{ lesson: BlueprintLesson, targetLanguage?: str
                                 scenario={scenario}
                                 targetLanguage={targetLanguage || "Target Language"}
                                 nativeLanguage="English"
-                                gauntletData={lesson.tacticalGauntlet}
+                                gauntletData={gauntletData!}
                             />
                         </ErrorBoundary>
                     </div>

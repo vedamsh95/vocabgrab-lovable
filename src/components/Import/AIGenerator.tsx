@@ -394,7 +394,13 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     targetLanguage: blueprintModule.targetLanguage || parsed.targetLanguage || targetLanguage,
                     difficulty: blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
                     createdAt: new Date().toISOString(),
-                    blueprints: blueprintModule.lessons || parsed.blueprints || parsed.lessons || [],
+                    blueprints: blueprintModule.specialist_paths ? [{
+                        title: blueprintModule.courseTitle || parsed.courseTitle || "The Specialist",
+                        duration: "20 mins",
+                        objectives: [],
+                        situation_description: blueprintModule.situation_description,
+                        specialist_paths: blueprintModule.specialist_paths
+                    }] : (blueprintModule.lessons || parsed.blueprints || parsed.lessons || []),
                     courseInfo: {
                         overview: blueprintModule.overview || parsed.overview || '',
                         proficiencyLevel: blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
