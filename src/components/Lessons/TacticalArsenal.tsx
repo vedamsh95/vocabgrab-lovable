@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, ShieldBan, ShieldAlert, Brain, EyeOff, BookOpen, Quote, Target } from 'lucide-react';
+import { Shield, ShieldBan, ShieldAlert, Brain, EyeOff, BookOpen, Quote, Target, MessageSquare } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson } from '../../types/schema';
 import TTSButton from '../Common/TTSButton';
@@ -17,15 +17,16 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
     targetLanguage
 }) => {
     const activePath = lesson.specialist_paths?.[activePathIndex];
-    const tactics = activePath?.tactical_arsenal || [];
+    const situations = activePath?.tactical_arsenal || [];
 
-    const [revealedTacticIds, setRevealedTacticIds] = useState<Record<number, boolean>>({});
+    const [activeSituationIdx, setActiveSituationIdx] = useState(0);
+    const [revealedTacticIds, setRevealedTacticIds] = useState<Record<string, boolean>>({});
 
-    const handleReveal = (idx: number) => {
-        setRevealedTacticIds(prev => ({ ...prev, [idx]: true }));
+    const handleReveal = (tacticIdx: number) => {
+        setRevealedTacticIds(prev => ({ ...prev, [`${activeSituationIdx}-${tacticIdx}`]: true }));
     };
 
-    if (!activePath || tactics.length === 0) {
+    if (!activePath || situations.length === 0) {
         return (
             <div className="p-8 text-center bg-bg-surface border border-border-default rounded-2xl text-text-muted">
                 No tactical arsenal data found for this path.
@@ -33,7 +34,14 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
         );
     }
 
-    const unrevealedCount = tactics.length - Object.keys(revealedTacticIds).length;
+    const activeSituation = situations[activeSituationIdx];
+    const tactics = activeSituation?.tactics || [];
+
+    // Count unrevealed across ALL situations or just current? Let's do current.
+    let unrevealedCount = 0;
+    tactics.forEach((_, idx) => {
+        if (!revealedTacticIds[`${activeSituationIdx}-${idx}`]) unrevealedCount++;
+    });
 
     return (
         <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
@@ -46,129 +54,164 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                     <span className="text-xl md:text-2xl font-bold text-text-primary">The Tactical Arsenal</span>
                 </div>
                 <p className="text-text-secondary text-lg leading-relaxed max-w-3xl mb-4">
-                    Your target is <strong className="text-primary">{activePath.archetype.name}</strong>. Decrypt their motives and arm yourself with the right phrases. Beware of the literal translations.
+                    Your target is <strong className="text-primary">{activePath.archetype.name}</strong>. Analyze the situation and choose your response carefully to navigate the interaction.
                 </p>
-                {unrevealedCount > 0 && (
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-warning/10 border border-warning/20 rounded-xl text-warning text-sm font-bold">
-                        <Target size={16} /> {unrevealedCount} tactics waiting for decryption
-                    </div>
-                )}
             </div>
 
-            <div className="space-y-6">
-                {tactics.map((tactic, idx) => {
-                    const isRevealed = !!revealedTacticIds[idx];
-
-                    // Helper for intensity icon/color
-                    const getIntensityVisuals = (intensity: number) => {
-                        if (intensity <= 3) return { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', icon: Shield };
-                        if (intensity <= 7) return { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', icon: ShieldAlert };
-                        return { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', icon: ShieldBan };
-                    };
-                    const intensityVisuals = getIntensityVisuals(tactic.intensity);
-                    const IntensityIcon = intensityVisuals.icon;
-
-                    return (
-                        <div key={idx} className={clsx(
-                            "rounded-3xl border transition-all duration-500 overflow-hidden relative",
-                            isRevealed ? "bg-bg-surface border-border-default" : "bg-bg-elevated border-border-subtle hover:border-purple-500/30 cursor-pointer"
+            {/* Navigation Tabs */}
+            <div className="flex flex-wrap gap-2">
+                {situations.map((sit, idx) => (
+                    <button
+                        key={idx}
+                        onClick={() => setActiveSituationIdx(idx)}
+                        className={clsx(
+                            "px-4 py-2 rounded-xl text-sm font-bold transition-all border flex items-center gap-2",
+                            activeSituationIdx === idx
+                                ? "bg-purple-500 text-white border-purple-500 shadow-md"
+                                : "bg-bg-elevated text-text-secondary border-border-default hover:border-purple-500/50 hover:text-purple-400"
                         )}
-                            onClick={() => !isRevealed && handleReveal(idx)}>
+                    >
+                        <span>{idx + 1}.</span> {sit.step_name}
+                    </button>
+                ))}
+            </div>
 
-                            {/* Card Header (Always Visible) */}
-                            <div className="p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div className="space-y-2 flex-1">
-                                    <h4 className="text-xl font-bold text-text-primary flex items-center gap-3">
-                                        <span className="p-2 bg-purple-500/10 text-purple-400 rounded-lg">
-                                            <Target size={18} />
-                                        </span>
-                                        {tactic.approach_name}
-                                    </h4>
-                                    <p className="text-text-muted font-medium ml-12">
-                                        "{tactic.prompt_statement}"
-                                    </p>
+            {/* Active Situation Content */}
+            <div className="bg-bg-surface border border-border-default rounded-3xl p-6 md:p-8 space-y-8">
+                {/* Trigger Chat Bubble */}
+                <div className="flex gap-4 items-start max-w-2xl relative">
+                    <div className="w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0 shadow-sm z-10">
+                        <MessageSquare size={20} />
+                    </div>
+                    <div className="bg-bg-elevated border border-border-default shadow-sm rounded-2xl rounded-tl-sm p-5 relative mt-2">
+                        <div className="absolute top-0 -left-[9px] w-0 h-0 border-t-[10px] border-t-transparent border-r-[10px] border-r-border-default border-b-[10px] border-b-transparent"></div>
+                        <div className="absolute top-[1px] -left-[7px] w-0 h-0 border-t-[9px] border-t-transparent border-r-[9px] border-r-bg-elevated border-b-[9px] border-b-transparent"></div>
+                        <p className="text-text-primary text-xl font-medium mb-1">"{activeSituation.trigger_statement}"</p>
+                        <p className="text-text-muted text-sm italic">{activeSituation.trigger_translation}</p>
+                    </div>
+                </div>
+
+                <div className="pt-4 border-t border-border-subtle flex justify-between items-center">
+                    <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                        <Target className="text-purple-400" size={20} /> How do you respond?
+                    </h3>
+                    {unrevealedCount > 0 && (
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-warning/10 border border-warning/20 rounded-lg text-warning text-xs font-bold">
+                            {unrevealedCount} tactics locked
+                        </div>
+                    )}
+                </div>
+
+                {/* Tactic Cards */}
+                <div className="space-y-4">
+                    {tactics.map((tactic, idx) => {
+                        const isRevealed = !!revealedTacticIds[`${activeSituationIdx}-${idx}`];
+
+                        // Helper for intensity icon/color
+                        const getIntensityVisuals = (intensity: number) => {
+                            if (intensity <= 3) return { color: 'text-info', bg: 'bg-info/10', border: 'border-info/30', icon: Shield };
+                            if (intensity <= 7) return { color: 'text-warning', bg: 'bg-warning/10', border: 'border-warning/30', icon: ShieldAlert };
+                            return { color: 'text-danger', bg: 'bg-danger/10', border: 'border-danger/30', icon: ShieldBan };
+                        };
+                        const intensityVisuals = getIntensityVisuals(tactic.intensity);
+                        const IntensityIcon = intensityVisuals.icon;
+
+                        return (
+                            <div key={idx} className={clsx(
+                                "rounded-2xl border transition-all duration-300 relative overflow-hidden",
+                                isRevealed ? "bg-bg-surface border-border-default ring-1 ring-purple-500/20" : "bg-bg-elevated border-border-subtle hover:border-purple-500/50 hover:shadow-md cursor-pointer"
+                            )}
+                                onClick={() => !isRevealed && handleReveal(idx)}>
+
+                                {/* Card Header (Always Visible) */}
+                                <div className="p-4 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                    <div className="space-y-1 flex-1">
+                                        <h4 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                                            <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                                            {tactic.approach_name}
+                                        </h4>
+                                    </div>
+
+                                    {!isRevealed ? (
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); handleReveal(idx); }}
+                                            className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 font-bold text-sm transition-colors border border-purple-500/20"
+                                        >
+                                            <EyeOff size={16} /> Decrypt Response
+                                        </button>
+                                    ) : (
+                                        <div className={clsx("shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-lg border", intensityVisuals.bg, intensityVisuals.border, intensityVisuals.color)}>
+                                            <IntensityIcon size={14} />
+                                            <span className="text-xs font-bold uppercase tracking-widest">
+                                                Intensity: {tactic.intensity}/10
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
 
-                                {!isRevealed ? (
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); handleReveal(idx); }}
-                                        className="shrink-0 flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 font-bold text-sm transition-colors border border-purple-500/20"
-                                    >
-                                        <EyeOff size={16} /> Decrypt Tactic
-                                    </button>
-                                ) : (
-                                    <div className={clsx("shrink-0 flex items-center gap-2 px-4 py-2 rounded-xl border", intensityVisuals.bg, intensityVisuals.border, intensityVisuals.color)}>
-                                        <IntensityIcon size={16} />
-                                        <span className="text-xs font-bold uppercase tracking-widest">
-                                            Intensity: {tactic.intensity}/10
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Revealed Content */}
-                            <AnimatePresence>
-                                {isRevealed && (
-                                    <motion.div
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: 'auto' }}
-                                        className="border-t border-border-subtle bg-bg-surface/50"
-                                    >
-                                        <div className="p-6 md:p-8 grid md:grid-cols-2 gap-8">
-
-                                            {/* Target Language Card */}
-                                            <div className="bg-bg-elevated p-6 rounded-2xl border border-border-default relative overflow-hidden group">
-                                                <div className="absolute top-0 right-0 p-4 opacity-5 text-purple-400 scale-150 rotate-12 transition-transform group-hover:scale-110 duration-700">
-                                                    <Quote size={100} />
+                                {/* Revealed Content */}
+                                <AnimatePresence>
+                                    {isRevealed && (
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            className="border-t border-border-subtle bg-bg-surface/50"
+                                        >
+                                            <div className="p-4 md:p-6 grid md:grid-cols-2 gap-6">
+                                                {/* Target Language Card */}
+                                                <div className="bg-bg-elevated p-5 rounded-xl border border-border-default relative overflow-hidden group">
+                                                    <div className="absolute top-0 right-0 p-3 opacity-5 text-purple-400 scale-150 rotate-12 transition-transform group-hover:scale-110 duration-700">
+                                                        <Quote size={80} />
+                                                    </div>
+                                                    <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-3 block">Target Phrase</span>
+                                                    <div className="relative z-10 flex items-start gap-3">
+                                                        <div className="flex-1">
+                                                            <h3 className="text-xl font-black text-text-primary mb-1">
+                                                                {tactic.target_phrase}
+                                                            </h3>
+                                                            <p className="text-purple-400 font-mono text-xs tracking-widest opacity-80 select-all">
+                                                                /{tactic.phonetic}/
+                                                            </p>
+                                                        </div>
+                                                        <TTSButton text={tactic.target_phrase} language={targetLanguage || 'en'} size="sm" />
+                                                    </div>
                                                 </div>
-                                                <span className="text-xs font-bold uppercase tracking-widest text-text-muted mb-4 block">Target Phrase</span>
-                                                <div className="relative z-10 flex items-start gap-4">
-                                                    <div className="flex-1">
-                                                        <h3 className="text-2xl font-black text-text-primary mb-2">
-                                                            {tactic.target_phrase}
-                                                        </h3>
-                                                        <p className="text-purple-400 font-mono text-sm tracking-widest opacity-80 select-all">
-                                                            /{tactic.phonetic}/
+
+                                                {/* Translation Breakdown */}
+                                                <div className="space-y-3 flex flex-col justify-center">
+                                                    <div className="relative pl-5 border-l-2 border-border-subtle pb-3">
+                                                        <div className="absolute top-0 -left-[1.10rem] p-1 bg-bg-surface rounded-full text-text-muted">
+                                                            <BookOpen size={14} />
+                                                        </div>
+                                                        <span className="text-[9px] font-bold uppercase tracking-widest text-text-muted block mb-0.5">
+                                                            Literal Translation (X-Ray)
+                                                        </span>
+                                                        <p className="text-text-secondary italic text-sm">
+                                                            "{tactic.literal_translation}"
                                                         </p>
                                                     </div>
-                                                    <TTSButton text={tactic.target_phrase} language={targetLanguage || 'en'} size="md" />
-                                                </div>
-                                            </div>
 
-                                            {/* Translation Breakdown */}
-                                            <div className="space-y-4 flex flex-col justify-center">
-                                                <div className="relative pl-6 border-l-2 border-border-subtle pb-4">
-                                                    <div className="absolute top-0 -left-[1.35rem] p-1 bg-bg-surface rounded-full text-text-muted">
-                                                        <BookOpen size={16} />
+                                                    <div className="relative pl-5 border-l-2 border-purple-500/50">
+                                                        <div className="absolute top-0 -left-[1.10rem] p-1 bg-bg-surface rounded-full text-purple-400">
+                                                            <Brain size={14} />
+                                                        </div>
+                                                        <span className="text-[9px] font-bold uppercase tracking-widest text-purple-400 block mb-0.5">
+                                                            Pragmatic Meaning (The Vibe)
+                                                        </span>
+                                                        <p className="text-text-primary text-sm font-medium">
+                                                            "{tactic.pragmatic_translation}"
+                                                        </p>
                                                     </div>
-                                                    <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block mb-1">
-                                                        Literal Translation (X-Ray)
-                                                    </span>
-                                                    <p className="text-text-secondary italic">
-                                                        "{tactic.literal_translation}"
-                                                    </p>
                                                 </div>
 
-                                                <div className="relative pl-6 border-l-2 border-purple-500/50">
-                                                    <div className="absolute top-0 -left-[1.35rem] p-1 bg-bg-surface rounded-full text-purple-400">
-                                                        <Brain size={16} />
-                                                    </div>
-                                                    <span className="text-[10px] font-bold uppercase tracking-widest text-purple-400 block mb-1">
-                                                        Pragmatic Meaning (The Vibe)
-                                                    </span>
-                                                    <p className="text-text-primary font-medium">
-                                                        "{tactic.pragmatic_translation}"
-                                                    </p>
-                                                </div>
                                             </div>
-
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
-                    );
-                })}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );

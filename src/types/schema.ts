@@ -341,9 +341,16 @@ export interface BlueprintPath {
         correct_answer: string;
         unspoken_rule: string;
     };
-    tactical_arsenal: BlueprintTactic[];
+    tactical_arsenal: TacticalSituation[];
     tactical_gauntlet: TacticalGauntletData;
-    curveball: BlueprintCurveball;
+    curveballs: BlueprintCurveball[];
+}
+
+export interface TacticalSituation {
+    step_name: string; // e.g. "Ordering", "Paying"
+    trigger_statement: string;
+    trigger_translation: string;
+    tactics: BlueprintTactic[];
 }
 
 export interface BlueprintTactic {
