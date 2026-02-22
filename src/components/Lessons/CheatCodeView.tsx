@@ -138,6 +138,20 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
     const [showShareModal, setShowShareModal] = useState(false);
 
     const getShareableContent = (): ShareableContent => {
+        const breakdown = lesson.pedagogy?.concept_breakdown;
+        if (breakdown) {
+            return {
+                type: 'cheatcode',
+                title: lesson.title,
+                items: breakdown.mechanics.map(m => ({
+                    toolName: m.name,
+                    formula: m.rule_formula,
+                    example: m.practice_examples?.[0]?.base_phrase || '',
+                    usageScenario: m.usage_scenario
+                }))
+            };
+        }
+
         const toolbox = lesson.pedagogy?.the_toolbox;
         if (!toolbox) return { type: 'cheatcode', title: lesson.title, items: [] };
 
@@ -392,8 +406,10 @@ const CheatCodeView: React.FC<{ lesson: CheatCodeLesson; onClose: () => void; us
                                         }
                                     />
 
-                                    {isMasterFlow && lesson.pedagogy?.the_toolbox && 'practice_sentences' in (lesson.pedagogy.the_toolbox.tool_1 as any || {}) ? (
-                                        <LogicSwitchboard data={lesson.pedagogy.the_toolbox as any} onComplete={() => setActiveSection('contrast')} />
+                                    {lesson.pedagogy?.concept_breakdown ? (
+                                        <LogicSwitchboard conceptData={lesson.pedagogy.concept_breakdown} onComplete={() => setActiveSection('contrast')} />
+                                    ) : isMasterFlow && lesson.pedagogy?.the_toolbox && 'practice_sentences' in (lesson.pedagogy.the_toolbox.tool_1 as any || {}) ? (
+                                        <LogicSwitchboard legacyData={lesson.pedagogy.the_toolbox as any} onComplete={() => setActiveSection('contrast')} />
                                     ) : lesson.pedagogy?.the_toolbox ? (
                                         <div className="flex flex-col space-y-6">
                                             <p className="text-text-muted">{(lesson.pedagogy.the_toolbox as any).description}</p>
