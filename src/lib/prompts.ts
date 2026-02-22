@@ -118,10 +118,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           "prompt_instruction": "Phase 3: The Concept Breakdown. You are an expert linguist and language teacher. Your task is to teach the requested grammar concept by breaking it down into its core mechanics. Provide a 'topic_introduction'. Define 3-5 'Core Mechanics' (rules, patterns, or syntax structures). For each mechanic, provide a 'mental_model' to help the user remember it. For each mechanic, provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
           "required_fields": [
             "topic_introduction (string: Hook the learner and explain why this specific grammar concept matters for fluency.)",
-            "mechanics (array of objects: each representing a distinct rule or pattern of the grammar topic)",
-            "mechanic_structure (object inside mechanics: name, rule_formula, mental_model, usage_scenario)",
-            "practice_examples (array of 4 objects inside each mechanic: base_phrase, base_translation)",
-            "dynamic_transformations (array of 3 objects inside practice_examples: transformation_type (e.g., 'Make Negative'), transformed_phrase, transformed_translation, grammatical_impact_explanation (Explain EXACTLY what changed structurally and why))"
+            "mechanics (array of 3-5 objects with: name, rule_formula, mental_model, usage_scenario, practice_examples[ array of 4 objects with: base_phrase, base_translation, dynamic_transformations[ array of 3 objects with: transformation_type, transformed_phrase, transformed_translation, grammatical_impact_explanation ] ])"
           ]
         },
         "contrastive_analysis": {
