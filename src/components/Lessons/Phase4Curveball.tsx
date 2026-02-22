@@ -12,29 +12,36 @@ interface Phase4CurveballProps {
 
 export const Phase4Curveball: React.FC<Phase4CurveballProps> = ({ lesson, activePathIndex }) => {
     const activePath = lesson.specialist_paths?.[activePathIndex];
-    const curveball = activePath?.curveball;
+    const curveballs = activePath?.curveballs || [];
 
-    const [selectedOptionIdx, setSelectedOptionIdx] = useState<number | null>(null);
-    const [isComplete, setIsComplete] = useState(false);
+    const [activeCurveballIdx, setActiveCurveballIdx] = useState(0);
+    const [selectedOptionIndices, setSelectedOptionIndices] = useState<Record<number, number | null>>({});
+    const [isCompleteMap, setIsCompleteMap] = useState<Record<number, boolean>>({});
 
-    if (!curveball) {
+    if (curveballs.length === 0) {
         return (
             <div className="p-8 text-center bg-bg-surface border border-border-default rounded-2xl text-text-muted">
-                No Curveball Scenario found.
+                No Curveball Scenarios found.
             </div>
         );
     }
 
+    const activeCurveball = curveballs[activeCurveballIdx];
+    const selectedOptionIdx = selectedOptionIndices[activeCurveballIdx] ?? null;
+    const isComplete = !!isCompleteMap[activeCurveballIdx];
+
     const handleSelectOption = (idx: number) => {
         if (isComplete) return; // Prevent changing after submission
-        setSelectedOptionIdx(idx);
+        setSelectedOptionIndices(prev => ({ ...prev, [activeCurveballIdx]: idx }));
     };
 
     const handleSubmit = () => {
         if (selectedOptionIdx !== null) {
-            setIsComplete(true);
+            setIsCompleteMap(prev => ({ ...prev, [activeCurveballIdx]: true }));
         }
     };
+
+    const completedCount = Object.keys(isCompleteMap).length;
 
     return (
         <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
@@ -45,26 +52,61 @@ export const Phase4Curveball: React.FC<Phase4CurveballProps> = ({ lesson, active
                     <span className="px-3 py-1 bg-orange-500/10 border border-orange-500/20 rounded-full text-xs font-bold uppercase tracking-wider">
                         Phase 4
                     </span>
-                    <span className="text-xl md:text-2xl font-bold text-text-primary">The Curveball</span>
+                    <span className="text-xl md:text-2xl font-bold text-text-primary">The Curveball Matches</span>
                 </div>
                 <p className="text-text-secondary text-lg leading-relaxed max-w-3xl mb-4 relative z-10">
-                    Just when you think you have control, the situation changes instantly. Adjust your strategy.
+                    Just when you think you have control, the situation changes instantly. Adjust your strategy to survive these 5 boss fights.
                 </p>
 
-                <div className="inline-flex items-center gap-2 px-4 py-3 bg-error/10 border border-error/20 rounded-xl text-error text-sm font-bold relative z-10">
-                    <ShieldAlert size={18} />
-                    <span>Unexpected Move: {curveball.situation}</span>
-                </div>
+                {completedCount >= curveballs.length ? (
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-success/10 border border-success/20 rounded-xl text-success text-sm font-bold relative z-10">
+                        <CheckCircle size={16} /> All Curveballs Cleared
+                    </div>
+                ) : (
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500/10 border border-orange-500/20 rounded-xl text-orange-500 text-sm font-bold relative z-10">
+                        <Target size={16} /> {completedCount} / {curveballs.length} Scenarios Cleared
+                    </div>
+                )}
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="flex flex-wrap gap-2">
+                {curveballs.map((_, idx) => {
+                    const isDone = !!isCompleteMap[idx];
+                    return (
+                        <button
+                            key={idx}
+                            onClick={() => setActiveCurveballIdx(idx)}
+                            className={clsx(
+                                "px-4 py-2 rounded-xl text-sm font-bold transition-all border flex items-center gap-2",
+                                activeCurveballIdx === idx
+                                    ? "bg-orange-500 text-white border-orange-500 shadow-md"
+                                    : isDone
+                                        ? "bg-bg-surface text-text-secondary border-border-default opacity-80"
+                                        : "bg-bg-elevated text-text-primary border-border-default hover:border-orange-500/50"
+                            )}
+                        >
+                            {isDone ? <CheckCircle size={14} className={activeCurveballIdx === idx ? "text-white" : "text-success"} /> : <span>{idx + 1}.</span>}
+                            Boss Fight {idx + 1}
+                        </button>
+                    )
+                })}
             </div>
 
             {/* Interaction Area */}
             <div className="bg-bg-surface border border-border-default rounded-3xl p-6 md:p-8 space-y-8">
+
+                <div className="inline-flex items-center gap-3 px-5 py-4 bg-error/10 border border-error/20 rounded-2xl text-error font-medium w-full">
+                    <ShieldAlert size={24} className="shrink-0" />
+                    <span className="text-lg">Unexpected Move: <strong className="font-bold">{activeCurveball.situation}</strong></span>
+                </div>
+
                 <h3 className="text-lg font-bold text-text-primary mb-2 flex items-center gap-2">
                     <Target className="text-orange-500" size={20} /> How do you respond?
                 </h3>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    {curveball.options.map((option, idx) => {
+                    {activeCurveball.options.map((option, idx) => {
                         const isSelected = selectedOptionIdx === idx;
                         const isCorrect = option.is_correct;
                         const showResult = isComplete && isSelected;
@@ -76,7 +118,7 @@ export const Phase4Curveball: React.FC<Phase4CurveballProps> = ({ lesson, active
                                 disabled={isComplete}
                                 onClick={() => handleSelectOption(idx)}
                                 className={clsx(
-                                    "text-left p-6 rounded-2xl border transition-all duration-300 relative overflow-hidden group flex flex-col h-full",
+                                    "text-left p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden group flex flex-col h-full",
                                     isSelected && !isComplete ? "bg-bg-elevated border-orange-500 ring-1 ring-orange-500 shadow-md" :
                                         showResult && isCorrect ? "bg-success/10 border-success" :
                                             showResult && !isCorrect ? "bg-error/10 border-error" :
@@ -85,24 +127,24 @@ export const Phase4Curveball: React.FC<Phase4CurveballProps> = ({ lesson, active
                                                         "bg-bg-elevated border-border-subtle hover:border-orange-500/30 hover:bg-bg-elevated-hover"
                                 )}
                             >
-                                <div className="flex justify-between items-start mb-4">
+                                <div className="flex justify-between items-start mb-3">
                                     <span className={clsx(
-                                        "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
+                                        "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
                                         isSelected && !isComplete ? "border-orange-500" :
                                             showResult && isCorrect ? "border-success bg-success text-white" :
                                                 showResult && !isCorrect ? "border-error bg-error text-white" :
                                                     showMissedCorrect ? "border-success text-success" :
                                                         "border-text-muted/30"
                                     )}>
-                                        {isSelected && !isComplete && <div className="w-2.5 h-2.5 bg-orange-500 rounded-full" />}
-                                        {showResult && isCorrect && <CheckCircle size={14} />}
-                                        {showResult && !isCorrect && <XCircle size={14} />}
-                                        {showMissedCorrect && <CheckCircle size={14} />}
+                                        {isSelected && !isComplete && <div className="w-2 h-2 bg-orange-500 rounded-full" />}
+                                        {showResult && isCorrect && <CheckCircle size={12} />}
+                                        {showResult && !isCorrect && <XCircle size={12} />}
+                                        {showMissedCorrect && <CheckCircle size={12} />}
                                     </span>
                                 </div>
 
                                 <h4 className={clsx(
-                                    "text-xl font-medium font-serif italic mb-2",
+                                    "text-lg font-medium font-serif italic mb-2 flex-grow",
                                     (showResult && isCorrect) || showMissedCorrect ? "text-success" :
                                         showResult && !isCorrect ? "text-error" : "text-text-primary"
                                 )}>
@@ -119,7 +161,7 @@ export const Phase4Curveball: React.FC<Phase4CurveballProps> = ({ lesson, active
                                         <motion.div
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
-                                            className="mt-auto pt-4 border-t border-border-subtle"
+                                            className="mt-auto pt-3 border-t border-border-subtle"
                                         >
                                             <div className="flex items-start gap-2">
                                                 {isCorrect ? (
@@ -148,15 +190,6 @@ export const Phase4Curveball: React.FC<Phase4CurveballProps> = ({ lesson, active
                         >
                             Commit Action <ArrowRight size={20} />
                         </button>
-                    </div>
-                )}
-
-                {isComplete && (
-                    <div className="flex justify-center pt-8 animate-in fade-in zoom-in duration-500">
-                        <div className="px-8 py-4 bg-bg-elevated border border-border-default rounded-2xl text-center shadow-lg">
-                            <h3 className="text-xl font-black text-text-primary mb-2">Scenario Survived</h3>
-                            <p className="text-text-muted font-medium">You have completed the Conversational Specialist path.</p>
-                        </div>
                     </div>
                 )}
             </div>

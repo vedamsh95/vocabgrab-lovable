@@ -183,14 +183,20 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
           "tactical_arsenal": [
              {
-                "prompt_instruction": "Provide EXACTLY 5 MISMATCHED tactics (e.g. 'Hyper-Formal', 'Casual Direct', 'Overly Friendly', 'Passive Aggressive', 'Analytical') to force critical thinking and provide 5 robust examples for the user to practice.",
-                "approach_name": "Name of Tactic (e.g. Hyper-Formal)",
-                "prompt_statement": "When they ask what you want...",
-                "target_phrase": "The exact Target Language phrase to use",
-                "phonetic": "How it sounds phonetically (slur/connected speech)",
-                "literal_translation": "Literal English translation mapping word-for-word",
-                "pragmatic_translation": "What it actually means pragmatically",
-                "intensity": 5
+                "prompt_instruction": "Generate 5 distinct scenarios related to this archetype (e.g. 1. Ordering, 2. Asking for a refund, 3. Ordering more, etc.). For EACH scenario, provide: 'step_name', 'trigger_statement' (what the AI says), 'trigger_translation', and an array of 5 'tactics' (replies). Tactics must be MISMATCHED (e.g. 'Hyper-Formal', 'Casual Direct', 'Childish', 'Analytical', 'Overly Friendly').",
+                "step_name": "Name of the scenario (e.g. Ordering)",
+                "trigger_statement": "The opening line or question from the AI for this scenario",
+                "trigger_translation": "Native translation of trigger",
+                "tactics": [
+                   {
+                      "approach_name": "Name of Tactic",
+                      "target_phrase": "The Target Language phrase to use",
+                      "phonetic": "How it sounds phonetically",
+                      "literal_translation": "Literal word-for-word translation",
+                      "pragmatic_translation": "What it actually means",
+                      "intensity": 5
+                   }
+                ]
              }
           ],
           "tactical_gauntlet": {
@@ -226,18 +232,20 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                  }
              ]
           },
-          "curveball": {
-             "prompt_instruction": "The Boss Fight. A sudden pivot or complication (e.g., they heard you wrong). You MUST generate EXACTLY 4 options for the user to choose from. Include a universal 'Bailout' option. Only 1 option should be set to is_correct: true.",
-             "situation": "e.g., They hand you the wrong item and glare at you waiting for payment...",
-             "options": [
-                {
-                   "text": "Target Language Phrase",
-                   "translation": "Native Translation",
-                   "is_correct": true,
-                   "feedback": "Why this pivot works."
-                }
-             ]
-          }
+          "curveballs": [
+             {
+                "prompt_instruction": "Generate 5 distinct Boss Fight Curveballs (complications/unexpected pivots). Each curveball must have a 'situation' and 5 'options'. Only 1 option should be set to is_correct: true.",
+                "situation": "e.g., They hand you the wrong item and glare at you waiting for payment...",
+                "options": [
+                   {
+                      "text": "Target Language Phrase",
+                      "translation": "Native Translation",
+                      "is_correct": true,
+                      "feedback": "Why this pivot works."
+                   }
+                ]
+             }
+          ]
         }
       ]
     }
