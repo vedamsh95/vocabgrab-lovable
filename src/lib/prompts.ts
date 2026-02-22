@@ -182,7 +182,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
                "tactical_arsenal": [
                   {
-                     "prompt_instruction": "Generate 5 distinct scenarios related to this archetype (e.g. 1. Ordering, 2. Asking for a refund, 3. Ordering more, etc.). For EACH scenario, provide: 'step_name', 'trigger_statement' (what the AI says), 'trigger_translation', and an array of 5 'tactics' (replies). Tactics must be MISMATCHED (e.g. 'Hyper-Formal', 'Casual Direct', 'Childish', 'Analytical', 'Overly Friendly').",
+                     "prompt_instruction": "Generate 3 distinct scenarios related to this archetype (e.g. 1. Ordering, 2. Asking for a refund, 3. Ordering more). For EACH scenario, provide: 'step_name', 'trigger_statement' (what the AI says), 'trigger_translation', and an array of 3 'tactics' (replies). Tactics must be MISMATCHED (e.g. 'Hyper-Formal', 'Casual Direct', 'Childish', 'Analytical', 'Overly Friendly').",
                      "step_name": "Name of the scenario (e.g. Ordering)",
                      "trigger_statement": "The opening line or question from the AI for this scenario",
                      "trigger_translation": "Native translation of trigger",
@@ -233,7 +233,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
           "curveballs": [
              {
-                "prompt_instruction": "Generate 5 distinct Boss Fight Curveballs (complications/unexpected pivots). Each curveball must have a 'situation' and 5 'options'. Only 1 option should be set to is_correct: true.",
+                "prompt_instruction": "Generate 3 distinct Boss Fight Curveballs (complications/unexpected pivots). Each curveball must have a 'situation' and 3 'options'. Only 1 option should be set to is_correct: true.",
                 "situation": "e.g., They hand you the wrong item and glare at you waiting for payment...",
                 "options": [
                    {
