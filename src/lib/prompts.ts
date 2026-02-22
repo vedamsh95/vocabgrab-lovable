@@ -171,6 +171,9 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           "duration": "15-20 mins",
           "objectives": ["Goal 1 (Functional)", "Goal 2 (Grammatical)", "Goal 3 (Cultural)"],
           
+          "curveball": {
+             "prompt_instruction": "The Boss Fight. A sudden pivot or complication (e.g., they heard you wrong). You MUST generate EXACTLY 4 options for the user to choose from. Include a universal 'Bailout' option. Only 1 option should be set to is_correct: true."
+          },
           "immersion": {
             "prompt_instruction": "Generate a 'Conversation'. It must be 8-12 lines long. It must have conflict or tension (not just polite agreement). Include 'Director Notes' (toneNote) for every line to guide the actor.",
             "settingDescription": "Set the scene vividly. Smells, sounds, lighting.",
@@ -202,7 +205,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                ]
             },
             "grammarHacks": {
-                "prompt_instruction": "Identify 2-3 complex grammar points used in the Conversation. Do NOT explain the rule from a textbook. Explain the 'Hack' or the 'Native Shortcut'. How do people actually speak? IMPORTANT: Format 'explanation' as a newline-separated list of points.",
+                "prompt_instruction": "Provide EXACTLY 5 MISMATCHED tactics (e.g. 'Hyper-Formal', 'Casual Direct', 'Overly Friendly', 'Passive Aggressive', 'Analytical') to force critical thinking and provide 5 robust examples for the user to practice. Do NOT explain the rule from a textbook. Explain the 'Hack' or the 'Native Shortcut'. How do people actually speak? IMPORTANT: Format 'explanation' as a newline-separated list of points.",
                 "hacks": [
                     { "ruleName": "The Concept", "explanation": "The textbook rule...", "nativeShortcut": "The street rule..." }
                 ]
@@ -232,7 +235,7 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
           },
 
           "tacticalGauntlet": {
-             "prompt_instruction": "Generate a 5-Phase 'Tactical Gauntlet' (The Masterclass). Phases MUST be: 1. The Hook, 2. The Ask, 3. The Resistance, 4. The Pressure, 5. The Close. This is a linear timeline where the user sees 3 options at each node. IMPORTANT: 'archetype' and 'label' should be dynamic and fit the specific situation (e.g., 'The Persuader', 'The Bulldozer', 'The Ghost'), do not stick to just 'Diplomat/Aggressor'. SCORING: score_impact must be 2 (Perfect/Native), 1 (Passable), or 0 (Fail/Awkward). Total max score is 10.",
+             "prompt_instruction": "Generate EXACTLY 3 contrasting Architectures/Paths (e.g. 'The Rushed Barista' vs 'The Chatty Owner' vs 'The Strict Manager') to provide 3 distinct situations for the user to practice. For EACH path, generate the Archetype, the Dilemma, the Arsenal, the Gauntlet, and the Boss Fight Curveball. 5. The Close. This is a linear timeline where the user sees 3 options at each node. IMPORTANT: 'archetype' and 'label' should be dynamic and fit the specific situation (e.g., 'The Persuader', 'The Bulldozer', 'The Ghost'), do not stick to just 'Diplomat/Aggressor'. SCORING: score_impact must be 2 (Perfect/Native), 1 (Passable), or 0 (Fail/Awkward). Total max score is 10.",
              "gauntlet_id": "UNIQUE_ID",
              "title": "The Masterclass Title",
              "phases": [

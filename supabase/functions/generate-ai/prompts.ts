@@ -163,82 +163,44 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
       "targetLanguage": "\${targetLanguage}",
       "proficiencyLevel": "Estimate CEFR Level",
       "overview": "A 2-3 sentence teaser pitching why this specific scenario is critical for fluency.",
-      "lessons": [
+      "situation_description": "Vividly set the scene. Describe the location, the ambiance, and the stakes. Example: 'You are standing in line at a bustling local café...'",
+      "specialist_paths": [
         {
-          "title": "Act 1: The Setup",
-          "duration": "15-20 mins",
-          "objectives": ["Goal 1 (Functional)", "Goal 2 (Grammatical)", "Goal 3 (Cultural)"],
-          
-          "immersion": {
-            "prompt_instruction": "Generate a 'Conversation'. It must be 8-12 lines long. It must have conflict or tension (not just polite agreement). Include 'Director Notes' (toneNote) for every line to guide the actor.",
-            "settingDescription": "Set the scene vividly. Emphasize 'sensory_anchors' (smells, sounds, lighting) to ground the user.",
-            "culturalContext": "Explain the Social Dynamic here(Native vs Textbook). Which is better? What is the unspoken rule?",
-            "dialogueScript": [
-               { "speaker": "Name", "nativeText": "Line", "translation": "Meaning", "toneNote": "Sarcastic/Hesitant/etc" }
-            ]
+          "prompt_instruction": "Generate EXACTLY 3 contrasting Architectures/Paths (e.g. 'The Rushed Barista' vs 'The Chatty Owner' vs 'The Strict Manager') to provide 3 distinct situations for the user to practice. For EACH path, generate the Archetype, the Dilemma, the Arsenal, the Gauntlet, and the Boss Fight Curveball.",
+          "archetype": {
+             "id": "generate_a_unique_snake_case_id",
+             "name": "Target Persona Name (e.g. The Rushed Barista)",
+             "trait": "Personality quirk (e.g. Impatient, direct)",
+             "opening_statement": "Their typical opening line in the Target Language",
+             "failure_stakes": "Consequence if you mess up (e.g. You get skipped, or they get annoyed)"
           },
-
-          "deconstruction": {
-            "nativePhrases": {
-               "prompt_instruction": "Select 8-10 'Native Phrases' (not just words, but chunks/idioms) from the Conversation. For each, apply the 'Native Hack Logic' including a 'neuro_linguistic_anchor' (a physical gesture or body language cue).",
-               "items": [
-                  { 
-                    "phrase": "Bah, en fait", 
-                    "translation": "Well, actually...", 
-                    "logic": {
-                        "connected_speech": {
-                            "phonetic_slur": "Ben-fett",
-                            "rhythm_pattern": "Quick-Short"
-                        },
-                        "pragmatic_intensity": {
-                            "scale_1_to_10": 3,
-                            "social_consequence": "Safe with friends, slightly filler-ish in formal settings."
-                        },
-                        "the_unspoken_rule": "French people use this as a 'thinking noise' rather than an actual contradiction.",
-                        "neuro_linguistic_anchor": "Slight shoulder shrug and a subtle tilt of the head."
-                    }
-                  }
-               ]
-            },
-            "grammarHacks": {
-                "prompt_instruction": "Identify 2-3 complex grammar points used in the Conversation. Do NOT explain the rule from a textbook. Explain the 'Hack' or the 'Native Shortcut'. How do people actually speak? IMPORTANT: Format 'explanation' as a newline-separated list of points.",
-                "hacks": [
-                    { "ruleName": "The Concept", "explanation": "The textbook rule...", "nativeShortcut": "The street rule..." }
-                ]
-            }
+          "cultural_dilemma": {
+             "prompt_instruction": "A scenario-specific trap related to THIS archetype. Ask a tactical question about how to approach them.",
+             "question": "With this specific archetype, do you lead with a greeting, or just state your order?",
+             "options": ["Option A", "Option B", "Option C"],
+             "correct_answer": "Option B",
+             "unspoken_rule": "The true cultural reason why this is correct."
           },
-
-
-          "roleplayScenario": {
-             "prompt_instruction": "Create a 'Stress Test' Mission. The goal is to survive a social conflict. Define the AI Persona with specific triggers. Include a 'future_pacing_trigger'.",
-             "mission_id": "URL_SAFE_ID",
-             "scenario_name": "The High-Stakes Name",
-             "difficulty": "Elite (Pragmatic Focus)",
-             "context": {
-                "location": "Vivid setting description",
-                "the_conflict": "The core problem (e.g. Someone accuses you of X)",
-                "objective": "What counts as a win?",
-                "future_pacing_trigger": "What should the user visualize for real life? (e.g. 'Next time you talk to a waiter, remember to look them in the eye and say X.')"
-             },
-             "ai_persona": {
-                "name": "Character Name",
-                "disposition": "Personality quirks",
-                "trigger_phrases": ["Aggressive Line 1", "Dismissive Line 2"]
-             },
-             "success_criteria": [
-                { "metric": "Native Softening", "requirement": "Must use 'En fait'..." },
-                { "metric": "Pragmatic Accuracy", "requirement": "Target Requirement" }
-             ]
-          },
-
-          "tacticalGauntlet": {
-             "prompt_instruction": "Generate a 5-Phase 'Tactical Gauntlet' (The Masterclass). Phases MUST be: 1. The Hook, 2. The Ask, 3. The Resistance, 4. The Pressure, 5. The Close. This is a linear timeline where the user sees 3 options at each node. IMPORTANT: 'archetype' and 'label' should be dynamic and fit the specific situation (e.g., 'The Persuader', 'The Bulldozer', 'The Ghost'), do not stick to just 'Diplomat/Aggressor'. SCORING: score_impact must be 2 (Perfect/Native), 1 (Passable), or 0 (Fail/Awkward). Total max score is 10.",
+          "tactical_arsenal": [
+             {
+                "prompt_instruction": "Provide EXACTLY 5 MISMATCHED tactics (e.g. 'Hyper-Formal', 'Casual Direct', 'Overly Friendly', 'Passive Aggressive', 'Analytical') to force critical thinking and provide 5 robust examples for the user to practice.",
+                "approach_name": "Name of Tactic (e.g. Hyper-Formal)",
+                "prompt_statement": "When they ask what you want...",
+                "target_phrase": "The exact Target Language phrase to use",
+                "phonetic": "How it sounds phonetically (slur/connected speech)",
+                "literal_translation": "Literal English translation mapping word-for-word",
+                "pragmatic_translation": "What it actually means pragmatically",
+                "intensity": 5
+             }
+          ],
+          "tactical_gauntlet": {
+             "prompt_instruction": "Generate a 3-Turn 'Tactical Gauntlet'. This is the main simulator. The user must deploy tactics against THIS specific archetype. SCORING: score_impact must be an integer: 2 (Perfect), 1 (Passable), or 0 (Fail).",
              "gauntlet_id": "UNIQUE_ID",
-             "title": "The Masterclass Title",
+             "title": "The Simulator",
              "phases": [
                  {
                      "phase_index": 1,
-                     "name": "Phase Name (e.g. The Hook)",
+                     "name": "Phase Name (e.g. The Ask)",
                      "ai_dialogue": "AI Opening Line in Target Language",
                      "ai_dialogue_translation": "Native Language translation",
                      "tactical_options": [
@@ -246,40 +208,40 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
                              "label": "The Smooth Operator", 
                              "text": "Target Language Phrase",
                              "translation": "Native Language translation",
-                             "archetype": "Dynamic Archetype Name",
                              "is_best": true,
                              "consequence": "Immediate reaction in Native Language",
                              "x_ray": "Why? Logic X-Ray in Native Language. Explain the social landmine.",
-                             "score_impact": { "pragmatic": 2 }
-                         },
-                         {
-                             "label": "The Bulldozer", 
-                             "text": "Target Language Phrase",
-                             "translation": "Native Language translation",
-                             "archetype": "Dynamic Archetype Name",
-                             "is_best": false,
-                             "consequence": "Negative reaction",
-                             "x_ray": "Why it fails.",
-                             "score_impact": 0
+                             "score_impact": 2
                          },
                          {
                              "label": "The Tourist", 
                              "text": "Literal Translation",
                              "translation": "Native Language translation",
-                             "archetype": "Dynamic Archetype Name",
                              "is_best": false,
                              "consequence": "Confused reaction",
                              "x_ray": "Grammatically correct but socially weird.",
-                             "score_impact": 1
+                             "score_impact": 0
                          }
                      ]
                  }
+             ]
+          },
+          "curveball": {
+             "prompt_instruction": "The Boss Fight. A sudden pivot or complication (e.g., they heard you wrong). You MUST generate EXACTLY 4 options for the user to choose from. Include a universal 'Bailout' option. Only 1 option should be set to is_correct: true.",
+             "situation": "e.g., They hand you the wrong item and glare at you waiting for payment...",
+             "options": [
+                {
+                   "text": "Target Language Phrase",
+                   "translation": "Native Translation",
+                   "is_correct": true,
+                   "feedback": "Why this pivot works."
+                }
              ]
           }
         }
       ]
     }
-  ]
+  }
 }
 `;
 

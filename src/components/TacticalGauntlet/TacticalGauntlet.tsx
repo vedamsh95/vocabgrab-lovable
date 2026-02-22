@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import {
     Target,
@@ -9,7 +8,8 @@ import {
     AlertTriangle,
     SkipBack,
     ArrowRight,
-    Trophy
+    Trophy,
+    Shield
 } from 'lucide-react';
 import { useTacticalGauntlet } from '../../hooks/useTacticalGauntlet';
 import GauntletHUD from './GauntletHUD';
@@ -30,12 +30,59 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
     const { state, startGauntlet, handleOptionSelect, advanceToNextPhase, scrubToPhase } = useTacticalGauntlet(scenario, targetLanguage, nativeLanguage, gauntletData);
     const [finishing, setFinishing] = useState(false); // Local state to show scorecard
 
+    const [activeTacticOption, setActiveTacticOption] = useState<any | null>(null);
+    const [jumbledWords, setJumbledWords] = useState<string[]>([]);
+    const [selectedWords, setSelectedWords] = useState<string[]>([]);
+
     // Auto-start if inactive
     useEffect(() => {
         if (!state.active) {
             startGauntlet();
         }
     }, [state.active, startGauntlet]);
+
+    useEffect(() => {
+        setActiveTacticOption(null);
+        setJumbledWords([]);
+        setSelectedWords([]);
+    }, [state.currentPhase]);
+
+    const onInitialTacticSelect = (option: any) => {
+        setActiveTacticOption(option);
+        const sentence = (option as any).ammo || (option as any).text || "";
+        const words = sentence.split(" ").filter((w: string) => w.trim() !== "");
+        const shuffled = [...words].sort(() => Math.random() - 0.5);
+        setJumbledWords(shuffled);
+        setSelectedWords([]);
+    };
+
+    const handleWordSelect = (word: string, index: number) => {
+        setSelectedWords([...selectedWords, word]);
+        const newJumbled = [...jumbledWords];
+        newJumbled.splice(index, 1);
+        setJumbledWords(newJumbled);
+    };
+
+    const handleWordDeselect = (word: string, index: number) => {
+        const newSelected = [...selectedWords];
+        newSelected.splice(index, 1);
+        setSelectedWords(newSelected);
+        setJumbledWords([...jumbledWords, word]);
+    };
+
+    const handleWordSubmit = () => {
+        if (activeTacticOption) {
+            handleOptionSelect(activeTacticOption);
+        }
+    };
+
+    const handleRevealSolution = () => {
+        if (!activeTacticOption) return;
+        const sentence = (activeTacticOption as any).ammo || (activeTacticOption as any).text || "";
+        const words = sentence.split(" ").filter((w: string) => w.trim() !== "");
+        setSelectedWords(words);
+        setJumbledWords([]);
+    };
 
     const currentTurn = state.turns[state.currentPhase];
     const isLoading = state.loading;
@@ -265,6 +312,70 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                 [1, 2, 3].map(i => (
                                     <div key={i} className="h-48 bg-white/5 rounded-xl animate-pulse" />
                                 ))
+                            ) : activeTacticOption && !state.turnComplete ? (
+                                // Active Production: Word Builder
+                                <div className="col-span-1 md:col-span-3 bg-bg-surface p-6 rounded-2xl border border-border-default space-y-6">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <button onClick={() => setActiveTacticOption(null)} className="text-xs text-text-muted hover:text-white transition-colors">
+                                            ← Reselect Tactic
+                                        </button>
+                                        <div className="text-[10px] font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                                            <Brain size={14} /> Active Production
+                                        </div>
+                                    </div>
+
+                                    <div className="text-center space-y-2">
+                                        <h4 className="text-sm font-bold text-text-muted uppercase tracking-widest">Translate your intent</h4>
+                                        <p className="text-xl md:text-2xl text-text-primary italic font-serif text-center max-w-lg mx-auto leading-relaxed">
+                                            "{activeTacticOption.label}"
+                                        </p>
+                                    </div>
+
+                                    {/* Selected Words Area */}
+                                    <div className="min-h-[60px] p-4 bg-bg-elevated rounded-xl border border-border-subtle flex flex-wrap gap-2 items-center justify-center shadow-inner">
+                                        {selectedWords.length === 0 && (
+                                            <span className="text-text-muted italic text-sm">Select words below to build the phrase...</span>
+                                        )}
+                                        {selectedWords.map((word, i) => (
+                                            <button
+                                                key={i}
+                                                onClick={() => handleWordDeselect(word, i)}
+                                                className="px-4 py-2 bg-primary text-text-primary rounded-xl font-bold font-serif text-lg shadow-sm hover:scale-95 transition-transform"
+                                            >
+                                                {word}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* Jumbled Words Area */}
+                                    <div className="flex flex-wrap gap-2 justify-center pt-4 border-t border-border-subtle">
+                                        {jumbledWords.map((word, i) => (
+                                            <button
+                                                key={i}
+                                                onClick={() => handleWordSelect(word, i)}
+                                                className="px-4 py-2 bg-bg-elevated hover:bg-bg-elevated-hover text-text-secondary border border-border-default rounded-xl shadow-sm hover:scale-105 active:scale-95 transition-all text-lg font-serif"
+                                            >
+                                                {word}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <div className="flex justify-between items-center pt-4">
+                                        <button
+                                            onClick={handleRevealSolution}
+                                            className="text-text-muted hover:text-white transition-colors flex items-center gap-2 text-sm font-medium"
+                                        >
+                                            <Eye size={16} /> Reveal Solution
+                                        </button>
+                                        <button
+                                            disabled={jumbledWords.length > 0}
+                                            onClick={handleWordSubmit}
+                                            className="px-8 py-3 bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-text-primary font-bold rounded-xl transition-all shadow-md flex items-center gap-2"
+                                        >
+                                            <Shield size={18} /> Fire Tactic
+                                        </button>
+                                    </div>
+                                </div>
                             ) : (
                                 currentTurn?.options?.map((option) => {
                                     const isSelected = currentTurn.selected_option_id === option.id;
@@ -273,7 +384,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
                                     return (
                                         <button
                                             key={option.id}
-                                            onClick={() => !state.turnComplete && handleOptionSelect(option)}
+                                            onClick={() => !state.turnComplete && onInitialTacticSelect(option)}
                                             disabled={!!state.turnComplete && !isSelected}
                                             className={clsx(
                                                 "relative p-5 rounded-xl text-left border transition-all duration-300 flex flex-col h-full group",
@@ -310,7 +421,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({ scenario, targetLan
 
                                             <div className="mb-4 flex-1">
                                                 <p className={clsx("text-sm italic", showDetails ? "text-text-secondary" : "text-text-primary font-medium text-lg")}>
-                                                    "{option.ammo}"
+                                                    "{option.label}"
                                                 </p>
                                                 {/* Option Translation (Reveal Mode) */}
                                                 {showDetails && option.translation && (

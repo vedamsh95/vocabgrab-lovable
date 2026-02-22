@@ -298,6 +298,15 @@ export interface BlueprintLesson {
     duration: string;
     objectives: string[];
 
+    // ------------------------------------------
+    // THE CONVERSATIONAL SPECIALIST (NEW BLUEPRINT FLOW)
+    // ------------------------------------------
+    situation_description?: string;
+    specialist_paths?: BlueprintPath[];
+
+    // ------------------------------------------
+    // LEGACY PHASE DATA 
+    // ------------------------------------------
     // Phase 1: Immersion
     immersion?: Immersion;
 
@@ -317,6 +326,48 @@ export interface BlueprintLesson {
     roleplayScenario?: RoleplayMission; // Updated from legacy structure
     quiz?: LessonQuiz[];
 }
+
+export interface BlueprintPath {
+    archetype: {
+        id: string;
+        name: string;
+        trait: string;
+        opening_statement: string;
+        failure_stakes: string;
+    };
+    cultural_dilemma: {
+        question: string;
+        options: string[];
+        correct_answer: string;
+        unspoken_rule: string;
+    };
+    tactical_arsenal: BlueprintTactic[];
+    tactical_gauntlet: TacticalGauntletData;
+    curveball: BlueprintCurveball;
+}
+
+export interface BlueprintTactic {
+    approach_name: string; // e.g. "Hyper-Formal", "Casual Direct"
+    prompt_statement: string; // "When they ask what you want..."
+    target_phrase: string;
+    phonetic: string;
+    literal_translation: string;
+    pragmatic_translation: string;
+    intensity: number; // 1-10
+}
+
+export interface BlueprintCurveball {
+    situation: string;
+    options: BlueprintCurveballOption[];
+}
+
+export interface BlueprintCurveballOption {
+    text: string;
+    translation: string;
+    is_correct: boolean;
+    feedback: string;
+}
+
 
 export interface AppState {
     studySets: StudySet[];
