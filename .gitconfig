@@ -1,6 +1,0 @@
-[include]
-    path = ~/.gitconfig
-
-[user]
-    name = nginxdev
-    email = q4padeep@gmail.com
