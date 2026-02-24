@@ -8,234 +8,241 @@ const getActiveSetKey = (userId: string) => `user_${userId}_active_set_id`;
 
 // Initialize storage: Migrate legacy data if needed
 export const initializeStorage = (userId: string) => {
-    try {
-        const userKey = getStorageKey(userId);
-        const userData = localStorage.getItem(userKey);
-        const legacyData = localStorage.getItem(LEGACY_STORAGE_KEY);
+  try {
+    const userKey = getStorageKey(userId);
+    const userData = localStorage.getItem(userKey);
+    const legacyData = localStorage.getItem(LEGACY_STORAGE_KEY);
 
-        // If user has no data but legacy data exists (first login after update)
-        if (!userData && legacyData) {
-            console.log("Migrating legacy data to user namespace...");
-            const sets: StudySet[] = JSON.parse(legacyData);
+    // If user has no data but legacy data exists (first login after update)
+    if (!userData && legacyData) {
+      console.log('Migrating legacy data to user namespace...');
+      const sets: StudySet[] = JSON.parse(legacyData);
 
-            // Tag all legacy sets with this user ID and mark as local-only
-            const migratedSets = sets.map(s => ({
-                ...s,
-                userId: userId,
-                isSynced: false,
-                lastModified: new Date().toISOString()
-            }));
+      // Tag all legacy sets with this user ID and mark as local-only
+      const migratedSets = sets.map((s) => ({
+        ...s,
+        userId: userId,
+        isSynced: false,
+        lastModified: new Date().toISOString(),
+      }));
 
-            localStorage.setItem(userKey, JSON.stringify(migratedSets));
-        }
-
-        // ALWAYS clean up legacy data to prevent leakage to other users
-        // This handles the case where user already has data but legacy key still exists
-        if (legacyData) {
-            console.log("Cleaning up legacy storage key to prevent data leakage...");
-            localStorage.removeItem(LEGACY_STORAGE_KEY);
-            // Also clean up old active set key if present
-            localStorage.removeItem('lang_app_active_set');
-        }
-    } catch (e) {
-        console.error("Storage initialization failed", e);
+      localStorage.setItem(userKey, JSON.stringify(migratedSets));
     }
-};
 
+    // ALWAYS clean up legacy data to prevent leakage to other users
+    // This handles the case where user already has data but legacy key still exists
+    if (legacyData) {
+      console.log('Cleaning up legacy storage key to prevent data leakage...');
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      // Also clean up old active set key if present
+      localStorage.removeItem('lang_app_active_set');
+    }
+  } catch (e) {
+    console.error('Storage initialization failed', e);
+  }
+};
 
 // Helper to normalize legacy data structures
 const normalizeStudySet = (set: StudySet): StudySet => {
-    const anySet = set as any;
+  const anySet = set as any;
 
-    // 1. Fix Cheat Codes / Grammar Lessons
-    // Legacy AI output sometimes stored this as 'cheat_code_module' (single object)
-    if (!set.grammarLessons || set.grammarLessons.length === 0) {
-        if (anySet.cheat_code_module) {
-            // Check if it really resembles a lesson (has title/content)
-            set.grammarLessons = Array.isArray(anySet.cheat_code_module)
-                ? anySet.cheat_code_module
-                : [anySet.cheat_code_module];
-        } else if (anySet.grammar_lessons) {
-            set.grammarLessons = anySet.grammar_lessons; // Snake case handling
-        } else if (anySet.cheat_codes) {
-            set.grammarLessons = anySet.cheat_codes;
-        }
+  // 1. Fix Cheat Codes / Grammar Lessons
+  // Legacy AI output sometimes stored this as 'cheat_code_module' (single object)
+  if (!set.grammarLessons || set.grammarLessons.length === 0) {
+    if (anySet.cheat_code_module) {
+      // Check if it really resembles a lesson (has title/content)
+      set.grammarLessons = Array.isArray(anySet.cheat_code_module)
+        ? anySet.cheat_code_module
+        : [anySet.cheat_code_module];
+    } else if (anySet.grammar_lessons) {
+      set.grammarLessons = anySet.grammar_lessons; // Snake case handling
+    } else if (anySet.cheat_codes) {
+      set.grammarLessons = anySet.cheat_codes;
     }
+  }
 
-    // 2. Ensure arrays are initialized (Prevent "cannot read property of undefined")
-    set.vocabulary = set.vocabulary || [];
-    set.flashcards = set.flashcards || []; // Often optional but good to have
-    set.readingSections = set.readingSections || [];
-    set.grammarLessons = set.grammarLessons || [];
-    set.blueprints = set.blueprints || [];
-    set.childSetIds = set.childSetIds || [];
+  // 2. Ensure arrays are initialized (Prevent "cannot read property of undefined")
+  set.vocabulary = set.vocabulary || [];
+  set.flashcards = set.flashcards || []; // Often optional but good to have
+  set.readingSections = set.readingSections || [];
+  set.grammarLessons = set.grammarLessons || [];
+  set.blueprints = set.blueprints || [];
+  set.childSetIds = set.childSetIds || [];
 
-    // 3. Ensure exercises object exists
-    if (!set.exercises) {
-        set.exercises = { fillInBlanks: [], multipleChoice: [] };
-    } else {
-        set.exercises.fillInBlanks = set.exercises.fillInBlanks || [];
-        set.exercises.multipleChoice = set.exercises.multipleChoice || [];
-    }
+  // 3. Ensure exercises object exists
+  if (!set.exercises) {
+    set.exercises = { fillInBlanks: [], multipleChoice: [] };
+  } else {
+    set.exercises.fillInBlanks = set.exercises.fillInBlanks || [];
+    set.exercises.multipleChoice = set.exercises.multipleChoice || [];
+  }
 
-    return set;
+  return set;
 };
 
 // Get all sets for a specific user
 export const getAllSets = (userId: string): StudySet[] => {
-    if (!userId) return [];
-    try {
-        const key = getStorageKey(userId);
-        const stored = localStorage.getItem(key);
-        if (!stored) return [];
+  if (!userId) return [];
+  try {
+    const key = getStorageKey(userId);
+    const stored = localStorage.getItem(key);
+    if (!stored) return [];
 
-        const parsed = JSON.parse(stored);
-        if (!Array.isArray(parsed)) return [];
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
 
-        // Apply normalization on read
-        return parsed.map(normalizeStudySet);
-    } catch (e) {
-        console.error("Failed to load sets", e);
-        return [];
-    }
+    // Apply normalization on read
+    return parsed.map(normalizeStudySet);
+  } catch (e) {
+    console.error('Failed to load sets', e);
+    return [];
+  }
 };
 
 // Get active set (Generic, lookup in user's list)
 export const getActiveSet = (userId: string): StudySet | null => {
-    if (!userId) return null;
-    try {
-        const sets = getAllSets(userId);
-        const activeId = localStorage.getItem(getActiveSetKey(userId));
-        if (!activeId) return null;
+  if (!userId) return null;
+  try {
+    const sets = getAllSets(userId);
+    const activeId = localStorage.getItem(getActiveSetKey(userId));
+    if (!activeId) return null;
 
-        const activeSet = sets.find(s => s.id === activeId);
-        if (!activeSet) return null;
+    const activeSet = sets.find((s) => s.id === activeId);
+    if (!activeSet) return null;
 
-        // Merge logic for collections
-        if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
-            const childSets = sets.filter(s => activeSet.childSetIds?.includes(s.id));
-            return {
-                ...activeSet,
-                vocabulary: childSets.flatMap(s => s.vocabulary || []),
-                flashcards: childSets.flatMap(s => s.flashcards || []),
-                exercises: {
-                    fillInBlanks: childSets.flatMap(s => s.exercises?.fillInBlanks || []),
-                    multipleChoice: childSets.flatMap(s => s.exercises?.multipleChoice || [])
-                },
-                readingSections: childSets.flatMap(s => s.readingSections || []),
-                grammarLessons: childSets.flatMap(s => s.grammarLessons || []),
-                blueprints: childSets.flatMap(s => s.blueprints || [])
-            };
-        }
-
-        return activeSet;
-    } catch (e) {
-        return null;
+    // Merge logic for collections
+    if (activeSet.childSetIds && activeSet.childSetIds.length > 0) {
+      const childSets = sets.filter((s) => activeSet.childSetIds?.includes(s.id));
+      return {
+        ...activeSet,
+        vocabulary: childSets.flatMap((s) => s.vocabulary || []),
+        flashcards: childSets.flatMap((s) => s.flashcards || []),
+        exercises: {
+          fillInBlanks: childSets.flatMap((s) => s.exercises?.fillInBlanks || []),
+          multipleChoice: childSets.flatMap((s) => s.exercises?.multipleChoice || []),
+        },
+        readingSections: childSets.flatMap((s) => s.readingSections || []),
+        grammarLessons: childSets.flatMap((s) => s.grammarLessons || []),
+        blueprints: childSets.flatMap((s) => s.blueprints || []),
+      };
     }
+
+    return activeSet;
+  } catch {
+    return null;
+  }
 };
 
 export const setActiveSetId = (id: string | null, userId: string): void => {
-    if (id) {
-        localStorage.setItem(getActiveSetKey(userId), id);
-        // Update lastUsed
-        const sets = getAllSets(userId);
-        const index = sets.findIndex(s => s.id === id);
-        if (index !== -1) {
-            sets[index].lastUsed = new Date().toISOString();
-            sets[index].lastModified = new Date().toISOString(); // Touch modification
-            saveSetsToStorage(userId, sets);
-        }
-    } else {
-        localStorage.removeItem(getActiveSetKey(userId));
+  if (id) {
+    localStorage.setItem(getActiveSetKey(userId), id);
+    // Update lastUsed
+    const sets = getAllSets(userId);
+    const index = sets.findIndex((s) => s.id === id);
+    if (index !== -1) {
+      sets[index].lastUsed = new Date().toISOString();
+      sets[index].lastModified = new Date().toISOString(); // Touch modification
+      saveSetsToStorage(userId, sets);
     }
-    window.dispatchEvent(new Event('storage-update'));
+  } else {
+    localStorage.removeItem(getActiveSetKey(userId));
+  }
+  window.dispatchEvent(new Event('storage-update'));
 };
 
 const saveSetsToStorage = (userId: string, sets: StudySet[]) => {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(sets));
-    window.dispatchEvent(new Event('storage-update'));
+  localStorage.setItem(getStorageKey(userId), JSON.stringify(sets));
+  window.dispatchEvent(new Event('storage-update'));
 };
 
 export const addStudySet = (newSet: StudySet, userId: string): void => {
-    if (!userId) return; // Guard: No anonymous writes
-    try {
-        const sets = getAllSets(userId);
+  if (!userId) return; // Guard: No anonymous writes
+  try {
+    const sets = getAllSets(userId);
 
-        // Normalize the new set immediately to prevent bad data from entering storage
-        const normalizedNewSet = normalizeStudySet(newSet);
+    // Normalize the new set immediately to prevent bad data from entering storage
+    const normalizedNewSet = normalizeStudySet(newSet);
 
-        // Ensure ownership fields
-        const setWithMeta = {
-            ...normalizedNewSet,
-            userId,
-            lastModified: new Date().toISOString(),
-            isSynced: newSet.isSynced ?? false
-        };
+    // Ensure ownership fields
+    const setWithMeta = {
+      ...normalizedNewSet,
+      userId,
+      lastModified: new Date().toISOString(),
+      isSynced: newSet.isSynced ?? false,
+    };
 
-        const updatedSets = [...sets, setWithMeta];
-        saveSetsToStorage(userId, updatedSets);
-        setActiveSetId(newSet.id, userId);
-    } catch (e) {
-        console.error("Failed to save set", e);
-    }
+    const updatedSets = [...sets, setWithMeta];
+    saveSetsToStorage(userId, updatedSets);
+    setActiveSetId(newSet.id, userId);
+  } catch (e) {
+    console.error('Failed to save set', e);
+  }
 };
 
-export const updateStudySet = (updatedSet: StudySet, userId: string, touchTimestamp = true): void => {
-    if (!userId) return;
-    try {
-        const sets = getAllSets(userId);
-        const index = sets.findIndex(s => s.id === updatedSet.id);
-        if (index !== -1) {
-            sets[index] = {
-                ...updatedSet,
-                lastModified: touchTimestamp ? new Date().toISOString() : (updatedSet.lastModified || new Date().toISOString())
-            };
-            saveSetsToStorage(userId, sets);
-        }
-    } catch (e) {
-        console.error("Failed to update set", e);
+export const updateStudySet = (
+  updatedSet: StudySet,
+  userId: string,
+  touchTimestamp = true,
+): void => {
+  if (!userId) return;
+  try {
+    const sets = getAllSets(userId);
+    const index = sets.findIndex((s) => s.id === updatedSet.id);
+    if (index !== -1) {
+      sets[index] = {
+        ...updatedSet,
+        lastModified: touchTimestamp
+          ? new Date().toISOString()
+          : updatedSet.lastModified || new Date().toISOString(),
+      };
+      saveSetsToStorage(userId, sets);
     }
+  } catch (e) {
+    console.error('Failed to update set', e);
+  }
 };
 
 export const deleteStudySet = (id: string, userId: string): void => {
-    if (!userId) return;
-    try {
-        const sets = getAllSets(userId);
-        const updatedSets = sets.filter(s => s.id !== id);
-        saveSetsToStorage(userId, updatedSets);
+  if (!userId) return;
+  try {
+    const sets = getAllSets(userId);
+    const updatedSets = sets.filter((s) => s.id !== id);
+    saveSetsToStorage(userId, updatedSets);
 
-        if (localStorage.getItem(getActiveSetKey(userId)) === id) {
-            setActiveSetId(null, userId);
-        }
-    } catch (e) {
-        console.error("Failed to delete set", e);
+    if (localStorage.getItem(getActiveSetKey(userId)) === id) {
+      setActiveSetId(null, userId);
     }
+  } catch (e) {
+    console.error('Failed to delete set', e);
+  }
 };
 
 // Bulk overwrite (for Sync)
 export const overwriteAllSets = (userId: string, sets: StudySet[]) => {
-    saveSetsToStorage(userId, sets);
+  saveSetsToStorage(userId, sets);
 };
 
 // Legacy shim not supported - components must be updated
-export const saveStudySet = (_set: StudySet) => { console.warn("Legacy saveStudySet called without userId"); };
+export const saveStudySet = (_set: StudySet) => {
+  console.warn('Legacy saveStudySet called without userId');
+};
 
 export const updateCheatCodeProgress = (topicId: string, userId: string): void => {
-    if (!userId) return;
-    const sets = getAllSets(userId);
-    let updated = false;
+  if (!userId) return;
+  const sets = getAllSets(userId);
+  let updated = false;
 
-    sets.forEach(set => {
-        const lesson = set.grammarLessons?.find(l => l.topic_id === topicId);
-        if (lesson) {
-            lesson.progress = {
-                last_reviewed: new Date().toISOString(),
-                strength: 100
-            };
-            set.lastModified = new Date().toISOString();
-            updated = true;
-        }
-    });
+  sets.forEach((set) => {
+    const lesson = set.grammarLessons?.find((l) => l.topic_id === topicId);
+    if (lesson) {
+      lesson.progress = {
+        last_reviewed: new Date().toISOString(),
+        strength: 100,
+      };
+      set.lastModified = new Date().toISOString();
+      updated = true;
+    }
+  });
 
-    if (updated) saveSetsToStorage(userId, sets);
+  if (updated) saveSetsToStorage(userId, sets);
 };

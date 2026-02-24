@@ -32,7 +32,7 @@ export const ScrambleText: React.FC<ScrambleTextProps> = ({ phrases, className =
         for (let i = 0; i < length; i++) {
           // Determine if we should show the new character, a random character, or empty
           const startResolvingFrame = (i / length) * (totalFrames * 0.5); // Stagger resolution
-          
+
           if (frame >= startResolvingFrame + 10) {
             // Reached final character for this position
             currentText += newPhrase[i] || '';
@@ -41,7 +41,10 @@ export const ScrambleText: React.FC<ScrambleTextProps> = ({ phrases, className =
             currentText += CHARS[Math.floor(Math.random() * CHARS.length)];
           } else {
             // Still showing old character (or scrambling it slightly)
-             currentText += Math.random() > 0.8 ? CHARS[Math.floor(Math.random() * CHARS.length)] : (oldPhrase[i] || '');
+            currentText +=
+              Math.random() > 0.8
+                ? CHARS[Math.floor(Math.random() * CHARS.length)]
+                : oldPhrase[i] || '';
           }
         }
 
@@ -69,9 +72,5 @@ export const ScrambleText: React.FC<ScrambleTextProps> = ({ phrases, className =
     };
   }, [phrases]);
 
-  return (
-    <span className={`inline-block ${className}`}>
-      {displayText}
-    </span>
-  );
+  return <span className={`inline-block ${className}`}>{displayText}</span>;
 };

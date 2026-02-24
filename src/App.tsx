@@ -1,4 +1,11 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, Outlet } from 'react-router-dom';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  Outlet,
+} from 'react-router-dom';
 import Dashboard from './components/Dashboard/Dashboard';
 import JsonImporter from './components/Import/JsonImporter';
 import VocabularyStudio from './components/Vocabulary/VocabularyStudio';
@@ -46,11 +53,12 @@ function App() {
 
 function AppContent() {
   const location = useLocation();
-  const checkStreak = useProgressStore(state => state.checkStreak);
-  const setUser = useProgressStore(state => state.setUser);
+  const checkStreak = useProgressStore((state) => state.checkStreak);
+  const setUser = useProgressStore((state) => state.setUser);
 
   // We check for fullscreen routes here to avoid rendering the AppLayout dock
-  const isFullScreen = location.pathname.startsWith('/onboarding') || location.pathname === '/login';
+  const isFullScreen =
+    location.pathname.startsWith('/onboarding') || location.pathname === '/login';
 
   useEffect(() => {
     let subscription: { unsubscribe: () => void } | null = null;
@@ -60,17 +68,17 @@ function AppContent() {
       // 1. Initial Check
       supabase.auth.getUser().then(({ data }) => {
         if (data.user?.id) {
-          console.log("App: Initial user check found", data.user.id);
+          console.log('App: Initial user check found', data.user.id);
           setUser(data.user.id);
           checkStreak();
         } else {
-          console.log("App: Initial user check found no user");
+          console.log('App: Initial user check found no user');
         }
       });
 
       // 2. Listen for Auth Changes (Sign In, Sign Out, Token Refresh, Mobile Restore)
       const { data } = supabase.auth.onAuthStateChange((event, session) => {
-        console.log("App: Auth state change:", event, session?.user?.id);
+        console.log('App: Auth state change:', event, session?.user?.id);
         if (session?.user?.id) {
           setUser(session.user.id);
           checkStreak();
@@ -92,7 +100,6 @@ function AppContent() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthPage />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
-
       {/* Admin Routes (Protected by AdminLayout internal check) */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminAnalyticsDashboard />} />
@@ -100,108 +107,158 @@ function AppContent() {
         <Route path="users/:userId" element={<AdminUserDetailPage />} />
         <Route path="activity" element={<AdminActivityFeed />} />
       </Route>
-
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
         {/* Layout Wrapper -> Inside Protected because Layout has sensitive data/nav */}
-        <Route element={
-          isFullScreen ? <Outlet /> : (
-            <AppLayout>
+        <Route
+          element={
+            isFullScreen ? (
               <Outlet />
-            </AppLayout>
-          )
-        }>
+            ) : (
+              <AppLayout>
+                <Outlet />
+              </AppLayout>
+            )
+          }
+        >
           {/* <Route path="/" element={<Navigate to="/dashboard" replace />} /> Removed: Landing Page is now root */}
-          <Route path="/dashboard" element={
-            <ErrorBoundary label="Dashboard">
-              <Dashboard />
-            </ErrorBoundary>
-          } />
-          <Route path="/library" element={
-            <ErrorBoundary label="Library">
-              <Library />
-            </ErrorBoundary>
-          } />
+          <Route
+            path="/dashboard"
+            element={
+              <ErrorBoundary label="Dashboard">
+                <Dashboard />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/library"
+            element={
+              <ErrorBoundary label="Library">
+                <Library />
+              </ErrorBoundary>
+            }
+          />
 
-          <Route path="/study" element={
-            <ErrorBoundary label="Vocabulary Studio">
-              <VocabularyStudio />
-            </ErrorBoundary>
-          } />
+          <Route
+            path="/study"
+            element={
+              <ErrorBoundary label="Vocabulary Studio">
+                <VocabularyStudio />
+              </ErrorBoundary>
+            }
+          />
           {/* Legacy Routes Redirect */}
           <Route path="/vocab" element={<Navigate to="/study?tab=lexicon" replace />} />
           <Route path="/flashcards" element={<Navigate to="/study?tab=flashcards" replace />} />
           <Route path="/practice" element={<Navigate to="/study?tab=practice" replace />} />
 
-          <Route path="/reading" element={
-            <ErrorBoundary label="Reading">
-              <ReadingPage />
-            </ErrorBoundary>
-          } />
-          <Route path="/cheat-codes" element={
-            <ErrorBoundary label="Cheat Codes">
-              <CheatCodePage />
-            </ErrorBoundary>
-          } />
-          <Route path="/blueprints" element={
-            <ErrorBoundary label="Blueprints">
-              <BlueprintView />
-            </ErrorBoundary>
-          } />
-          <Route path="/guide" element={
-            <ErrorBoundary label="Guide">
-              <GuidePage />
-            </ErrorBoundary>
-          } />
-          <Route path="/roleplay" element={
-            <ErrorBoundary label="Roleplay Arena">
-              <RoleplayArena />
-            </ErrorBoundary>
-          } />
-          <Route path="/prosody" element={
-            <ErrorBoundary label="Prosody Lab">
-              <ProsodyLab />
-            </ErrorBoundary>
-          } />
-          <Route path="/bloom" element={
-            <ErrorBoundary label="BloomScroll">
-              <BloomScrollFeed />
-            </ErrorBoundary>
-          } />
-          <Route path="/import" element={
-            <ErrorBoundary label="Import">
-              <JsonImporter />
-            </ErrorBoundary>
-          } />
+          <Route
+            path="/reading"
+            element={
+              <ErrorBoundary label="Reading">
+                <ReadingPage />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/cheat-codes"
+            element={
+              <ErrorBoundary label="Cheat Codes">
+                <CheatCodePage />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/blueprints"
+            element={
+              <ErrorBoundary label="Blueprints">
+                <BlueprintView />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/guide"
+            element={
+              <ErrorBoundary label="Guide">
+                <GuidePage />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/roleplay"
+            element={
+              <ErrorBoundary label="Roleplay Arena">
+                <RoleplayArena />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/prosody"
+            element={
+              <ErrorBoundary label="Prosody Lab">
+                <ProsodyLab />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/bloom"
+            element={
+              <ErrorBoundary label="BloomScroll">
+                <BloomScrollFeed />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/import"
+            element={
+              <ErrorBoundary label="Import">
+                <JsonImporter />
+              </ErrorBoundary>
+            }
+          />
 
           {/* Admin Only Routes */}
           <Route element={<AdminRoute />}>
-            <Route path="/analytics" element={
-              <ErrorBoundary label="Analytics">
-                <CostAnalyticsPage />
-              </ErrorBoundary>
-            } />
-            <Route path="/bloom/import" element={
-              <ErrorBoundary label="BloomScroll Import">
-                <BloomPackImporter />
-              </ErrorBoundary>
-            } />
+            <Route
+              path="/analytics"
+              element={
+                <ErrorBoundary label="Analytics">
+                  <CostAnalyticsPage />
+                </ErrorBoundary>
+              }
+            />
+            <Route
+              path="/bloom/import"
+              element={
+                <ErrorBoundary label="BloomScroll Import">
+                  <BloomPackImporter />
+                </ErrorBoundary>
+              }
+            />
           </Route>
 
           {/* Onboarding is also protected (must be signed in to set profile) */}
-          <Route path="/onboarding" element={
-            <ErrorBoundary label="Onboarding">
-              <OnboardingLayout />
-            </ErrorBoundary>
-          } />
+          <Route
+            path="/onboarding"
+            element={
+              <ErrorBoundary label="Onboarding">
+                <OnboardingLayout />
+              </ErrorBoundary>
+            }
+          />
 
-          <Route path="/profile" element={
-            <ErrorBoundary label="Profile">
-              <ProfilePage />
-            </ErrorBoundary>
-          } />
-        </Route> {/* End Layout Wrapper */}
-      </Route> {/* End ProtectedRoute */}
+          <Route
+            path="/profile"
+            element={
+              <ErrorBoundary label="Profile">
+                <ProfilePage />
+              </ErrorBoundary>
+            }
+          />
+        </Route>{' '}
+        {/* End Layout Wrapper */}
+      </Route>{' '}
+      {/* End ProtectedRoute */}
     </Routes>
   );
 }

@@ -17,20 +17,20 @@ const ENGAGEMENT_TYPES = ['culture_drop', 'dialogue_slice', 'say_it_right'];
  * Higher score = more urgent to review
  */
 function calculatePriority(card: BloomCard, srsState: Map<string, BloomSRSState>): number {
-    if (!card.srsId) return 0.5;
+  if (!card.srsId) return 0.5;
 
-    const state = srsState.get(card.srsId);
-    if (!state) return 0.7; // New cards get moderate priority
+  const state = srsState.get(card.srsId);
+  if (!state) return 0.7; // New cards get moderate priority
 
-    const now = new Date();
-    const dueDate = new Date(state.nextDue);
-    const daysSinceDue = (now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24);
+  const now = new Date();
+  const dueDate = new Date(state.nextDue);
+  const daysSinceDue = (now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24);
 
-    if (daysSinceDue > 0) {
-        return Math.min(1, 0.8 + (daysSinceDue * 0.05));
-    } else {
-        return Math.max(0, 0.3 - (Math.abs(daysSinceDue) * 0.02));
-    }
+  if (daysSinceDue > 0) {
+    return Math.min(1, 0.8 + daysSinceDue * 0.05);
+  } else {
+    return Math.max(0, 0.3 - Math.abs(daysSinceDue) * 0.02);
+  }
 }
 
 /**
@@ -38,64 +38,66 @@ function calculatePriority(card: BloomCard, srsState: Map<string, BloomSRSState>
  * Prioritizes due cards but includes everything
  */
 export function scheduleCards(allCards: BloomCard[], userId: string): BloomCard[] {
-    if (!allCards || allCards.length === 0) return [];
-    if (!userId) return allCards; // No SRS without user
+  if (!allCards || allCards.length === 0) return [];
+  if (!userId) return allCards; // No SRS without user
 
-    const srsState = getSRSState(userId);
+  const srsState = getSRSState(userId);
 
-    // Add priority to each card
-    const cardsWithPriority = allCards
-        .filter(card => card !== null && card !== undefined)
-        .map(card => ({
-            ...card,
-            priority: calculatePriority(card, srsState),
-            isEngagement: ENGAGEMENT_TYPES.includes(card.type)
-        }));
+  // Add priority to each card
+  const cardsWithPriority = allCards
+    .filter((card) => card !== null && card !== undefined)
+    .map((card) => ({
+      ...card,
+      priority: calculatePriority(card, srsState),
+      isEngagement: ENGAGEMENT_TYPES.includes(card.type),
+    }));
 
-    // Separate due cards (high priority) from others
-    const dueCards = cardsWithPriority.filter(c => c.priority >= 0.7);
-    const newCards = cardsWithPriority.filter(c => c.priority < 0.7 && !c.isEngagement);
-    const engagementCards = cardsWithPriority.filter(c => c.isEngagement);
+  // Separate due cards (high priority) from others
+  const dueCards = cardsWithPriority.filter((c) => c.priority >= 0.7);
+  const newCards = cardsWithPriority.filter((c) => c.priority < 0.7 && !c.isEngagement);
+  const engagementCards = cardsWithPriority.filter((c) => c.isEngagement);
 
-    // Sort due cards by priority (most urgent first)
-    dueCards.sort((a, b) => b.priority - a.priority);
+  // Sort due cards by priority (most urgent first)
+  dueCards.sort((a, b) => b.priority - a.priority);
 
-    // Shuffle new and engagement cards for variety
-    const shuffledNew = shuffleArray(newCards);
-    const shuffledEngagement = shuffleArray(engagementCards);
+  // Shuffle new and engagement cards for variety
+  const shuffledNew = shuffleArray(newCards);
+  const shuffledEngagement = shuffleArray(engagementCards);
 
-    // Interleave: due cards first, then mix in new and engagement
-    const result: BloomCard[] = [];
-    let dueIdx = 0, newIdx = 0, engIdx = 0;
-    let cardsSinceEngagement = 0;
+  // Interleave: due cards first, then mix in new and engagement
+  const result: BloomCard[] = [];
+  let dueIdx = 0,
+    newIdx = 0,
+    engIdx = 0;
+  let cardsSinceEngagement = 0;
 
-    const totalCards = dueCards.length + shuffledNew.length + shuffledEngagement.length;
+  const totalCards = dueCards.length + shuffledNew.length + shuffledEngagement.length;
 
-    for (let i = 0; i < totalCards; i++) {
-        // Every 5 cards, add an engagement card for variety
-        if (cardsSinceEngagement >= 5 && engIdx < shuffledEngagement.length) {
-            result.push(shuffledEngagement[engIdx++]);
-            cardsSinceEngagement = 0;
-            continue;
-        }
-
-        // Prioritize due cards, then alternate with new
-        if (dueIdx < dueCards.length && (newIdx >= shuffledNew.length || i % 3 !== 2)) {
-            result.push(dueCards[dueIdx++]);
-            cardsSinceEngagement++;
-        } else if (newIdx < shuffledNew.length) {
-            result.push(shuffledNew[newIdx++]);
-            cardsSinceEngagement++;
-        } else if (dueIdx < dueCards.length) {
-            result.push(dueCards[dueIdx++]);
-            cardsSinceEngagement++;
-        } else if (engIdx < shuffledEngagement.length) {
-            result.push(shuffledEngagement[engIdx++]);
-            cardsSinceEngagement = 0;
-        }
+  for (let i = 0; i < totalCards; i++) {
+    // Every 5 cards, add an engagement card for variety
+    if (cardsSinceEngagement >= 5 && engIdx < shuffledEngagement.length) {
+      result.push(shuffledEngagement[engIdx++]);
+      cardsSinceEngagement = 0;
+      continue;
     }
 
-    return result;
+    // Prioritize due cards, then alternate with new
+    if (dueIdx < dueCards.length && (newIdx >= shuffledNew.length || i % 3 !== 2)) {
+      result.push(dueCards[dueIdx++]);
+      cardsSinceEngagement++;
+    } else if (newIdx < shuffledNew.length) {
+      result.push(shuffledNew[newIdx++]);
+      cardsSinceEngagement++;
+    } else if (dueIdx < dueCards.length) {
+      result.push(dueCards[dueIdx++]);
+      cardsSinceEngagement++;
+    } else if (engIdx < shuffledEngagement.length) {
+      result.push(shuffledEngagement[engIdx++]);
+      cardsSinceEngagement = 0;
+    }
+  }
+
+  return result;
 }
 
 // ==========================================
@@ -103,53 +105,53 @@ export function scheduleCards(allCards: BloomCard[], userId: string): BloomCard[
 // ==========================================
 
 export interface SchedulerStats {
-    totalCards: number;
-    dueCards: number;
-    newCards: number;
-    masteredCards: number;
-    averageDifficulty: number;
+  totalCards: number;
+  dueCards: number;
+  newCards: number;
+  masteredCards: number;
+  averageDifficulty: number;
 }
 
 export function getSchedulerStats(cards: BloomCard[], userId?: string): SchedulerStats {
-    const srsState = userId ? getSRSState(userId) : new Map();
-    const now = new Date();
+  const srsState = userId ? getSRSState(userId) : new Map();
+  const now = new Date();
 
-    let dueCards = 0;
-    let newCards = 0;
-    let masteredCards = 0;
-    let totalDifficulty = 0;
-    let cardCount = 0;
+  let dueCards = 0;
+  let newCards = 0;
+  let masteredCards = 0;
+  let totalDifficulty = 0;
+  let cardCount = 0;
 
-    for (const card of cards) {
-        if (!card?.srsId) {
-            newCards++;
-            continue;
-        }
-
-        const state = srsState.get(card.srsId);
-        if (!state) {
-            newCards++;
-            continue;
-        }
-
-        cardCount++;
-        totalDifficulty += state.difficulty;
-
-        const dueDate = new Date(state.nextDue);
-        if (now >= dueDate) {
-            dueCards++;
-        }
-
-        if (state.stability > 30) {
-            masteredCards++;
-        }
+  for (const card of cards) {
+    if (!card?.srsId) {
+      newCards++;
+      continue;
     }
 
-    return {
-        totalCards: cards.length,
-        dueCards,
-        newCards,
-        masteredCards,
-        averageDifficulty: cardCount > 0 ? totalDifficulty / cardCount : 0.5
-    };
+    const state = srsState.get(card.srsId);
+    if (!state) {
+      newCards++;
+      continue;
+    }
+
+    cardCount++;
+    totalDifficulty += state.difficulty;
+
+    const dueDate = new Date(state.nextDue);
+    if (now >= dueDate) {
+      dueCards++;
+    }
+
+    if (state.stability > 30) {
+      masteredCards++;
+    }
+  }
+
+  return {
+    totalCards: cards.length,
+    dueCards,
+    newCards,
+    masteredCards,
+    averageDifficulty: cardCount > 0 ? totalDifficulty / cardCount : 0.5,
+  };
 }
