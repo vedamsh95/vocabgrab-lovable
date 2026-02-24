@@ -5,17 +5,35 @@ import { useGroqWhisper } from '../../hooks/useGroqWhisper';
 import { useTTS } from '../../hooks/useTTS';
 import { useLocation } from 'react-router-dom';
 import {
-    Mic, Send, RotateCcw,
-    Sparkles, MessageSquare,
-    X,
-    Target, BookOpen,
-    Flag, CheckCircle, MessageCircle, Award, Activity, Zap,
-    ChevronLeft,
-    User, Lightbulb, Brain, Bot, AlertCircle, Radio
+  Mic,
+  Send,
+  RotateCcw,
+  Sparkles,
+  MessageSquare,
+  X,
+  Target,
+  BookOpen,
+  Flag,
+  CheckCircle,
+  MessageCircle,
+  Award,
+  Activity,
+  Zap,
+  ChevronLeft,
+  User,
+  Lightbulb,
+  Brain,
+  Bot,
+  AlertCircle,
+  Radio,
 } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import type { MissionReport } from '../../types/mission_report';
-import type { AlterEgo, BehavioralForensicReport, SocialSimDifficulty } from '../../types/behavioral_forensics';
+import type {
+  AlterEgo,
+  BehavioralForensicReport,
+  SocialSimDifficulty,
+} from '../../types/behavioral_forensics';
 import { AnimatedMessage } from './AnimatedMessage';
 import { RoleplayWalkieTalkieView } from './RoleplayWalkieTalkieView';
 import { useNativeSpeech } from '../../hooks/useNativeSpeech';
@@ -39,1425 +57,1601 @@ import { LimitModal } from '../Common/LimitModal';
 import { logActivity } from '../../lib/analytics';
 import { userService } from '../../lib/userService';
 
-
-
-
-
-
 const RoleplayArena: React.FC = () => {
-    const location = useLocation();
+  const location = useLocation();
 
-    // State
+  // State
 
-    const [sttProvider] = useState<'groq' | 'local'>('groq');
+  const [sttProvider] = useState<'groq' | 'local'>('groq');
 
-    const [input, setInput] = useState('');
+  const [input, setInput] = useState('');
 
-    // Stress Mode and Social Simulator
-    const [roleplayMode, setRoleplayMode] = useState<'standard' | 'stress' | 'social_sim'>('standard');
-    const [stressContext, setStressContext] = useState<any>(null); // Full RoleplayMission
-    const [missionReport, setMissionReport] = useState<MissionReport | null>(null);
-    const [isAnalyzing, setIsAnalyzing] = useState(false);
-    const [showStressInfo, setShowStressInfo] = useState(false);
+  // Stress Mode and Social Simulator
+  const [roleplayMode, setRoleplayMode] = useState<'standard' | 'stress' | 'social_sim'>(
+    'standard',
+  );
+  const [stressContext, setStressContext] = useState<any>(null); // Full RoleplayMission
+  const [missionReport, setMissionReport] = useState<MissionReport | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showStressInfo, setShowStressInfo] = useState(false);
 
-    // Social Simulator State (NEW)
-    const [showPersonaSelector, setShowPersonaSelector] = useState(false);
-    const [selectedPersona, setSelectedPersona] = useState<AlterEgo | null>(null);
-    const [socialDifficulty, setSocialDifficulty] = useState<SocialSimDifficulty>('Intermediate');
-    const [forensicReport, setForensicReport] = useState<BehavioralForensicReport | null>(null);
+  // Social Simulator State (NEW)
+  const [showPersonaSelector, setShowPersonaSelector] = useState(false);
+  const [selectedPersona, setSelectedPersona] = useState<AlterEgo | null>(null);
+  const [socialDifficulty, setSocialDifficulty] = useState<SocialSimDifficulty>('Intermediate');
+  const [forensicReport, setForensicReport] = useState<BehavioralForensicReport | null>(null);
 
-    // Mobile Navigation State
-    const [activeMobileTab, setActiveMobileTab] = useState<'settings' | 'chat' | 'lessons'>('chat');
-    // Walkie Talkie Mode Toggle (Default: False/Text Mode)
-    const [isWalkieTalkie, setIsWalkieTalkie] = useState(false);
+  // Mobile Navigation State
+  const [activeMobileTab, setActiveMobileTab] = useState<'settings' | 'chat' | 'lessons'>('chat');
+  // Walkie Talkie Mode Toggle (Default: False/Text Mode)
+  const [isWalkieTalkie, setIsWalkieTalkie] = useState(false);
 
-    // NEW: Mission Briefing Flow
-    const [missionStarted, setMissionStarted] = useState(false);
-    const [showGenerateModal, setShowGenerateModal] = useState(false);
-    const [selectedPreset, setSelectedPreset] = useState<RoleplayScenario | null>(null);
+  // NEW: Mission Briefing Flow
+  const [missionStarted, setMissionStarted] = useState(false);
+  const [showGenerateModal, setShowGenerateModal] = useState(false);
+  const [selectedPreset, setSelectedPreset] = useState<RoleplayScenario | null>(null);
 
-    // RESTORED STATE
-    const [targetLanguage, setTargetLanguage] = useState('French');
-    const [nativeLanguage, setNativeLanguage] = useState('English');
-    const [isAdmin, setIsAdmin] = useState(false);
+  // RESTORED STATE
+  const [targetLanguage, setTargetLanguage] = useState('French');
+  const [nativeLanguage, setNativeLanguage] = useState('English');
+  const [isAdmin, setIsAdmin] = useState(false);
 
-    useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setIsAdmin(!!session?.user?.user_metadata?.is_admin);
-        });
-
-        // Load User Profile for Language Preferences
-        const loadProfile = async () => {
-            const profile = await userService.getProfile();
-            if (profile) {
-                if (profile.targetLanguage) setTargetLanguage(profile.targetLanguage);
-                if (profile.nativeLanguage) setNativeLanguage(profile.nativeLanguage);
-            }
-        };
-        loadProfile();
-
-        // Fetch usage on mount
-        useUsageStore.getState().fetchUsage();
-    }, []);
-
-    // Persist Language Changes
-    const handleTargetLanguageChange = async (lang: string) => {
-        setTargetLanguage(lang);
-        try {
-            await userService.updateProfile({ targetLanguage: lang });
-        } catch (err) {
-            console.error("Failed to update profile language", err);
-        }
-    };
-
-    const handleNativeLanguageChange = async (lang: string) => {
-        setNativeLanguage(lang);
-        try {
-            await userService.updateProfile({ nativeLanguage: lang });
-        } catch (err) {
-            console.error("Failed to update profile language", err);
-        }
-    };
-
-    const { isLimitReached } = useUsageStore();
-    const [showLimitModal, setShowLimitModal] = useState(false);
-    const [limitFeature, setLimitFeature] = useState<'roleplay_turns' | 'forensic_reports'>('roleplay_turns');
-
-
-    // Initial check for custom scenario
-    // Initial check for custom scenario
-    useEffect(() => {
-        if (location.state?.customScenario) {
-            const blueprintData = location.state.customScenario;
-
-            // Construct a temporary RoleplayScenario
-            const customScenario: RoleplayScenario = {
-                id: 'custom',
-                mode: 'standard',
-                scenario_name: blueprintData.name,
-                context: blueprintData.context,
-                difficulty: 'Intermediate',
-                intensity: 5,
-                user_role: 'User',
-                ai_role: 'AI',
-                ai_persona: {
-                    name: 'AI Simulator',
-                    role: 'Assistant',
-                    personality: 'Helpful and adaptive'
-                },
-                objectives: ['Complete the custom scenario'],
-                opening_line: 'Hello, I am ready for our scenario.',
-                opening_line_translation: 'Bonjour, je suis prêt.',
-                suggested_topics: []
-            };
-
-            setSelectedPreset(customScenario);
-            // Optionally auto-start or show briefing
-            setMissionStarted(false); // Let user see briefing/details first?
-        }
-    }, [location.state]);
-
-    // Handle incoming Stress Mission
-    // Handle incoming Stress Mission
-    useEffect(() => {
-        if (location.state?.roleplayMission) {
-            const mission = location.state.roleplayMission;
-            // Reset chat to avoid "first sentence" duplication
-            clearChat();
-            setRoleplayMode('stress');
-            setStressContext(mission);
-
-            // Construct specific StressScenario
-            const stressScenario: RoleplayScenario = {
-                id: mission.mission_id,
-                mode: 'stress',
-                mission_id: mission.mission_id,
-                scenario_name: mission.scenario_name,
-                difficulty: 'Hard',
-                intensity: 8,
-                user_role: 'Under Pressure',
-                ai_role: 'Antagonist',
-                context: mission.context,
-                ai_persona: mission.ai_persona,
-                success_criteria: [],
-                native_hacks: [],
-                opening_line: '',
-                opening_line_translation: '',
-                objectives: []
-            };
-
-            setSelectedPreset(stressScenario);
-            setMissionStarted(true);
-        }
-    }, [location.state]);
-
-
-    // Voice State (Restored)
-    const [autoPlay, setAutoPlay] = useState(false);
-    const { speak, stop: stopTTS, isSpeaking } = useTTS();
-
-    // NATIVE SPEECH INTEGRATION
-    const { isRecording, startRecording, stopRecording, text: recordedText } = useNativeSpeech(targetLanguage === 'Spanish' ? 'es-ES' : 'en-US');
-    const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
-
-    // Auto-update input when native speech returns text
-    useEffect(() => {
-        if (recordedText) {
-            setInput(recordedText);
-        }
-    }, [recordedText]);
-
-    // RESTORED HOOK
-    const { messages, sendMessage, isLoading, error, clearChat, analyzeMission, generateForensicReport, completedObjectives, setCompletedObjectives } = useRoleplay({
-        apiKey: '',
-        model: 'gemini-1.5-flash',
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setIsAdmin(!!session?.user?.user_metadata?.is_admin);
     });
 
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-
-
-
-    useEffect(() => {
-        // removed setRegister and auto-start logic linked to legacy scenarios
-        clearChat();
-    }, [clearChat]);
-
-    useEffect(() => {
-        if (messages.length > 0) {
-            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-
-            // Auto-play TTS for AI messages if enabled
-            const lastMsg = messages[messages.length - 1];
-            if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
-                speak(lastMsg.text, targetLanguage).catch(e => console.error("AutoPlay Error", e));
-            }
-        }
-    }, [messages, autoPlay, isLoading]);
-
-    const handleToggleRecording = async () => {
-        if (isRecording) {
-            const result = await stopRecording();
-
-            // Only transcribe if it's a BLOB (Web Fallback)
-            // Native returns text directly via the 'recordedText' effect
-            if (result instanceof Blob) {
-                const langCode = targetLanguage === 'English' ? 'en' :
-                    targetLanguage === 'Spanish' ? 'es' :
-                        targetLanguage === 'French' ? 'fr' :
-                            targetLanguage === 'German' ? 'de' :
-                                targetLanguage === 'Japanese' ? 'ja' :
-                                    targetLanguage === 'Chinese' ? 'zh' : 'en';
-
-                const transcription = await transcribe(result, '', langCode, sttProvider);
-                if (transcription.text) {
-                    setInput(transcription.text);
-                }
-            }
-        } else {
-            await startRecording();
-        }
+    // Load User Profile for Language Preferences
+    const loadProfile = async () => {
+      const profile = await userService.getProfile();
+      if (profile) {
+        if (profile.targetLanguage) setTargetLanguage(profile.targetLanguage);
+        if (profile.nativeLanguage) setNativeLanguage(profile.nativeLanguage);
+      }
     };
+    loadProfile();
 
+    // Fetch usage on mount
+    useUsageStore.getState().fetchUsage();
+  }, []);
 
+  // Persist Language Changes
+  const handleTargetLanguageChange = async (lang: string) => {
+    setTargetLanguage(lang);
+    try {
+      await userService.updateProfile({ targetLanguage: lang });
+    } catch (err) {
+      console.error('Failed to update profile language', err);
+    }
+  };
 
+  const handleNativeLanguageChange = async (lang: string) => {
+    setNativeLanguage(lang);
+    try {
+      await userService.updateProfile({ nativeLanguage: lang });
+    } catch (err) {
+      console.error('Failed to update profile language', err);
+    }
+  };
 
+  const { isLimitReached } = useUsageStore();
+  const [showLimitModal, setShowLimitModal] = useState(false);
+  const [limitFeature, setLimitFeature] = useState<'roleplay_turns' | 'forensic_reports'>(
+    'roleplay_turns',
+  );
 
-    const handleSend = () => {
-        if (!input.trim() || isLoading) return;
+  // Initial check for custom scenario
+  // Initial check for custom scenario
+  useEffect(() => {
+    if (location.state?.customScenario) {
+      const blueprintData = location.state.customScenario;
 
-        // Usage Check
-        if (!isAdmin && isLimitReached('roleplay_turns')) {
-            setLimitFeature('roleplay_turns');
-            setShowLimitModal(true);
-            return;
+      // Construct a temporary RoleplayScenario
+      const customScenario: RoleplayScenario = {
+        id: 'custom',
+        mode: 'standard',
+        scenario_name: blueprintData.name,
+        context: blueprintData.context,
+        difficulty: 'Intermediate',
+        intensity: 5,
+        user_role: 'User',
+        ai_role: 'AI',
+        ai_persona: {
+          name: 'AI Simulator',
+          role: 'Assistant',
+          personality: 'Helpful and adaptive',
+        },
+        objectives: ['Complete the custom scenario'],
+        opening_line: 'Hello, I am ready for our scenario.',
+        opening_line_translation: 'Bonjour, je suis prêt.',
+        suggested_topics: [],
+      };
+
+      setSelectedPreset(customScenario);
+      // Optionally auto-start or show briefing
+      setMissionStarted(false); // Let user see briefing/details first?
+    }
+  }, [location.state]);
+
+  // Handle incoming Stress Mission
+  // Handle incoming Stress Mission
+  useEffect(() => {
+    if (location.state?.roleplayMission) {
+      const mission = location.state.roleplayMission;
+      // Reset chat to avoid "first sentence" duplication
+      clearChat();
+      setRoleplayMode('stress');
+      setStressContext(mission);
+
+      // Construct specific StressScenario
+      const stressScenario: RoleplayScenario = {
+        id: mission.mission_id,
+        mode: 'stress',
+        mission_id: mission.mission_id,
+        scenario_name: mission.scenario_name,
+        difficulty: 'Hard',
+        intensity: 8,
+        user_role: 'Under Pressure',
+        ai_role: 'Antagonist',
+        context: mission.context,
+        ai_persona: mission.ai_persona,
+        success_criteria: [],
+        native_hacks: [],
+        opening_line: '',
+        opening_line_translation: '',
+        objectives: [],
+      };
+
+      setSelectedPreset(stressScenario);
+      setMissionStarted(true);
+    }
+  }, [location.state]);
+
+  // Voice State (Restored)
+  const [autoPlay, setAutoPlay] = useState(false);
+  const { speak, stop: stopTTS, isSpeaking } = useTTS();
+
+  // NATIVE SPEECH INTEGRATION
+  const {
+    isRecording,
+    startRecording,
+    stopRecording,
+    text: recordedText,
+  } = useNativeSpeech(targetLanguage === 'Spanish' ? 'es-ES' : 'en-US');
+  const { transcribe, isLoading: isTranscribing, progress: sttProgress } = useGroqWhisper();
+
+  // Auto-update input when native speech returns text
+  useEffect(() => {
+    if (recordedText) {
+      setInput(recordedText);
+    }
+  }, [recordedText]);
+
+  // RESTORED HOOK
+  const {
+    messages,
+    sendMessage,
+    isLoading,
+    error,
+    clearChat,
+    analyzeMission,
+    generateForensicReport,
+    completedObjectives,
+    setCompletedObjectives,
+  } = useRoleplay({
+    apiKey: '',
+    model: 'gemini-1.5-flash',
+  });
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // removed setRegister and auto-start logic linked to legacy scenarios
+    clearChat();
+  }, [clearChat]);
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+
+      // Auto-play TTS for AI messages if enabled
+      const lastMsg = messages[messages.length - 1];
+      if (autoPlay && lastMsg && lastMsg.role === 'model' && !isLoading) {
+        speak(lastMsg.text, targetLanguage).catch((e) => console.error('AutoPlay Error', e));
+      }
+    }
+  }, [messages, autoPlay, isLoading]);
+
+  const handleToggleRecording = async () => {
+    if (isRecording) {
+      const result = await stopRecording();
+
+      // Only transcribe if it's a BLOB (Web Fallback)
+      // Native returns text directly via the 'recordedText' effect
+      if (result instanceof Blob) {
+        const langCode =
+          targetLanguage === 'English'
+            ? 'en'
+            : targetLanguage === 'Spanish'
+              ? 'es'
+              : targetLanguage === 'French'
+                ? 'fr'
+                : targetLanguage === 'German'
+                  ? 'de'
+                  : targetLanguage === 'Japanese'
+                    ? 'ja'
+                    : targetLanguage === 'Chinese'
+                      ? 'zh'
+                      : 'en';
+
+        const transcription = await transcribe(result, '', langCode, sttProvider);
+        if (transcription.text) {
+          setInput(transcription.text);
         }
+      }
+    } else {
+      await startRecording();
+    }
+  };
 
-        sendMessage(
-            input,
-            selectedPreset ? selectedPreset.scenario_name : 'Custom Mission',
-            50, // Default register
-            targetLanguage,
-            nativeLanguage,
-            false,
-            roleplayMode,
-            stressContext,
-            selectedPersona || undefined,
-            socialDifficulty
-        ).catch(err => console.error("Failed to send message:", err));
-        setInput('');
-    };
+  const handleSend = () => {
+    if (!input.trim() || isLoading) return;
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            handleSend();
-        }
-    };
-
-
-
-    // Get the latest AI message with feedback
-    const latestFeedback = messages.slice().reverse().find(m => m.role === 'model' && m.feedback)?.feedback;
-
-    const handleEndMission = async () => {
-        setIsAnalyzing(true);
-        let context = stressContext;
-
-        if (roleplayMode === 'standard') {
-            // Fallback context if standard mode
-            context = {
-                mission_id: selectedPreset?.id || 'unknown',
-                scenario_name: selectedPreset?.scenario_name || 'Standard Practice',
-                context: {
-                    location: "Roleplay Arena",
-                    the_conflict: 'context' in selectedPreset! ? (typeof selectedPreset.context === 'string' ? selectedPreset.context : selectedPreset.context.the_conflict) : 'Practice conversation',
-                    objective: "Practice conversation and improve grammar."
-                },
-                ai_persona: 'ai_persona' in selectedPreset! ? selectedPreset.ai_persona : { name: "Language Tutor", disposition: "Helpful, patient, corrective." },
-                native_hacks: []
-            };
-        }
-
-        // Use forensic report for social_sim mode, legacy report otherwise
-        if (roleplayMode === 'social_sim' && selectedPersona) {
-
-            // Usage Check for Forensics
-            if (!isAdmin && isLimitReached('forensic_reports')) {
-                setLimitFeature('forensic_reports');
-                setShowLimitModal(true);
-                setIsAnalyzing(false);
-                return;
-            }
-
-            const forensic = await generateForensicReport(context, selectedPersona, targetLanguage, nativeLanguage);
-            if (forensic) {
-                setForensicReport(forensic);
-            }
-        } else {
-            const report = await analyzeMission(context, targetLanguage, nativeLanguage);
-            if (report) {
-                setMissionReport(report);
-            }
-        }
-        setIsAnalyzing(false);
-    };
-
-    // Handle mission start from briefing
-    const handleStartMission = (scenario: RoleplayScenario, mode: RoleplayMode, difficulty?: SocialSimDifficulty) => {
-        setSelectedPreset(scenario);
-        setRoleplayMode(mode);
-        if (difficulty) setSocialDifficulty(difficulty);
-
-        // Set up scenario based on type
-        if (mode === 'stress' && 'context' in scenario && typeof scenario.context === 'object') {
-            setStressContext({
-                mission_id: scenario.id,
-                scenario_name: scenario.scenario_name,
-                difficulty: 'difficulty' in scenario ? scenario.difficulty : 'Hard',
-                context: scenario.context,
-                ai_persona: scenario.ai_persona,
-                success_criteria: 'success_criteria' in scenario ? scenario.success_criteria : [],
-                native_hacks: 'native_hacks' in scenario ? scenario.native_hacks : []
-            });
-        }
-
-        if (mode === 'social_sim' && 'archetype' in scenario) {
-            const archetype = SOCIAL_SIM_ARCHETYPES.find(a => a.id === scenario.archetype);
-            if (archetype) {
-                setSelectedPersona({
-                    id: 'custom' as const, // Use 'custom' since archetypes are custom personas
-                    name: archetype.name,
-                    icon: archetype.icon,
-                    description: archetype.description,
-                    behavior_profile: {
-                        politeness_level: 5,
-                        directness: 5,
-                        uses_native_hacks: true,
-                        example_phrases: []
-                    },
-                    is_custom: true,
-                    custom_instructions: `You are playing the "${archetype.name}" archetype: ${archetype.description}`
-                });
-            }
-        }
-
-        clearChat();
-        setMissionStarted(true);
-        // Analytics
-        logActivity('ROLEPLAY_START', {
-            scenario: scenario.scenario_name,
-            mode,
-            difficulty: difficulty || 'Normal',
-            target_lang: targetLanguage
-        }, scenario.id);
-    };
-
-    const handleBack = () => {
-        setMissionStarted(false);
-        clearChat();
-    };
-
-    const handleRestart = () => {
-        clearChat();
-        setCompletedObjectives([]); // Reset objectives
-        // Keep same scenario/settings
-    };
-
-    // Show Mission Briefing if not started
-    if (!missionStarted) {
-        return (
-            <>
-                <MissionBriefing
-                    targetLanguage={targetLanguage}
-                    nativeLanguage={nativeLanguage}
-                    onLanguageChange={handleTargetLanguageChange}
-                    onNativeLanguageChange={handleNativeLanguageChange}
-                    onStartMission={handleStartMission}
-                />,
-                <GenerateScenarioModal
-                    isOpen={showGenerateModal}
-                    onClose={() => setShowGenerateModal(false)}
-                    mode={roleplayMode}
-                    targetLanguage={targetLanguage}
-                    nativeLanguage={nativeLanguage}
-                    onScenarioReady={(scenario) => {
-                        handleStartMission(scenario as RoleplayScenario, roleplayMode);
-                    }}
-                />
-            </>
-        );
+    // Usage Check
+    if (!isAdmin && isLimitReached('roleplay_turns')) {
+      setLimitFeature('roleplay_turns');
+      setShowLimitModal(true);
+      return;
     }
 
-    // Immersive State Calculation
-    const getImmersiveState = () => {
-        if (roleplayMode === 'stress') {
-            const score = latestFeedback?.sentiment_score || 0;
-            if (score <= -4) return { color: 'shadow-red-500/20 border-red-500/30', glow: 'bg-red-500/5' };
-            if (score < 0) return { color: 'shadow-amber-500/20 border-amber-500/30', glow: 'bg-amber-500/5' };
-            return { color: 'shadow-emerald-500/20 border-emerald-500/30', glow: 'bg-emerald-500/5' };
-        }
-        if (roleplayMode === 'social_sim') {
-            const aggression = latestFeedback?.turn_analysis?.ai_aggression_intensity ?? 0; // Default to 0 if undefined
-            if (aggression >= 7) return { color: 'shadow-red-500/20 border-red-500/30', glow: 'bg-red-500/5' };
-            if (aggression >= 4) return { color: 'shadow-amber-500/20 border-amber-500/30', glow: 'bg-amber-500/5' };
-            return { color: 'shadow-emerald-500/20 border-emerald-500/30', glow: 'bg-emerald-500/5' };
-        }
-        return { color: 'shadow-slate-500/10 border-border-default', glow: '' };
-    };
-    const immersiveState = getImmersiveState();
+    sendMessage(
+      input,
+      selectedPreset ? selectedPreset.scenario_name : 'Custom Mission',
+      50, // Default register
+      targetLanguage,
+      nativeLanguage,
+      false,
+      roleplayMode,
+      stressContext,
+      selectedPersona || undefined,
+      socialDifficulty,
+    ).catch((err) => console.error('Failed to send message:', err));
+    setInput('');
+  };
 
-    return (
-        <PageLayout variant="full" noPadding className="h-screen xl:min-h-screen bg-bg-base relative overflow-hidden xl:overflow-auto">
-            <div className="hidden xl:block">
-                <PageHeader
-                    title="Roleplay Arena"
-                    subtitle="Immersive Chat Simulations"
-                    backUrl="/dashboard"
-                    actions={<UsageBadge feature="roleplay_turns" />}
-                />
-            </div>
-            {/* Mobile: Auto height. Desktop: Fixed height for side-by-side. */}
-            {/* Main Wrapper: Responsive Natural Flow */}
-            <div className="max-w-[1600px] mx-auto w-full h-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
 
-                {/* MOBILE HEADER (Fixed Top) */}
-                <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[80]">
-                    <div className="flex flex-col w-full h-full pt-[max(20px,env(safe-area-inset-top))]">
-                        {/* 1. Top Row: Identity & Navigation */}
-                        <div className="flex items-center justify-between px-4 py-3">
-                            <button onClick={() => window.history.back()} className="p-2 -ml-2 text-text-muted hover:text-text-primary">
-                                <ChevronLeft size={24} />
-                            </button>
+  // Get the latest AI message with feedback
+  const latestFeedback = messages
+    .slice()
+    .reverse()
+    .find((m) => m.role === 'model' && m.feedback)?.feedback;
 
-                            <div className="flex flex-col items-center">
-                                <div className="flex items-center gap-2">
-                                    <span className={clsx("w-2 h-2 rounded-full animate-pulse", roleplayMode === 'stress' ? "bg-red-500" : "bg-emerald-500")} />
-                                    <span className="text-sm font-bold text-text-primary">
-                                        {selectedPersona?.name || selectedPreset?.scenario_name || "Roleplay"}
-                                    </span>
-                                </div>
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
-                                    {roleplayMode === 'stress' ? 'STRESS TEST' : roleplayMode === 'social_sim' ? 'SOCIAL SIM' : 'PRACTICE'}
-                                </span>
-                            </div>
+  const handleEndMission = async () => {
+    setIsAnalyzing(true);
+    let context = stressContext;
 
-                            <button onClick={handleRestart} className="p-2 -mr-2 text-text-muted hover:text-text-primary">
-                                <RotateCcw size={20} />
-                            </button>
-                        </div>
+    if (roleplayMode === 'standard') {
+      // Fallback context if standard mode
+      context = {
+        mission_id: selectedPreset?.id || 'unknown',
+        scenario_name: selectedPreset?.scenario_name || 'Standard Practice',
+        context: {
+          location: 'Roleplay Arena',
+          the_conflict:
+            'context' in selectedPreset!
+              ? typeof selectedPreset.context === 'string'
+                ? selectedPreset.context
+                : selectedPreset.context.the_conflict
+              : 'Practice conversation',
+          objective: 'Practice conversation and improve grammar.',
+        },
+        ai_persona:
+          'ai_persona' in selectedPreset!
+            ? selectedPreset.ai_persona
+            : { name: 'Language Tutor', disposition: 'Helpful, patient, corrective.' },
+        native_hacks: [],
+      };
+    }
 
-                        {/* 2. Tabs Row: Mode Switchers */}
-                        <div className="flex items-center justify-around pb-2 px-2">
-                            <button
-                                onClick={() => setIsWalkieTalkie(!isWalkieTalkie)}
-                                className={clsx(
-                                    "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
-                                    isWalkieTalkie
-                                        ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                                        : "bg-bg-elevated text-text-muted border-transparent"
-                                )}
-                            >
-                                <Radio size={14} className="inline mr-1" />
-                                {isWalkieTalkie ? 'Chat' : 'Walkie'}
-                            </button>
-                            <button
-                                onClick={() => setActiveMobileTab(activeMobileTab === 'lessons' ? 'chat' : 'lessons')}
-                                className={clsx(
-                                    "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
-                                    activeMobileTab === 'lessons'
-                                        ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                                        : "bg-bg-elevated text-text-muted border-transparent hover:text-text-primary"
-                                )}
-                            >
-                                <BookOpen size={14} className="inline mr-1" />
-                                Lessons
-                            </button>
-                            <button
-                                onClick={() => setActiveMobileTab(activeMobileTab === 'settings' ? 'chat' : 'settings')}
-                                className={clsx(
-                                    "px-4 py-1.5 rounded-full text-xs font-bold transition-all border",
-                                    activeMobileTab === 'settings'
-                                        ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"
-                                        : "bg-bg-elevated text-text-muted border-transparent hover:text-text-primary"
-                                )}
-                            >
-                                <Target size={14} className="inline mr-1" />
-                                Overview
-                            </button>
-                        </div>
-                    </div>
-                </div>
+    // Use forensic report for social_sim mode, legacy report otherwise
+    if (roleplayMode === 'social_sim' && selectedPersona) {
+      // Usage Check for Forensics
+      if (!isAdmin && isLimitReached('forensic_reports')) {
+        setLimitFeature('forensic_reports');
+        setShowLimitModal(true);
+        setIsAnalyzing(false);
+        return;
+      }
 
-                {/* DESKTOP SIDEBAR: Mission Intel */}
-                <div className="hidden xl:flex w-80 flex-col shrink-0 overflow-hidden">
-                    <ErrorBoundary label="Mission Intel">
-                        <MissionIntelPanel
-                            scenario={selectedPreset}
-                            mode={roleplayMode}
-                            stressContext={stressContext}
-                            latestFeedback={latestFeedback}
-                            messageCount={messages.length}
-                            completedObjectives={completedObjectives}
-                            onToggleVoice={() => {
-                                console.log("Toggle Voice, current:", !autoPlay);
-                                setAutoPlay(!autoPlay);
-                                if (isSpeaking) stopTTS();
-                            }}
-                            isVoiceEnabled={autoPlay}
-                            onReset={handleRestart}
-                            onBack={handleBack}
-                            userProficiency={socialDifficulty}
-                        />
-                    </ErrorBoundary>
-                </div>
+      const forensic = await generateForensicReport(
+        context,
+        selectedPersona,
+        targetLanguage,
+        nativeLanguage,
+      );
+      if (forensic) {
+        setForensicReport(forensic);
+      }
+    } else {
+      const report = await analyzeMission(context, targetLanguage, nativeLanguage);
+      if (report) {
+        setMissionReport(report);
+      }
+    }
+    setIsAnalyzing(false);
+  };
 
-                {/* Limit Modal */}
-                <LimitModal
-                    isOpen={showLimitModal}
-                    onClose={() => setShowLimitModal(false)}
-                    feature={limitFeature}
-                />
+  // Handle mission start from briefing
+  const handleStartMission = (
+    scenario: RoleplayScenario,
+    mode: RoleplayMode,
+    difficulty?: SocialSimDifficulty,
+  ) => {
+    setSelectedPreset(scenario);
+    setRoleplayMode(mode);
+    if (difficulty) setSocialDifficulty(difficulty);
 
-                {/* SettingsDrawer for API keys and model selection */}
+    // Set up scenario based on type
+    if (mode === 'stress' && 'context' in scenario && typeof scenario.context === 'object') {
+      setStressContext({
+        mission_id: scenario.id,
+        scenario_name: scenario.scenario_name,
+        difficulty: 'difficulty' in scenario ? scenario.difficulty : 'Hard',
+        context: scenario.context,
+        ai_persona: scenario.ai_persona,
+        success_criteria: 'success_criteria' in scenario ? scenario.success_criteria : [],
+        native_hacks: 'native_hacks' in scenario ? scenario.native_hacks : [],
+      });
+    }
 
+    if (mode === 'social_sim' && 'archetype' in scenario) {
+      const archetype = SOCIAL_SIM_ARCHETYPES.find((a) => a.id === scenario.archetype);
+      if (archetype) {
+        setSelectedPersona({
+          id: 'custom' as const, // Use 'custom' since archetypes are custom personas
+          name: archetype.name,
+          icon: archetype.icon,
+          description: archetype.description,
+          behavior_profile: {
+            politeness_level: 5,
+            directness: 5,
+            uses_native_hacks: true,
+            example_phrases: [],
+          },
+          is_custom: true,
+          custom_instructions: `You are playing the "${archetype.name}" archetype: ${archetype.description}`,
+        });
+      }
+    }
 
-                {/* Main Workspace (Middle) */}
-                <motion.div
-                    layout
-                    className={clsx(
-                        "flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 xl:rounded-3xl border-0 xl:border overflow-hidden",
-                        immersiveState.color
-                    )}
-                >
-                    {/* Ambient Background Glow */}
-                    <div className={clsx("absolute inset-0 pointer-events-none transition-colors duration-1000", immersiveState.glow)} />
-
-                    {/* WALKIE TALKIE VIEW (MODAL-LIKE BUT RESPECTS HEADER) */}
-                    <AnimatePresence>
-                        {isWalkieTalkie && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 50 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 50 }}
-                                className="xl:hidden fixed inset-0 z-[60] bg-bg-base pt-[120px]"
-                            >
-                                <RoleplayWalkieTalkieView
-                                    isRecording={isRecording}
-                                    isProcessing={isLoading || isTranscribing}
-                                    onStartRecording={handleToggleRecording}
-                                    onStopRecording={handleToggleRecording}
-                                    personaName={selectedPersona?.name || stressContext?.ai_persona?.name || selectedPreset?.ai_persona.name || "AI Tutor"}
-                                    lastFeedback={(() => {
-                                        const analysis = (latestFeedback as any)?.turn_analysis;
-                                        const hint = analysis?.next_turn_hint;
-                                        if (typeof hint === 'string') return hint;
-                                        if (typeof hint === 'object' && hint !== null) return hint.target_word || hint.grammar_tip || "Listen carefully...";
-                                        return (latestFeedback as any)?.feedback || "Ready to speak?";
-                                    })()}
-                                    sentiment={roleplayMode === 'stress' ? 'stress' : undefined}
-                                >
-                                    <MissionIntelPanel
-                                        scenario={selectedPreset}
-                                        mode={roleplayMode}
-                                        stressContext={stressContext}
-                                        latestFeedback={latestFeedback}
-                                        messageCount={messages.length}
-                                        completedObjectives={completedObjectives}
-                                        onToggleVoice={() => setAutoPlay(!autoPlay)}
-                                        isVoiceEnabled={autoPlay}
-                                        onReset={handleRestart}
-                                        onBack={handleBack}
-                                    />
-                                </RoleplayWalkieTalkieView>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    {/* CHAT INTERFACE AREA */}
-                    <div className="flex-1 flex flex-col bg-transparent overflow-hidden">
-
-                        {/* Message Scrollable Area */}
-                        <div className={clsx(
-                            "flex-1 overflow-y-auto p-4 md:p-6 space-y-6",
-                            "xl:pt-6 pt-[140px]", // Header offset
-                            "pb-[calc(139px+env(safe-area-inset-bottom))] xl:pb-40"
-                        )}>
-                            {messages.length === 0 && (
-                                <div className="min-h-[50vh] flex flex-col items-center justify-center text-text-muted opacity-50">
-                                    <MessageSquare size={48} className="mb-4" />
-                                    <p>Start the conversation!</p>
-                                </div>
-                            )}
-
-                            <AnimatePresence initial={false}>
-                                {messages.map((msg, idx) => (
-                                    <AnimatedMessage
-                                        key={idx}
-                                        message={msg}
-                                    />
-                                ))}
-                            </AnimatePresence>
-
-                            {isLoading && (
-                                <motion.div
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    className="flex gap-4 mr-auto max-w-[80%]"
-                                >
-                                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                                        <Bot size={14} />
-                                    </div>
-                                    <div className="bg-bg-elevated border border-border-default p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
-                                        <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                                        <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                                        <div className="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                                    </div>
-                                </motion.div>
-                            )}
-
-                            {error && (
-                                <div className="flex justify-center">
-                                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
-                                        <AlertCircle size={14} />
-                                        {error}
-                                    </div>
-                                </div>
-                            )}
-
-                            <div ref={messagesEndRef} className="pt-4" />
-                        </div>
-
-                        {/* Input Area - Truly Fixed to Bottom Nav Dock */}
-                        <div className={clsx(
-                            "fixed bottom-[calc(4rem+env(safe-area-inset-bottom)+2px)] inset-x-0 z-[60] px-4",
-                            "xl:static xl:inset-auto xl:bg-transparent xl:pb-4 xl:pt-4",
-                            "pointer-events-none"
-                        )}>
-                            {/* Wrapper for pointer events */}
-                            <div className="pointer-events-auto max-w-4xl mx-auto w-full">
-                                <motion.div
-                                    layout
-                                    className={clsx(
-                                        "rounded-full bg-bg-surface/90 backdrop-blur-xl border border-border-default p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300",
-                                        (isRecording || input.trim()) ? "shadow-emerald-500/10 border-emerald-500/20" : ""
-                                    )}
-                                >
-                                    <input
-                                        type="text"
-                                        value={input}
-                                        onChange={(e) => setInput(e.target.value)}
-                                        // Removed onKeyDown to prevent stuck keys on mobile, handled by Enter Key Hint or manual send for now
-                                        // Re-adding but carefully.
-                                        onKeyDown={handleKeyDown}
-                                        placeholder={`Say something in ${targetLanguage}...`}
-                                        className="flex-1 bg-transparent text-text-primary placeholder-text-muted outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-lg text-base selection:bg-primary/30 min-h-[44px]"
-                                        disabled={isLoading || isRecording || isTranscribing}
-                                    />
-
-                                    {/* Controls Group */}
-                                    <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
-                                        <button
-                                            onClick={handleToggleRecording}
-                                            className={clsx(
-                                                "w-9 h-9 rounded-full transition-all flex items-center justify-center relative overflow-hidden",
-                                                isRecording
-                                                    ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
-                                                    : "hover:bg-bg-elevated text-text-muted hover:text-text-primary"
-                                            )}
-                                            title={isRecording ? "Stop Recording" : "Speak"}
-                                            disabled={isLoading || isTranscribing}
-                                        >
-                                            {isTranscribing ? (
-                                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                            ) : (isRecording ? <div className="w-3 h-3 bg-white rounded-sm animate-pulse" /> : <Mic size={18} />)}
-                                        </button>
-
-                                        <button
-                                            onClick={handleSend}
-                                            disabled={isLoading || !input.trim() || isTranscribing}
-                                            className={clsx(
-                                                "w-9 h-9 rounded-full transition-all flex items-center justify-center",
-                                                isLoading || !input.trim()
-                                                    ? "text-text-disabled cursor-not-allowed"
-                                                    : "bg-primary text-white hover:bg-primary/80 shadow-lg shadow-primary/30"
-                                            )}
-                                        >
-                                            <Send size={18} />
-                                        </button>
-                                    </div>
-                                </motion.div>
-                            </div>
-                            {isTranscribing && sttProgress && (
-                                <div className="mt-2 text-xs text-text-muted text-center animate-pulse">
-                                    {sttProgress.status === 'progress'
-                                        ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
-                                        : sttProgress.status}
-                                </div>
-                            )}
-
-
-
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* MOBILE ACTION SHEETS (Drawer Implementation) */}
-                <AnimatePresence>
-                    {(activeMobileTab === 'lessons' || activeMobileTab === 'settings') && (
-                        <>
-                            {/* Backdrop */}
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                onClick={() => setActiveMobileTab('chat')}
-                                className="xl:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[110]"
-                            />
-                            {/* Sheet Content */}
-                            <motion.div
-                                initial={{ y: "100%" }}
-                                animate={{ y: 0 }}
-                                exit={{ y: "100%" }}
-                                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                                className="xl:hidden fixed inset-x-0 bottom-0 z-[120] bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
-                            >
-                                {/* Drawer Handle */}
-                                <div className="h-10 flex items-center justify-center shrink-0">
-                                    <div className="w-12 h-1.5 bg-white/20 rounded-full" />
-                                </div>
-
-                                {/* Content Area */}
-                                <div className="flex-1 overflow-y-auto px-6 pb-20">
-                                    <div className="flex items-center justify-between mb-6">
-                                        <h2 className="text-xl font-bold text-text-primary capitalize">
-                                            {activeMobileTab === 'lessons' ? 'Mission Intel' : 'Mission Overview'}
-                                        </h2>
-                                        <button
-                                            onClick={() => setActiveMobileTab('chat')}
-                                            className="p-2 bg-white/5 rounded-full text-text-muted"
-                                        >
-                                            <X size={20} />
-                                        </button>
-                                    </div>
-
-                                    {activeMobileTab === 'settings' ? (
-                                        <MissionIntelPanel
-                                            scenario={selectedPreset}
-                                            mode={roleplayMode}
-                                            stressContext={stressContext}
-                                            latestFeedback={latestFeedback}
-                                            messageCount={messages.length}
-                                            completedObjectives={completedObjectives}
-                                            onToggleVoice={() => setAutoPlay(!autoPlay)}
-                                            isVoiceEnabled={autoPlay}
-                                            onReset={handleRestart}
-                                            onBack={handleBack}
-                                        />
-                                    ) : (
-                                        /* Lessons Tab: Show AI Feedback / Lesson Panel Content */
-                                        <div className="space-y-6">
-                                            {roleplayMode === 'social_sim' ? (
-                                                <div className="space-y-6">
-                                                    {/* Persona Sync Meter */}
-                                                    <div className="space-y-2">
-                                                        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                            <User size={14} /> Persona Sync
-                                                        </h3>
-                                                        <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
-                                                            <motion.div
-                                                                className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
-                                                                initial={{ width: 0 }}
-                                                                animate={{ width: `${latestFeedback?.turn_analysis?.persona_sync_score || 100}%` }}
-                                                                transition={{ duration: 0.5 }}
-                                                            />
-                                                        </div>
-                                                        <div className="text-center font-mono text-xs text-text-muted">
-                                                            {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Strategic Hints */}
-                                                    <ErrorBoundary label="Strategic Hints">
-                                                        <StrategicHintsPanel
-                                                            isVisible={true}
-                                                            turnAnalysis={latestFeedback?.turn_analysis}
-                                                            nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
-                                                            betterResponseOptions={latestFeedback?.turn_analysis?.better_response}
-                                                        />
-                                                    </ErrorBoundary>
-
-                                                    {/* Director Feedback */}
-                                                    {latestFeedback?.director_feedback && (
-                                                        <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
-                                                            <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
-                                                        </div>
-                                                    )}
-
-                                                    {/* End Mission Button */}
-                                                    <div className="pt-6 border-t border-border-default">
-                                                        <button
-                                                            onClick={handleEndMission}
-                                                            disabled={isAnalyzing || messages.length < 2}
-                                                            className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                                        >
-                                                            {isAnalyzing ? (
-                                                                <><RotateCcw className="animate-spin" size={14} /> Analyzing...</>
-                                                            ) : (
-                                                                <><Award size={14} /> Generate Forensic Report</>
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ) : roleplayMode === 'stress' ? (
-                                                <div className="space-y-6">
-                                                    {/* Sentiment Gauge */}
-                                                    <div className="space-y-2">
-                                                        <div className="flex justify-between text-xs text-text-muted uppercase font-bold tracking-wider">
-                                                            <span>Hostile</span>
-                                                            <span>Neutral</span>
-                                                            <span>Friendly</span>
-                                                        </div>
-                                                        <div className="h-2 bg-bg-elevated rounded-full overflow-hidden relative">
-                                                            <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-border-default -translate-x-1/2" />
-                                                            <motion.div
-                                                                className={clsx(
-                                                                    "h-full transition-all duration-500",
-                                                                    (latestFeedback?.sentiment_score || 0) < 0 ? "bg-red-500" : "bg-emerald-500"
-                                                                )}
-                                                                style={{
-                                                                    width: `${Math.abs(latestFeedback?.sentiment_score || 0) * 10}%`,
-                                                                    left: (latestFeedback?.sentiment_score || 0) < 0 ? 'auto' : '50%',
-                                                                    right: (latestFeedback?.sentiment_score || 0) < 0 ? '50%' : 'auto',
-                                                                }}
-                                                            />
-                                                        </div>
-                                                        <div className="text-center font-mono text-xs text-text-muted">
-                                                            Score: {latestFeedback?.sentiment_score || 0}
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Strategic Hints */}
-                                                    <ErrorBoundary label="Strategic Hints">
-                                                        <StrategicHintsPanel
-                                                            isVisible={true}
-                                                            turnAnalysis={latestFeedback?.turn_analysis}
-                                                            nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
-                                                            betterResponseOptions={latestFeedback?.better_response}
-                                                        />
-                                                    </ErrorBoundary>
-
-                                                    {/* Director Feedback */}
-                                                    {latestFeedback?.director_feedback && (
-                                                        <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
-                                                            <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
-                                                        </div>
-                                                    )}
-
-                                                    {/* End Mission Button */}
-                                                    <div className="pt-6 border-t border-border-default">
-                                                        <button
-                                                            onClick={handleEndMission}
-                                                            disabled={isAnalyzing || messages.length < 2}
-                                                            className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                                        >
-                                                            {isAnalyzing ? (
-                                                                <><RotateCcw className="animate-spin" size={14} /> Analyzing...</>
-                                                            ) : (
-                                                                <><Flag size={14} /> End Mission Report</>
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                /* Standard Mode - Grammar & Feedback */
-                                                !latestFeedback ? (
-                                                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted opacity-50">
-                                                        <Lightbulb size={48} className="mb-4" />
-                                                        <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
-                                                    </div>
-                                                ) : (
-                                                    <AnimatePresence mode="wait">
-                                                        <motion.div
-                                                            key={messages.length}
-                                                            initial={{ opacity: 0, x: 20 }}
-                                                            animate={{ opacity: 1, x: 0 }}
-                                                            className="space-y-6"
-                                                        >
-                                                            {/* Grammar Correction */}
-                                                            <div className="space-y-2">
-                                                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                                    <CheckCircle size={14} /> Grammar Check
-                                                                </h3>
-                                                                <div className={clsx(
-                                                                    "p-3 rounded-xl text-sm border",
-                                                                    latestFeedback.grammar_correction
-                                                                        ? "bg-red-500/10 border-red-500/20 text-red-200"
-                                                                        : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
-                                                                )}>
-                                                                    {latestFeedback.grammar_correction ? (
-                                                                        <>
-                                                                            <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
-                                                                            <div className="font-medium">{latestFeedback.grammar_correction}</div>
-                                                                        </>
-                                                                    ) : (
-                                                                        "Perfect grammar! 🎉"
-                                                                    )}
-                                                                </div>
-                                                                <p className="text-xs text-text-muted leading-relaxed">
-                                                                    {latestFeedback.explanation}
-                                                                </p>
-                                                            </div>
-
-                                                            {/* Better Ways to Say It */}
-                                                            <div className="space-y-2">
-                                                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                                    <MessageCircle size={14} /> Better Phrasing
-                                                                </h3>
-                                                                <div className="space-y-2">
-                                                                    {(latestFeedback.better_ways_to_say || []).map((phrase: string, i: number) => (
-                                                                        <div key={i} className="p-3 rounded-xl bg-bg-elevated border border-border-default text-sm text-text-secondary">
-                                                                            {phrase}
-                                                                        </div>
-                                                                    ))}
-                                                                </div>
-                                                            </div>
-
-                                                            {/* Pragmatic Analysis */}
-                                                            <div className="space-y-2">
-                                                                <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                                    <Sparkles size={14} /> Tone Analysis
-                                                                </h3>
-                                                                <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-700 leading-relaxed">
-                                                                    {latestFeedback.pragmatic_analysis}
-                                                                </div>
-                                                            </div>
-
-                                                            {/* End Session Button */}
-                                                            <div className="pt-6 border-t border-border-default">
-                                                                <button
-                                                                    onClick={handleEndMission}
-                                                                    disabled={isAnalyzing || messages.length < 2}
-                                                                    className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                                                >
-                                                                    {isAnalyzing ? (
-                                                                        <><RotateCcw className="animate-spin" size={14} /> Analyzing...</>
-                                                                    ) : (
-                                                                        <><Award size={14} /> Generate Session Report</>
-                                                                    )}
-                                                                </button>
-                                                            </div>
-                                                        </motion.div>
-                                                    </AnimatePresence>
-                                                )
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            </motion.div>
-                        </>
-                    )}
-                </AnimatePresence>
-
-                {/* Right Sidebar: Lesson Panel or Mission Control */}
-                <div className={clsx(
-                    "w-full xl:w-80 flex flex-col gap-6 shrink-0 bg-bg-surface rounded-3xl border border-border-default overflow-hidden transition-all duration-300",
-                    activeMobileTab === 'lessons' ? "flex h-full overflow-y-auto" : "hidden xl:flex"
-                )}>
-                    <div className="p-4 border-b border-border-default flex items-center gap-2 bg-bg-elevated">
-                        {roleplayMode === 'stress' ? <Activity size={18} className="text-error" /> : <BookOpen size={18} className="text-primary" />}
-                        <h2 className="font-bold text-text-primary text-sm uppercase tracking-wider">
-                            {roleplayMode === 'stress' ? 'Mission Control' : 'Lesson Panel'}
-                        </h2>
-                    </div>
-
-                    <div className="flex-1 overflow-y-auto p-4 space-y-6">
-                        {roleplayMode === 'social_sim' ? (
-                            // SOCIAL SIMULATOR MODE - Tactical Options
-                            <div className="space-y-6">
-                                {/* Persona Sync Meter */}
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                        <User size={14} /> Persona Sync
-                                    </h3>
-                                    <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
-                                        <motion.div
-                                            className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
-                                            initial={{ width: 0 }}
-                                            animate={{ width: `${latestFeedback?.turn_analysis?.persona_sync_score || 100}%` }}
-                                            transition={{ duration: 0.5 }}
-                                        />
-                                    </div>
-                                    <div className="text-center font-mono text-xs text-text-muted">
-                                        {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
-                                    </div>
-                                </div>
-
-                                {/* Strategic Hints Panel (Replaced TacticalOptions) */}
-                                <ErrorBoundary label="Strategic Hints">
-                                    <StrategicHintsPanel
-                                        isVisible={true}
-                                        turnAnalysis={latestFeedback?.turn_analysis}
-                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
-                                        betterResponseOptions={latestFeedback?.turn_analysis?.user_message_corrections || latestFeedback?.turn_analysis?.better_response}
-                                    />
-                                </ErrorBoundary>
-
-                                {/* Director Feedback */}
-                                {latestFeedback?.director_feedback && (
-                                    <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
-                                        <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
-                                    </div>
-                                )}
-
-                                {/* End Mission Button */}
-                                <div className="pt-6 border-t border-border-default">
-                                    <button
-                                        onClick={handleEndMission}
-                                        disabled={isAnalyzing || messages.length < 2}
-                                        className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {isAnalyzing ? (
-                                            <>
-                                                <RotateCcw className="animate-spin" size={14} /> Analyzing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Award size={14} /> Generate Forensic Report
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-                        ) : roleplayMode === 'stress' ? (
-                            // STRESS MODE HUD
-                            <div className="space-y-6">
-                                {/* Sentiment Gauge */}
-                                <div className="space-y-2">
-                                    <div className="flex justify-between text-xs text-text-muted uppercase font-bold tracking-wider">
-                                        <span>Hostile</span>
-                                        <span>Neutral</span>
-                                        <span>Friendly</span>
-                                    </div>
-                                    <div className="h-2 bg-bg-elevated rounded-full overflow-hidden relative">
-                                        <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-border-default -translate-x-1/2" />
-                                        <motion.div
-                                            className={clsx(
-                                                "h-full transition-all duration-500",
-                                                (latestFeedback?.sentiment_score || 0) < 0 ? "bg-red-500" : "bg-emerald-500"
-                                            )}
-                                            style={{
-                                                width: `${Math.abs(latestFeedback?.sentiment_score || 0) * 10}%`,
-                                                left: (latestFeedback?.sentiment_score || 0) < 0 ? 'auto' : '50%',
-                                                right: (latestFeedback?.sentiment_score || 0) < 0 ? '50%' : 'auto',
-                                            }}
-                                        />
-                                    </div>
-                                    <div className="text-center font-mono text-xs text-text-muted">
-                                        Score: {latestFeedback?.sentiment_score || 0}
-                                    </div>
-                                </div>
-
-                                {/* Better Replies & Hints Panel (Unified) */}
-                                <ErrorBoundary label="Strategic Hints">
-                                    <StrategicHintsPanel
-                                        isVisible={true}
-                                        turnAnalysis={latestFeedback?.turn_analysis}
-                                        nextTurnHint={latestFeedback?.turn_analysis?.next_turn_hint || latestFeedback?.next_turn_hint}
-                                        betterResponseOptions={latestFeedback?.user_message_corrections || latestFeedback?.better_response}
-                                    />
-                                </ErrorBoundary>
-
-                                {/* Director Feedback */}
-                                {latestFeedback?.director_feedback && (
-                                    <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
-                                        <span className="font-bold">💡 Director:</span> {latestFeedback.director_feedback}
-                                    </div>
-                                )}
-
-                                {/* End Mission Button */}
-                                <div className="pt-6 border-t border-border-default">
-                                    <button
-                                        onClick={handleEndMission}
-                                        disabled={isAnalyzing || messages.length < 2}
-                                        className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {isAnalyzing ? (
-                                            <>
-                                                <RotateCcw className="animate-spin" size={14} /> Analyzing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Flag size={14} /> End Mission Report
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-                        ) : (
-                            // STANDARD MODE PANEL
-                            !latestFeedback ? (
-                                <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted opacity-50">
-                                    <Lightbulb size={48} className="mb-4" />
-                                    <p className="text-sm">Start chatting to receive real-time feedback on your grammar and tone.</p>
-                                </div>
-                            ) : (
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={messages.length} // Re-animate on new message
-                                        initial={{ opacity: 0, x: 20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        className="space-y-6"
-                                    >
-                                        {/* Grammar Correction */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                <CheckCircle size={14} /> Grammar Check
-                                            </h3>
-                                            <div className={clsx(
-                                                "p-3 rounded-xl text-sm border",
-                                                latestFeedback.grammar_correction
-                                                    ? "bg-red-500/10 border-red-500/20 text-red-200"
-                                                    : "bg-emerald-500/10 border-emerald-500/20 text-emerald-200"
-                                            )}>
-                                                {latestFeedback.grammar_correction ? (
-                                                    <>
-                                                        <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
-                                                        <div className="font-medium">{latestFeedback.grammar_correction}</div>
-                                                    </>
-                                                ) : (
-                                                    "Perfect grammar! 🎉"
-                                                )}
-                                            </div>
-                                            <p className="text-xs text-text-muted leading-relaxed">
-                                                {latestFeedback.explanation}
-                                            </p>
-                                        </div>
-
-                                        {/* Better Ways to Say It */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                <MessageCircle size={14} /> Better Phrasing
-                                            </h3>
-                                            <div className="space-y-2">
-                                                {(latestFeedback.better_ways_to_say || []).map((phrase, i) => (
-                                                    <div key={i} className="p-3 rounded-xl bg-bg-elevated border border-border-default text-sm text-text-secondary">
-                                                        {phrase}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-
-                                        {/* Pragmatic Analysis */}
-                                        <div className="space-y-2">
-                                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-                                                <Sparkles size={14} /> Tone Analysis
-                                            </h3>
-                                            <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-700 leading-relaxed">
-                                                {latestFeedback.pragmatic_analysis}
-                                            </div>
-                                        </div>
-
-                                        {/* End Session Button (Standard Mode) */}
-                                        <div className="pt-6 border-t border-border-default">
-                                            <button
-                                                onClick={handleEndMission}
-                                                disabled={isAnalyzing || messages.length < 2}
-                                                className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                {isAnalyzing ? (
-                                                    <>
-                                                        <RotateCcw className="animate-spin" size={14} /> Analyzing...
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Award size={14} /> Generate Standard Report
-                                                    </>
-                                                )}
-                                            </button>
-                                        </div>
-
-                                        {/* End Session Button (Standard Mode) */}
-                                        <div className="pt-6 border-t border-border-default">
-                                            <button
-                                                onClick={handleEndMission}
-                                                disabled={isAnalyzing || messages.length < 2}
-                                                className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                {isAnalyzing ? (
-                                                    <>
-                                                        <RotateCcw className="animate-spin" size={14} /> Analyzing...
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Award size={14} /> Generate Session Report
-                                                    </>
-                                                )}
-                                            </button>
-                                        </div>
-                                    </motion.div>
-                                </AnimatePresence>
-                            )
-                        )}
-                    </div>
-                    {/* Stress Mode Info Modal */}
-                    <AnimatePresence>
-                        {showStressInfo && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-bg-base/90 backdrop-blur-md">
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    className="w-full max-w-md bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
-                                >
-                                    <div className="flex items-center justify-between mb-6">
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-3 rounded-full bg-red-500/20 text-red-500">
-                                                <Activity size={24} />
-                                            </div>
-                                            <h2 className="text-xl font-black text-white uppercase tracking-wider">Stress Mode</h2>
-                                        </div>
-                                        <button onClick={() => setShowStressInfo(false)} className="text-slate-500 hover:text-white">
-                                            <X size={24} />
-                                        </button>
-                                    </div>
-
-                                    <div className="space-y-4 text-sm text-slate-300 leading-relaxed">
-                                        <p>
-                                            <strong className="text-white">What is this?</strong><br />
-                                            Stress Mode pushes your language skills to the limit by simulating high-pressure, realistic scenarios.
-                                        </p>
-
-                                        <ul className="space-y-3">
-                                            <li className="flex gap-3">
-                                                <Brain className="text-purple-400 shrink-0" size={18} />
-                                                <span>
-                                                    <strong className="text-purple-400 block text-xs uppercase tracking-wide">Difficult Personas</strong>
-                                                    The AI will be skeptical, impatient, or distracted—just like real people.
-                                                </span>
-                                            </li>
-                                            <li className="flex gap-3">
-                                                <Zap className="text-amber-400 shrink-0" size={18} />
-                                                <span>
-                                                    <strong className="text-amber-400 block text-xs uppercase tracking-wide">Native Hacks</strong>
-                                                    Use "Cheat Codes" to defuse tension and win the negotiation.
-                                                </span>
-                                            </li>
-                                            <li className="flex gap-3">
-                                                <Award className="text-emerald-400 shrink-0" size={18} />
-                                                <span>
-                                                    <strong className="text-emerald-400 block text-xs uppercase tracking-wide">Mission Report</strong>
-                                                    End the mission to get a "Director's Cut" analysis of your performance.
-                                                </span>
-                                            </li>
-                                        </ul>
-
-                                        <div className="pt-4 mt-4 border-t border-white/10 text-center">
-                                            <button
-                                                onClick={() => setShowStressInfo(false)}
-                                                className="px-6 py-2 bg-white text-black font-bold rounded-full hover:bg-slate-200 transition-colors"
-                                            >
-                                                Got it
-                                            </button>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            </div>
-                        )}
-                    </AnimatePresence>
-
-                </div >
-                {/* Mission Report Modal */}
-                <AnimatePresence>
-                    {
-                        missionReport && (
-                            <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    className="w-full max-w-2xl bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
-                                >
-                                    {/* Header */}
-                                    <div className={clsx(
-                                        "p-6 flex items-center justify-between border-b border-white/5",
-                                        missionReport.outcome === 'success' ? "bg-emerald-500/10" : "bg-red-500/10"
-                                    )}>
-                                        <div className="flex items-center gap-3">
-                                            <div className={clsx(
-                                                "p-3 rounded-full",
-                                                missionReport.outcome === 'success' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" : "bg-red-500 text-white shadow-lg shadow-red-500/20"
-                                            )}>
-                                                {missionReport.outcome === 'success' ? <Award size={32} /> : <Activity size={32} />}
-                                            </div>
-                                            <div>
-                                                <h2 className={clsx(
-                                                    "text-2xl font-black uppercase tracking-wider",
-                                                    missionReport.outcome === 'success' ? "text-emerald-400" : "text-red-400"
-                                                )}>
-                                                    {missionReport.outcome === 'success' ? "Mission Success" : "Mission Failed"}
-                                                </h2>
-                                                <div className="text-sm text-slate-400 font-mono">
-                                                    Final Score: <span className="text-white font-bold">{missionReport.final_score}/100</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <button onClick={() => setMissionReport(null)} className="text-slate-500 hover:text-white transition-colors">
-                                            <X size={24} />
-                                        </button>
-                                    </div>
-
-                                    {/* Content */}
-                                    <div className="flex-1 overflow-y-auto p-6 space-y-8">
-                                        {/* Director's Note */}
-                                        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
-                                                <Mic size={14} /> Director's Debrief
-                                            </h3>
-                                            <p className="text-slate-200 leading-relaxed italic">
-                                                "{missionReport.director_notes}"
-                                            </p>
-                                        </div>
-
-                                        {/* Key Moment */}
-                                        <div>
-                                            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                                <Target size={14} /> Critical Moment Analysis
-                                            </h3>
-                                            <p className="text-sm text-slate-300 leading-relaxed">
-                                                {missionReport.key_moment_analysis}
-                                            </p>
-                                        </div>
-
-                                        {/* Strengths & Weaknesses Grid */}
-                                        <div className="grid grid-cols-2 gap-6">
-                                            <div>
-                                                <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                                    <Sparkles size={14} /> Strengths
-                                                </h3>
-                                                <ul className="space-y-2">
-                                                    {missionReport.strengths.map((s: string, i: number) => (
-                                                        <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                                                            <span className="text-emerald-500 mt-1">•</span> {s}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                            <div>
-                                                <h3 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                                    <Brain size={14} /> Needs Work
-                                                </h3>
-                                                <ul className="space-y-2">
-                                                    {missionReport.weaknesses.map((w: string, i: number) => (
-                                                        <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                                                            <span className="text-red-500 mt-1">•</span> {w}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Footer Actions */}
-                                    <div className="p-6 border-t border-border-default bg-bg-elevated flex gap-3">
-                                        <button
-                                            onClick={() => { setMissionReport(null); /* Could reset chat here */ }}
-                                            className="flex-1 py-3 rounded-xl font-bold bg-bg-elevated text-text-primary hover:bg-bg-surface transition-colors border border-border-default"
-                                        >
-                                            Dismiss
-                                        </button>
-                                        <button
-                                            onClick={() => { setMissionReport(null); clearChat(); }}
-                                            className="flex-1 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
-                                        >
-                                            Replay Mission
-                                        </button>
-                                    </div>
-                                </motion.div>
-                            </div>
-                        )
-                    }
-                </AnimatePresence >
-
-                {/* Custom Scenario Modal */}
-
-
-                {/* AlterEgo Selector Modal (NEW) */}
-                <AnimatePresence>
-                    {
-                        showPersonaSelector && (
-                            <AlterEgoSelector
-                                targetLanguage={targetLanguage}
-                                onSelect={(persona, difficulty) => {
-                                    setSelectedPersona(persona);
-                                    setSocialDifficulty(difficulty);
-                                    setRoleplayMode('social_sim');
-                                    setShowPersonaSelector(false);
-                                    clearChat();
-                                }}
-                                onCancel={() => setShowPersonaSelector(false)}
-                            />
-                        )
-                    }
-                </AnimatePresence >
-
-                {/* Behavioral Forensic Report Modal (NEW) */}
-                <AnimatePresence>
-                    {
-                        forensicReport && (
-                            <BehavioralForensicReportView
-                                report={forensicReport}
-                                onClose={() => setForensicReport(null)}
-                                onRetry={() => {
-                                    setForensicReport(null);
-                                    clearChat();
-                                }}
-                            />
-                        )
-                    }
-                </AnimatePresence >
-            </div >
-        </PageLayout >
+    clearChat();
+    setMissionStarted(true);
+    // Analytics
+    logActivity(
+      'ROLEPLAY_START',
+      {
+        scenario: scenario.scenario_name,
+        mode,
+        difficulty: difficulty || 'Normal',
+        target_lang: targetLanguage,
+      },
+      scenario.id,
     );
+  };
+
+  const handleBack = () => {
+    setMissionStarted(false);
+    clearChat();
+  };
+
+  const handleRestart = () => {
+    clearChat();
+    setCompletedObjectives([]); // Reset objectives
+    // Keep same scenario/settings
+  };
+
+  // Show Mission Briefing if not started
+  if (!missionStarted) {
+    return (
+      <>
+        <MissionBriefing
+          targetLanguage={targetLanguage}
+          nativeLanguage={nativeLanguage}
+          onLanguageChange={handleTargetLanguageChange}
+          onNativeLanguageChange={handleNativeLanguageChange}
+          onStartMission={handleStartMission}
+        />
+        ,
+        <GenerateScenarioModal
+          isOpen={showGenerateModal}
+          onClose={() => setShowGenerateModal(false)}
+          mode={roleplayMode}
+          targetLanguage={targetLanguage}
+          nativeLanguage={nativeLanguage}
+          onScenarioReady={(scenario) => {
+            handleStartMission(scenario as RoleplayScenario, roleplayMode);
+          }}
+        />
+      </>
+    );
+  }
+
+  // Immersive State Calculation
+  const getImmersiveState = () => {
+    if (roleplayMode === 'stress') {
+      const score = latestFeedback?.sentiment_score || 0;
+      if (score <= -4)
+        return { color: 'shadow-red-500/20 border-red-500/30', glow: 'bg-red-500/5' };
+      if (score < 0)
+        return { color: 'shadow-amber-500/20 border-amber-500/30', glow: 'bg-amber-500/5' };
+      return { color: 'shadow-emerald-500/20 border-emerald-500/30', glow: 'bg-emerald-500/5' };
+    }
+    if (roleplayMode === 'social_sim') {
+      const aggression = latestFeedback?.turn_analysis?.ai_aggression_intensity ?? 0; // Default to 0 if undefined
+      if (aggression >= 7)
+        return { color: 'shadow-red-500/20 border-red-500/30', glow: 'bg-red-500/5' };
+      if (aggression >= 4)
+        return { color: 'shadow-amber-500/20 border-amber-500/30', glow: 'bg-amber-500/5' };
+      return { color: 'shadow-emerald-500/20 border-emerald-500/30', glow: 'bg-emerald-500/5' };
+    }
+    return { color: 'shadow-slate-500/10 border-border-default', glow: '' };
+  };
+  const immersiveState = getImmersiveState();
+
+  return (
+    <PageLayout
+      variant="full"
+      noPadding
+      className="h-screen xl:min-h-screen bg-bg-base relative overflow-hidden xl:overflow-auto"
+    >
+      <div className="hidden xl:block">
+        <PageHeader
+          title="Roleplay Arena"
+          subtitle="Immersive Chat Simulations"
+          backUrl="/dashboard"
+          actions={<UsageBadge feature="roleplay_turns" />}
+        />
+      </div>
+      {/* Mobile: Auto height. Desktop: Fixed height for side-by-side. */}
+      {/* Main Wrapper: Responsive Natural Flow */}
+      <div className="max-w-[1600px] mx-auto w-full h-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
+        {/* MOBILE HEADER (Fixed Top) */}
+        <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[80]">
+          <div className="flex flex-col w-full h-full pt-[max(20px,env(safe-area-inset-top))]">
+            {/* 1. Top Row: Identity & Navigation */}
+            <div className="flex items-center justify-between px-4 py-3">
+              <button
+                onClick={() => window.history.back()}
+                className="p-2 -ml-2 text-text-muted hover:text-text-primary"
+              >
+                <ChevronLeft size={24} />
+              </button>
+
+              <div className="flex flex-col items-center">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={clsx(
+                      'w-2 h-2 rounded-full animate-pulse',
+                      roleplayMode === 'stress' ? 'bg-red-500' : 'bg-emerald-500',
+                    )}
+                  />
+                  <span className="text-sm font-bold text-text-primary">
+                    {selectedPersona?.name || selectedPreset?.scenario_name || 'Roleplay'}
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
+                  {roleplayMode === 'stress'
+                    ? 'STRESS TEST'
+                    : roleplayMode === 'social_sim'
+                      ? 'SOCIAL SIM'
+                      : 'PRACTICE'}
+                </span>
+              </div>
+
+              <button
+                onClick={handleRestart}
+                className="p-2 -mr-2 text-text-muted hover:text-text-primary"
+              >
+                <RotateCcw size={20} />
+              </button>
+            </div>
+
+            {/* 2. Tabs Row: Mode Switchers */}
+            <div className="flex items-center justify-around pb-2 px-2">
+              <button
+                onClick={() => setIsWalkieTalkie(!isWalkieTalkie)}
+                className={clsx(
+                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
+                  isWalkieTalkie
+                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                    : 'bg-bg-elevated text-text-muted border-transparent',
+                )}
+              >
+                <Radio size={14} className="inline mr-1" />
+                {isWalkieTalkie ? 'Chat' : 'Walkie'}
+              </button>
+              <button
+                onClick={() =>
+                  setActiveMobileTab(activeMobileTab === 'lessons' ? 'chat' : 'lessons')
+                }
+                className={clsx(
+                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
+                  activeMobileTab === 'lessons'
+                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                    : 'bg-bg-elevated text-text-muted border-transparent hover:text-text-primary',
+                )}
+              >
+                <BookOpen size={14} className="inline mr-1" />
+                Lessons
+              </button>
+              <button
+                onClick={() =>
+                  setActiveMobileTab(activeMobileTab === 'settings' ? 'chat' : 'settings')
+                }
+                className={clsx(
+                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
+                  activeMobileTab === 'settings'
+                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                    : 'bg-bg-elevated text-text-muted border-transparent hover:text-text-primary',
+                )}
+              >
+                <Target size={14} className="inline mr-1" />
+                Overview
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* DESKTOP SIDEBAR: Mission Intel */}
+        <div className="hidden xl:flex w-80 flex-col shrink-0 overflow-hidden">
+          <ErrorBoundary label="Mission Intel">
+            <MissionIntelPanel
+              scenario={selectedPreset}
+              mode={roleplayMode}
+              stressContext={stressContext}
+              latestFeedback={latestFeedback}
+              messageCount={messages.length}
+              completedObjectives={completedObjectives}
+              onToggleVoice={() => {
+                console.log('Toggle Voice, current:', !autoPlay);
+                setAutoPlay(!autoPlay);
+                if (isSpeaking) stopTTS();
+              }}
+              isVoiceEnabled={autoPlay}
+              onReset={handleRestart}
+              onBack={handleBack}
+              userProficiency={socialDifficulty}
+            />
+          </ErrorBoundary>
+        </div>
+
+        {/* Limit Modal */}
+        <LimitModal
+          isOpen={showLimitModal}
+          onClose={() => setShowLimitModal(false)}
+          feature={limitFeature}
+        />
+
+        {/* SettingsDrawer for API keys and model selection */}
+
+        {/* Main Workspace (Middle) */}
+        <motion.div
+          layout
+          className={clsx(
+            'flex-1 flex flex-col relative min-w-0 xl:min-w-[350px] transition-all duration-500 xl:rounded-3xl border-0 xl:border overflow-hidden',
+            immersiveState.color,
+          )}
+        >
+          {/* Ambient Background Glow */}
+          <div
+            className={clsx(
+              'absolute inset-0 pointer-events-none transition-colors duration-1000',
+              immersiveState.glow,
+            )}
+          />
+
+          {/* WALKIE TALKIE VIEW (MODAL-LIKE BUT RESPECTS HEADER) */}
+          <AnimatePresence>
+            {isWalkieTalkie && (
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 50 }}
+                className="xl:hidden fixed inset-0 z-[60] bg-bg-base pt-[120px]"
+              >
+                <RoleplayWalkieTalkieView
+                  isRecording={isRecording}
+                  isProcessing={isLoading || isTranscribing}
+                  onStartRecording={handleToggleRecording}
+                  onStopRecording={handleToggleRecording}
+                  personaName={
+                    selectedPersona?.name ||
+                    stressContext?.ai_persona?.name ||
+                    selectedPreset?.ai_persona.name ||
+                    'AI Tutor'
+                  }
+                  lastFeedback={(() => {
+                    const analysis = (latestFeedback as any)?.turn_analysis;
+                    const hint = analysis?.next_turn_hint;
+                    if (typeof hint === 'string') return hint;
+                    if (typeof hint === 'object' && hint !== null)
+                      return hint.target_word || hint.grammar_tip || 'Listen carefully...';
+                    return (latestFeedback as any)?.feedback || 'Ready to speak?';
+                  })()}
+                  sentiment={roleplayMode === 'stress' ? 'stress' : undefined}
+                >
+                  <MissionIntelPanel
+                    scenario={selectedPreset}
+                    mode={roleplayMode}
+                    stressContext={stressContext}
+                    latestFeedback={latestFeedback}
+                    messageCount={messages.length}
+                    completedObjectives={completedObjectives}
+                    onToggleVoice={() => setAutoPlay(!autoPlay)}
+                    isVoiceEnabled={autoPlay}
+                    onReset={handleRestart}
+                    onBack={handleBack}
+                  />
+                </RoleplayWalkieTalkieView>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* CHAT INTERFACE AREA */}
+          <div className="flex-1 flex flex-col bg-transparent overflow-hidden">
+            {/* Message Scrollable Area */}
+            <div
+              className={clsx(
+                'flex-1 overflow-y-auto p-4 md:p-6 space-y-6',
+                'xl:pt-6 pt-[140px]', // Header offset
+                'pb-[calc(139px+env(safe-area-inset-bottom))] xl:pb-40',
+              )}
+            >
+              {messages.length === 0 && (
+                <div className="min-h-[50vh] flex flex-col items-center justify-center text-text-muted opacity-50">
+                  <MessageSquare size={48} className="mb-4" />
+                  <p>Start the conversation!</p>
+                </div>
+              )}
+
+              <AnimatePresence initial={false}>
+                {messages.map((msg, idx) => (
+                  <AnimatedMessage key={idx} message={msg} />
+                ))}
+              </AnimatePresence>
+
+              {isLoading && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="flex gap-4 mr-auto max-w-[80%]"
+                >
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                    <Bot size={14} />
+                  </div>
+                  <div className="bg-bg-elevated border border-border-default p-4 rounded-2xl rounded-tl-none flex gap-1 items-center">
+                    <div
+                      className="w-2 h-2 bg-slate-500 rounded-full animate-bounce"
+                      style={{ animationDelay: '0ms' }}
+                    />
+                    <div
+                      className="w-2 h-2 bg-slate-500 rounded-full animate-bounce"
+                      style={{ animationDelay: '150ms' }}
+                    />
+                    <div
+                      className="w-2 h-2 bg-slate-500 rounded-full animate-bounce"
+                      style={{ animationDelay: '300ms' }}
+                    />
+                  </div>
+                </motion.div>
+              )}
+
+              {error && (
+                <div className="flex justify-center">
+                  <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-lg text-sm flex items-center gap-2">
+                    <AlertCircle size={14} />
+                    {error}
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} className="pt-4" />
+            </div>
+
+            {/* Input Area - Truly Fixed to Bottom Nav Dock */}
+            <div
+              className={clsx(
+                'fixed bottom-[calc(4rem+env(safe-area-inset-bottom)+2px)] inset-x-0 z-[60] px-4',
+                'xl:static xl:inset-auto xl:bg-transparent xl:pb-4 xl:pt-4',
+                'pointer-events-none',
+              )}
+            >
+              {/* Wrapper for pointer events */}
+              <div className="pointer-events-auto max-w-4xl mx-auto w-full">
+                <motion.div
+                  layout
+                  className={clsx(
+                    'rounded-full bg-bg-surface/90 backdrop-blur-xl border border-border-default p-2 pl-4 flex items-center gap-2 shadow-2xl transition-all duration-300',
+                    isRecording || input.trim()
+                      ? 'shadow-emerald-500/10 border-emerald-500/20'
+                      : '',
+                  )}
+                >
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    // Removed onKeyDown to prevent stuck keys on mobile, handled by Enter Key Hint or manual send for now
+                    // Re-adding but carefully.
+                    onKeyDown={handleKeyDown}
+                    placeholder={`Say something in ${targetLanguage}...`}
+                    className="flex-1 bg-transparent text-text-primary placeholder-text-muted outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-lg text-base selection:bg-primary/30 min-h-[44px]"
+                    disabled={isLoading || isRecording || isTranscribing}
+                  />
+
+                  {/* Controls Group */}
+                  <div className="flex items-center gap-1 bg-bg-elevated rounded-full p-1 border border-border-default">
+                    <button
+                      onClick={handleToggleRecording}
+                      className={clsx(
+                        'w-9 h-9 rounded-full transition-all flex items-center justify-center relative overflow-hidden',
+                        isRecording
+                          ? 'bg-red-500 text-white shadow-lg shadow-red-500/30'
+                          : 'hover:bg-bg-elevated text-text-muted hover:text-text-primary',
+                      )}
+                      title={isRecording ? 'Stop Recording' : 'Speak'}
+                      disabled={isLoading || isTranscribing}
+                    >
+                      {isTranscribing ? (
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      ) : isRecording ? (
+                        <div className="w-3 h-3 bg-white rounded-sm animate-pulse" />
+                      ) : (
+                        <Mic size={18} />
+                      )}
+                    </button>
+
+                    <button
+                      onClick={handleSend}
+                      disabled={isLoading || !input.trim() || isTranscribing}
+                      className={clsx(
+                        'w-9 h-9 rounded-full transition-all flex items-center justify-center',
+                        isLoading || !input.trim()
+                          ? 'text-text-disabled cursor-not-allowed'
+                          : 'bg-primary text-white hover:bg-primary/80 shadow-lg shadow-primary/30',
+                      )}
+                    >
+                      <Send size={18} />
+                    </button>
+                  </div>
+                </motion.div>
+              </div>
+              {isTranscribing && sttProgress && (
+                <div className="mt-2 text-xs text-text-muted text-center animate-pulse">
+                  {sttProgress.status === 'progress'
+                    ? `Downloading Speech Model... ${Math.round(sttProgress.progress || 0)}%`
+                    : sttProgress.status}
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* MOBILE ACTION SHEETS (Drawer Implementation) */}
+        <AnimatePresence>
+          {(activeMobileTab === 'lessons' || activeMobileTab === 'settings') && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setActiveMobileTab('chat')}
+                className="xl:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[110]"
+              />
+              {/* Sheet Content */}
+              <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ y: '100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                className="xl:hidden fixed inset-x-0 bottom-0 z-[120] bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
+              >
+                {/* Drawer Handle */}
+                <div className="h-10 flex items-center justify-center shrink-0">
+                  <div className="w-12 h-1.5 bg-white/20 rounded-full" />
+                </div>
+
+                {/* Content Area */}
+                <div className="flex-1 overflow-y-auto px-6 pb-20">
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-xl font-bold text-text-primary capitalize">
+                      {activeMobileTab === 'lessons' ? 'Mission Intel' : 'Mission Overview'}
+                    </h2>
+                    <button
+                      onClick={() => setActiveMobileTab('chat')}
+                      className="p-2 bg-white/5 rounded-full text-text-muted"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+
+                  {activeMobileTab === 'settings' ? (
+                    <MissionIntelPanel
+                      scenario={selectedPreset}
+                      mode={roleplayMode}
+                      stressContext={stressContext}
+                      latestFeedback={latestFeedback}
+                      messageCount={messages.length}
+                      completedObjectives={completedObjectives}
+                      onToggleVoice={() => setAutoPlay(!autoPlay)}
+                      isVoiceEnabled={autoPlay}
+                      onReset={handleRestart}
+                      onBack={handleBack}
+                    />
+                  ) : (
+                    /* Lessons Tab: Show AI Feedback / Lesson Panel Content */
+                    <div className="space-y-6">
+                      {roleplayMode === 'social_sim' ? (
+                        <div className="space-y-6">
+                          {/* Persona Sync Meter */}
+                          <div className="space-y-2">
+                            <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                              <User size={14} /> Persona Sync
+                            </h3>
+                            <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+                              <motion.div
+                                className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
+                                initial={{ width: 0 }}
+                                animate={{
+                                  width: `${latestFeedback?.turn_analysis?.persona_sync_score || 100}%`,
+                                }}
+                                transition={{ duration: 0.5 }}
+                              />
+                            </div>
+                            <div className="text-center font-mono text-xs text-text-muted">
+                              {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
+                            </div>
+                          </div>
+
+                          {/* Strategic Hints */}
+                          <ErrorBoundary label="Strategic Hints">
+                            <StrategicHintsPanel
+                              isVisible={true}
+                              turnAnalysis={latestFeedback?.turn_analysis}
+                              nextTurnHint={
+                                latestFeedback?.turn_analysis?.next_turn_hint ||
+                                latestFeedback?.next_turn_hint
+                              }
+                              betterResponseOptions={latestFeedback?.turn_analysis?.better_response}
+                            />
+                          </ErrorBoundary>
+
+                          {/* Director Feedback */}
+                          {latestFeedback?.director_feedback && (
+                            <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                              <span className="font-bold">💡 Director:</span>{' '}
+                              {latestFeedback.director_feedback}
+                            </div>
+                          )}
+
+                          {/* End Mission Button */}
+                          <div className="pt-6 border-t border-border-default">
+                            <button
+                              onClick={handleEndMission}
+                              disabled={isAnalyzing || messages.length < 2}
+                              className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {isAnalyzing ? (
+                                <>
+                                  <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                </>
+                              ) : (
+                                <>
+                                  <Award size={14} /> Generate Forensic Report
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      ) : roleplayMode === 'stress' ? (
+                        <div className="space-y-6">
+                          {/* Sentiment Gauge */}
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-xs text-text-muted uppercase font-bold tracking-wider">
+                              <span>Hostile</span>
+                              <span>Neutral</span>
+                              <span>Friendly</span>
+                            </div>
+                            <div className="h-2 bg-bg-elevated rounded-full overflow-hidden relative">
+                              <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-border-default -translate-x-1/2" />
+                              <motion.div
+                                className={clsx(
+                                  'h-full transition-all duration-500',
+                                  (latestFeedback?.sentiment_score || 0) < 0
+                                    ? 'bg-red-500'
+                                    : 'bg-emerald-500',
+                                )}
+                                style={{
+                                  width: `${Math.abs(latestFeedback?.sentiment_score || 0) * 10}%`,
+                                  left: (latestFeedback?.sentiment_score || 0) < 0 ? 'auto' : '50%',
+                                  right:
+                                    (latestFeedback?.sentiment_score || 0) < 0 ? '50%' : 'auto',
+                                }}
+                              />
+                            </div>
+                            <div className="text-center font-mono text-xs text-text-muted">
+                              Score: {latestFeedback?.sentiment_score || 0}
+                            </div>
+                          </div>
+
+                          {/* Strategic Hints */}
+                          <ErrorBoundary label="Strategic Hints">
+                            <StrategicHintsPanel
+                              isVisible={true}
+                              turnAnalysis={latestFeedback?.turn_analysis}
+                              nextTurnHint={
+                                latestFeedback?.turn_analysis?.next_turn_hint ||
+                                latestFeedback?.next_turn_hint
+                              }
+                              betterResponseOptions={latestFeedback?.better_response}
+                            />
+                          </ErrorBoundary>
+
+                          {/* Director Feedback */}
+                          {latestFeedback?.director_feedback && (
+                            <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                              <span className="font-bold">💡 Director:</span>{' '}
+                              {latestFeedback.director_feedback}
+                            </div>
+                          )}
+
+                          {/* End Mission Button */}
+                          <div className="pt-6 border-t border-border-default">
+                            <button
+                              onClick={handleEndMission}
+                              disabled={isAnalyzing || messages.length < 2}
+                              className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {isAnalyzing ? (
+                                <>
+                                  <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                </>
+                              ) : (
+                                <>
+                                  <Flag size={14} /> End Mission Report
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      ) : /* Standard Mode - Grammar & Feedback */
+                      !latestFeedback ? (
+                        <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted opacity-50">
+                          <Lightbulb size={48} className="mb-4" />
+                          <p className="text-sm">
+                            Start chatting to receive real-time feedback on your grammar and tone.
+                          </p>
+                        </div>
+                      ) : (
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={messages.length}
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="space-y-6"
+                          >
+                            {/* Grammar Correction */}
+                            <div className="space-y-2">
+                              <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                <CheckCircle size={14} /> Grammar Check
+                              </h3>
+                              <div
+                                className={clsx(
+                                  'p-3 rounded-xl text-sm border',
+                                  latestFeedback.grammar_correction
+                                    ? 'bg-red-500/10 border-red-500/20 text-red-200'
+                                    : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200',
+                                )}
+                              >
+                                {latestFeedback.grammar_correction ? (
+                                  <>
+                                    <div className="line-through opacity-50 mb-1 text-xs">
+                                      Your input
+                                    </div>
+                                    <div className="font-medium">
+                                      {latestFeedback.grammar_correction}
+                                    </div>
+                                  </>
+                                ) : (
+                                  'Perfect grammar! 🎉'
+                                )}
+                              </div>
+                              <p className="text-xs text-text-muted leading-relaxed">
+                                {latestFeedback.explanation}
+                              </p>
+                            </div>
+
+                            {/* Better Ways to Say It */}
+                            <div className="space-y-2">
+                              <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                <MessageCircle size={14} /> Better Phrasing
+                              </h3>
+                              <div className="space-y-2">
+                                {(latestFeedback.better_ways_to_say || []).map(
+                                  (phrase: string, i: number) => (
+                                    <div
+                                      key={i}
+                                      className="p-3 rounded-xl bg-bg-elevated border border-border-default text-sm text-text-secondary"
+                                    >
+                                      {phrase}
+                                    </div>
+                                  ),
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Pragmatic Analysis */}
+                            <div className="space-y-2">
+                              <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                                <Sparkles size={14} /> Tone Analysis
+                              </h3>
+                              <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-700 leading-relaxed">
+                                {latestFeedback.pragmatic_analysis}
+                              </div>
+                            </div>
+
+                            {/* End Session Button */}
+                            <div className="pt-6 border-t border-border-default">
+                              <button
+                                onClick={handleEndMission}
+                                disabled={isAnalyzing || messages.length < 2}
+                                className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {isAnalyzing ? (
+                                  <>
+                                    <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Award size={14} /> Generate Session Report
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </motion.div>
+                        </AnimatePresence>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        {/* Right Sidebar: Lesson Panel or Mission Control */}
+        <div
+          className={clsx(
+            'w-full xl:w-80 flex flex-col gap-6 shrink-0 bg-bg-surface rounded-3xl border border-border-default overflow-hidden transition-all duration-300',
+            activeMobileTab === 'lessons' ? 'flex h-full overflow-y-auto' : 'hidden xl:flex',
+          )}
+        >
+          <div className="p-4 border-b border-border-default flex items-center gap-2 bg-bg-elevated">
+            {roleplayMode === 'stress' ? (
+              <Activity size={18} className="text-error" />
+            ) : (
+              <BookOpen size={18} className="text-primary" />
+            )}
+            <h2 className="font-bold text-text-primary text-sm uppercase tracking-wider">
+              {roleplayMode === 'stress' ? 'Mission Control' : 'Lesson Panel'}
+            </h2>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-6">
+            {roleplayMode === 'social_sim' ? (
+              // SOCIAL SIMULATOR MODE - Tactical Options
+              <div className="space-y-6">
+                {/* Persona Sync Meter */}
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                    <User size={14} /> Persona Sync
+                  </h3>
+                  <div className="h-2 bg-bg-elevated rounded-full overflow-hidden">
+                    <motion.div
+                      className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
+                      initial={{ width: 0 }}
+                      animate={{
+                        width: `${latestFeedback?.turn_analysis?.persona_sync_score || 100}%`,
+                      }}
+                      transition={{ duration: 0.5 }}
+                    />
+                  </div>
+                  <div className="text-center font-mono text-xs text-text-muted">
+                    {latestFeedback?.turn_analysis?.persona_sync_score ?? 100}%
+                  </div>
+                </div>
+
+                {/* Strategic Hints Panel (Replaced TacticalOptions) */}
+                <ErrorBoundary label="Strategic Hints">
+                  <StrategicHintsPanel
+                    isVisible={true}
+                    turnAnalysis={latestFeedback?.turn_analysis}
+                    nextTurnHint={
+                      latestFeedback?.turn_analysis?.next_turn_hint ||
+                      latestFeedback?.next_turn_hint
+                    }
+                    betterResponseOptions={
+                      latestFeedback?.turn_analysis?.user_message_corrections ||
+                      latestFeedback?.turn_analysis?.better_response
+                    }
+                  />
+                </ErrorBoundary>
+
+                {/* Director Feedback */}
+                {latestFeedback?.director_feedback && (
+                  <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                    <span className="font-bold">💡 Director:</span>{' '}
+                    {latestFeedback.director_feedback}
+                  </div>
+                )}
+
+                {/* End Mission Button */}
+                <div className="pt-6 border-t border-border-default">
+                  <button
+                    onClick={handleEndMission}
+                    disabled={isAnalyzing || messages.length < 2}
+                    className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-purple-500/10 text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isAnalyzing ? (
+                      <>
+                        <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Award size={14} /> Generate Forensic Report
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : roleplayMode === 'stress' ? (
+              // STRESS MODE HUD
+              <div className="space-y-6">
+                {/* Sentiment Gauge */}
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs text-text-muted uppercase font-bold tracking-wider">
+                    <span>Hostile</span>
+                    <span>Neutral</span>
+                    <span>Friendly</span>
+                  </div>
+                  <div className="h-2 bg-bg-elevated rounded-full overflow-hidden relative">
+                    <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-border-default -translate-x-1/2" />
+                    <motion.div
+                      className={clsx(
+                        'h-full transition-all duration-500',
+                        (latestFeedback?.sentiment_score || 0) < 0
+                          ? 'bg-red-500'
+                          : 'bg-emerald-500',
+                      )}
+                      style={{
+                        width: `${Math.abs(latestFeedback?.sentiment_score || 0) * 10}%`,
+                        left: (latestFeedback?.sentiment_score || 0) < 0 ? 'auto' : '50%',
+                        right: (latestFeedback?.sentiment_score || 0) < 0 ? '50%' : 'auto',
+                      }}
+                    />
+                  </div>
+                  <div className="text-center font-mono text-xs text-text-muted">
+                    Score: {latestFeedback?.sentiment_score || 0}
+                  </div>
+                </div>
+
+                {/* Better Replies & Hints Panel (Unified) */}
+                <ErrorBoundary label="Strategic Hints">
+                  <StrategicHintsPanel
+                    isVisible={true}
+                    turnAnalysis={latestFeedback?.turn_analysis}
+                    nextTurnHint={
+                      latestFeedback?.turn_analysis?.next_turn_hint ||
+                      latestFeedback?.next_turn_hint
+                    }
+                    betterResponseOptions={
+                      latestFeedback?.user_message_corrections || latestFeedback?.better_response
+                    }
+                  />
+                </ErrorBoundary>
+
+                {/* Director Feedback */}
+                {latestFeedback?.director_feedback && (
+                  <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning">
+                    <span className="font-bold">💡 Director:</span>{' '}
+                    {latestFeedback.director_feedback}
+                  </div>
+                )}
+
+                {/* End Mission Button */}
+                <div className="pt-6 border-t border-border-default">
+                  <button
+                    onClick={handleEndMission}
+                    disabled={isAnalyzing || messages.length < 2}
+                    className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isAnalyzing ? (
+                      <>
+                        <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Flag size={14} /> End Mission Report
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : // STANDARD MODE PANEL
+            !latestFeedback ? (
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-text-muted opacity-50">
+                <Lightbulb size={48} className="mb-4" />
+                <p className="text-sm">
+                  Start chatting to receive real-time feedback on your grammar and tone.
+                </p>
+              </div>
+            ) : (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={messages.length} // Re-animate on new message
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="space-y-6"
+                >
+                  {/* Grammar Correction */}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                      <CheckCircle size={14} /> Grammar Check
+                    </h3>
+                    <div
+                      className={clsx(
+                        'p-3 rounded-xl text-sm border',
+                        latestFeedback.grammar_correction
+                          ? 'bg-red-500/10 border-red-500/20 text-red-200'
+                          : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200',
+                      )}
+                    >
+                      {latestFeedback.grammar_correction ? (
+                        <>
+                          <div className="line-through opacity-50 mb-1 text-xs">Your input</div>
+                          <div className="font-medium">{latestFeedback.grammar_correction}</div>
+                        </>
+                      ) : (
+                        'Perfect grammar! 🎉'
+                      )}
+                    </div>
+                    <p className="text-xs text-text-muted leading-relaxed">
+                      {latestFeedback.explanation}
+                    </p>
+                  </div>
+
+                  {/* Better Ways to Say It */}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                      <MessageCircle size={14} /> Better Phrasing
+                    </h3>
+                    <div className="space-y-2">
+                      {(latestFeedback.better_ways_to_say || []).map((phrase, i) => (
+                        <div
+                          key={i}
+                          className="p-3 rounded-xl bg-bg-elevated border border-border-default text-sm text-text-secondary"
+                        >
+                          {phrase}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Pragmatic Analysis */}
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+                      <Sparkles size={14} /> Tone Analysis
+                    </h3>
+                    <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-sm text-purple-700 leading-relaxed">
+                      {latestFeedback.pragmatic_analysis}
+                    </div>
+                  </div>
+
+                  {/* End Session Button (Standard Mode) */}
+                  <div className="pt-6 border-t border-border-default">
+                    <button
+                      onClick={handleEndMission}
+                      disabled={isAnalyzing || messages.length < 2}
+                      className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isAnalyzing ? (
+                        <>
+                          <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                        </>
+                      ) : (
+                        <>
+                          <Award size={14} /> Generate Standard Report
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* End Session Button (Standard Mode) */}
+                  <div className="pt-6 border-t border-border-default">
+                    <button
+                      onClick={handleEndMission}
+                      disabled={isAnalyzing || messages.length < 2}
+                      className="w-full py-3 rounded-xl font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {isAnalyzing ? (
+                        <>
+                          <RotateCcw className="animate-spin" size={14} /> Analyzing...
+                        </>
+                      ) : (
+                        <>
+                          <Award size={14} /> Generate Session Report
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            )}
+          </div>
+          {/* Stress Mode Info Modal */}
+          <AnimatePresence>
+            {showStressInfo && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-bg-base/90 backdrop-blur-md">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="w-full max-w-md bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="p-3 rounded-full bg-red-500/20 text-red-500">
+                        <Activity size={24} />
+                      </div>
+                      <h2 className="text-xl font-black text-white uppercase tracking-wider">
+                        Stress Mode
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => setShowStressInfo(false)}
+                      className="text-slate-500 hover:text-white"
+                    >
+                      <X size={24} />
+                    </button>
+                  </div>
+
+                  <div className="space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <p>
+                      <strong className="text-white">What is this?</strong>
+                      <br />
+                      Stress Mode pushes your language skills to the limit by simulating
+                      high-pressure, realistic scenarios.
+                    </p>
+
+                    <ul className="space-y-3">
+                      <li className="flex gap-3">
+                        <Brain className="text-purple-400 shrink-0" size={18} />
+                        <span>
+                          <strong className="text-purple-400 block text-xs uppercase tracking-wide">
+                            Difficult Personas
+                          </strong>
+                          The AI will be skeptical, impatient, or distracted—just like real people.
+                        </span>
+                      </li>
+                      <li className="flex gap-3">
+                        <Zap className="text-amber-400 shrink-0" size={18} />
+                        <span>
+                          <strong className="text-amber-400 block text-xs uppercase tracking-wide">
+                            Native Hacks
+                          </strong>
+                          Use "Cheat Codes" to defuse tension and win the negotiation.
+                        </span>
+                      </li>
+                      <li className="flex gap-3">
+                        <Award className="text-emerald-400 shrink-0" size={18} />
+                        <span>
+                          <strong className="text-emerald-400 block text-xs uppercase tracking-wide">
+                            Mission Report
+                          </strong>
+                          End the mission to get a "Director's Cut" analysis of your performance.
+                        </span>
+                      </li>
+                    </ul>
+
+                    <div className="pt-4 mt-4 border-t border-white/10 text-center">
+                      <button
+                        onClick={() => setShowStressInfo(false)}
+                        className="px-6 py-2 bg-white text-black font-bold rounded-full hover:bg-slate-200 transition-colors"
+                      >
+                        Got it
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>
+        </div>
+        {/* Mission Report Modal */}
+        <AnimatePresence>
+          {missionReport && (
+            <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="w-full max-w-2xl bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+              >
+                {/* Header */}
+                <div
+                  className={clsx(
+                    'p-6 flex items-center justify-between border-b border-white/5',
+                    missionReport.outcome === 'success' ? 'bg-emerald-500/10' : 'bg-red-500/10',
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={clsx(
+                        'p-3 rounded-full',
+                        missionReport.outcome === 'success'
+                          ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
+                          : 'bg-red-500 text-white shadow-lg shadow-red-500/20',
+                      )}
+                    >
+                      {missionReport.outcome === 'success' ? (
+                        <Award size={32} />
+                      ) : (
+                        <Activity size={32} />
+                      )}
+                    </div>
+                    <div>
+                      <h2
+                        className={clsx(
+                          'text-2xl font-black uppercase tracking-wider',
+                          missionReport.outcome === 'success' ? 'text-emerald-400' : 'text-red-400',
+                        )}
+                      >
+                        {missionReport.outcome === 'success' ? 'Mission Success' : 'Mission Failed'}
+                      </h2>
+                      <div className="text-sm text-slate-400 font-mono">
+                        Final Score:{' '}
+                        <span className="text-white font-bold">
+                          {missionReport.final_score}/100
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setMissionReport(null)}
+                    className="text-slate-500 hover:text-white transition-colors"
+                  >
+                    <X size={24} />
+                  </button>
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                  {/* Director's Note */}
+                  <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                      <Mic size={14} /> Director's Debrief
+                    </h3>
+                    <p className="text-slate-200 leading-relaxed italic">
+                      "{missionReport.director_notes}"
+                    </p>
+                  </div>
+
+                  {/* Key Moment */}
+                  <div>
+                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                      <Target size={14} /> Critical Moment Analysis
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {missionReport.key_moment_analysis}
+                    </p>
+                  </div>
+
+                  {/* Strengths & Weaknesses Grid */}
+                  <div className="grid grid-cols-2 gap-6">
+                    <div>
+                      <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <Sparkles size={14} /> Strengths
+                      </h3>
+                      <ul className="space-y-2">
+                        {missionReport.strengths.map((s: string, i: number) => (
+                          <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                            <span className="text-emerald-500 mt-1">•</span> {s}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <Brain size={14} /> Needs Work
+                      </h3>
+                      <ul className="space-y-2">
+                        {missionReport.weaknesses.map((w: string, i: number) => (
+                          <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                            <span className="text-red-500 mt-1">•</span> {w}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer Actions */}
+                <div className="p-6 border-t border-border-default bg-bg-elevated flex gap-3">
+                  <button
+                    onClick={() => {
+                      setMissionReport(null); /* Could reset chat here */
+                    }}
+                    className="flex-1 py-3 rounded-xl font-bold bg-bg-elevated text-text-primary hover:bg-bg-surface transition-colors border border-border-default"
+                  >
+                    Dismiss
+                  </button>
+                  <button
+                    onClick={() => {
+                      setMissionReport(null);
+                      clearChat();
+                    }}
+                    className="flex-1 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                  >
+                    Replay Mission
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Custom Scenario Modal */}
+
+        {/* AlterEgo Selector Modal (NEW) */}
+        <AnimatePresence>
+          {showPersonaSelector && (
+            <AlterEgoSelector
+              targetLanguage={targetLanguage}
+              onSelect={(persona, difficulty) => {
+                setSelectedPersona(persona);
+                setSocialDifficulty(difficulty);
+                setRoleplayMode('social_sim');
+                setShowPersonaSelector(false);
+                clearChat();
+              }}
+              onCancel={() => setShowPersonaSelector(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Behavioral Forensic Report Modal (NEW) */}
+        <AnimatePresence>
+          {forensicReport && (
+            <BehavioralForensicReportView
+              report={forensicReport}
+              onClose={() => setForensicReport(null)}
+              onRetry={() => {
+                setForensicReport(null);
+                clearChat();
+              }}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </PageLayout>
+  );
 };
 
 export default RoleplayArena;

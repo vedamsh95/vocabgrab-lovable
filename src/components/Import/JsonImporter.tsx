@@ -1,7 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { clsx } from 'clsx';
-import { Upload, FileJson, AlertCircle, Check, Copy, BookOpen, List, Sparkles, Pilcrow, GraduationCap } from 'lucide-react';
+import {
+  Upload,
+  FileJson,
+  AlertCircle,
+  Check,
+  Copy,
+  BookOpen,
+  List,
+  Sparkles,
+  Pilcrow,
+  GraduationCap,
+} from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
@@ -14,7 +25,7 @@ import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING,
   SYSTEM_PROMPT_CHEAT_CODES,
-  SYSTEM_PROMPT_BLUEPRINTS
+  SYSTEM_PROMPT_BLUEPRINTS,
 } from '../../lib/prompts';
 
 const JsonImporter: React.FC = () => {
@@ -23,7 +34,9 @@ const JsonImporter: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showSyntax, setShowSyntax] = useState(false);
-  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>('vocab');
+  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>(
+    'vocab',
+  );
   // Default to AI, will adjust based on params/admin status
   const [mode, setMode] = useState<'json' | 'ai'>('ai');
 
@@ -32,7 +45,7 @@ const JsonImporter: React.FC = () => {
 
   useEffect(() => {
     // Check admin status
-    // Using supabase.auth directly or props if passed down. 
+    // Using supabase.auth directly or props if passed down.
     // Since this is a page, we fetch it.
     import('../../lib/auth').then(({ supabase }) => {
       supabase.auth.getUser().then(({ data }) => {
@@ -76,15 +89,19 @@ const JsonImporter: React.FC = () => {
         exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
         readingSections: (parsed.readingSections || []).map((section: any) => ({
           ...section,
-          targetLanguage: parsed.targetLanguage // Inherit from set
+          targetLanguage: parsed.targetLanguage, // Inherit from set
         })),
         grammarLessons: parsed.grammarLessons || [],
         blueprints: parsed.blueprints || parsed.lessons || [],
-        courseInfo: parsed.courseInfo || (parsed.overview ? {
-          overview: parsed.overview,
-          proficiencyLevel: difficulty,
-          learningStyle: 'General'
-        } : undefined)
+        courseInfo:
+          parsed.courseInfo ||
+          (parsed.overview
+            ? {
+                overview: parsed.overview,
+                proficiencyLevel: difficulty,
+                learningStyle: 'General',
+              }
+            : undefined),
       };
 
       if (userId) {
@@ -94,7 +111,7 @@ const JsonImporter: React.FC = () => {
         setJsonInput('');
         setTimeout(() => setSuccess(false), 3000);
       } else {
-        throw new Error("You must be signed in to import sets.");
+        throw new Error('You must be signed in to import sets.');
       }
     } catch (err) {
       setError((err as Error).message);
@@ -103,40 +120,49 @@ const JsonImporter: React.FC = () => {
   };
 
   const copyPrompt = () => {
-    const prompt = activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-      activeTab === 'reading' ? SYSTEM_PROMPT_READING :
-        activeTab === 'cheat_codes' ? SYSTEM_PROMPT_CHEAT_CODES : SYSTEM_PROMPT_BLUEPRINTS;
+    const prompt =
+      activeTab === 'vocab'
+        ? SYSTEM_PROMPT_VOCAB
+        : activeTab === 'reading'
+          ? SYSTEM_PROMPT_READING
+          : activeTab === 'cheat_codes'
+            ? SYSTEM_PROMPT_CHEAT_CODES
+            : SYSTEM_PROMPT_BLUEPRINTS;
     navigator.clipboard.writeText(prompt);
   };
   // Returning JSX
   return (
     <PageLayout
       variant="centered"
-      className={mode === 'ai' ? "h-full overflow-hidden bg-bg-base" : ""}
+      className={mode === 'ai' ? 'h-full overflow-hidden bg-bg-base' : ''}
     >
       {mode !== 'ai' && (
-        <PageHeader
-          title="Import Studio"
-          subtitle="Create new study sets from AI Generation."
-        />
+        <PageHeader title="Import Studio" subtitle="Create new study sets from AI Generation." />
       )}
 
-      <div className={clsx(
-        "flex-1 w-full flex flex-col",
-        mode === 'ai' ? "h-full overflow-hidden" : "gap-6 p-4 lg:p-6 pb-32"
-      )}>
-
+      <div
+        className={clsx(
+          'flex-1 w-full flex flex-col',
+          mode === 'ai' ? 'h-full overflow-hidden' : 'gap-6 p-4 lg:p-6 pb-32',
+        )}
+      >
         {/* Mode Toggle - Only for Admins */}
         {isAdmin && (
-          <div className={clsx(
-            "flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2 z-10",
-            mode === 'ai' ? "absolute top-4 left-1/2 -translate-x-1/2 backdrop-blur-md bg-bg-elevated/80" : ""
-          )}>
+          <div
+            className={clsx(
+              'flex w-fit mx-auto bg-bg-elevated p-1 rounded-lg border border-border-default mb-2 z-10',
+              mode === 'ai'
+                ? 'absolute top-4 left-1/2 -translate-x-1/2 backdrop-blur-md bg-bg-elevated/80'
+                : '',
+            )}
+          >
             <button
               onClick={() => setMode('json')}
               className={clsx(
-                "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center",
-                mode === 'json' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+                'px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center',
+                mode === 'json'
+                  ? 'bg-primary text-white shadow-lg'
+                  : 'text-text-muted hover:text-text-primary',
               )}
             >
               <FileJson size={18} className="mr-2" />
@@ -145,8 +171,10 @@ const JsonImporter: React.FC = () => {
             <button
               onClick={() => setMode('ai')}
               className={clsx(
-                "px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2",
-                mode === 'ai' ? "bg-primary text-white shadow-lg" : "text-text-muted hover:text-text-primary"
+                'px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2',
+                mode === 'ai'
+                  ? 'bg-primary text-white shadow-lg'
+                  : 'text-text-muted hover:text-text-primary',
               )}
             >
               <Sparkles size={14} />
@@ -178,7 +206,9 @@ const JsonImporter: React.FC = () => {
             <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[500px]">
               {/* Input */}
               <div className="glass-panel rounded-2xl p-1 flex flex-col bg-bg-surface/50 backdrop-blur-sm border-border-default relative group hover:border-primary/20 transition-colors">
-                <div className="absolute top-3 right-4 text-xs font-mono text-text-muted pointer-events-none">JSON Input</div>
+                <div className="absolute top-3 right-4 text-xs font-mono text-text-muted pointer-events-none">
+                  JSON Input
+                </div>
                 <textarea
                   value={jsonInput}
                   onChange={(e) => setJsonInput(e.target.value)}
@@ -196,7 +226,9 @@ const JsonImporter: React.FC = () => {
                       <Check size={32} />
                     </div>
                     <h3 className="text-xl font-bold text-text-primary mb-2">Import Successful!</h3>
-                    <p className="text-text-muted">Your new study set has been added to the library.</p>
+                    <p className="text-text-muted">
+                      Your new study set has been added to the library.
+                    </p>
                   </div>
                 ) : error ? (
                   <div className="animate-in fade-in zoom-in duration-300">
@@ -209,7 +241,11 @@ const JsonImporter: React.FC = () => {
                 ) : (
                   <div className="text-text-muted">
                     <Upload size={48} className="mx-auto mb-4 opacity-20" />
-                    <p>Paste your JSON code to preview<br />and import your content.</p>
+                    <p>
+                      Paste your JSON code to preview
+                      <br />
+                      and import your content.
+                    </p>
                   </div>
                 )}
 
@@ -218,10 +254,10 @@ const JsonImporter: React.FC = () => {
                     onClick={handleImport}
                     disabled={!jsonInput}
                     className={clsx(
-                      "w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2",
+                      'w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2',
                       jsonInput
-                        ? "bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20"
-                        : "bg-bg-elevated text-text-muted cursor-not-allowed"
+                        ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
+                        : 'bg-bg-elevated text-text-muted cursor-not-allowed',
                     )}
                   >
                     <Upload size={18} />
@@ -237,7 +273,10 @@ const JsonImporter: React.FC = () => {
                 <div className="bg-bg-surface border border-border-default rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
                   <div className="p-6 border-b border-border-default flex items-center justify-between">
                     <h3 className="text-xl font-bold text-text-primary">JSON Syntax Guide</h3>
-                    <button onClick={() => setShowSyntax(false)} className="text-text-muted hover:text-text-primary">
+                    <button
+                      onClick={() => setShowSyntax(false)}
+                      className="text-text-muted hover:text-text-primary"
+                    >
                       <AlertCircle size={24} className="rotate-45" />
                     </button>
                   </div>
@@ -247,8 +286,10 @@ const JsonImporter: React.FC = () => {
                     <button
                       onClick={() => setActiveTab('vocab')}
                       className={clsx(
-                        "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                        activeTab === 'vocab' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
+                        'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
+                        activeTab === 'vocab'
+                          ? 'text-primary border-b-2 border-primary bg-bg-elevated'
+                          : 'text-text-muted hover:text-text-primary',
                       )}
                     >
                       <List size={16} /> Vocabulary & Exercises
@@ -256,8 +297,10 @@ const JsonImporter: React.FC = () => {
                     <button
                       onClick={() => setActiveTab('reading')}
                       className={clsx(
-                        "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                        activeTab === 'reading' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
+                        'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
+                        activeTab === 'reading'
+                          ? 'text-primary border-b-2 border-primary bg-bg-elevated'
+                          : 'text-text-muted hover:text-text-primary',
                       )}
                     >
                       <BookOpen size={16} /> Reading & Stories
@@ -265,8 +308,10 @@ const JsonImporter: React.FC = () => {
                     <button
                       onClick={() => setActiveTab('cheat_codes')}
                       className={clsx(
-                        "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                        activeTab === 'cheat_codes' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
+                        'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
+                        activeTab === 'cheat_codes'
+                          ? 'text-primary border-b-2 border-primary bg-bg-elevated'
+                          : 'text-text-muted hover:text-text-primary',
                       )}
                     >
                       <Pilcrow size={16} /> Cheat Codes
@@ -274,8 +319,10 @@ const JsonImporter: React.FC = () => {
                     <button
                       onClick={() => setActiveTab('blueprints')}
                       className={clsx(
-                        "flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2",
-                        activeTab === 'blueprints' ? "text-primary border-b-2 border-primary bg-bg-elevated" : "text-text-muted hover:text-text-primary"
+                        'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
+                        activeTab === 'blueprints'
+                          ? 'text-primary border-b-2 border-primary bg-bg-elevated'
+                          : 'text-text-muted hover:text-text-primary',
                       )}
                     >
                       <GraduationCap size={16} /> Blueprints
@@ -284,7 +331,9 @@ const JsonImporter: React.FC = () => {
 
                   <div className="p-6 overflow-y-auto flex-1 bg-bg-surface">
                     <div className="flex items-center justify-between mb-4">
-                      <p className="text-text-muted text-sm">Copy this prompt to ChatGPT/Gemini to generate content.</p>
+                      <p className="text-text-muted text-sm">
+                        Copy this prompt to ChatGPT/Gemini to generate content.
+                      </p>
                       <button
                         onClick={copyPrompt}
                         className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-text-primary rounded-lg text-xs font-bold transition-colors"
@@ -293,9 +342,13 @@ const JsonImporter: React.FC = () => {
                       </button>
                     </div>
                     <pre className="bg-bg-elevated p-4 rounded-xl text-xs font-mono text-text-secondary overflow-x-auto whitespace-pre-wrap border border-border-default">
-                      {activeTab === 'vocab' ? SYSTEM_PROMPT_VOCAB :
-                        activeTab === 'reading' ? SYSTEM_PROMPT_READING :
-                          activeTab === 'blueprints' ? SYSTEM_PROMPT_BLUEPRINTS : SYSTEM_PROMPT_CHEAT_CODES}
+                      {activeTab === 'vocab'
+                        ? SYSTEM_PROMPT_VOCAB
+                        : activeTab === 'reading'
+                          ? SYSTEM_PROMPT_READING
+                          : activeTab === 'blueprints'
+                            ? SYSTEM_PROMPT_BLUEPRINTS
+                            : SYSTEM_PROMPT_CHEAT_CODES}
                     </pre>
                   </div>
                 </div>

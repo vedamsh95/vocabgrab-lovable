@@ -4,59 +4,57 @@
  */
 
 export function repairJson(jsonString: string): string {
-    if (!jsonString) return "{}";
+  if (!jsonString) return '{}';
 
-    // 1. Remove Markdown Code Blocks (if present)
-    let cleaned = jsonString.replace(/```json\n?|```/g, "").trim();
+  // 1. Remove Markdown Code Blocks (if present)
+  let cleaned = jsonString.replace(/```json\n?|```/g, '').trim();
 
-    // 2. Attempt Basic Fixes
-    // Remove trailing commas before closing braces/brackets
-    cleaned = cleaned.replace(/,\s*([\]}])/g, '$1');
+  // 2. Attempt Basic Fixes
+  // Remove trailing commas before closing braces/brackets
+  cleaned = cleaned.replace(/,\s*([\]}])/g, '$1');
 
-    // 3. Balance Braces/Brackets (Truncation handling)
-    const openBraces = (cleaned.match(/\{/g) || []).length;
-    const closeBraces = (cleaned.match(/\}/g) || []).length;
-    const openBrackets = (cleaned.match(/\[/g) || []).length;
-    const closeBrackets = (cleaned.match(/\]/g) || []).length;
+  // 3. Balance Braces/Brackets (Truncation handling)
+  const openBraces = (cleaned.match(/\{/g) || []).length;
+  const closeBraces = (cleaned.match(/\}/g) || []).length;
+  const openBrackets = (cleaned.match(/\[/g) || []).length;
+  const closeBrackets = (cleaned.match(/\]/g) || []).length;
 
-    if (openBraces > closeBraces) {
-        cleaned += "}".repeat(openBraces - closeBraces);
-    }
-    if (openBrackets > closeBrackets) {
-        cleaned += "]".repeat(openBrackets - closeBrackets);
-    }
+  if (openBraces > closeBraces) {
+    cleaned += '}'.repeat(openBraces - closeBraces);
+  }
+  if (openBrackets > closeBrackets) {
+    cleaned += ']'.repeat(openBrackets - closeBrackets);
+  }
 
-    // 4. Quote Fixing (Heuristic - Dangerous but necessary for "expected ',' or '}'" errors)
-    // Sometimes LLMs use single quotes or miss quotes around keys.
-    // This is hard to do safely with regex. We'll rely on the balancing above for now.
-    // A common error is unescaped quotes inside strings. 
-    // e.g. "title": "It's a "great" day" -> "title": "It's a \"great\" day"
-    // This requires a parser state machine. For now, let's trust the basic cleanup.
+  // 4. Quote Fixing (Heuristic - Dangerous but necessary for "expected ',' or '}'" errors)
+  // Sometimes LLMs use single quotes or miss quotes around keys.
+  // This is hard to do safely with regex. We'll rely on the balancing above for now.
+  // A common error is unescaped quotes inside strings.
+  // e.g. "title": "It's a "great" day" -> "title": "It's a \"great\" day"
+  // This requires a parser state machine. For now, let's trust the basic cleanup.
 
-    return cleaned;
+  return cleaned;
 }
 
 /**
  * Robust JSON Parse wrapper that attempts repair if standard parse fails.
  */
 export function safeJsonParse<T = any>(jsonString: string): T {
+  try {
+    return JSON.parse(jsonString);
+  } catch {
+    // First attempt: Basic cleaning
     try {
-        return JSON.parse(jsonString);
-    } catch (e) {
-        // First attempt: Basic cleaning
-        try {
-            const repaired = repairJson(jsonString);
-            return JSON.parse(repaired);
-        } catch (e2) {
-            // Second attempt: Aggressive cleanup (e.g. escaping newlines)
-            try {
-                const aggressive = repairJson(jsonString)
-                    .replace(/\n/g, "\\n")
-                    .replace(/\r/g, "");
-                return JSON.parse(aggressive);
-            } catch (e3) {
-                throw e2; // Throw the original repair error or the first one
-            }
-        }
+      const repaired = repairJson(jsonString);
+      return JSON.parse(repaired);
+    } catch (e2) {
+      // Second attempt: Aggressive cleanup (e.g. escaping newlines)
+      try {
+        const aggressive = repairJson(jsonString).replace(/\n/g, '\\n').replace(/\r/g, '');
+        return JSON.parse(aggressive);
+      } catch {
+        throw e2; // Throw the original repair error or the first one
+      }
     }
+  }
 }

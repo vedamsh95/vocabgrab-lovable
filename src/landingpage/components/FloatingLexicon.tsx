@@ -19,10 +19,10 @@ export const FloatingLexicon: React.FC = () => {
     // and layout thrashing during renders.
     const generatedWords = FLOATING_WORDS.map((word, index) => {
       // Create a pseudo-random distribution that looks organic
-      const left = `${(index * 13) % 80 + 10}%`; // Distribute across width (10% to 90%)
-      const top = `${(index * 17) % 80 + 10}%`;  // Distribute across height (10% to 90%)
+      const left = `${((index * 13) % 80) + 10}%`; // Distribute across width (10% to 90%)
+      const top = `${((index * 17) % 80) + 10}%`; // Distribute across height (10% to 90%)
       const delay = `${(index * 0.7) % 5}s`;
-      
+
       const animations = ['animate-float-slow', 'animate-float-medium', 'animate-float-fast'];
       const animationClass = animations[index % animations.length];
 
@@ -33,7 +33,7 @@ export const FloatingLexicon: React.FC = () => {
         left,
         top,
         animationDelay: delay,
-        animationClass
+        animationClass,
       };
     });
 

@@ -6,16 +6,16 @@ interface AudioVisualizerProps {
   className?: string;
 }
 
-export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ 
-  color = 'gold', 
+export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
+  color = 'gold',
   bars = 5,
-  className = ''
+  className = '',
 }) => {
   const colorClass = {
     gold: 'bg-gold',
     clay: 'bg-clay',
     azure: 'bg-azure',
-    parchment: 'bg-parchment-100'
+    parchment: 'bg-parchment-100',
   }[color];
 
   return (
@@ -28,7 +28,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
             // Randomize height and animation delay slightly for organic feel
             height: `${Math.max(40, Math.random() * 100)}%`,
             animationDelay: `${i * 0.15}s`,
-            animationDuration: `${0.8 + Math.random() * 0.5}s`
+            animationDuration: `${0.8 + Math.random() * 0.5}s`,
           }}
         />
       ))}

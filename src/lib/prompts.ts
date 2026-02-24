@@ -1,4 +1,3 @@
-
 export const SYSTEM_PROMPT_VOCAB = `
 You are a language learning content generator. Output ONLY valid JSON.
 Schema:
@@ -249,7 +248,6 @@ export const SYSTEM_PROMPT_BLUEPRINTS = `
 }
 `;
 
-
 export const SYSTEM_PROMPT_SPEECH_REVIEW = `
 You are a strict but helpful Language Coach specializing in oral proficiency and pragmatics.
 YOUR GOAL: Analyze the user's input text (which is a transcription of their speech) for grammatical accuracy, natural phrasing, and tone appropriateness.
@@ -351,7 +349,6 @@ Output ONLY valid JSON for every turn:
   }
 `;
 
-
 export const SYSTEM_PROMPT_ROLEPLAY_ANALYSIS = `
 You are the Director of a high-stakes roleplay simulation. 
 Your job is to perform a detailed "Post-Mortem" on the user's performance.
@@ -381,8 +378,6 @@ CRITERIA:
 // ==========================================
 // SOCIAL SIMULATOR PROMPTS (New Generation)
 // ==========================================
-
-
 
 export const SYSTEM_PROMPT_SOCIAL_SIMULATOR = `
 You are a dual-agent Social Simulator:
@@ -609,21 +604,79 @@ CRITICAL RULES:
 // =============================================================================
 
 export const SOCIAL_SIM_ARCHETYPES = [
-  { id: 'diplomat', name: 'The Diplomat', icon: '🕊️', description: 'Soft, indirect, face-saving. Avoids conflict, uses hedging language.', example: 'Japanese business culture, HR managers' },
-  { id: 'straight_shooter', name: 'The Straight Shooter', icon: '🎯', description: 'Blunt, efficient, no-nonsense. Short sentences, dislikes small talk.', example: 'Dutch directness, surgeons, engineers' },
-  { id: 'skeptic', name: 'The Skeptic', icon: '🔍', description: 'Doubts everything, needs proof. Questions claims, "show me the data".', example: 'Scientists, lawyers, careful buyers' },
-  { id: 'authority', name: 'The Authority', icon: '👔', description: 'Power position, expects respect. Formal tone, gives orders not requests.', example: 'Bosses, professors, border officials' },
-  { id: 'victim', name: 'The Victim', icon: '😢', description: 'Guilt-tripping, seeks sympathy. Sighs, deflects blame, plays martyr.', example: 'Passive relatives, martyrs' },
-  { id: 'charmer', name: 'The Charmer', icon: '✨', description: 'Flattery, social engineering. Compliments, mirrors, builds rapport first.', example: 'Salespeople, politicians, networkers' },
-  { id: 'passive_aggressive', name: 'The Passive-Aggressive', icon: '😏', description: 'Indirect hostility. Sarcasm, backhanded compliments, "fine."', example: 'Toxic coworkers, resentful partners' },
-  { id: 'gatekeeper', name: 'The Gatekeeper', icon: '🚪', description: 'Controls access, bureaucratic. "That\'s not my department", rule-quoting.', example: 'Receptionists, government clerks' },
-  { id: 'hothead', name: 'The Hothead', icon: '🔥', description: 'Emotional, easily triggered. Raises voice, interrupts, dramatic.', example: 'Frustrated customers, stressed parents' },
-  { id: 'stone_wall', name: 'The Stone Wall', icon: '🧱', description: 'Non-responsive, avoidant. Minimum words, changes subject, delays.', example: 'Avoidant partners, burnt-out workers' },
+  {
+    id: 'diplomat',
+    name: 'The Diplomat',
+    icon: '🕊️',
+    description: 'Soft, indirect, face-saving. Avoids conflict, uses hedging language.',
+    example: 'Japanese business culture, HR managers',
+  },
+  {
+    id: 'straight_shooter',
+    name: 'The Straight Shooter',
+    icon: '🎯',
+    description: 'Blunt, efficient, no-nonsense. Short sentences, dislikes small talk.',
+    example: 'Dutch directness, surgeons, engineers',
+  },
+  {
+    id: 'skeptic',
+    name: 'The Skeptic',
+    icon: '🔍',
+    description: 'Doubts everything, needs proof. Questions claims, "show me the data".',
+    example: 'Scientists, lawyers, careful buyers',
+  },
+  {
+    id: 'authority',
+    name: 'The Authority',
+    icon: '👔',
+    description: 'Power position, expects respect. Formal tone, gives orders not requests.',
+    example: 'Bosses, professors, border officials',
+  },
+  {
+    id: 'victim',
+    name: 'The Victim',
+    icon: '😢',
+    description: 'Guilt-tripping, seeks sympathy. Sighs, deflects blame, plays martyr.',
+    example: 'Passive relatives, martyrs',
+  },
+  {
+    id: 'charmer',
+    name: 'The Charmer',
+    icon: '✨',
+    description: 'Flattery, social engineering. Compliments, mirrors, builds rapport first.',
+    example: 'Salespeople, politicians, networkers',
+  },
+  {
+    id: 'passive_aggressive',
+    name: 'The Passive-Aggressive',
+    icon: '😏',
+    description: 'Indirect hostility. Sarcasm, backhanded compliments, "fine."',
+    example: 'Toxic coworkers, resentful partners',
+  },
+  {
+    id: 'gatekeeper',
+    name: 'The Gatekeeper',
+    icon: '🚪',
+    description: 'Controls access, bureaucratic. "That\'s not my department", rule-quoting.',
+    example: 'Receptionists, government clerks',
+  },
+  {
+    id: 'hothead',
+    name: 'The Hothead',
+    icon: '🔥',
+    description: 'Emotional, easily triggered. Raises voice, interrupts, dramatic.',
+    example: 'Frustrated customers, stressed parents',
+  },
+  {
+    id: 'stone_wall',
+    name: 'The Stone Wall',
+    icon: '🧱',
+    description: 'Non-responsive, avoidant. Minimum words, changes subject, delays.',
+    example: 'Avoidant partners, burnt-out workers',
+  },
 ] as const;
 
-export type SocialSimArchetypeId = typeof SOCIAL_SIM_ARCHETYPES[number]['id'];
-
-
+export type SocialSimArchetypeId = (typeof SOCIAL_SIM_ARCHETYPES)[number]['id'];
 
 // =============================================================================
 // SCENARIO GENERATION PROMPTS - Mode-specific prompts for RoleplayArena
