@@ -1,115 +1,102 @@
 import React, { useState } from 'react';
-import type { StepProps } from '../types';
-import { clsx } from 'clsx';
 import { ArrowRightLeft } from 'lucide-react';
+import { clsx } from 'clsx';
+import type { StepProps } from '../types';
+
+const LANGUAGES = [
+  { id: 'English', flag: '🇬🇧', label: 'English' },
+  { id: 'German', flag: '🇩🇪', label: 'German' },
+  { id: 'Japanese', flag: '🇯🇵', label: 'Japanese' },
+  { id: 'Korean', flag: '🇰🇷', label: 'Korean' },
+  { id: 'Spanish', flag: '🇪🇸', label: 'Spanish' },
+  { id: 'French', flag: '🇫🇷', label: 'French' },
+];
 
 const StepPortal: React.FC<StepProps> = ({ data, updateData }) => {
   const [mode, setMode] = useState<'native' | 'target'>('native');
-
-  // Expanded Language List
-  const languages = [
-    { id: 'English', flag: '🇬🇧', label: 'English' },
-    { id: 'German', flag: '🇩🇪', label: 'German' },
-    { id: 'Japanese', flag: '🇯🇵', label: 'Japanese' },
-    { id: 'Korean', flag: '🇰🇷', label: 'Korean' },
-    { id: 'Spanish', flag: '🇪🇸', label: 'Spanish' },
-    { id: 'French', flag: '🇫🇷', label: 'French' },
-  ];
-
   const currentSelection = mode === 'native' ? data.nativeLanguage : data.targetLanguage;
 
   const handleSelect = (langId: string) => {
     if (mode === 'native') {
       updateData({ nativeLanguage: langId });
-      setTimeout(() => setMode('target'), 300); // Auto-advance for flow
+      setTimeout(() => setMode('target'), 300);
     } else {
       updateData({ targetLanguage: langId });
     }
   };
 
   return (
-    <div className="bg-bg-surface/80 backdrop-blur-xl border border-border-default p-8 rounded-3xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <h1 className="text-4xl font-serif text-text-primary mb-2">The Portal</h1>
-      <p className="text-lg text-text-secondary mb-8">Establish your linguistic bridge.</p>
+    <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
+      <h1 className="text-2xl font-semibold text-white tracking-tight mb-1">The Portal</h1>
+      <p className="text-sm text-gray-500 mb-6">Establish your linguistic bridge.</p>
 
       {/* Tabs */}
-      <div className="flex bg-bg-elevated p-1 rounded-xl mb-6 border border-border-default">
+      <div className="flex bg-white/5 p-1 rounded-xl mb-5 border border-white/10">
         <button
           onClick={() => setMode('native')}
           className={clsx(
-            'flex-1 py-3 rounded-lg text-sm font-bold transition-all',
+            'flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all',
             mode === 'native'
-              ? 'bg-bg-surface text-text-primary shadow-sm'
-              : 'text-text-muted hover:text-text-secondary',
+              ? 'bg-white/10 text-white shadow-sm'
+              : 'text-gray-500 hover:text-gray-300',
           )}
         >
-          I Start From...
+          I Start From…
         </button>
         <button
           onClick={() => setMode('target')}
           className={clsx(
-            'flex-1 py-3 rounded-lg text-sm font-bold transition-all',
+            'flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all',
             mode === 'target'
-              ? 'bg-primary text-white shadow-sm'
-              : 'text-text-muted hover:text-text-secondary',
+              ? 'bg-primary/80 text-white shadow-sm'
+              : 'text-gray-500 hover:text-gray-300',
           )}
         >
-          I Want To Learn...
+          I Want To Learn…
         </button>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
-        {languages.map((lang) => (
-          <button
-            key={lang.id}
-            onClick={() => handleSelect(lang.id)}
-            className={clsx(
-              'group relative p-4 rounded-xl border text-left transition-all duration-200 flex items-center gap-3',
-              currentSelection === lang.id
-                ? mode === 'native'
-                  ? 'bg-bg-elevated border-text-primary ring-1 ring-text-primary'
-                  : 'bg-primary/10 border-primary ring-1 ring-primary'
-                : 'bg-bg-elevated border-border-default hover:bg-bg-elevated-hover',
-            )}
-          >
-            <span className="text-2xl">{lang.flag}</span>
-            <span
+      <div className="grid grid-cols-2 gap-2.5 max-h-[320px] overflow-y-auto pr-1">
+        {LANGUAGES.map((lang) => {
+          const selected = currentSelection === lang.id;
+          return (
+            <button
+              key={lang.id}
+              onClick={() => handleSelect(lang.id)}
               className={clsx(
-                'font-medium',
-                currentSelection === lang.id ? 'text-text-primary' : 'text-text-secondary',
+                'flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all duration-200',
+                selected
+                  ? mode === 'native'
+                    ? 'bg-white/10 border-white/30 text-white'
+                    : 'bg-primary/10 border-primary/50 text-white'
+                  : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/[0.08] hover:border-white/20 hover:text-gray-200',
               )}
             >
-              {lang.label}
-            </span>
-
-            {currentSelection === lang.id && (
-              <div className="ml-auto">
-                <div
-                  className={clsx(
-                    'w-2 h-2 rounded-full',
-                    mode === 'native' ? 'bg-text-primary' : 'bg-primary',
-                  )}
-                ></div>
-              </div>
-            )}
-          </button>
-        ))}
+              <span className="text-xl">{lang.flag}</span>
+              <span className="text-sm font-medium">{lang.label}</span>
+              {selected && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Bridge visualization hint */}
-      <div className="mt-8 flex items-center justify-between text-xs text-text-muted px-4 py-3 bg-bg-elevated rounded-xl border border-border-default opacity-80">
+      {/* Bridge summary */}
+      <div className="mt-5 flex items-center justify-between px-4 py-3 bg-white/[0.04] rounded-xl border border-white/10 text-xs text-gray-500">
         <div className="flex items-center gap-2">
-          <span>{languages.find((l) => l.id === data.nativeLanguage)?.flag}</span>
-          <span>{data.nativeLanguage}</span>
+          <span>{LANGUAGES.find((l) => l.id === data.nativeLanguage)?.flag}</span>
+          <span>{data.nativeLanguage || '—'}</span>
         </div>
-        <ArrowRightLeft size={16} className="text-primary/50" />
+        <ArrowRightLeft size={14} className="text-primary/50" />
         <div className="flex items-center gap-2">
-          <span>{data.targetLanguage}</span>
-          <span>{languages.find((l) => l.id === data.targetLanguage)?.flag}</span>
+          <span>{data.targetLanguage || '—'}</span>
+          <span>{LANGUAGES.find((l) => l.id === data.targetLanguage)?.flag}</span>
         </div>
       </div>
     </div>
   );
 };
+
 export default StepPortal;

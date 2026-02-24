@@ -1,4 +1,5 @@
 import React from 'react';
+import { Calendar } from 'lucide-react';
 import type { StepProps } from '../types';
 
 const StepChronology: React.FC<StepProps> = ({ data, updateData }) => {
@@ -16,26 +17,38 @@ const StepChronology: React.FC<StepProps> = ({ data, updateData }) => {
   };
 
   return (
-    <div className="bg-bg-surface/80 backdrop-blur-xl border border-border-default p-8 rounded-3xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <h1 className="text-4xl font-serif text-text-primary mb-2">The Chronology</h1>
-      <p className="text-lg text-text-secondary mb-8">When did your story begin?</p>
+    <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-      <div className="space-y-6">
-        <input
-          type="date"
-          value={data.birthDate}
-          onChange={(e) => updateData({ birthDate: e.target.value })}
-          className="w-full bg-bg-elevated border border-border-default rounded-2xl p-6 text-xl text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all font-mono"
-        />
+      <h1 className="text-2xl font-semibold text-white tracking-tight mb-1">The Chronology</h1>
+      <p className="text-sm text-gray-500 mb-6">When did your story begin?</p>
 
-        {/* Cultural Trivia Card */}
-        <div className="bg-primary/10 border border-primary/20 p-6 rounded-2xl flex gap-4 items-start">
-          <div className="text-2xl">💡</div>
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-[0.08em]">
+            Date of Birth
+          </label>
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Calendar className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
+            </div>
+            <input
+              type="date"
+              value={data.birthDate}
+              onChange={(e) => updateData({ birthDate: e.target.value })}
+              className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all font-mono [color-scheme:dark]"
+            />
+          </div>
+        </div>
+
+        {/* Cultural Insight */}
+        <div className="flex gap-3 p-4 rounded-xl bg-primary/[0.08] border border-primary/20">
+          <span className="text-lg shrink-0">💡</span>
           <div>
-            <h4 className="font-bold text-primary mb-1 uppercase tracking-wide text-xs">
+            <p className="text-[11px] font-semibold text-primary uppercase tracking-[0.08em] mb-1">
               Cultural Insight
-            </h4>
-            <p className="text-sm text-text-primary leading-relaxed">
+            </p>
+            <p className="text-xs text-gray-400 leading-relaxed">
               {getTrivia(data.targetLanguage)}
             </p>
           </div>
@@ -44,4 +57,5 @@ const StepChronology: React.FC<StepProps> = ({ data, updateData }) => {
     </div>
   );
 };
+
 export default StepChronology;

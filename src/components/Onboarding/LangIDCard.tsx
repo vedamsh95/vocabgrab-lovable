@@ -2,7 +2,7 @@ import React from 'react';
 import { clsx } from 'clsx';
 import { motion } from 'framer-motion';
 import type { OnboardingData } from './types';
-import VocabGrabLogoFull from '../../assets/VocabGrabLogo.svg'; // Full Logo Asset
+import { Logo } from '../Common/Logo';
 
 interface LangIDCardProps {
   data: OnboardingData;
@@ -40,83 +40,81 @@ const LangIDCard: React.FC<LangIDCardProps> = ({ data, className }) => {
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-noise"></div>
 
         {/* Content Layer */}
-        <div className="relative z-10 h-full p-6 flex flex-col justify-between text-white font-sans">
-          {/* Header: Logo Top-Left Absolute */}
-          <div className="absolute top-6 left-6 z-20">
-            {/* Full Logo in exact colors */}
-            <img
-              src={VocabGrabLogoFull}
-              alt="VocabGrab"
-              className="h-8 w-auto object-contain drop-shadow-sm"
+        <div className="relative z-10 h-full flex flex-col justify-between text-white font-sans p-5">
+          {/* ── Row 1: Header ── */}
+          <div className="flex items-center justify-between">
+            <Logo
+              iconClassName="w-6 h-6"
+              textClassName="text-sm"
+              className="flex items-center gap-1.5"
+              primaryTextColor="text-white"
+              accentTextColor="text-emerald-200"
             />
-          </div>
-
-          {/* Header Right (Target Flag) - Kept in flow or absolute as well */}
-          <div className="absolute top-6 right-6 z-20 text-right">
-            <div className="text-[10px] uppercase opacity-60 tracking-widest mb-1">Target</div>
-            <div className="text-2xl drop-shadow-md filter grayscale-0">
-              {getFlag(data.targetLanguage)}
+            <div className="text-right">
+              <div className="text-[9px] uppercase opacity-50 tracking-widest mb-0.5">Target</div>
+              <div className="text-xl leading-none">{getFlag(data.targetLanguage)}</div>
             </div>
           </div>
 
-          {/* Spacer to push main content down since header is absolute */}
-          <div className="h-12"></div>
-
-          {/* Main Identity Block */}
-          <div className="flex items-end gap-6">
-            {/* Photo Box */}
-            <div className="w-24 h-32 bg-gradient-to-b from-white/10 to-white/5 border border-white/10 rounded-xl backdrop-blur-sm flex items-center justify-center relative overflow-hidden">
-              {/* Placeholder generic silhouette */}
-              <div className="absolute inset-0 flex items-end justify-center opacity-30">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-20 h-20 text-emerald-100">
+          {/* ── Row 2: Identity ── */}
+          <div className="flex items-center gap-4 flex-1 py-3">
+            {/* Photo */}
+            <div className="w-16 h-16 shrink-0 bg-gradient-to-b from-white/15 to-white/5 border border-white/15 rounded-xl flex items-center justify-center relative overflow-hidden">
+              <div className="absolute inset-0 flex items-end justify-center opacity-40">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-14 h-14 text-emerald-100">
                   <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
                 </svg>
               </div>
-              {/* Scan line effect */}
-              <div className="absolute top-0 w-full h-1 bg-emerald-400/50 blur-[2px] animate-scan-vertical opacity-50"></div>
+              <div className="absolute top-0 w-full h-0.5 bg-emerald-400/50 blur-[2px] animate-scan-vertical opacity-50"></div>
             </div>
 
-            {/* Text Data */}
-            <div className="flex-1 pb-1">
-              <div className="space-y-4">
+            {/* Name + fields */}
+            <div className="flex-1 min-w-0 space-y-2">
+              <div>
+                <div className="text-[9px] uppercase opacity-50 tracking-widest mb-0.5">
+                  Name / Nom / Name
+                </div>
+                <div className="font-mono text-lg font-bold tracking-wide truncate">
+                  {data.name || 'UNREGISTERED'}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                 <div>
-                  <div className="text-[10px] uppercase opacity-50 tracking-widest">
-                    Name / Nom / Name
+                  <div className="text-[9px] uppercase opacity-50 tracking-widest mb-0.5">
+                    Origin
                   </div>
-                  <div className="font-quantico text-2xl tracking-wide truncate max-w-[200px]">
-                    {data.name || 'UNREGISTERED'}
+                  <div className="font-mono text-xs font-medium">
+                    {getFlag(data.nativeLanguage)}{' '}
+                    {data.nativeLanguage.substring(0, 3).toUpperCase()}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-[10px] uppercase opacity-50 tracking-widest">Origin</div>
-                    <div className="font-mono text-sm">
-                      {getFlag(data.nativeLanguage)}{' '}
-                      {data.nativeLanguage.substring(0, 3).toUpperCase()}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase opacity-50 tracking-widest">DOB</div>
-                    <div className="font-mono text-sm">{data.birthDate || 'YYYY-MM-DD'}</div>
+                <div>
+                  <div className="text-[9px] uppercase opacity-50 tracking-widest mb-0.5">DOB</div>
+                  <div className="font-mono text-xs font-medium">
+                    {data.birthDate || 'YYYY-MM-DD'}
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Footer / Chip */}
-          <div className="flex justify-between items-end mt-2 pt-4 border-t border-white/10">
+          {/* ── Row 3: Footer ── */}
+          <div className="flex items-center justify-between pt-3 border-t border-white/10">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-6 rounded bg-gradient-to-r from-yellow-200 to-yellow-500 shadow-sm border border-yellow-600/30 flex items-center justify-center">
-                <span className="block w-4 h-4 rounded-full border border-yellow-700/20 opacity-50" />
+              <div className="w-8 h-6 rounded bg-gradient-to-br from-yellow-200 to-yellow-500 border border-yellow-600/30 flex items-center justify-center shadow-sm">
+                <span className="block w-4 h-4 rounded-full border border-yellow-700/30 opacity-50" />
               </div>
-              <div className="font-mono text-[10px] opacity-60">
-                ID: {Math.random().toString(36).substr(2, 9).toUpperCase()}
+              <div className="font-mono text-[10px] opacity-60 tracking-wide">
+                ID: {Math.random().toString(36).substr(2, 8).toUpperCase()}
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase opacity-60 tracking-widest">Motivation</div>
-              <div className="font-serif italic text-emerald-100">{data.motivation}</div>
+              <div className="text-[9px] uppercase opacity-50 tracking-widest mb-0.5">
+                Motivation
+              </div>
+              <div className="font-serif italic text-emerald-100 text-sm">
+                {data.motivation || '—'}
+              </div>
             </div>
           </div>
         </div>

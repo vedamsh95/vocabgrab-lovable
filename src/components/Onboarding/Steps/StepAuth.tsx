@@ -47,78 +47,83 @@ const StepAuth: React.FC<StepProps> = ({ data, updateData, onNext }) => {
   };
 
   return (
-    <div className="bg-bg-surface/80 backdrop-blur-xl border border-border-default p-8 rounded-3xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <h1 className="text-4xl font-serif text-text-primary mb-2">The System</h1>
-      <p className="text-lg text-text-secondary mb-8">Secure your clearance.</p>
+    <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-      <div className="space-y-4">
-        {/* Email Input */}
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-text-muted uppercase tracking-wider">
+      <h1 className="text-2xl font-semibold text-white tracking-tight mb-1">Secure Access</h1>
+      <p className="text-sm text-gray-500 mb-6">Create your account to save your progress.</p>
+
+      <div className="space-y-5">
+        {/* Email */}
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-[0.08em]">
             Email
           </label>
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" size={20} />
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Mail className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
+            </div>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-bg-elevated border border-border-default rounded-xl py-3 pl-12 pr-4 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all placeholder:text-text-muted/50"
-              placeholder="agent@quantico.com"
+              className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all"
+              placeholder="hello@example.com"
             />
           </div>
         </div>
 
-        {/* Password Input */}
-        <div className="space-y-2">
-          <label className="text-sm font-bold text-text-muted uppercase tracking-wider">
+        {/* Password */}
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-[0.08em]">
             Password
           </label>
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" size={20} />
+          <div className="relative group">
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <Lock className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
+            </div>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-bg-elevated border border-border-default rounded-xl py-3 pl-12 pr-4 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-all placeholder:text-text-muted/50"
+              className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all"
               placeholder="••••••••"
             />
           </div>
         </div>
 
-        {/* Error Message */}
+        {/* Error */}
         {error && (
-          <div className="p-3 rounded-lg bg-error-muted border border-error-border text-error text-sm flex items-center gap-2">
-            <AlertCircle size={16} />
-            {error}
+          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
+        {/* Submit */}
         <button
           onClick={handleSignUp}
           disabled={isLoading || !email || !password}
-          className="w-full py-4 rounded-xl bg-primary text-white font-bold uppercase tracking-wide hover:brightness-110 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+          className="w-full flex items-center justify-center py-3.5 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-primary to-purple-500 hover:from-primary-hover hover:to-purple-400 outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20 group mt-1"
         >
-          {isLoading ? <Loader2 className="animate-spin" /> : 'Authenticate Credentials'}
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create Account'}
         </button>
 
-        <div className="relative flex py-4 items-center">
-          <div className="flex-grow border-t border-border-subtle"></div>
-          <span className="flex-shrink-0 mx-4 text-text-muted text-xs uppercase tracking-widest">
-            Or Access Via
-          </span>
-          <div className="flex-grow border-t border-border-subtle"></div>
+        {/* Divider */}
+        <div className="relative flex items-center gap-3">
+          <div className="flex-1 h-px bg-white/10" />
+          <span className="text-gray-500 text-xs shrink-0">Or continue with</span>
+          <div className="flex-1 h-px bg-white/10" />
         </div>
 
-        <div className="flex gap-4">
-          <button
-            onClick={handleGitHubSignIn}
-            className="flex-1 py-3 rounded-xl bg-bg-elevated border border-border-default hover:bg-bg-elevated-hover transition-colors flex items-center justify-center gap-2 text-text-primary"
-          >
-            <Github size={20} />
-            <span className="text-sm font-bold">GitHub</span>
-          </button>
-        </div>
+        {/* GitHub */}
+        <button
+          onClick={handleGitHubSignIn}
+          className="w-full flex items-center justify-center px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all gap-2.5"
+        >
+          <Github className="h-4 w-4" />
+          Continue with GitHub
+        </button>
       </div>
     </div>
   );
