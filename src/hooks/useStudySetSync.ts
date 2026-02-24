@@ -237,7 +237,15 @@ export const useStudySetSync = (userId: string | undefined) => {
 // Helper: Convert App Type to DB Row
 const convertToRow = (set: StudySet, userId: string, defaultTargetLanguage: string) => {
   // Strip content fields for the 'content' JSONB column
-  const { id, title, userId: _uid, isSynced: _isSynced, lastModified: _lastModified, targetLanguage, ...content } = set;
+  const {
+    id,
+    title,
+    userId: _uid,
+    isSynced: _isSynced,
+    lastModified: _lastModified,
+    targetLanguage,
+    ...content
+  } = set;
 
   const finalTargetLanguage = targetLanguage || defaultTargetLanguage;
 
