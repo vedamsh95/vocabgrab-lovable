@@ -18,7 +18,7 @@ import { Logo } from '../Common/Logo';
 import FloatingScripts from '../Common/FloatingScripts';
 
 const AuthPage: React.FC = () => {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -93,8 +93,25 @@ const AuthPage: React.FC = () => {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/reset-password`,
+      });
+      if (error) throw error;
+      setSuccessMessage(`We've sent a password reset link to ${email}. Check your inbox.`);
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const toggleMode = () => {
-    setMode((prev) => (prev === 'signin' ? 'signup' : 'signin'));
+    setMode((prev) => (prev === 'signup' ? 'signin' : 'signup'));
     setError(null);
     setSuccessMessage(null);
   };
@@ -137,7 +154,11 @@ const AuthPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            {mode === 'signin' ? 'Welcome back' : 'Create your account'}
+            {mode === 'signin'
+              ? 'Welcome back'
+              : mode === 'signup'
+                ? 'Create your account'
+                : 'Reset your password'}
           </motion.h1>
 
           <motion.p
@@ -148,7 +169,9 @@ const AuthPage: React.FC = () => {
           >
             {mode === 'signin'
               ? 'Sign in to continue your progress'
-              : 'Start learning a new language today'}
+              : mode === 'signup'
+                ? 'Start learning a new language today'
+                : "Enter your email and we'll send you a reset link"}
           </motion.p>
         </div>
 
@@ -183,6 +206,58 @@ const AuthPage: React.FC = () => {
                 ← Back to sign in
               </button>
             </motion.div>
+          ) : mode === 'forgot' ? (
+            <form onSubmit={handleForgotPassword} className="space-y-5">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-gray-500 uppercase tracking-[0.08em]">
+                  Email
+                </label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <Mail className="h-4 w-4 text-gray-500 group-focus-within:text-primary transition-colors" />
+                  </div>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="block w-full pl-11 pr-4 py-3.5 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 outline-none focus:border-primary/50 focus:bg-white/[0.08] transition-all"
+                    placeholder="hello@example.com"
+                    autoFocus
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-start gap-2.5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm"
+                >
+                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </motion.div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full flex items-center justify-center py-3.5 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-primary to-purple-500 hover:from-primary-hover hover:to-purple-400 outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20 mt-1"
+              >
+                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Send Reset Link'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError(null);
+                }}
+                className="w-full text-center text-sm text-gray-500 hover:text-gray-300 transition-colors pt-1"
+              >
+                ← Back to sign in
+              </button>
+            </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <AnimatePresence initial={false} mode="popLayout">
@@ -242,6 +317,10 @@ const AuthPage: React.FC = () => {
                   {mode === 'signin' && (
                     <button
                       type="button"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError(null);
+                      }}
                       className="text-[11px] text-gray-500 hover:text-primary transition-colors"
                     >
                       Forgot password?
@@ -297,7 +376,7 @@ const AuthPage: React.FC = () => {
             </form>
           )}
 
-          {!successMessage && (
+          {!successMessage && mode !== 'forgot' && (
             <>
               <div className="mt-8">
                 <div className="relative flex items-center gap-3">
@@ -327,15 +406,17 @@ const AuthPage: React.FC = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
         >
-          <p className="text-gray-400 text-sm">
-            {mode === 'signin' ? 'New here?' : 'Already have an account?'}
-            <button
-              onClick={toggleMode}
-              className="ml-2 font-semibold text-primary hover:text-primary-hover transition-colors"
-            >
-              {mode === 'signin' ? 'Create Account' : 'Sign In'}
-            </button>
-          </p>
+          {mode !== 'forgot' && (
+            <p className="text-gray-400 text-sm">
+              {mode === 'signin' ? 'New here?' : 'Already have an account?'}
+              <button
+                onClick={toggleMode}
+                className="ml-2 font-semibold text-primary hover:text-primary-hover transition-colors"
+              >
+                {mode === 'signin' ? 'Create Account' : 'Sign In'}
+              </button>
+            </p>
+          )}
         </motion.div>
 
         {/* Trust indicators */}

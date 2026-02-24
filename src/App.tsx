@@ -28,6 +28,7 @@ import { useProgressStore } from './store/useProgressStore';
 import { ErrorBoundary } from './components/Common/ErrorBoundary';
 
 import AuthPage from './components/Auth/AuthPage';
+import ResetPassword from './components/Auth/ResetPassword';
 import AuthCallback from './components/Auth/AuthCallback';
 import ProtectedRoute from './components/Layout/ProtectedRoute';
 import OnboardingLayout from './components/Onboarding/OnboardingLayout';
@@ -99,6 +100,7 @@ function AppContent() {
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<AuthPage />} />
+      <Route path="/auth/reset-password" element={<ResetPassword />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
       {/* Admin Routes (Protected by AdminLayout internal check) */}
       <Route path="/admin" element={<AdminLayout />}>
