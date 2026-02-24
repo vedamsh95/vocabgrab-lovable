@@ -137,6 +137,20 @@ const FloatingScripts: React.FC<FloatingScriptsProps> = ({ className = '', densi
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>(0);
   const charactersRef = useRef<FloatingChar[]>([]);
+  const dimensionsRef = useRef({ width: 0, height: 0 });
+  const lastTimeRef = useRef<number>(0);
+
+  // Pre-build a font string per unique size so we never do it in the hot path
+  const fontCache = useRef<Map<number, string>>(new Map());
+  const getFont = (size: number) => {
+    if (!fontCache.current.has(size)) {
+      fontCache.current.set(
+        size,
+        `${size}px "Noto Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Arabic", sans-serif`,
+      );
+    }
+    return fontCache.current.get(size)!;
+  };
 
   // Initialize floating characters
   const initCharacters = useMemo(() => {
@@ -145,14 +159,14 @@ const FloatingScripts: React.FC<FloatingScriptsProps> = ({ className = '', densi
       for (let i = 0; i < density; i++) {
         chars.push({
           char: SCRIPT_CHARACTERS[Math.floor(Math.random() * SCRIPT_CHARACTERS.length)],
-          x: Math.random() * 100, // percentage
+          x: Math.random() * 100,
           y: Math.random() * 100,
-          size: 14 + Math.random() * 24, // 14-38px
-          opacity: 0.03 + Math.random() * 0.12, // 3-15% opacity
-          speed: 0.005 + Math.random() * 0.015, // very slow
-          drift: (Math.random() - 0.5) * 0.01, // horizontal drift
+          size: Math.round(14 + Math.random() * 24), // rounded → stable font cache keys
+          opacity: 0.03 + Math.random() * 0.12,
+          speed: 3 + Math.random() * 6, // % per second (frame-rate independent)
+          drift: (Math.random() - 0.5) * 2, // % per second
           rotation: Math.random() * 360,
-          rotationSpeed: (Math.random() - 0.5) * 0.2,
+          rotationSpeed: (Math.random() - 0.5) * 15, // deg per second
         });
       }
       return chars;
@@ -166,38 +180,33 @@ const FloatingScripts: React.FC<FloatingScriptsProps> = ({ className = '', densi
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Set canvas size
     const resizeCanvas = () => {
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = canvas.offsetWidth * dpr;
-      canvas.height = canvas.offsetHeight * dpr;
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
       ctx.scale(dpr, dpr);
+      dimensionsRef.current = { width: w, height: h };
     };
 
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
-
-    // Initialize characters
     charactersRef.current = initCharacters();
 
-    // Animation loop
-    const animate = () => {
-      if (!canvas || !ctx) return;
+    // Animation loop with delta time so speed is frame-rate independent
+    const animate = (timestamp: number) => {
+      const dt = lastTimeRef.current ? Math.min((timestamp - lastTimeRef.current) / 1000, 0.1) : 0;
+      lastTimeRef.current = timestamp;
 
-      const width = canvas.offsetWidth;
-      const height = canvas.offsetHeight;
-
-      // Clear canvas
+      const { width, height } = dimensionsRef.current;
       ctx.clearRect(0, 0, width, height);
 
-      // Update and draw each character
       charactersRef.current.forEach((char) => {
-        // Update position
-        char.y -= char.speed;
-        char.x += char.drift;
-        char.rotation += char.rotationSpeed;
+        char.y -= char.speed * dt;
+        char.x += char.drift * dt;
+        char.rotation += char.rotationSpeed * dt;
 
-        // Reset when off screen
         if (char.y < -5) {
           char.y = 105;
           char.x = Math.random() * 100;
@@ -206,14 +215,13 @@ const FloatingScripts: React.FC<FloatingScriptsProps> = ({ className = '', densi
         if (char.x < -5) char.x = 105;
         if (char.x > 105) char.x = -5;
 
-        // Draw character
         const x = (char.x / 100) * width;
         const y = (char.y / 100) * height;
 
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate((char.rotation * Math.PI) / 180);
-        ctx.font = `${char.size}px "Noto Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Arabic", sans-serif`;
+        ctx.font = getFont(char.size);
         ctx.fillStyle = `rgba(255, 255, 255, ${char.opacity})`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -224,7 +232,7 @@ const FloatingScripts: React.FC<FloatingScriptsProps> = ({ className = '', densi
       animationRef.current = requestAnimationFrame(animate);
     };
 
-    animate();
+    animationRef.current = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener('resize', resizeCanvas);

@@ -1,10 +1,12 @@
 import React from 'react';
 
 interface LogoProps {
-  className?: string; // For the outer container
-  iconClassName?: string; // For the icon container sizing/colors
-  textClassName?: string; // For the text sizing/colors
+  className?: string;
+  iconClassName?: string;
+  textClassName?: string;
   showText?: boolean;
+  primaryTextColor?: string; // e.g. 'text-white'
+  accentTextColor?: string; // e.g. 'text-emerald-200'
 }
 
 export const Logo: React.FC<LogoProps> = ({
@@ -12,6 +14,8 @@ export const Logo: React.FC<LogoProps> = ({
   iconClassName = 'w-8 h-8',
   textClassName = 'text-xl',
   showText = true,
+  primaryTextColor = 'text-ink-900',
+  accentTextColor = 'text-emerald-600',
 }) => {
   return (
     <div className={`font-sans tracking-tight cursor-pointer ${className}`}>
@@ -35,8 +39,8 @@ export const Logo: React.FC<LogoProps> = ({
 
       {showText && (
         <div className={`flex items-center ${textClassName}`}>
-          <span className="font-extrabold text-ink-900">Vocab</span>
-          <span className="font-light text-emerald-600">Grab</span>
+          <span className={`font-extrabold ${primaryTextColor}`}>Vocab</span>
+          <span className={`font-light ${accentTextColor}`}>Grab</span>
         </div>
       )}
     </div>

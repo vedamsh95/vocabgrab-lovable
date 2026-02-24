@@ -13,6 +13,7 @@ interface TotemTranslationProps {
 export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, targetLang }) => {
   const groupRef = useRef<Group>(null);
   const [flipped, setFlipped] = useState(false);
+  const flippedRef = useRef(false);
 
   // Welcome Sentences
   const messages: Record<string, string> = {
@@ -42,10 +43,10 @@ export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, 
   // Auto-flip every few seconds to show translation
   useFrame((state) => {
     const time = state.clock.getElapsedTime();
-    if (Math.floor(time / 3) % 2 === 0) {
-      setFlipped(false);
-    } else {
-      setFlipped(true);
+    const shouldFlip = Math.floor(time / 3) % 2 !== 0;
+    if (shouldFlip !== flippedRef.current) {
+      flippedRef.current = shouldFlip;
+      setFlipped(shouldFlip);
     }
   });
 
@@ -80,7 +81,7 @@ export const TotemTranslation: React.FC<TotemTranslationProps> = ({ nativeLang, 
         </group>
 
         {/* Back Side (Target) */}
-        <group rotation={[0, Math.PI, 0]} position={[0, 0, 0.1]}>
+        <group rotation={[0, Math.PI, 0]} position={[0, 0, -0.1]}>
           <RoundedBox args={[3.5, 2, 0.1]} radius={0.1} smoothness={4}>
             <meshStandardMaterial color={BRAND_COLORS.primary} roughness={0.2} metalness={0.1} />
           </RoundedBox>
