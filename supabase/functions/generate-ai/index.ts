@@ -5,6 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING,
+  SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
   SYSTEM_PROMPT_BLUEPRINTS,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
@@ -15,7 +16,8 @@ import {
   SYSTEM_PROMPT_ROLEPLAY_STRESS,
   SYSTEM_PROMPT_ROLEPLAY_ANALYSIS,
   SYSTEM_PROMPT_SOCIAL_SIMULATOR,
-  SYSTEM_PROMPT_BEHAVIORAL_FORENSICS
+  SYSTEM_PROMPT_BEHAVIORAL_FORENSICS,
+  CEFR_LEVELS
 } from "./prompts.ts";
 
 Deno.serve(async (req: Request) => {
@@ -46,7 +48,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective } = body;
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
     let featureName = 'ai_generations'; // Default
@@ -56,6 +58,7 @@ Deno.serve(async (req: Request) => {
       case 'cheat_codes':
       case 'blueprints':
       case 'infographic':
+      case 'question_evaluator':
         featureName = 'ai_generations';
         break;
       case 'scenario':
@@ -189,6 +192,7 @@ Deno.serve(async (req: Request) => {
 
     let systemPrompt = "";
     let userPrompt = "";
+    const cefrLabel = cefrLevel || 'B1';
     const difficultyLabel = difficulty || 'Intermediate';
     const intensityScore = intensity || 5;
     const stakesLabel = stakes || 'Medium';
@@ -196,29 +200,74 @@ Deno.serve(async (req: Request) => {
     // Handle different content types
     switch (type) {
       case 'vocab':
-        systemPrompt = SYSTEM_PROMPT_VOCAB;
-        userPrompt = `Generate vocabulary content. Target Language: ${targetLanguage}, Native Language: ${nativeLanguage}, Topic: ${topic || theme || 'General vocabulary'}, Difficulty: ${difficultyLabel}`;
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_VOCAB;
+          userPrompt = `Generate vocabulary content. 
+Target Language: ${targetLanguage}, 
+Native Language: ${nativeLanguage}, 
+Topic: ${topic || theme || 'General vocabulary'}, 
+CEFR Level: ${cefrLabel} (${levelMeta.name}), 
+Difficulty: ${difficultyLabel}
+IMPORTANT: Keep example sentences at approximately ${levelMeta.sentenceLength}.`;
+        }
         if (imageData) {
           systemPrompt = SYSTEM_PROMPT_MULTIMODAL_CONTEXT + "\n\n" + systemPrompt;
         }
         break;
 
       case 'reading':
-        systemPrompt = SYSTEM_PROMPT_READING;
-        userPrompt = `Generate a reading passage. Target Language: ${targetLanguage}, Native Language: ${nativeLanguage}, Topic: ${topic || theme || 'Daily life'}, Difficulty: ${difficultyLabel}`;
+        systemPrompt = SYSTEM_PROMPT_READING_V2;
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          const sentenceRange = levelMeta.sentenceCount;
+          const wordsPerSentence = levelMeta.sentenceLength;
+
+          userPrompt = `Generate a reading passage.
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+Topic: ${topic || theme || 'Daily life'}
+CEFR Level: ${cefrLabel} ( ${levelMeta.name} - ${levelMeta.canDo} )
+Difficulty: ${difficultyLabel}
+Genre: ${genre === 'default' ? 'Flexible (Focus primarily on the topic)' : genre || 'slice_of_life'}
+Theme: ${readingTheme === 'default' ? 'Flexible (Focus primarily on the topic)' : readingTheme || 'travel'}
+Reading Mode: ${readingMode || 'Story'}
+${learningObjective ? `Learning Objective: ${learningObjective}` : ''}
+IMPORTANT: Generate exactly 1 readingSections entry (single story, not multiple chapters).
+IMPORTANT: Story must have exactly ${sentenceRange} sentences — no more, no less.
+IMPORTANT: Average sentence length should be ${wordsPerSentence}.`;
+        }
         if (imageData) {
           systemPrompt = SYSTEM_PROMPT_MULTIMODAL_CONTEXT + "\n\n" + systemPrompt;
         }
         break;
 
       case 'cheat_codes':
-        systemPrompt = SYSTEM_PROMPT_CHEAT_CODES;
-        userPrompt = `Generate a Cheat Code module. Target Language: ${targetLanguage}, Native Language: ${nativeLanguage}, Topic: ${topic || theme || 'Common grammar patterns'}, Difficulty: ${difficultyLabel}`;
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES;
+          userPrompt = `Generate a Cheat Code module. 
+Target Language: ${targetLanguage}, 
+Native Language: ${nativeLanguage}, 
+Topic: ${topic || theme || 'Common grammar patterns'}, 
+CEFR Level: ${cefrLabel} (${levelMeta.name}), 
+Difficulty: ${difficultyLabel}
+IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceLength}.`;
+        }
         break;
 
       case 'blueprints':
-        systemPrompt = SYSTEM_PROMPT_BLUEPRINTS;
-        userPrompt = `Generate a Blueprint (immersive scenario lesson). Target Language: ${targetLanguage}, Native Language: ${nativeLanguage}, Scenario: ${topic || theme || 'Restaurant ordering'}, Difficulty: ${difficultyLabel}`;
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_BLUEPRINTS;
+          userPrompt = `Generate a Blueprint (immersive scenario lesson). 
+Target Language: ${targetLanguage}, 
+Native Language: ${nativeLanguage}, 
+Scenario: ${topic || theme || 'Restaurant ordering'}, 
+CEFR Level: ${cefrLabel} (${levelMeta.name}), 
+Difficulty: ${difficultyLabel}
+IMPORTANT: Ensure scenario sentences and examples follow a length of around ${levelMeta.sentenceLength}.`;
+        }
         break;
 
       case 'scenario':
@@ -458,8 +507,60 @@ Provide your analysis in the JSON schema described above.`;
         }
         break;
 
+      case 'question_evaluator':
+        {
+          const questionType = body.questionType || 'factual';
+          const question = body.question || '';
+          const context = body.context || '';
+          const userAnswer = body.userAnswer || inputText || '';
+          const cefrForEval = body.cefrLevel || difficulty || 'B1';
+          const attemptNumber = body.attemptNumber || 1;
+          const targetLang = targetLanguage || 'Spanish';
+          const nativeLang = nativeLanguage || 'English';
+
+          systemPrompt = `You are an empathetic, world-class language tutor. 
+The user is learning ${targetLang} at the ${cefrForEval} level. Their native language is ${nativeLang}.
+
+### EVALUATION CONTEXT
+- QUESTION ASKED: "${question}"
+- QUESTION TYPE: ${questionType}
+- STORY CONTEXT: "${context}"
+- USER ATTEMPT: ${attemptNumber}
+
+### FEEDBACK STRATEGY (THE SANDWICH METHOD)
+1. **TONE**: Be incredibly encouraging, warm, and friendly. 
+2. **LANGUAGE**: 
+   - If level is A1: Reply mostly in ${nativeLang}.
+   - If level is A2 or above: Reply primarily in ${targetLang}, but keep your vocabulary simple enough for their level. Use ${nativeLang} for complex grammatical or cultural explanations if it's more helpful.
+3. **PRAISE**: Always start by praising what they got right or their effort.
+4. **CORRECTIONS & TIPS**: 
+   - **Grammatical Tip/Correction**: Explain *why* the grammar works that way using the story context. Gently correct any errors (including word capitalization, article genders, or case endings).
+   - **Cultural Tip**: Always provide a small, relevant cultural note related to the language, the topic, or the phrasing.
+   - **Word Choice Logic**: Explain why a specific word or sentence formation is preferred in the model answer.
+5. **MODEL ANSWER**: Always provide the perfect, full-sentence version in ${targetLang} using markdown (**bolding** corrected words or key vocabulary).
+
+### needsRetry FLAG
+Set needsRetry: true when:
+- The answer is content-incorrect.
+- The answer is a single word or fragment and the user is A2 or above (we want full sentences).
+- Significant grammatical errors make the answer hard to understand.
+Set to false only when: content is correct AND the answer is a reasonably good attempt (even if minor errors persist for beginners).
+
+Output ONLY this JSON:
+{
+  "isCorrect": true | false | null,
+  "needsRetry": true | false,
+  "feedback": "The structured feedback string following the rules above",
+  "fullSentence": "The ideal full-sentence answer in ${targetLang} (always provide this)",
+  "correction": "The corrected version of exactly what they wrote, null if no errors"
+}`;
+
+          userPrompt = `User's answer: "${userAnswer}"`;
+        }
+        break;
+
       default:
-        throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprints, scenario, prosody_phrase, prosody_tts, prosody_analysis`);
+        throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprints, scenario, prosody_phrase, prosody_tts, prosody_analysis, question_evaluator`);
     }
 
     // Build content parts (handle multimodal if image provided)

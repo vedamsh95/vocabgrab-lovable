@@ -16,12 +16,15 @@ import {
   ScanSearch,
   Clock,
   BarChart3,
+  Brain,
+  BookmarkPlus,
 } from 'lucide-react';
 import { NativeTranslation } from '../../lib/native/translation';
 import { Capacitor } from '@capacitor/core';
 import { TranslationClient } from '../../lib/translationClient';
 import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
+import { useSRSStore } from '../../store/useSRSStore';
 import type { ReadingContent, AnalyzedSentence } from '../../types/schema';
 import { Logo } from '../Common/Logo';
 
@@ -62,6 +65,28 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
   const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
   const [, setElapsedTime] = useState(0);
   const [showShareModal, setShowShareModal] = useState(false);
+  
+  // --- State: AI Chat & SRS ---
+  // TODO: Connect to useStoryChat hook for full AI conversation modal
+  // const [showChatModal, setShowChatModal] = useState(false);
+  const [srsToast, setSrsToast] = useState<{ word: string; added: boolean } | null>(null);
+  
+  // SRS: Add word to deck
+  const addToSRS = (word: string, translation: string, context?: string) => {
+    try {
+      useSRSStore.getState().addWord({
+        word,
+        translation,
+        context,
+        sourceStoryId: content.id,
+      });
+      setSrsToast({ word, added: true });
+      setTimeout(() => setSrsToast(null), 2000);
+    } catch (e) {
+      setSrsToast({ word, added: false });
+      setTimeout(() => setSrsToast(null), 2000);
+    }
+  };
 
   const getShareableContent = (): ShareableContent => {
     const rawContent = content.content || [];
@@ -796,6 +821,29 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               >
                 {focusMode ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
               </button>
+              <div className="w-px h-6 bg-border-subtle mx-2" />
+              {/* AI Chat Button - TODO: Connect to useStoryChat */}
+              <button
+                // onClick={() => setShowChatModal(true)}
+                className="p-2.5 rounded-full bg-info/10 text-info hover:bg-info/20 transition-all"
+                title="Chat about this story (coming soon)"
+              >
+                <Brain size={20} />
+              </button>
+              {/* SRS Add Button */}
+              <button
+                onClick={() => selectedWord && addToSRS(selectedWord.word, selectedWord.translation)}
+                disabled={!selectedWord}
+                className={clsx(
+                  'p-2.5 rounded-full transition-all',
+                  selectedWord
+                    ? 'bg-purple-500/10 text-purple-500 hover:bg-purple-500/20'
+                    : 'text-text-muted/30 cursor-not-allowed',
+                )}
+                title={selectedWord ? `Add "${selectedWord.word}" to SRS` : 'Select a word first'}
+              >
+                <BookmarkPlus size={20} />
+              </button>
             </div>
           </div>
         </div>
@@ -917,6 +965,36 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               <button className="p-2 bg-emerald-500/20 rounded-full hover:bg-emerald-500/30 text-emerald-500 shrink-0">
                 <X size={16} />
               </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
+      {/* SRS Toast Notification */}
+      <AnimatePresence>
+        {srsToast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] inset-x-4 z-[250] pointer-events-none flex justify-center"
+          >
+            <div className={clsx(
+              'px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto border',
+              srsToast.added ? 'bg-purple-600 text-white border-purple-400' : 'bg-red-600 text-white border-red-400'
+            )}>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-baseline gap-2">
+                  <h3 className="text-lg font-bold truncate">{srsToast.word}</h3>
+                  <span className="text-xs opacity-80 uppercase tracking-widest">
+                    {srsToast.added ? 'Added to SRS' : 'Error'}
+                  </span>
+                </div>
+                <p className="text-sm font-medium truncate opacity-90">
+                  {srsToast.added ? 'Word added to your review deck' : 'Could not add word to deck'}
+                </p>
+              </div>
+              <BookmarkPlus size={20} className="shrink-0" />
             </div>
           </motion.div>
         )}

@@ -15,11 +15,10 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  AlertCircle,
   HelpCircle,
   GraduationCap,
-  AlertCircle,
   Save,
-  Bug,
 } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
@@ -41,10 +40,13 @@ const GROQ_MODELS = [
 
 import {
   SYSTEM_PROMPT_VOCAB,
-  SYSTEM_PROMPT_READING,
+  SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
   SYSTEM_PROMPT_BLUEPRINTS,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
+  CEFR_LEVELS,
+  READING_GENRES,
+  READING_THEMES,
 } from '../../lib/prompts';
 
 interface AIGeneratorProps {
@@ -64,8 +66,12 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
   const [groqKey, setGroqKey] = useState('');
   const [sourceLanguage, setSourceLanguage] = useState('English');
   const [targetLanguage, setTargetLanguage] = useState('Spanish');
-  const [difficulty, setDifficulty] = useState('Intermediate');
-  const [learningStyle, setLearningStyle] = useState('General');
+  const [difficulty] = useState('Intermediate'); // Legacy fallback, CEFR is the primary
+  const [cefrLevel, setCefrLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('B1');
+  const [readingMode, setReadingMode] = useState<'Story' | 'Conversation' | 'News'>('Story');
+  const [learningObjective, setLearningObjective] = useState('');
+  const [genre, setGenre] = useState('default');
+  const [readingTheme, setReadingTheme] = useState('default');
   const [mode, setMode] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>(
     'blueprints',
   );
@@ -77,13 +83,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
   const [showHelp, setShowHelp] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-
-  // Advanced Options State
-  const [vocabCount, setVocabCount] = useState(15);
-  const [readingLength, setReadingLength] = useState(12);
-  const [grammarExamples, setGrammarExamples] = useState(5);
-  const [scenarioType, setScenarioType] = useState('General');
-  const [tone, setTone] = useState('Neutral');
 
   // Model selection state
   const [models, setModels] = useState<Model[]>([]);
@@ -98,7 +97,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
   // Admin mode state
   const [useCustomKey, setUseCustomKey] = useState(false);
   const [userId, setUserId] = useState<string | undefined>();
-  const { fetchUsage, isLimitReached, incrementUsage } = useUsageStore();
+  const { fetchUsage, isLimitReached } = useUsageStore();
   const [showLimitModal, setShowLimitModal] = useState(false);
 
   useEffect(() => {
@@ -214,10 +213,11 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
       if (shouldUseEdgeFunction) {
         // EDGE FUNCTION PATH
-        const params = {
+        const baseParams = {
           targetLanguage,
           nativeLanguage: sourceLanguage,
-          difficulty,
+          difficulty: CEFR_LEVELS[cefrLevel]?.name || 'Intermediate',
+          cefrLevel,
           topic,
           theme: topic,
           imageData: selectedImage ? selectedImage.split(',')[1] : undefined,
@@ -225,16 +225,22 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         switch (mode) {
           case 'vocab':
-            parsed = await aiService.generateVocab(params);
+            parsed = await aiService.generateVocab(baseParams);
             break;
           case 'reading':
-            parsed = await aiService.generateReading(params);
+            parsed = await aiService.generateReading({
+              ...baseParams,
+              genre,
+              readingTheme,
+              readingMode,
+              learningObjective,
+            });
             break;
           case 'cheat_codes':
-            parsed = await aiService.generateCheatCodes(params);
+            parsed = await aiService.generateCheatCodes(baseParams);
             break;
           case 'blueprints':
-            parsed = await aiService.generateBlueprints(params);
+            parsed = await aiService.generateBlueprints(baseParams);
             break;
         }
       } else {
@@ -244,7 +250,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           mode === 'vocab'
             ? SYSTEM_PROMPT_VOCAB
             : mode === 'reading'
-              ? SYSTEM_PROMPT_READING
+              ? SYSTEM_PROMPT_READING_V2
               : mode === 'blueprints'
                 ? SYSTEM_PROMPT_BLUEPRINTS
                 : SYSTEM_PROMPT_CHEAT_CODES;
@@ -256,27 +262,26 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         // Inject advanced constraints into system prompt
         if (mode === 'vocab') {
-          systemPrompt = systemPrompt.replace(
-            /Generate \d+-\d+ vocab items/,
-            `Generate ${vocabCount} vocab items`,
-          );
+          systemPrompt += `\nGenerate relevant vocabulary items for the topic.`;
         } else if (mode === 'reading') {
-          systemPrompt += `\nGenerate a story with approximately ${readingLength} sentences.`;
-        } else if (mode === 'cheat_codes') {
-          systemPrompt += `\nInclude exactly ${grammarExamples} examples in the inductive discovery section.`;
+          systemPrompt += `\nGenerate a single story entry.`;
         }
 
+        const cefrInfo = CEFR_LEVELS[cefrLevel];
         const userPrompt = `
                 Topic: ${topic}
                 Source Language (User's Native Language): ${sourceLanguage}
                 Target Language: ${targetLanguage}
-                Difficulty: ${difficulty}
+                CEFR Level: ${cefrLevel} (${cefrInfo?.name || 'Intermediate'})
+                CEFR Can-Do: ${cefrInfo?.canDo || ''}
+                Difficulty: ${cefrInfo?.name || difficulty}
+                ${mode === 'reading' ? `Genre: ${genre}` : ''}
+                ${mode === 'reading' ? `Theme: ${readingTheme}` : ''}
+                ${mode === 'reading' ? `Reading Mode: ${readingMode}` : ''}
+                ${mode === 'reading' && learningObjective ? `Learning Objective: ${learningObjective}` : ''}
+                ${mode === 'reading' ? 'IMPORTANT: Generate exactly 1 readingSections entry (single story, not chapters).' : ''}
                 Mode: ${mode === 'vocab' ? 'Vocabulary & Exercises' : mode === 'reading' ? 'Reading Comprehension / Story' : mode === 'blueprints' ? 'Learning Blueprint' : 'Cheat Code Sheet'}
-                Learning Style: ${mode === 'blueprints' ? learningStyle : 'General'}
-                Tone: ${tone}
-                Scenario Context: ${scenarioType}
                 `;
-
         let text = '';
 
         if (provider === 'gemini') {
@@ -389,6 +394,26 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         parsed = parsed.blueprint_module;
       }
 
+      // V2 Reading normalization: unwrap metadata to top-level
+      if (parsed.metadata && parsed.readingSections && !parsed.title) {
+        parsed.title = parsed.metadata.title || parsed.readingSections?.[0]?.title || topic;
+        parsed.targetLanguage = parsed.targetLanguage || parsed.metadata.targetLanguage || targetLanguage;
+        // Propagate metadata and targetLanguage down to each reading section
+        parsed.readingSections = (parsed.readingSections || []).map((section: any) => ({
+          ...section,
+          targetLanguage: section.targetLanguage || parsed.targetLanguage,
+          metadata: {
+            ...parsed.metadata,
+            ...(section.metadata || {}),
+          },
+          // Propagate V2 top-level fields into each section so ReadingLounge can access them
+          comprehensionQuestions: section.comprehensionQuestions || parsed.comprehensionQuestions || [],
+          conversationContext: section.conversationContext || parsed.conversationContext || null,
+          srsData: section.srsData || parsed.srsData || null,
+          culturalNotes: section.culturalNotes || parsed.culturalNotes || [],
+        }));
+      }
+
       if (
         !parsed.title &&
         !parsed.courseTitle &&
@@ -398,7 +423,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         throw new Error('Generated JSON is missing required fields');
       }
 
-      if (!parsed.difficulty) parsed.difficulty = difficulty;
+      if (!parsed.difficulty) parsed.difficulty = CEFR_LEVELS[cefrLevel]?.name || difficulty;
 
       setGeneratedJson(JSON.stringify(parsed, null, 2));
     } catch (err) {
@@ -428,20 +453,20 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           createdAt: new Date().toISOString(),
           blueprints: blueprintModule.specialist_paths
             ? [
-                {
-                  title: blueprintModule.courseTitle || parsed.courseTitle || 'The Specialist',
-                  duration: '20 mins',
-                  objectives: [],
-                  situation_description: blueprintModule.situation_description,
-                  specialist_paths: blueprintModule.specialist_paths,
-                },
-              ]
+              {
+                title: blueprintModule.courseTitle || parsed.courseTitle || 'The Specialist',
+                duration: '20 mins',
+                objectives: [],
+                situation_description: blueprintModule.situation_description,
+                specialist_paths: blueprintModule.specialist_paths,
+              },
+            ]
             : blueprintModule.lessons || parsed.blueprints || parsed.lessons || [],
           courseInfo: {
             overview: blueprintModule.overview || parsed.overview || '',
             proficiencyLevel:
               blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
-            learningStyle: learningStyle,
+            learningStyle: 'General',
           },
           vocabulary: [],
           flashcards: [],
@@ -497,20 +522,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     }
   };
 
-  const handleReportError = async () => {
-    if (!error) return;
-    setIsLoading(true);
-    setError(null);
-    try {
-      // Refund 1 credit
-      await incrementUsage('ai_generations', -1);
-      // Retry generation
-      await handleGenerate();
-    } catch (err) {
-      setError('Retry failed: ' + (err as Error).message);
-      setIsLoading(false);
-    }
-  };
 
   return (
     <div className="h-full flex flex-col relative bg-bg-base">
@@ -961,33 +972,32 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             )}
           </div>
 
-          {/* Controls Grid - Now only includes Difficulty for better fit */}
+          {/* CEFR Level Selector - Applies to ALL modules */}
           <div className="grid grid-cols-1 gap-4">
             <div>
               <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1.5 block">
-                Learning Difficulty
+                CEFR Proficiency Level
               </label>
               <div className="relative">
                 <select
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value)}
+                  value={cefrLevel}
+                  onChange={(e) => setCefrLevel(e.target.value as any)}
                   className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50 appearance-none transition-all"
                 >
-                  <option value="Beginner" className="bg-bg-elevated">
-                    Beginner (A1-A2)
-                  </option>
-                  <option value="Intermediate" className="bg-bg-elevated">
-                    Intermediate (B1-B2)
-                  </option>
-                  <option value="Advanced" className="bg-bg-elevated">
-                    Advanced (C1-C2)
-                  </option>
+                  {(Object.entries(CEFR_LEVELS) as [string, { name: string; canDo: string }][]).map(([key, val]) => (
+                    <option key={key} value={key} className="bg-bg-elevated">
+                      {key} — {val.name}
+                    </option>
+                  ))}
                 </select>
                 <ChevronDown
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
                   size={16}
                 />
               </div>
+              <p className="text-[10px] text-text-muted mt-1.5 pl-1 italic">
+                {CEFR_LEVELS[cefrLevel]?.canDo}
+              </p>
             </div>
           </div>
 
@@ -1003,137 +1013,90 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             {showAdvanced && (
               <div className="mt-4 space-y-4 animate-in slide-in-from-top-2">
-                {/* Tone Selection */}
-                <div>
-                  <label className="text-xs text-text-muted block mb-2">Tone / Style</label>
-                  <div className="flex gap-2">
-                    {['Neutral', 'Formal', 'Informal', 'Humorous'].map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => setTone(t)}
-                        className={clsx(
-                          'px-3 py-1.5 rounded-lg text-xs font-medium border transition-all',
-                          tone === t
-                            ? 'bg-primary/20 border-primary/50 text-primary'
-                            : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated',
-                        )}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {/* ... Mode specific options omitted for brevity, keeping original logic ... */}
-                {/* Mode Specific Options Logic Retained */}
-                {mode === 'blueprints' && (
-                  <div className="space-y-2">
-                    <label className="text-xs text-text-muted block mb-2">Learning Style</label>
-                    <select
-                      value={learningStyle}
-                      onChange={(e) => setLearningStyle(e.target.value)}
-                      className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50"
-                    >
-                      <option value="General" className="bg-bg-elevated">
-                        General
-                      </option>
-                      <option value="Travel Survival" className="bg-bg-elevated">
-                        Travel Survival
-                      </option>
-                      <option value="Business Professional" className="bg-bg-elevated">
-                        Business Professional
-                      </option>
-                      <option value="Casual / Street Slang" className="bg-bg-elevated">
-                        Casual / Street Slang
-                      </option>
-                      <option value="Romantic / Dating" className="bg-bg-elevated">
-                        Romantic / Dating
-                      </option>
-                      <option value="Academic / Literary" className="bg-bg-elevated">
-                        Academic / Literary
-                      </option>
-                    </select>
-                  </div>
-                )}
-
-                {/* Mode Specific Options */}
-                {mode === 'vocab' && (
-                  <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-2">
-                      <span>Vocabulary Count</span>
-                      <span className="text-emerald-400">{vocabCount} items</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="5"
-                      max="50"
-                      step="5"
-                      value={vocabCount}
-                      onChange={(e) => setVocabCount(parseInt(e.target.value, 10))}
-                      className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                    />
-                  </div>
-                )}
-
+                {/* Reading-specific Advanced Options */}
                 {mode === 'reading' && (
-                  <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-2">
-                      <span>Story Length</span>
-                      <span className="text-emerald-400">{readingLength} sentences</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="5"
-                      max="40"
-                      value={readingLength}
-                      onChange={(e) => setReadingLength(parseInt(e.target.value, 10))}
-                      className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                    />
-                  </div>
-                )}
-
-                {mode === 'cheat_codes' && (
-                  <div className="space-y-4">
+                  <>
+                    {/* Content Mode Selection */}
                     <div>
-                      <div className="flex justify-between text-xs text-slate-400 mb-2">
-                        <span>Example Sentences</span>
-                        <span className="text-emerald-400">{grammarExamples} examples</span>
+                      <label className="text-xs text-text-muted block mb-2">Reading Mode</label>
+                      <div className="flex gap-2">
+                        {['Story', 'Conversation', 'News'].map((m) => (
+                          <button
+                            key={m}
+                            onClick={() => setReadingMode(m as any)}
+                            className={clsx(
+                              'px-4 py-1.5 rounded-lg text-xs font-medium border transition-all',
+                              readingMode === m
+                                ? 'bg-info/20 border-info/50 text-info'
+                                : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated'
+                            )}
+                          >
+                            {m}
+                          </button>
+                        ))}
                       </div>
-                      <input
-                        type="range"
-                        min="3"
-                        max="10"
-                        value={grammarExamples}
-                        onChange={(e) => setGrammarExamples(parseInt(e.target.value, 10))}
-                        className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                    </div>
+
+                    {/* Learning Objective */}
+                    <div>
+                      <label className="text-xs text-text-muted block mb-2">Learning Objective (Focus Area)</label>
+                      <textarea
+                        value={learningObjective}
+                        onChange={(e) => setLearningObjective(e.target.value)}
+                        placeholder="e.g., Focus on past tense, furniture vocabulary, or medical terms..."
+                        rows={2}
+                        className="w-full bg-bg-surface border border-border-default rounded-xl px-3 py-2 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted/40 resize-none"
                       />
                     </div>
+
+                    {/* Genre Selector */}
                     <div>
-                      <label className="text-xs text-slate-400 block mb-2">Scenario Context</label>
-                      <select
-                        value={scenarioType}
-                        onChange={(e) => setScenarioType(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus:border-emerald-500/50"
-                      >
-                        <option value="General" className="bg-slate-900">
-                          General
-                        </option>
-                        <option value="Business" className="bg-slate-900">
-                          Business / Professional
-                        </option>
-                        <option value="Travel" className="bg-slate-900">
-                          Travel / Tourism
-                        </option>
-                        <option value="Academic" className="bg-slate-900">
-                          Academic
-                        </option>
-                        <option value="Casual" className="bg-slate-900">
-                          Casual Conversation
-                        </option>
-                        <option value="Medical" className="bg-slate-900">
-                          Medical
-                        </option>
-                      </select>
+                      <label className="text-xs text-text-muted block mb-2">Genre</label>
+                      <div className="flex flex-wrap gap-2">
+                        {READING_GENRES.map((g) => (
+                          <button
+                            key={g}
+                            onClick={() => setGenre(g)}
+                            className={clsx(
+                              'px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize',
+                              genre === g
+                                ? 'bg-info/20 border-info/50 text-info'
+                                : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated',
+                            )}
+                          >
+                            {g === 'default' ? 'Default' : g.replace(/_/g, ' ')}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+
+                    {/* Theme Selector */}
+                    <div>
+                      <label className="text-xs text-text-muted block mb-2">Theme</label>
+                      <div className="flex flex-wrap gap-2">
+                        {READING_THEMES.map((t) => (
+                          <button
+                            key={t}
+                            onClick={() => setReadingTheme(t)}
+                            className={clsx(
+                              'px-3 py-1.5 rounded-lg text-xs font-medium border transition-all capitalize',
+                              readingTheme === t
+                                ? 'bg-info/20 border-info/50 text-info'
+                                : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated',
+                            )}
+                          >
+                            {t === 'default' ? 'Default' : t.replace(/_/g, ' ')}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* Placeholder for future mode-specific advanced options */}
+                {(mode === 'vocab' || mode === 'cheat_codes' || mode === 'blueprints') && (
+                  <div className="p-4 bg-bg-surface/50 rounded-xl border border-dashed border-border-default text-center">
+                    <p className="text-xs text-text-muted italic">Advanced options for this mode coming soon.</p>
                   </div>
                 )}
               </div>
@@ -1158,19 +1121,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                   <AlertCircle size={16} className="mt-0.5 shrink-0" />
                   <p>{error}</p>
                 </div>
-                {(error.toLowerCase().includes('json') ||
-                  error.toLowerCase().includes('syntax') ||
-                  error.toLowerCase().includes('expected') ||
-                  error.toLowerCase().includes('position')) && (
-                  <div className="flex justify-end mt-1">
-                    <button
-                      onClick={handleReportError}
-                      className="bg-red-500/20 hover:bg-red-500/30 text-red-300 px-3 py-1.5 rounded-lg text-xs font-bold border border-red-500/30 transition-all flex items-center gap-2"
-                    >
-                      <Bug size={14} /> Report & Retry (+1 Credit Refund)
-                    </button>
-                  </div>
-                )}
               </div>
             )}
 
@@ -1292,170 +1242,170 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
               <div className="space-y-3">
                 {(mode === 'vocab'
                   ? [
-                      {
-                        emoji: '🏥',
-                        text: 'The ER Vocabulary Kit: Medical terms for a foreign emergency room',
-                      },
-                      {
-                        emoji: '🍳',
-                        text: 'The Kitchen Arsenal: Cooking verbs and utensil names for any recipe',
-                      },
-                      {
-                        emoji: '🔧',
-                        text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'",
-                      },
-                      {
-                        emoji: '💼',
-                        text: "The Corporate Mask: Office jargon for 'I'm drowning in work'",
-                      },
-                      {
-                        emoji: '🌿',
-                        text: 'The Nature Whisperer: Flora, fauna, and weather for poetic conversations',
-                      },
-                      {
-                        emoji: '🎭',
-                        text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics",
-                      },
-                      {
-                        emoji: '🛒',
-                        text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases",
-                      },
-                      {
-                        emoji: '🚗',
-                        text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary",
-                      },
-                      {
-                        emoji: '👗',
-                        text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases",
-                      },
-                      {
-                        emoji: '🍷',
-                        text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary",
-                      },
-                    ]
+                    {
+                      emoji: '🏥',
+                      text: 'The ER Vocabulary Kit: Medical terms for a foreign emergency room',
+                    },
+                    {
+                      emoji: '🍳',
+                      text: 'The Kitchen Arsenal: Cooking verbs and utensil names for any recipe',
+                    },
+                    {
+                      emoji: '🔧',
+                      text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'",
+                    },
+                    {
+                      emoji: '💼',
+                      text: "The Corporate Mask: Office jargon for 'I'm drowning in work'",
+                    },
+                    {
+                      emoji: '🌿',
+                      text: 'The Nature Whisperer: Flora, fauna, and weather for poetic conversations',
+                    },
+                    {
+                      emoji: '🎭',
+                      text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics",
+                    },
+                    {
+                      emoji: '🛒',
+                      text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases",
+                    },
+                    {
+                      emoji: '🚗',
+                      text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary",
+                    },
+                    {
+                      emoji: '👗',
+                      text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases",
+                    },
+                    {
+                      emoji: '🍷',
+                      text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary",
+                    },
+                  ]
                   : mode === 'reading'
                     ? [
+                      {
+                        emoji: '🌃',
+                        text: 'The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang',
+                      },
+                      {
+                        emoji: '📰',
+                        text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing",
+                      },
+                      {
+                        emoji: '🍱',
+                        text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure",
+                      },
+                      {
+                        emoji: '😏',
+                        text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'",
+                      },
+                      {
+                        emoji: '⚖️',
+                        text: 'The Legal X-Ray: A complex rental contract deconstructed',
+                      },
+                      {
+                        emoji: '👨‍🍳',
+                        text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures",
+                      },
+                      {
+                        emoji: '💭',
+                        text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts",
+                      },
+                      {
+                        emoji: '🤖',
+                        text: 'The Technical Briefing: Dense subordinate clauses and passive voice',
+                      },
+                      {
+                        emoji: '👻',
+                        text: 'The Ghost Story: Atmospheric inversions to build tension',
+                      },
+                      {
+                        emoji: '💌',
+                        text: 'The Lost Letter: Old-fashioned literary hacks we never see in texts',
+                      },
+                    ]
+                    : mode === 'cheat_codes'
+                      ? [
                         {
-                          emoji: '🌃',
-                          text: 'The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang',
+                          emoji: '🌀',
+                          text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter",
                         },
                         {
-                          emoji: '📰',
-                          text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing",
+                          emoji: '🧩',
+                          text: 'The Word-Order Tetris: Why does the German verb jump to the end?',
                         },
                         {
-                          emoji: '🍱',
-                          text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure",
+                          emoji: '🔮',
+                          text: 'The Particle Mystery: These tiny Japanese particles (wa/ga) change everything',
                         },
                         {
-                          emoji: '😏',
-                          text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'",
+                          emoji: '⏳',
+                          text: "The Time-Travel Dial: Talking about 'what would have happened'",
                         },
                         {
-                          emoji: '⚖️',
-                          text: 'The Legal X-Ray: A complex rental contract deconstructed',
-                        },
-                        {
-                          emoji: '👨‍🍳',
-                          text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures",
-                        },
-                        {
-                          emoji: '💭',
-                          text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts",
+                          emoji: '🎲',
+                          text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'",
                         },
                         {
                           emoji: '🤖',
-                          text: 'The Technical Briefing: Dense subordinate clauses and passive voice',
+                          text: 'The Ghost in the Machine: Why does my literal translation sound robotic?',
                         },
                         {
-                          emoji: '👻',
-                          text: 'The Ghost Story: Atmospheric inversions to build tension',
+                          emoji: '🎯',
+                          text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'",
                         },
                         {
-                          emoji: '💌',
-                          text: 'The Lost Letter: Old-fashioned literary hacks we never see in texts',
+                          emoji: '🔄',
+                          text: 'The Vowel Swap Hack: How one letter flips a statement into a command',
+                        },
+                        {
+                          emoji: '🔓',
+                          text: 'The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk',
+                        },
+                        { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" },
+                      ]
+                      : [
+                        // Blueprints
+                        {
+                          emoji: '🏠',
+                          text: 'The Hostile Landlord: Recover your security deposit',
+                        },
+                        {
+                          emoji: '🛍️',
+                          text: 'The Ginza Return: Return a luxury item in Tokyo without a receipt',
+                        },
+                        {
+                          emoji: '🍾',
+                          text: 'The Passive-Aggressive Roommate: Confront about bottles in the kitchen',
+                        },
+                        {
+                          emoji: '🛂',
+                          text: 'The Border Checkpoint: Convince the officer with only a digital ID',
+                        },
+                        { emoji: '💰', text: 'The Salary Standoff: Negotiate a 15% raise' },
+                        {
+                          emoji: '🍝',
+                          text: 'The Overbearing Nonna: Refuse a third plate of pasta politely',
+                        },
+                        {
+                          emoji: '🇫🇷',
+                          text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP",
+                        },
+                        {
+                          emoji: '🧵',
+                          text: 'The Market Haggle: Get an antique rug in Cairo for 40% less',
+                        },
+                        {
+                          emoji: '💔',
+                          text: 'The Dating Minefield: End a first date in Madrid gracefully',
+                        },
+                        {
+                          emoji: '🎉',
+                          text: 'The VIP Shortcut: Convince a Seoul bouncer your friend is inside',
                         },
                       ]
-                    : mode === 'cheat_codes'
-                      ? [
-                          {
-                            emoji: '🌀',
-                            text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter",
-                          },
-                          {
-                            emoji: '🧩',
-                            text: 'The Word-Order Tetris: Why does the German verb jump to the end?',
-                          },
-                          {
-                            emoji: '🔮',
-                            text: 'The Particle Mystery: These tiny Japanese particles (wa/ga) change everything',
-                          },
-                          {
-                            emoji: '⏳',
-                            text: "The Time-Travel Dial: Talking about 'what would have happened'",
-                          },
-                          {
-                            emoji: '🎲',
-                            text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'",
-                          },
-                          {
-                            emoji: '🤖',
-                            text: 'The Ghost in the Machine: Why does my literal translation sound robotic?',
-                          },
-                          {
-                            emoji: '🎯',
-                            text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'",
-                          },
-                          {
-                            emoji: '🔄',
-                            text: 'The Vowel Swap Hack: How one letter flips a statement into a command',
-                          },
-                          {
-                            emoji: '🔓',
-                            text: 'The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk',
-                          },
-                          { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" },
-                        ]
-                      : [
-                          // Blueprints
-                          {
-                            emoji: '🏠',
-                            text: 'The Hostile Landlord: Recover your security deposit',
-                          },
-                          {
-                            emoji: '🛍️',
-                            text: 'The Ginza Return: Return a luxury item in Tokyo without a receipt',
-                          },
-                          {
-                            emoji: '🍾',
-                            text: 'The Passive-Aggressive Roommate: Confront about bottles in the kitchen',
-                          },
-                          {
-                            emoji: '🛂',
-                            text: 'The Border Checkpoint: Convince the officer with only a digital ID',
-                          },
-                          { emoji: '💰', text: 'The Salary Standoff: Negotiate a 15% raise' },
-                          {
-                            emoji: '🍝',
-                            text: 'The Overbearing Nonna: Refuse a third plate of pasta politely',
-                          },
-                          {
-                            emoji: '🇫🇷',
-                            text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP",
-                          },
-                          {
-                            emoji: '🧵',
-                            text: 'The Market Haggle: Get an antique rug in Cairo for 40% less',
-                          },
-                          {
-                            emoji: '💔',
-                            text: 'The Dating Minefield: End a first date in Madrid gracefully',
-                          },
-                          {
-                            emoji: '🎉',
-                            text: 'The VIP Shortcut: Convince a Seoul bouncer your friend is inside',
-                          },
-                        ]
                 ).map((example, i) => (
                   <button
                     key={i}
@@ -1482,7 +1432,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             </div>
           )}
         </div>
-      </div>
+      </div >
 
       <LimitModal
         isOpen={
@@ -1491,7 +1441,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         onClose={() => setShowLimitModal(false)}
         feature="ai_generations"
       />
-    </div>
+    </div >
   );
 };
 

@@ -19,6 +19,11 @@ interface ScenarioParams extends BaseGenerationParams {
 
 interface ContentParams extends BaseGenerationParams {
   imageData?: string; // Base64 encoded image for multimodal
+  cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  genre?: string;     // Reading mode only (e.g., 'mystery', 'comedy')
+  readingTheme?: string; // Reading mode only (e.g., 'travel', 'food')
+  readingMode?: 'Story' | 'Conversation' | 'News';
+  learningObjective?: string;
 }
 
 interface InfographicParams extends BaseGenerationParams {

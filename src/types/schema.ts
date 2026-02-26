@@ -66,6 +66,99 @@ export interface ReadingContent {
   targetLanguage: string;
   mode: 'Conversation' | 'Story' | 'News';
   content: AnalyzedSentence[];
+
+  // NEW: Enhanced metadata (v2.0)
+  metadata?: {
+    cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+    cefrCanDo?: string;
+    genre?: string;
+    theme?: string;
+    subThemes?: string[];
+    wordCount?: number;
+    estimatedMinutes?: number;
+    uniqueVocabulary?: number;
+    vocabularyDensity?: number;
+    difficulty?: {
+      vocabularyComplexity?: 'basic' | 'intermediate' | 'advanced';
+      grammarComplexity?: 'low' | 'medium' | 'high';
+      sentenceStructureVariety?: 'simple' | 'varied' | 'complex';
+      culturalDepth?: 'surface' | 'moderate' | 'deep';
+    };
+    learningObjectives?: string[];
+    prerequisites?: string[];
+    connectsToNext?: string;
+    seriesName?: string;
+  };
+
+  // NEW: Conversation Context for AI Chat (cost optimization)
+  conversationContext?: {
+    characters?: ConversationCharacter[];
+    summary?: string;
+    summaryDetailed?: string;
+    keyVocabulary?: { word: string; translation: string; context: string }[];
+    grammarPatterns?: string[];
+    commonQuestions?: { question: string; answer: string }[];
+    conversationStarters?: ConversationStarter[];
+    opinionPrompts?: { question: string; culturalNote: string }[];
+    plotPoints?: { id: number; event: string; keyVocabulary: string[] }[];
+  };
+
+  // NEW: SRS Data
+  srsData?: SRSData;
+
+  // NEW: Cultural Notes
+  culturalNotes?: CulturalNote[];
+
+  // NEW: Assessment Data
+  comprehensionQuestions?: ComprehensionQuestion[];
+
+  // NEW: Related Content
+  relatedContent?: {
+    vocabularySet?: string;
+    grammarModule?: string;
+    nextStory?: string;
+    practiceExercises?: string[];
+  };
+}
+
+export interface ConversationCharacter {
+  id: string;
+  name: string;
+  personality: string;
+  role: 'protagonist' | 'secondary' | 'narrator';
+  background?: string;
+  speechStyle?: string;
+  catchphrase?: string;
+}
+
+export interface ConversationStarter {
+  prompt: string;
+  level: string;
+  vocabularyHint?: string[];
+}
+
+export interface SRSData {
+  newVocabulary?: { word: string; tier: number; interval: number }[];
+  reviewVocabulary?: { word: string; tier: number; interval: number }[];
+  bestClozeSentences?: string[];
+  grammarConcepts?: { concept: string; strength: string }[];
+}
+
+export interface CulturalNote {
+  topic: string;
+  description: string;
+  realWorldApplication?: string;
+}
+
+export interface ComprehensionQuestion {
+  id: string;
+  question: string;
+  type: 'factual' | 'inferential' | 'linguistic' | 'predictive' | 'personal';
+  questionLevel: 'story' | 'sentence';
+  context?: string; // The sentence/paragraph context for AI evaluation
+  correctAnswer: string;
+  options?: string[];
+  grammarFocus?: string;
 }
 
 export interface GrammarLesson {
@@ -122,23 +215,23 @@ export interface GrammarLesson {
   practice: {
     scaffolded_exercises: (
       | {
-          type: 'multiple_choice' | 'gap_fill' | 'sentence_reorder';
-          question: string;
-          options?: string[];
-          correct_answer: string;
-          hint?: string;
-        }
+        type: 'multiple_choice' | 'gap_fill' | 'sentence_reorder';
+        question: string;
+        options?: string[];
+        correct_answer: string;
+        hint?: string;
+      }
       | {
-          type: 'morpheme_builder';
-          word: string;
-          translation: string;
-          segments: {
-            text: string;
-            type: 'root' | 'prefix' | 'suffix' | 'infix';
-            meaning: string;
-          }[];
-          hint?: string;
-        }
+        type: 'morpheme_builder';
+        word: string;
+        translation: string;
+        segments: {
+          text: string;
+          type: 'root' | 'prefix' | 'suffix' | 'infix';
+          meaning: string;
+        }[];
+        hint?: string;
+      }
     )[];
   };
 }

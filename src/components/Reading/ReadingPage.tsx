@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
-import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles } from 'lucide-react';
+import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles, Clock } from 'lucide-react';
 // import Logo from '../Common/Logo';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
@@ -10,6 +10,16 @@ import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
 
 import { supabase } from '../../lib/auth';
+
+// CEFR Level colors
+const CEFR_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  A1: { bg: 'bg-green-500/10', text: 'text-green-500', border: 'border-green-500/20' },
+  A2: { bg: 'bg-green-400/10', text: 'text-green-400', border: 'border-green-400/20' },
+  B1: { bg: 'bg-blue-500/10', text: 'text-blue-500', border: 'border-blue-500/20' },
+  B2: { bg: 'bg-indigo-500/10', text: 'text-indigo-500', border: 'border-indigo-500/20' },
+  C1: { bg: 'bg-purple-500/10', text: 'text-purple-500', border: 'border-purple-500/20' },
+  C2: { bg: 'bg-rose-500/10', text: 'text-rose-500', border: 'border-rose-500/20' },
+};
 
 const ReadingPage: React.FC = () => {
   const [activeSet, setActiveSet] = useState<any>(null);
@@ -107,7 +117,9 @@ const ReadingPage: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
               <div className="p-5 md:p-8 flex flex-col h-full relative z-10 gap-3 md:gap-0">
-                <div className="flex items-start justify-between mb-2 md:mb-6">
+                {/* Top Row: Icon + Badges */}
+                <div className="flex items-start justify-between mb-2 md:mb-4">
+                  {/* Genre/Mode Icon */}
                   <div
                     className={clsx(
                       'p-2 md:p-3 rounded-xl md:rounded-2xl',
@@ -124,8 +136,25 @@ const ReadingPage: React.FC = () => {
                     {section.mode === 'News' && <Newspaper className="w-5 h-5 md:w-6 md:h-6" />}
                     {section.mode === 'Story' && <BookOpen className="w-5 h-5 md:w-6 md:h-6" />}
                   </div>
-                  <div className="px-2.5 py-1 rounded-full bg-bg-surface/50 border border-border-default text-[10px] md:text-xs font-bold text-text-muted uppercase tracking-wider">
-                    {section.targetLanguage}
+                  
+                  {/* Right side: CEFR Badge + Language */}
+                  <div className="flex flex-col items-end gap-1">
+                    {/* CEFR Level Badge */}
+                    {section.metadata?.cefrLevel && (
+                      <span
+                        className={clsx(
+                          'px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider border',
+                          CEFR_COLORS[section.metadata.cefrLevel]?.bg || 'bg-gray-500/10',
+                          CEFR_COLORS[section.metadata.cefrLevel]?.text || 'text-gray-500',
+                          CEFR_COLORS[section.metadata.cefrLevel]?.border || 'border-gray-500/20'
+                        )}
+                      >
+                        {section.metadata.cefrLevel}
+                      </span>
+                    )}
+                    <div className="px-2.5 py-1 rounded-full bg-bg-surface/50 border border-border-default text-[10px] md:text-xs font-bold text-text-muted uppercase tracking-wider">
+                      {section.targetLanguage}
+                    </div>
                   </div>
                 </div>
 
@@ -133,12 +162,73 @@ const ReadingPage: React.FC = () => {
                   {section.title}
                 </h3>
 
-                {/* Mobile-only snippet or metadata could go here */}
+                {/* Theme Tags */}
+                {(section.metadata?.theme || section.metadata?.subThemes) && (
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {section.metadata?.theme && (
+                      <span className="px-2 py-0.5 rounded-md bg-bg-surface text-[10px] text-text-muted font-medium">
+                        {section.metadata.theme}
+                      </span>
+                    )}
+                    {section.metadata?.subThemes?.slice(0, 2).map((theme: string | number | boolean) => (
+                      <span key={String(theme)} className="px-2 py-0.5 rounded-md bg-bg-surface/50 text-[10px] text-text-muted/70 font-medium">
+                        {String(theme)}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
-                <div className="mt-auto pt-4 md:pt-0 flex items-center gap-2 text-xs text-text-muted font-medium uppercase tracking-wider">
-                  <LayoutGrid size={12} />
-                  {(section.content || []).length} Segments
+                {/* Footer: Word count, Time, Difficulty */}
+                <div className="mt-auto pt-4 md:pt-0 flex items-center justify-between">
+                  <div className="flex items-center gap-3 text-xs text-text-muted font-medium">
+                    <span className="flex items-center gap-1">
+                      <LayoutGrid size={12} />
+                      {(section.content || []).length} Segments
+                    </span>
+                    {section.metadata?.wordCount && (
+                      <span className="flex items-center gap-1">
+                        <BookOpen size={12} />
+                        {section.metadata.wordCount} words
+                      </span>
+                    )}
+                    {section.metadata?.estimatedMinutes && (
+                      <span className="flex items-center gap-1">
+                        <Clock size={12} />
+                        {section.metadata.estimatedMinutes} min
+                      </span>
+                    )}
+                  </div>
+                  
+                  {/* Difficulty Indicator */}
+                  {section.metadata?.difficulty?.vocabularyComplexity && (
+                    <div className="flex items-center gap-1">
+                      {['basic', 'intermediate', 'advanced'].map((level, i) => {
+                        const currentLevel = section.metadata?.difficulty?.vocabularyComplexity;
+                        const isActive = (
+                          (currentLevel === 'basic' && i === 0) ||
+                          (currentLevel === 'intermediate' && i <= 1) ||
+                          (currentLevel === 'advanced' && i <= 2)
+                        );
+                        return (
+                          <span
+                            key={level}
+                            className={clsx(
+                              'w-1.5 h-1.5 rounded-full',
+                              isActive ? 'bg-primary' : 'bg-border-default'
+                            )}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
+                
+                {/* Series Info */}
+                {section.metadata?.seriesName && (
+                  <div className="text-[10px] text-text-muted/60 mt-1 font-medium">
+                    Part of: {section.metadata.seriesName}
+                  </div>
+                )}
               </div>
             </button>
           ))}

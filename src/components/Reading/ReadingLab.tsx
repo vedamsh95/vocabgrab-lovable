@@ -1,10 +1,27 @@
-import React, { useState } from 'react';
-import { Wrench, Microscope, Shuffle } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Wrench,
+  Microscope,
+  Brain,
+  CheckCircle,
+  BookOpen,
+  Lightbulb,
+  Languages,
+  Sparkles,
+  User2,
+  ChevronRight,
+  ChevronLeft,
+  Send,
+  Loader2,
+  Bot,
+  User,
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import SyntaxLab from '../Gamification/SyntaxLab';
-import type { AnalyzedSentence, ReadingContent } from '../../types/schema';
-import { EditorSummary } from './EditorSummary';
+import type { AnalyzedSentence, ReadingContent, ComprehensionQuestion } from '../../types/schema';
+import { userService } from '../../lib/userService';
+
 
 interface ReadingLabProps {
   selectedSentence: AnalyzedSentence | null;
@@ -12,87 +29,500 @@ interface ReadingLabProps {
   targetLanguage: string;
 }
 
+interface ChatMessage {
+  role: 'tutor' | 'user';
+  text: string;
+  isCorrect?: boolean | null;
+  fullSentence?: string | null;
+  correction?: string | null;
+  isLoading?: boolean;
+}
+
+// Polyfill for findLastIndex (not available in older TS targets)
+function findLastIndex<T>(arr: T[], predicate: (item: T) => boolean): number {
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (predicate(arr[i])) return i;
+  }
+  return -1;
+}
+
+interface QuestionChatState {
+  messages: ChatMessage[];
+  input: string;
+  resolved: boolean; // true when needsRetry is false
+  attemptCount: number;
+}
+
+const QUESTION_TYPE_META: Record<
+  ComprehensionQuestion['type'],
+  { label: string; icon: React.ReactNode; badgeClass: string }
+> = {
+  factual: {
+    label: 'Factual',
+    icon: <BookOpen size={12} />,
+    badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+  },
+  inferential: {
+    label: 'Inferential',
+    icon: <Lightbulb size={12} />,
+    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+  },
+  linguistic: {
+    label: 'Linguistic',
+    icon: <Languages size={12} />,
+    badgeClass: 'bg-violet-500/15 text-violet-400 border-violet-500/30',
+  },
+  predictive: {
+    label: 'Predictive',
+    icon: <Sparkles size={12} />,
+    badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+  },
+  personal: {
+    label: 'Personal',
+    icon: <User2 size={12} />,
+    badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+  },
+};
+
+const defaultChatState = (q: ComprehensionQuestion): QuestionChatState => ({
+  messages: [
+    {
+      role: 'tutor',
+      text: q.question,
+    },
+  ],
+  input: '',
+  resolved: false,
+  attemptCount: 0,
+});
+
+// Simple markdown bold renderer: **text** → <strong>text</strong>
+function renderFeedback(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i} className="font-bold text-primary">{part.slice(2, -2)}</strong>;
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
 export const ReadingLab: React.FC<ReadingLabProps> = ({
   selectedSentence,
   content,
   targetLanguage,
 }) => {
-  const [activeTool, setActiveTool] = useState<'deconstruct' | 'summary'>('deconstruct');
+  const [activeTool, setActiveTool] = useState<'deconstruct' | 'quiz'>('deconstruct');
+  const [activeQIdx, setActiveQIdx] = useState(0);
+  const [chatStates, setChatStates] = useState<Record<number, QuestionChatState>>({});
+  const [nativeLanguage, setNativeLanguage] = useState<string>('English');
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const comprehensionQuestions: ComprehensionQuestion[] = content.comprehensionQuestions || [];
+
+  // Load native language from profile
+  useEffect(() => {
+    userService.getProfile().then((profile) => {
+      if (profile?.nativeLanguage) {
+        setNativeLanguage(profile.nativeLanguage);
+      }
+    });
+  }, []);
+
+  // Auto-scroll when messages update
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatStates, activeQIdx]);
+
+  // Initialize chat state when switching to a question
+  const getState = (idx: number): QuestionChatState => {
+    const q = comprehensionQuestions[idx];
+    if (!q) return { messages: [], input: '', resolved: false, attemptCount: 0 };
+    return chatStates[idx] ?? defaultChatState(q);
+  };
+
+  const updateState = (idx: number, updater: (prev: QuestionChatState) => QuestionChatState) => {
+    setChatStates(prev => {
+      const current = prev[idx] ?? defaultChatState(comprehensionQuestions[idx]);
+      return { ...prev, [idx]: updater(current) };
+    });
+  };
+
+  const handleSend = async (idx: number) => {
+    const q = comprehensionQuestions[idx];
+    const state = getState(idx);
+    if (!state.input.trim() || state.resolved) return;
+    const userInput = state.input.trim();
+
+    // Add user message + loading tutor message
+    updateState(idx, prev => ({
+      ...prev,
+      input: '',
+      attemptCount: prev.attemptCount + 1,
+      messages: [
+        ...prev.messages,
+        { role: 'user', text: userInput },
+        { role: 'tutor', text: '', isLoading: true },
+      ],
+    }));
+
+    try {
+      const { supabase } = await import('../../lib/auth');
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error('Not authenticated');
+
+      // Build smart context: summary + stripped story text + focus sentence
+      // Avoids sending full content[] with all grammar metadata (very token-heavy)
+      const storySummary = content.conversationContext?.summary || '';
+      const rawStoryText = (content.content || [])
+        .map((s) => s.sentence)
+        .filter(Boolean)
+        .join(' ');
+      const storySnippet =
+        rawStoryText.length > 800 ? rawStoryText.substring(0, 800) + '…' : rawStoryText;
+
+      const richContext = [
+        storySummary && `STORY SUMMARY: ${storySummary}`,
+        storySnippet && `FULL STORY:\n${storySnippet}`,
+        q.context && `FOCUS SENTENCE: "${q.context}"`,
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const response = await fetch(`${supabaseUrl}/functions/v1/generate-ai`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          type: 'question_evaluator',
+          questionType: q.type,
+          question: q.question,
+          context: richContext || content.title,
+          userAnswer: userInput,
+          targetLanguage: content.targetLanguage || targetLanguage,
+          nativeLanguage: nativeLanguage,
+          cefrLevel: content.metadata?.cefrLevel || 'B1',
+          attemptNumber: state.attemptCount + 1,
+        }),
+
+      });
+
+      if (!response.ok) throw new Error('Evaluation failed');
+      const data = await response.json();
+
+      updateState(idx, prev => {
+        const msgs = [...prev.messages];
+        // Replace loading placeholder with actual response
+        const loadingIdx = findLastIndex(msgs, (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading);
+        if (loadingIdx !== -1) {
+          msgs[loadingIdx] = {
+            role: 'tutor',
+            text: data.feedback || 'Good effort!',
+            isCorrect: data.isCorrect ?? null,
+            fullSentence: data.fullSentence || null,
+            correction: data.correction || null,
+            isLoading: false,
+          };
+        }
+        return {
+          ...prev,
+          messages: msgs,
+          resolved: data.needsRetry === false,
+        };
+      });
+    } catch {
+      // Fallback response
+      updateState(idx, prev => {
+        const msgs = [...prev.messages];
+        const loadingIdx = findLastIndex(msgs, (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading);
+        if (loadingIdx !== -1) {
+          msgs[loadingIdx] = {
+            role: 'tutor',
+            text: q.type === 'personal' || q.type === 'predictive'
+              ? 'Great reflection! Try expressing it in a complete sentence for extra practice.'
+              : `The answer relates to: "${q.correctAnswer}". Try expressing it as a full sentence in ${content.targetLanguage}!`,
+            isCorrect: null,
+            fullSentence: null,
+            correction: null,
+            isLoading: false,
+          };
+        }
+        return { ...prev, messages: msgs };
+      });
+    }
+  };
+
+  const resolvedCount = Object.values(chatStates).filter(s => s.resolved).length;
+  const currentQ = comprehensionQuestions[activeQIdx];
+  const currentState = getState(activeQIdx);
 
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
-      className="w-full h-full flex flex-col bg-bg-surface backdrop-blur-xl lg:border-l border-border-default shrink-0 overflow-y-auto shadow-2xl transition-all"
+      className="w-full h-full flex flex-col bg-bg-surface backdrop-blur-xl lg:border-l border-border-default shrink-0 overflow-hidden shadow-2xl transition-all"
     >
-      <div className="p-6 border-b border-border-default bg-bg-elevated flex flex-col gap-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 uppercase tracking-widest">
-            <Microscope size={16} className="text-warning" />
-            The Lab
-          </h3>
-        </div>
-
-        {/* Lab Tools Toggle */}
+      {/* Header */}
+      <div className="p-5 border-b border-border-default bg-bg-elevated flex flex-col gap-3 shrink-0">
+        <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 uppercase tracking-widest">
+          <Microscope size={16} className="text-warning" />
+          The Lab
+        </h3>
         <div className="flex bg-bg-elevated rounded-xl p-1.5 border border-border-default w-full">
           <button
             onClick={() => setActiveTool('deconstruct')}
             className={clsx(
-              'flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2',
+              'flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5',
               activeTool === 'deconstruct'
                 ? 'bg-primary-muted text-primary shadow-lg'
                 : 'text-text-muted hover:text-text-primary hover:bg-bg-surface',
             )}
           >
-            <Wrench size={14} />
-            Syntax
+            <Wrench size={13} /> Syntax
           </button>
           <button
-            onClick={() => setActiveTool('summary')}
+            onClick={() => setActiveTool('quiz')}
             className={clsx(
-              'flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2',
-              activeTool === 'summary'
+              'flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5',
+              activeTool === 'quiz'
                 ? 'bg-primary-muted text-primary shadow-lg'
                 : 'text-text-muted hover:text-text-primary hover:bg-bg-surface',
             )}
           >
-            <Shuffle size={14} />
-            Logic
+            <Brain size={13} /> Quiz
+            {resolvedCount > 0 && (
+              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold">
+                {resolvedCount}/{comprehensionQuestions.length}
+              </span>
+            )}
           </button>
         </div>
       </div>
 
-      <div className="p-6 h-full flex flex-col">
-        {activeTool === 'summary' ? (
-          <div className="flex-1">
-            <EditorSummary content={content} />
-          </div>
-        ) : /* Syntax Lab Section (Deconstruction) */
-        selectedSentence ? (
-          <div className="flex-1 flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-2">
-                <Wrench size={12} /> Deconstruction
-              </h4>
-            </div>
-            <div className="bg-bg-elevated rounded-xl p-1 border border-border-subtle relative">
-              <div className="rounded-xl">
-                <SyntaxLab
-                  key={selectedSentence.id}
-                  targetSentence={selectedSentence.sentence}
-                  translation={selectedSentence.translation}
-                  embedded={true}
-                  blocks={(selectedSentence.grammarAnalysis || []).map((seg) => ({
-                    token: seg.segment,
-                    label: seg.label || 'Part',
-                    color: seg.color || 'slate',
-                    insight: seg.label || '',
-                  }))}
-                  architectNote={selectedSentence.smartLesson?.constructionNote || ''}
-                  targetLanguage={targetLanguage || 'German'}
-                />
+      {/* Body */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {activeTool === 'quiz' ? (
+          comprehensionQuestions.length > 0 ? (
+            <div className="flex-1 flex flex-col overflow-hidden">
+
+              {/* Question tabs */}
+              <div className="px-4 py-3 flex gap-2 justify-center shrink-0 border-b border-border-subtle">
+                {comprehensionQuestions.map((q, i) => {
+                  const s = chatStates[i];
+                  const resolved = s?.resolved ?? false;
+                  const active = activeQIdx === i;
+                  return (
+                    <button
+                      key={q.id || i}
+                      onClick={() => setActiveQIdx(i)}
+                      className={clsx(
+                        'w-8 h-8 rounded-xl text-xs font-bold border-2 flex items-center justify-center transition-all',
+                        active
+                          ? 'border-primary bg-primary/20 text-primary scale-110'
+                          : resolved
+                            ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
+                            : s?.messages.length > 1
+                              ? 'border-warning/40 bg-warning/10 text-warning'
+                              : 'border-border-default bg-bg-elevated text-text-muted hover:border-primary/40',
+                      )}
+                      title={`Q${i + 1}: ${QUESTION_TYPE_META[q.type]?.label || q.type}`}
+                    >
+                      {resolved ? <CheckCircle size={13} /> : i + 1}
+                    </button>
+                  );
+                })}
               </div>
+
+              {/* Type badge row */}
+              <AnimatePresence mode="wait">
+                {currentQ && (
+                  <motion.div
+                    key={activeQIdx}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="flex-1 flex flex-col overflow-hidden"
+                  >
+                    {/* Type badge */}
+                    <div className="px-4 pt-3 pb-1 shrink-0 flex items-center gap-2">
+                      {(() => {
+                        const meta = QUESTION_TYPE_META[currentQ.type] || QUESTION_TYPE_META.factual;
+                        return (
+                          <span className={clsx(
+                            'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border uppercase tracking-wider',
+                            meta.badgeClass,
+                          )}>
+                            {meta.icon}{meta.label}
+                          </span>
+                        );
+                      })()}
+                      {currentState.resolved && (
+                        <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                          <CheckCircle size={11} /> Done
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Context quote if exists */}
+                    {currentQ.context && (
+                      <div className="px-4 pb-2 shrink-0">
+                        <p className="text-xs text-text-muted italic leading-relaxed border-l-2 border-primary/30 pl-3">
+                          "{currentQ.context}"
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Chat messages */}
+                    <div className="flex-1 overflow-y-auto px-4 py-2 space-y-3">
+                      {currentState.messages.map((msg, mi) => (
+                        <div
+                          key={mi}
+                          className={clsx(
+                            'flex gap-2',
+                            msg.role === 'user' ? 'justify-end' : 'justify-start',
+                          )}
+                        >
+                          {msg.role === 'tutor' && (
+                            <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                              <Bot size={14} className="text-primary" />
+                            </div>
+                          )}
+
+                          <div className={clsx(
+                            'max-w-[85%] flex flex-col gap-2',
+                            msg.role === 'user' ? 'items-end' : 'items-start',
+                          )}>
+                            <div className={clsx(
+                              'px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed',
+                              msg.role === 'user'
+                                ? 'bg-primary/20 text-text-primary rounded-tr-md'
+                                : mi === 0
+                                  ? 'bg-bg-elevated border border-border-default text-text-primary font-semibold rounded-tl-md'
+                                  : 'bg-bg-elevated border border-border-default text-text-primary rounded-tl-md',
+                            )}>
+                              {msg.isLoading ? (
+                                <div className="flex gap-1 py-0.5">
+                                  <span className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce" style={{ animationDelay: '0ms' }} />
+                                  <span className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce" style={{ animationDelay: '150ms' }} />
+                                  <span className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce" style={{ animationDelay: '300ms' }} />
+                                </div>
+                              ) : (
+                                <p>{renderFeedback(msg.text)}</p>
+                              )}
+                            </div>
+
+                            {/* Full sentence model (shown after tutor replies on non-first messages) */}
+                            {msg.role === 'tutor' && msg.fullSentence && !msg.isLoading && (
+                              <div className="px-3.5 py-2 bg-primary/8 border border-primary/20 rounded-xl rounded-tl-md">
+                                <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Model Answer</p>
+                                <p className="text-sm text-primary font-medium italic">{msg.fullSentence}</p>
+                              </div>
+                            )}
+                          </div>
+
+                          {msg.role === 'user' && (
+                            <div className="w-7 h-7 rounded-full bg-bg-elevated border border-border-default flex items-center justify-center shrink-0 mt-0.5">
+                              <User size={13} className="text-text-muted" />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      <div ref={chatEndRef} />
+                    </div>
+
+                    {/* Input */}
+                    <div className="px-4 pb-4 pt-2 shrink-0 border-t border-border-subtle">
+                      {currentState.resolved ? (
+                        <div className="flex items-center justify-center gap-2 py-2 text-emerald-400 text-xs font-bold">
+                          <CheckCircle size={14} />
+                          Question complete! Move to the next one.
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={currentState.input}
+                            onChange={e => updateState(activeQIdx, prev => ({ ...prev, input: e.target.value }))}
+                            onKeyDown={e => e.key === 'Enter' && handleSend(activeQIdx)}
+                            placeholder={
+                              currentState.attemptCount > 0
+                                ? `Try again in ${content.targetLanguage}...`
+                                : currentQ.type === 'personal' || currentQ.type === 'predictive'
+                                  ? 'Share your thoughts...'
+                                  : `Answer in ${content.targetLanguage}...`
+                            }
+                            className="flex-1 bg-bg-elevated border border-border-default rounded-xl px-3 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted/40"
+                            disabled={currentState.messages.some(m => m.isLoading)}
+                          />
+                          <button
+                            onClick={() => handleSend(activeQIdx)}
+                            disabled={!currentState.input.trim() || currentState.messages.some(m => m.isLoading)}
+                            className="p-2.5 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-all disabled:opacity-40 shrink-0"
+                          >
+                            {currentState.messages.some(m => m.isLoading)
+                              ? <Loader2 size={16} className="animate-spin" />
+                              : <Send size={16} />
+                            }
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Navigation */}
+              <div className="px-4 pb-4 flex justify-between items-center shrink-0 border-t border-border-subtle pt-2">
+                <button
+                  onClick={() => setActiveQIdx(i => Math.max(0, i - 1))}
+                  disabled={activeQIdx === 0}
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-text-muted hover:text-text-primary disabled:opacity-30 transition-all"
+                >
+                  <ChevronLeft size={14} /> Prev
+                </button>
+                <span className="text-[11px] text-text-muted font-medium">
+                  {activeQIdx + 1} / {comprehensionQuestions.length}
+                </span>
+                <button
+                  onClick={() => setActiveQIdx(i => Math.min(comprehensionQuestions.length - 1, i + 1))}
+                  disabled={activeQIdx === comprehensionQuestions.length - 1}
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-text-muted hover:text-text-primary disabled:opacity-30 transition-all"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-text-muted p-8 text-center opacity-50">
+              <Brain size={48} className="mb-4 opacity-20" />
+              <p className="text-sm font-medium">No quiz questions yet.</p>
+              <p className="text-xs mt-2">Regenerate a story to get comprehension questions.</p>
+            </div>
+          )
+        ) : selectedSentence ? (
+          <div className="flex-1 flex flex-col p-5 overflow-y-auto">
+            <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-2 mb-4">
+              <Wrench size={12} /> Deconstruction
+            </h4>
+            <div className="bg-bg-elevated rounded-xl p-1 border border-border-subtle">
+              <SyntaxLab
+                key={selectedSentence.id}
+                targetSentence={selectedSentence.sentence}
+                translation={selectedSentence.translation}
+                embedded={true}
+                blocks={(selectedSentence.grammarAnalysis || []).map(seg => ({
+                  token: seg.segment,
+                  label: seg.label || 'Part',
+                  color: seg.color || 'slate',
+                  insight: seg.label || '',
+                }))}
+                architectNote={selectedSentence.smartLesson?.constructionNote || ''}
+                targetLanguage={targetLanguage || 'German'}
+              />
             </div>
           </div>
         ) : (
