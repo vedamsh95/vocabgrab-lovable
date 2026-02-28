@@ -8,6 +8,10 @@ import {
   SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
   SYSTEM_PROMPT_BLUEPRINTS,
+  SYSTEM_PROMPT_BLUEPRINT_INIT,
+  SYSTEM_PROMPT_BLUEPRINT_SWAP,
+  SYSTEM_PROMPT_BLUEPRINT_PHASES,
+  SYSTEM_PROMPT_BLUEPRINT_QUESTION,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
   SYSTEM_PROMPT_GENERATE_STANDARD_SCENARIO,
   SYSTEM_PROMPT_GENERATE_STRESS_SCENARIO,
@@ -48,7 +52,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase } = body;
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
     let featureName = 'ai_generations'; // Default
@@ -57,9 +61,19 @@ Deno.serve(async (req: Request) => {
       case 'reading':
       case 'cheat_codes':
       case 'blueprints':
+      case 'blueprint_init':
       case 'infographic':
       case 'question_evaluator':
         featureName = 'ai_generations';
+        break;
+      case 'blueprint_archetype':
+        featureName = 'blueprint_archetype';
+        break;
+      case 'blueprint_swap':
+        featureName = 'blueprint_replace';
+        break;
+      case 'blueprint_question':
+        featureName = 'blueprint_questions';
         break;
       case 'scenario':
         featureName = 'roleplay_scenarios';
@@ -258,6 +272,7 @@ IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceL
 
       case 'blueprints':
         {
+          // LEGACY: Keep for backward compat with existing study sets
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
           systemPrompt = SYSTEM_PROMPT_BLUEPRINTS;
           userPrompt = `Generate a Blueprint (immersive scenario lesson). 
@@ -267,6 +282,108 @@ Scenario: ${topic || theme || 'Restaurant ordering'},
 CEFR Level: ${cefrLabel} (${levelMeta.name}), 
 Difficulty: ${difficultyLabel}
 IMPORTANT: Ensure scenario sentences and examples follow a length of around ${levelMeta.sentenceLength}.`;
+        }
+        break;
+
+      // ============================================================
+      // BLUEPRINT V2 — Modular, CEFR-aware handlers
+      // ============================================================
+
+      case 'blueprint_init':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_BLUEPRINT_INIT;
+          userPrompt = `Generate the INITIAL Blueprint data (scenario context + eavesdrop dialogue + 2 archetype previews).
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+Scenario: ${topic || theme || 'Restaurant ordering'}
+CEFR Level: ${cefrLabel} (${levelMeta.name}) — ${levelMeta.canDo}
+Sentence Length Guide: ${levelMeta.sentenceLength}
+Difficulty: ${difficultyLabel}
+IMPORTANT: ALL dialogue lines and opening statements MUST match CEFR ${cefrLabel} complexity. Use vocabulary and structures a ${levelMeta.name} learner can handle.`;
+        }
+        break;
+
+      case 'blueprint_swap':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_BLUEPRINT_SWAP;
+          const customNote = customDescription
+            ? `The user wants a SPECIFIC persona: "${customDescription}". Generate an archetype that matches this description while fitting the scenario.`
+            : `Generate a RANDOM new archetype that contrasts with existing ones and fits the scenario.`;
+          userPrompt = `Generate 1 new archetype preview card.
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+Scenario Context: ${situationDescription || topic || theme || 'Restaurant ordering'}
+CEFR Level: ${cefrLabel} (${levelMeta.name})
+${customNote}
+IMPORTANT: The opening_statement MUST match CEFR ${cefrLabel} complexity.`;
+        }
+        break;
+
+      case 'blueprint_archetype':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_BLUEPRINT_PHASES;
+          userPrompt = `Generate the FULL PHASE CONTENT for the selected archetype.
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+Scenario: ${situationDescription || topic || theme || 'Restaurant ordering'}
+Selected Archetype: ${archetypeContext ? JSON.stringify(archetypeContext) : archetype || 'The Rushed Barista'}
+CEFR Level: ${cefrLabel} (${levelMeta.name}) — ${levelMeta.canDo}
+Sentence Length Guide: ${levelMeta.sentenceLength}
+Difficulty: ${difficultyLabel}
+IMPORTANT: ALL phrases in the survival_kit, gauntlet_hook, and micro_situations MUST match CEFR ${cefrLabel} complexity. A ${levelMeta.name} learner should be able to understand and produce these phrases. The recall_prompts expected_phrase values must EXACTLY match target_phrases from the survival_kit.`;
+        }
+        break;
+
+      case 'blueprint_question':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_BLUEPRINT_QUESTION;
+          let questionContext = '';
+          switch (subType) {
+            case 'ask_director':
+              questionContext = `Sub-type: ask_director
+User's question: "${userAttempt || inputText}"
+Generate a useful phrase that answers their question.`;
+              break;
+            case 'micro_situation':
+              questionContext = `Sub-type: micro_situation
+Situation: ${scenarioContext || 'A tricky moment in the scenario'}
+User's attempt in Target Language: "${userAttempt || inputText}"
+Evaluate their attempt and provide feedback + corrections.`;
+              break;
+            case 'recall_eval':
+              questionContext = `Sub-type: recall_eval
+Situation: ${scenarioContext || 'Recall test'}
+Expected phrase: "${expectedPhrase}"
+User typed: "${userAttempt || inputText}"
+Grade their recall: perfect (exact or very close), close (right idea, minor errors), or wrong.`;
+              break;
+            case 'wildcard':
+              if (userAttempt) {
+                questionContext = `Sub-type: wildcard (STAGE 2 — evaluate response)
+Scenario twist: ${scenarioContext}
+User's response in Target Language: "${userAttempt}"
+Evaluate their language quality, social strategy, and provide the Director's Cut.`;
+              } else {
+                questionContext = `Sub-type: wildcard (STAGE 1 — generate twist)
+Generate an unexpected scenario complication the user was NOT prepared for. It must be relevant to the scenario but surprising.`;
+              }
+              break;
+            default:
+              questionContext = `Sub-type: ${subType || 'ask_director'}
+User input: "${userAttempt || inputText}"`;
+          }
+          userPrompt = `Handle a dynamic Blueprint interaction.
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+Scenario: ${situationDescription || topic || theme || 'Restaurant ordering'}
+Archetype: ${archetypeContext ? JSON.stringify(archetypeContext) : archetype || 'Unknown'}
+CEFR Level: ${cefrLabel} (${levelMeta.name}) — ${levelMeta.canDo}
+${questionContext}
+IMPORTANT: Response phrases and feedback MUST match CEFR ${cefrLabel} complexity.`;
         }
         break;
 

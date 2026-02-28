@@ -399,7 +399,15 @@ export interface BlueprintLesson {
   objectives: string[];
 
   // ------------------------------------------
-  // THE CONVERSATIONAL SPECIALIST (NEW BLUEPRINT FLOW)
+  // BLUEPRINT V2 — Modular, CEFR-aware
+  // ------------------------------------------
+  init_data?: BlueprintInitData;
+  archetype_phases?: Record<string, BlueprintArchetypeData>; // keyed by archetype_id
+  sessions?: BlueprintSessionData[];
+  swap_count?: number; // 0-2
+
+  // ------------------------------------------
+  // THE CONVERSATIONAL SPECIALIST (V1 BLUEPRINT FLOW)
   // ------------------------------------------
   situation_description?: string;
   specialist_paths?: BlueprintPath[];
@@ -473,6 +481,124 @@ export interface BlueprintCurveballOption {
   translation: string;
   is_correct: boolean;
   feedback: string;
+}
+
+// ==========================================
+// BLUEPRINT V2 — Modular Data Model
+// ==========================================
+
+// --- Stage 1: Initial Blueprint Data ---
+
+export interface EavesdropLine {
+  speaker: string;
+  nativeText: string;
+  translation: string;
+  cultural_insight?: string;
+}
+
+export interface ArchetypePreview {
+  id: string;
+  name: string;
+  trait: string;
+  opening_statement: string;
+  failure_stakes: string;
+  is_custom?: boolean; // true if user wrote/swapped this
+}
+
+export interface BlueprintInitData {
+  courseTitle: string;
+  overview: string;
+  situation_description: string;
+  eavesdrop_dialogue: EavesdropLine[];
+  archetype_previews: ArchetypePreview[];
+}
+
+// --- Stage 2: Per-Archetype Phase Data ---
+
+export interface SurvivalTactic {
+  approach_name: string;
+  target_phrase: string;
+  native_perception: string;
+  pragmatic_translation: string;
+  intensity: number; // 1-10
+}
+
+export interface SurvivalSituation {
+  step_name: string;
+  trigger_statement: string;
+  trigger_translation: string;
+  tactics: SurvivalTactic[];
+}
+
+export interface MicroSituationPrompt {
+  scenario_description: string;
+  instruction: string;
+}
+
+export interface RecallPrompt {
+  situation: string;
+  expected_phrase: string;
+}
+
+export interface BlueprintArchetypeData {
+  archetype_id: string;
+  survival_kit: SurvivalSituation[];
+  micro_situations: MicroSituationPrompt[];
+  gauntlet_hook: TacticalGauntletPhase; // reuse existing type
+  recall_prompts: RecallPrompt[];
+}
+
+// --- Dynamic Interaction Results ---
+
+export interface AskDirectorResult {
+  question: string;
+  target_phrase: string;
+  pragmatic_translation: string;
+  native_perception: string;
+  intensity: number;
+}
+
+export interface MicroSituationResult {
+  prompt_index: number;
+  user_attempt: string;
+  is_correct: boolean;
+  score: 'perfect' | 'close' | 'needs_work';
+  feedback: string;
+  corrected_phrase: string;
+  native_hack: string;
+  native_hack_explanation: string;
+}
+
+export interface RecallResult {
+  prompt_index: number;
+  user_attempt: string;
+  score: 'perfect' | 'close' | 'wrong';
+  feedback: string;
+  correct_answer: string;
+}
+
+export interface WildcardResult {
+  scenario_twist: string;
+  instruction: string;
+  user_attempt?: string;
+  language_score?: 'good' | 'adequate' | 'poor';
+  language_feedback?: string;
+  strategy_score?: 'good' | 'adequate' | 'poor';
+  strategy_feedback?: string;
+  directors_cut?: string;
+  directors_cut_phrase?: string;
+}
+
+// --- Session Tracking ---
+
+export interface BlueprintSessionData {
+  session_number: number; // 1 or 2
+  archetype_id: string;
+  ask_director_results: AskDirectorResult[];
+  micro_situation_results: MicroSituationResult[];
+  gauntlet_phases: TacticalGauntletPhase[]; // accumulated (hook + dynamic)
+  recall_results: RecallResult[];
+  wildcard_result?: WildcardResult;
 }
 
 export interface AppState {

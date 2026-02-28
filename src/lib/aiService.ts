@@ -43,6 +43,10 @@ type ContentType =
   | 'reading'
   | 'cheat_codes'
   | 'blueprints'
+  | 'blueprint_init'
+  | 'blueprint_archetype'
+  | 'blueprint_swap'
+  | 'blueprint_question'
   | 'scenario'
   | 'prosody_phrase'
   | 'prosody_tts'
@@ -142,10 +146,51 @@ export const aiService = {
   },
 
   /**
-   * Generate "Blueprints" - immersive scenario-based lessons
+   * Generate "Blueprints" - immersive scenario-based lessons (LEGACY V1)
    */
   generateBlueprints: async (params: ContentParams) => {
     return callGenerateAI('blueprints', params);
+  },
+
+  /**
+   * Blueprint V2: Stage 1 - Generate initial blueprint (eavesdrop + archetype previews)
+   */
+  generateBlueprintInit: async (params: ContentParams) => {
+    return callGenerateAI('blueprint_init', params);
+  },
+
+  /**
+   * Blueprint V2: Stage 2 - Generate full phases for selected archetype
+   */
+  generateBlueprintArchetype: async (
+    params: ContentParams & { archetypeId: string; archetypeContext: any; situationDescription?: string },
+  ) => {
+    return callGenerateAI('blueprint_archetype', params);
+  },
+
+  /**
+   * Blueprint V2: Swap/re-roll an archetype (or generate custom)
+   */
+  swapArchetype: async (
+    params: ContentParams & { situationDescription?: string; customDescription?: string },
+  ) => {
+    return callGenerateAI('blueprint_swap', params);
+  },
+
+  /**
+   * Blueprint V2: Dynamic question handler (Ask Director, Micro-Situation, Recall, Wildcard)
+   */
+  blueprintQuestion: async (
+    params: ContentParams & {
+      subType: 'ask_director' | 'micro_situation' | 'recall_eval' | 'wildcard';
+      userAttempt?: string;
+      scenarioContext?: string;
+      archetypeContext?: any;
+      situationDescription?: string;
+      expectedPhrase?: string;
+    },
+  ) => {
+    return callGenerateAI('blueprint_question', params);
   },
 
   /**

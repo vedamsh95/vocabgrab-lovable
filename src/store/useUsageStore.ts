@@ -10,6 +10,9 @@ export interface UserUsage {
   forensic_reports: number;
   prosody_generations: number;
   prosody_analysis: number;
+  blueprint_archetype: number;
+  blueprint_questions: number;
+  blueprint_replace: number;
   last_reset_date: string;
 }
 
@@ -36,6 +39,9 @@ const LIMITS = {
     forensic_reports: 5,
     prosody_generations: 5,
     prosody_analysis: 5,
+    blueprint_archetype: 6,
+    blueprint_questions: 20,
+    blueprint_replace: 4,
   },
   pro: {
     ai_generations: 200,
@@ -44,6 +50,9 @@ const LIMITS = {
     forensic_reports: 50,
     prosody_generations: 50,
     prosody_analysis: 50,
+    blueprint_archetype: 30,
+    blueprint_questions: 100,
+    blueprint_replace: 20,
   },
 };
 
