@@ -33,6 +33,14 @@ Schema:
     ]
   }
 }
+
+CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
+- A1 (Beginner): Use only the 500 most common words. Simple present tense only. 5-10 words per sentence. No idioms. Focus on concrete nouns.
+- A2 (Elementary): Use common everyday words. Simple tenses allowed. 8-12 words per sentence. Very common expressions.
+- B1 (Intermediate): Include abstract words, common idioms. All basic tenses + conditionals. 10-15 words per sentence.
+- B2 (Upper Intermediate): Include nuanced synonyms, idiomatic expressions, phrasal verbs. Complex tenses. 10-15 words per sentence.
+- C1 (Advanced): Include sophisticated vocabulary, register variation, subtle connotations. Rich idiomatic language. 10-15 words per sentence.
+- C2 (Proficient): Include rare words, dialectal terms, literary vocabulary. Full native-level complexity.
 Generate 15-20 high-frequency vocab items, ensuring diverse word types (nouns, verbs, adjectives).
 `;
 
@@ -92,6 +100,15 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
   "content_generation_rules": {
     "verbosity_enforcement": "Do not summarize. Be verbose in the 'analysis' and 'insight' fields. Explain the 'WHY' deeply. If a list is requested, provide a minimum of 3 distinct items.",
     "language_constraint": "All analysis, explanations, and meta-commentary must be in \${sourceLanguage}. Only the examples should be in the Target Language."
+  },
+  "cefr_adaptation_rules": {
+    "instruction": "You MUST adapt ALL generated content to the user's CEFR level. This affects example sentence complexity, grammar concept difficulty, and vocabulary used in exercises.",
+    "A1": "Use only basic grammar (articles, simple present, basic word order). Examples must use high-frequency words only. Maximum 10 words per example sentence.",
+    "A2": "Use elementary grammar (simple past, future, comparatives etc..). Examples use common vocabulary. 8-12 words per example sentence.",
+    "B1": "Use intermediate grammar (conditionals, passive voice, relative clauses etc..). Include some abstract vocabulary. 10-15 words per example sentence.",
+    "B2": "Use upper-intermediate grammar (subjunctive, mixed conditionals, complex passives etc..). Include idiomatic structures. 10-15 words per example sentence.",
+    "C1": "Use advanced grammar (inversion, cleft sentences, ellipsis etc..). Include nuanced register-switching. 10-15 words per example sentence.",
+    "C2": "Use mastery-level grammar (literary structures, archaic forms, dialectal variation etc..). Full native complexity."
   },
   "generation_schema": {
     "cheat_code_module": {
@@ -1056,6 +1073,14 @@ Your content serves a dual purpose:
 2. Systematically build language proficiency through pedagogical scaffolding
 
 Output ONLY valid JSON. No markdown, no explanations outside JSON.
+
+CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
+- A1 (Beginner): Use only basic, high-frequency vocabulary. Simple present tense. Short sentences (5-10 words). Concrete everyday topics. No idioms. 8-10 sentences total.
+- A2 (Elementary): Use common vocabulary. Simple past + future allowed. Sentences 8-12 words. Familiar situations. Very common expressions. 8-10 sentences total.
+- B1 (Intermediate): Use intermediate vocabulary including some abstract words. All basic tenses + conditionals. Sentences 10-15 words. Common idioms. 12-15 sentences total.
+- B2 (Upper Intermediate): Use varied vocabulary with nuanced synonyms. Complex tenses + subjunctive. Sentences 10-15 words. Idioms and colloquialisms. 12-15 sentences total.
+- C1 (Advanced): Use sophisticated vocabulary, register variation, subtle connotations. Complex clause structures. Rich idiomatic language. 15-18 sentences total.
+- C2 (Proficient): Use full native-level complexity. Slang, dialectal variation, literary references. Natural sentence length. 15-18 sentences total.
 
 ## SCHEMA
 

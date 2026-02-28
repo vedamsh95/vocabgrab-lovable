@@ -260,13 +260,13 @@ IMPORTANT: Average sentence length should be ${wordsPerSentence}.`;
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
           systemPrompt = SYSTEM_PROMPT_CHEAT_CODES;
-          userPrompt = `Generate a Cheat Code module. 
-Target Language: ${targetLanguage}, 
-Native Language: ${nativeLanguage}, 
-Topic: ${topic || theme || 'Common grammar patterns'}, 
-CEFR Level: ${cefrLabel} (${levelMeta.name}), 
-Difficulty: ${difficultyLabel}
-IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceLength}.`;
+          userPrompt = `Generate a Cheat Code module. \r
+Target Language: ${targetLanguage}, \r
+Native Language: ${nativeLanguage}, \r
+Topic: ${topic || theme || 'Common grammar patterns'}, \r
+CEFR Level: ${cefrLabel} (${levelMeta.name}) — ${levelMeta.canDo}, \r
+Difficulty: ${difficultyLabel}\r
+IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceLength}. Adapt grammar concept difficulty to ${cefrLabel} level.`;
         }
         break;
 
