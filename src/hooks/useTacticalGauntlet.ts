@@ -44,22 +44,38 @@ export const useTacticalGauntlet = (
 
   const loadPhaseFromData = useCallback(
     (phase: GauntletPhaseType): void => {
-      if (!offlineData || !offlineData.phases) {
-        console.error("Offline data is missing 'phases'.", offlineData);
+      let phaseData: any = null;
+
+      // Ensure we have offline data
+      if (!offlineData) {
+        console.warn("No offline data provided.");
         return;
       }
 
-      const phaseIndex: number = phasesList.indexOf(phase);
-      // Find phase by name/index map
-      // The Prompt asks for phase_index: 1 for Hook, but indexOf returns 0.
-      // We check for both 0-based and 1-based to be safe.
-      const phaseData = offlineData.phases.find(
-        (p: { phase_index: number }) =>
-          p.phase_index === phaseIndex || p.phase_index === phaseIndex + 1,
-      );
+      // V1: Array of phases
+      if (offlineData.phases && Array.isArray(offlineData.phases)) {
+        const phaseIndex: number = phasesList.indexOf(phase);
+        phaseData = offlineData.phases.find(
+          (p: { phase_index: number }) =>
+            p.phase_index === phaseIndex || p.phase_index === phaseIndex + 1,
+        );
+      }
+      // V2: Single Gauntlet Hook object
+      else if (offlineData.phase) {
+        // The gauntlet_hook only provides Phase 1 (HOOK)
+        if (phase === 'HOOK') {
+          phaseData = offlineData.phase;
+        } else {
+          console.warn(`V2 offline data (gauntlet_hook) only provides HOOK. Need to generate ${phase}.`);
+          return; // Allow generatePhase to handle the API call
+        }
+      } else {
+        console.error("Offline data is missing 'phases' or 'phase'.", offlineData);
+        return;
+      }
 
-      if (!phaseData) {
-        console.error(`Phase ${phase} (index ${phaseIndex}) not found in offline data.`);
+      if (!phaseData || !phaseData.tactical_options) {
+        console.error(`Phase ${phase} data is missing or invalid in offline data.`);
         return;
       }
 
@@ -113,10 +129,17 @@ export const useTacticalGauntlet = (
       history: GauntletTurn[] = [],
       lastChoice?: StrategicOption,
     ) => {
-      // OFFLINE MODE INTERCEPT
+      // OFFLINE MODE INTERCEPT (If we have data for this phase)
       if (offlineData) {
-        loadPhaseFromData(phase);
-        return;
+        // Check if we actually have data for this phase.
+        // V1 has all phases. V2 (gauntlet_hook) only has 'HOOK'.
+        const isV1HasPhase = offlineData.phases && Array.isArray(offlineData.phases) && offlineData.phases.length > 0;
+        const isV2Hook = !offlineData.phases && offlineData.phase && phase === 'HOOK';
+
+        if (isV1HasPhase || isV2Hook) {
+          loadPhaseFromData(phase);
+          return;
+        }
       }
 
       setState((prev) => ({ ...prev, loading: true, error: null }));

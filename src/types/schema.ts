@@ -391,7 +391,8 @@ export interface TacticalGauntletPhase {
 export interface TacticalGauntletData {
   gauntlet_id: string;
   title: string;
-  phases: TacticalGauntletPhase[];
+  phases?: TacticalGauntletPhase[]; // V1: Pre-generated array
+  phase?: TacticalGauntletPhase; // V2: Single gauntlet_hook phase
 }
 
 export interface BlueprintLesson {

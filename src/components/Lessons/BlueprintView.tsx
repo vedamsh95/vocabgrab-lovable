@@ -1052,7 +1052,7 @@ const Phase3StressMode: React.FC<{
     trait = preview?.trait || '';
     stakes = preview?.failure_stakes || 'Navigate the conversation successfully';
     const phaseData = lesson.archetype_phases?.[preview?.id || ''];
-    gauntletData = phaseData?.gauntlet_hook;
+    gauntletData = phaseData?.gauntlet_hook ? { phase: phaseData.gauntlet_hook } : null;
   } else {
     const activePath = lesson.specialist_paths?.[activePathIndex];
     targetName = activePath?.archetype?.name || 'Target';
