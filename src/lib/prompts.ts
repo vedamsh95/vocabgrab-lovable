@@ -893,7 +893,7 @@ export const SYSTEM_PROMPT_BLUEPRINT_PHASES = `
   },
   "generation_schema": {
     "survival_kit": {
-      "prompt_instruction": "Generate EXACTLY 2 key situations for this specific archetype persona. For each situation, generate EXACTLY 3 tactics (response approaches). Tactics must be meaningfully different in register/approach (e.g., 'Ultra-Polite', 'Casual Direct', 'Assertive'). Do NOT include a 'phonetic' field — users have TTS. Each tactic's target_phrase MUST match the CEFR level.",
+      "prompt_instruction": "Generate EXACTLY 2 key situations for this specific archetype persona. For each situation, generate EXACTLY 3 tactics (response approaches). Tactics must be meaningfully different in register/approach (e.g., 'Ultra-Polite', 'Casual Direct', 'Assertive'). Each tactic's target_phrase MUST match the CEFR level.",
       "schema": [
         {
           "step_name": "Name (e.g., 'Ordering', 'Asking for the check')",

@@ -362,6 +362,13 @@ const LessonDetail: React.FC<{
 
         const newPhaseData = response.generation_schema?.blueprint_archetype_data || response.generation_schema || response;
 
+        console.log("🔥 [DEBUG] RAW AI RESPONSE for Phase 2: ", response);
+        console.log("🔥 [DEBUG] EXTRACTED newPhaseData: ", newPhaseData);
+        // Add safety check/fallback for nested survival_kit.schema
+        if (newPhaseData && typeof newPhaseData === 'object') {
+          console.log("🔥 [DEBUG] newPhaseData.survival_kit: ", newPhaseData.survival_kit);
+        }
+
         // Construct updated lesson
         const updatedLesson = { ...lesson };
         if (!updatedLesson.archetype_phases) {
