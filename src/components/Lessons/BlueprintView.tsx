@@ -1099,7 +1099,7 @@ const Phase3StressMode: React.FC<{
         )}
       </div>
 
-      {hasScenario ? (
+      {scenario ? (
         <div className="space-y-6">
           {!isLocked && (
             <p className="text-text-muted text-lg leading-relaxed max-w-3xl">
@@ -1165,7 +1165,7 @@ const Phase3StressMode: React.FC<{
             <div className="relative z-10">
               <ErrorBoundary label="Tactical Gauntlet" showRetry>
                 <TacticalGauntlet
-                  scenario={scenario}
+                  scenario={scenario!}
                   targetLanguage={targetLanguage || 'Target Language'}
                   nativeLanguage="English"
                   gauntletData={gauntletData!}
