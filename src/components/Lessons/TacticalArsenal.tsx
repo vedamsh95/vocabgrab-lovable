@@ -42,7 +42,9 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
     targetName = preview?.name || 'Target';
     archetypeId = preview?.id || '';
     const phaseData = lesson.archetype_phases?.[archetypeId];
-    situations = phaseData?.survival_kit || [];
+    // Handle potential nesting under 'schema' from some LLM outputs
+    const rawKit = phaseData?.survival_kit;
+    situations = Array.isArray(rawKit) ? rawKit : (rawKit as any)?.schema || [];
   } else {
     const activePath = lesson.specialist_paths?.[activePathIndex];
     targetName = activePath?.archetype?.name || 'Target';

@@ -58,7 +58,6 @@ Deno.serve(async (req: Request) => {
       case 'vocab':
       case 'reading':
       case 'cheat_codes':
-      case 'blueprints':
       case 'blueprint_init':
       case 'infographic':
       case 'question_evaluator':
@@ -495,10 +494,13 @@ Provide your analysis in the JSON schema described above.`;
                 ${JSON.stringify(scenarioContext || {}, null, 2)}
 
                 CONVERSATION HISTORY:
-                ${(history || []).map((h: any) => `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${h.selected_option_id}"`).join('\n')}
+                ${(history || []).map((h: any) => {
+          const selectedText = h.options?.find((o: any) => o.id === h.selected_option_id)?.ammo || "No choice";
+          return `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${selectedText}"`;
+        }).join('\n')}
 
                 PREVIOUS USER CHOICE (Trigger for this phase):
-                ${lastChoice ? JSON.stringify(lastChoice) : "None (Start of interaction)"}
+                ${lastChoice ? `"${lastChoice.ammo}" (${lastChoice.label})` : "None (Start of interaction)"}
             `;
         break;
 
@@ -661,7 +663,7 @@ Output ONLY this JSON:
         break;
 
       default:
-        throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprints, scenario, prosody_phrase, prosody_tts, prosody_analysis, question_evaluator`);
+        throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprint_init, blueprint_archetype, blueprint_swap, blueprint_question, scenario, prosody_phrase, prosody_tts, prosody_analysis, question_evaluator`);
     }
 
     // Build content parts (handle multimodal if image provided)

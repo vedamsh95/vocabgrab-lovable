@@ -42,6 +42,7 @@ import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
+  SYSTEM_PROMPT_BLUEPRINT_INIT,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
   CEFR_LEVELS,
   READING_GENRES,
@@ -250,7 +251,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             ? SYSTEM_PROMPT_VOCAB
             : mode === 'reading'
               ? SYSTEM_PROMPT_READING_V2
-              : SYSTEM_PROMPT_CHEAT_CODES;
+              : mode === 'blueprints'
+                ? SYSTEM_PROMPT_BLUEPRINT_INIT
+                : SYSTEM_PROMPT_CHEAT_CODES;
 
         // Universal Language Injection
         systemPrompt = systemPrompt
@@ -438,47 +441,32 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
       let newSet: StudySet;
 
       if (mode === 'blueprints') {
-        // STANDARD: Prompt produces generation_schema.blueprint_module
-        const blueprintModule =
-          parsed.generation_schema?.blueprint_module || parsed.blueprint_module || parsed; // Flat fallback
-
+        // Blueprint V2 Init produces init_data
         newSet = {
           id: uuidv4(),
-          title: blueprintModule.courseTitle || parsed.courseTitle || topic,
-          targetLanguage: blueprintModule.targetLanguage || parsed.targetLanguage || targetLanguage,
-          difficulty: blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
+          title: parsed.courseTitle || topic,
+          targetLanguage: parsed.targetLanguage || targetLanguage,
+          cefrLevel: parsed.cefrLevel || (cefrLevel as any),
           createdAt: new Date().toISOString(),
-          blueprints: blueprintModule.archetypes
-            ? [
-              {
-                title: blueprintModule.courseTitle || parsed.courseTitle || 'The Specialist',
-                duration: '10 mins',
-                objectives: [],
-                situation_description: blueprintModule.situation_description,
-                init_data: {
-                  courseTitle: blueprintModule.courseTitle || parsed.courseTitle || topic,
-                  overview: blueprintModule.overview,
-                  situation_description: blueprintModule.situation_description,
-                  eavesdrop_dialogue: blueprintModule.eavesdrop_dialogue,
-                  archetype_previews: blueprintModule.archetypes
-                }
-              },
-            ]
-            : blueprintModule.specialist_paths
-              ? [
-                {
-                  title: blueprintModule.courseTitle || parsed.courseTitle || 'The Specialist',
-                  duration: '20 mins',
-                  objectives: [],
-                  situation_description: blueprintModule.situation_description,
-                  specialist_paths: blueprintModule.specialist_paths,
-                },
-              ]
-              : blueprintModule.lessons || parsed.blueprints || parsed.lessons || [],
+          blueprints: [
+            {
+              title: parsed.courseTitle || topic,
+              duration: '10 mins',
+              objectives: [],
+              situation_description: parsed.situation_description,
+              vocabulary: [],
+              init_data: {
+                courseTitle: parsed.courseTitle || topic,
+                overview: parsed.overview,
+                situation_description: parsed.situation_description,
+                eavesdrop_dialogue: parsed.eavesdrop_dialogue,
+                archetype_previews: parsed.archetype_previews
+              }
+            }
+          ],
           courseInfo: {
-            overview: blueprintModule.overview || parsed.overview || '',
-            proficiencyLevel:
-              blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
+            overview: parsed.overview || '',
+            proficiencyLevel: CEFR_LEVELS[cefrLevel]?.name || difficulty,
             learningStyle: 'General',
           },
           vocabulary: [],

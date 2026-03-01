@@ -38,7 +38,8 @@ export const Phase4FinalTest: React.FC<Phase4FinalTestProps> = ({
         const preview = lesson.init_data!.archetype_previews[activePathIndex];
         targetName = preview?.name || 'Target';
         archetypeId = preview?.id || '';
-        prompts = lesson.archetype_phases?.[archetypeId]?.recall_prompts || [];
+        const rawPrompts = lesson.archetype_phases?.[archetypeId]?.recall_prompts;
+        prompts = Array.isArray(rawPrompts) ? rawPrompts : (rawPrompts as any)?.schema || [];
     } else {
         const activePath = lesson.specialist_paths?.[activePathIndex];
         targetName = activePath?.archetype?.name || 'Target';

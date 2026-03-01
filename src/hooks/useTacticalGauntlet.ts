@@ -140,10 +140,13 @@ export const useTacticalGauntlet = (
                     ${JSON.stringify(scenarioContext, null, 2)}
     
                     CONVERSATION HISTORY:
-                    ${history.map((h: GauntletTurn) => `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${h.selected_option_id}"`).join('\n')}
+                    ${history.map((h: GauntletTurn) => {
+            const selected = h.options.find(o => o.id === h.selected_option_id);
+            return `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${selected?.ammo || 'No choice'}"`;
+          }).join('\n')}
     
                     PREVIOUS USER CHOICE (Trigger for this phase):
-                    ${lastChoice ? JSON.stringify(lastChoice) : 'None (Start of interaction)'}
+                    ${lastChoice ? `"${lastChoice.ammo}" (${lastChoice.label})` : 'None (Start of interaction)'}
                 `;
 
           const response = await fetch(

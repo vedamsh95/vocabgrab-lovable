@@ -217,6 +217,11 @@ const BlueprintView: React.FC = () => {
                                 <span className="px-2 py-1 rounded-md bg-black/40 text-[10px] font-bold uppercase tracking-wider text-white/80 border border-white/10 backdrop-blur-md">
                                   {lesson.duration || '15m'}
                                 </span>
+                                {lesson.init_data && (
+                                  <span className="px-2 py-1 rounded-md bg-primary/20 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/20 backdrop-blur-md animate-pulse">
+                                    V2
+                                  </span>
+                                )}
                               </div>
 
                               <div>
@@ -262,6 +267,7 @@ const BlueprintView: React.FC = () => {
               activeSet={activeSet}
               targetLanguage={activeSet?.targetLanguage}
               onClose={() => setActiveLesson(null)}
+              onLessonUpdate={setActiveLesson}
             />
           </motion.div>
         )}
@@ -276,7 +282,8 @@ const LessonDetail: React.FC<{
   activeSet?: any;
   targetLanguage?: string;
   onClose: () => void;
-}> = ({ lesson, index, activeSet, targetLanguage, onClose }) => {
+  onLessonUpdate: (lesson: BlueprintLesson) => void;
+}> = ({ lesson, index, activeSet, targetLanguage, onClose, onLessonUpdate }) => {
   const [activeTab, setActiveTab] = useState<
     'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'
   >('immersion');
@@ -353,7 +360,7 @@ const LessonDetail: React.FC<{
           situationDescription: lesson.init_data.situation_description
         });
 
-        const newPhaseData = response.generation_schema?.blueprint_archetype_data || response;
+        const newPhaseData = response.generation_schema?.blueprint_archetype_data || response.generation_schema || response;
 
         // Construct updated lesson
         const updatedLesson = { ...lesson };
@@ -361,6 +368,9 @@ const LessonDetail: React.FC<{
           updatedLesson.archetype_phases = {};
         }
         updatedLesson.archetype_phases[selectedId] = newPhaseData;
+
+        // Update local state so child components see the new data immediately
+        onLessonUpdate(updatedLesson);
 
         // Attempt to save to storage so the changes persist
         const { data: { user } } = await supabase.auth.getUser();
@@ -375,7 +385,7 @@ const LessonDetail: React.FC<{
 
         // Since activeSet in BlueprintView is derived from global states, 
         // the app will reload it due to `storage-update` event dispatched by `updateStudySet`.
-        // We'll also just move to the next tab, assuming the reload will populate the UI.
+        // We'll also just move to the next tab.
         setActiveTab('deconstruction');
       } catch (err: any) {
         setGenerationError(err.message || 'Failed to generate tactical arsenal.');
@@ -537,6 +547,7 @@ const LessonDetail: React.FC<{
                     {(lesson.specialist_paths || lesson.init_data) ? (
                       <TacticalArsenal
                         lesson={lesson}
+                        activeSet={activeSet}
                         activePathIndex={activePathIndex}
                         targetLanguage={targetLanguage}
                       />
@@ -566,12 +577,12 @@ const LessonDetail: React.FC<{
               {activeTab === 'mission_brief' && (
                 <motion.div key="brief" {...fadeIn}>
                   <SectionHeader
-                    title={lesson.specialist_paths ? 'THE FINAL TEST' : 'MISSION BRIEF'}
-                    subtitle={lesson.specialist_paths ? 'Recall Evaluation' : 'Roleplay Logic'}
-                    icon={lesson.specialist_paths ? <Zap /> : <Flag />}
+                    title={(lesson.specialist_paths || lesson.init_data) ? 'THE FINAL TEST' : 'MISSION BRIEF'}
+                    subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Recall Evaluation' : 'Roleplay Logic'}
+                    icon={(lesson.specialist_paths || lesson.init_data) ? <Zap /> : <Flag />}
                   />
                   <ErrorBoundary label="Phase 4: Curveball / Mission Brief" showRetry>
-                    {lesson.specialist_paths ? (
+                    {(lesson.specialist_paths || lesson.init_data) ? (
                       <Phase4FinalTest
                         lesson={lesson}
                         activeSet={activeSet}

@@ -145,12 +145,6 @@ export const aiService = {
     return callGenerateAI('cheat_codes', params);
   },
 
-  /**
-   * Generate "Blueprints" - immersive scenario-based lessons (LEGACY V1)
-   */
-  generateBlueprints: async (params: ContentParams) => {
-    return callGenerateAI('blueprints', params);
-  },
 
   /**
    * Blueprint V2: Stage 1 - Generate initial blueprint (eavesdrop + archetype previews)

@@ -244,6 +244,7 @@ export interface StudySet {
   title: string;
   targetLanguage: string;
   difficulty?: string;
+  cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
   vocabulary: VocabItem[];
   flashcards: Flashcard[];
   exercises: {
@@ -869,7 +870,7 @@ export interface RealWorldPracticePhase {
 
 export interface CheatCodePedagogy {
   // New Master Builder Flow (Optional for backward compat)
-  blueprint_constructor?: BlueprintConstructorPhase;
+  grammar_constructor?: BlueprintConstructorPhase;
   syntax_balance_scale?: SyntaxBalanceScalePhase;
 
   // Shared Phases (Updated for Master Builder)
