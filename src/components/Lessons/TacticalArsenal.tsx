@@ -10,33 +10,70 @@ import {
   Quote,
   Target,
   MessageSquare,
+  Sparkles,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson } from '../../types/schema';
 import TTSButton from '../Common/TTSButton';
+import { AskDirectorModal } from './AskDirectorModal';
+import { MicroSituationsModal } from './MicroSituationsModal';
+import { useUsageStore } from '../../store/useUsageStore';
 
 interface TacticalArsenalProps {
   lesson: BlueprintLesson;
+  activeSet?: any;
   activePathIndex: number;
   targetLanguage?: string;
 }
 
 export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
   lesson,
+  activeSet,
   activePathIndex,
   targetLanguage,
 }) => {
-  const activePath = lesson.specialist_paths?.[activePathIndex];
-  const situations = activePath?.tactical_arsenal || [];
+  const isV2 = !!lesson.init_data;
+  let targetName = 'Target';
+  let archetypeId = '';
+  let situations: any[] = [];
+
+  if (isV2) {
+    const preview = lesson.init_data!.archetype_previews[activePathIndex];
+    targetName = preview?.name || 'Target';
+    archetypeId = preview?.id || '';
+    const phaseData = lesson.archetype_phases?.[archetypeId];
+    situations = phaseData?.survival_kit || [];
+  } else {
+    const activePath = lesson.specialist_paths?.[activePathIndex];
+    targetName = activePath?.archetype?.name || 'Target';
+    archetypeId = activePath?.archetype?.id || '';
+    situations = activePath?.tactical_arsenal || [];
+  }
 
   const [activeSituationIdx, setActiveSituationIdx] = useState(0);
   const [revealedTacticIds, setRevealedTacticIds] = useState<Record<string, boolean>>({});
+
+  // Ask Director State
+  const [isDirectorOpen, setIsDirectorOpen] = useState(false);
+  const [isMicroSituationsOpen, setIsMicroSituationsOpen] = useState(false);
+  const { incrementUsage, getRemaining } = useUsageStore();
+  const remainingQuestions = getRemaining('blueprint_questions');
 
   const handleReveal = (tacticIdx: number) => {
     setRevealedTacticIds((prev) => ({ ...prev, [`${activeSituationIdx}-${tacticIdx}`]: true }));
   };
 
-  if (!activePath || situations.length === 0) {
+  const handleOpenDirector = async () => {
+    if (remainingQuestions > 0) {
+      await incrementUsage('blueprint_questions');
+      setIsDirectorOpen(true);
+    } else {
+      // Could show upgrade modal here
+      alert("You've reached your daily limit for Director questions.");
+    }
+  };
+
+  if (situations.length === 0) {
     return (
       <div className="p-8 text-center bg-bg-surface border border-border-default rounded-2xl text-text-muted">
         No tactical arsenal data found for this path.
@@ -49,7 +86,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
 
   // Count unrevealed across ALL situations or just current? Let's do current.
   let unrevealedCount = 0;
-  tactics.forEach((_, idx) => {
+  tactics.forEach((_: any, idx: number) => {
     if (!revealedTacticIds[`${activeSituationIdx}-${idx}`]) unrevealedCount++;
   });
 
@@ -66,7 +103,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
           </span>
         </div>
         <p className="text-text-secondary text-lg leading-relaxed max-w-3xl mb-4">
-          Your target is <strong className="text-primary">{activePath.archetype.name}</strong>.
+          Your target is <strong className="text-primary">{targetName}</strong>.
           Analyze the situation and choose your response carefully to navigate the interaction.
         </p>
       </div>
@@ -106,20 +143,33 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-border-subtle flex justify-between items-center">
-          <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <Target className="text-purple-400" size={20} /> How do you respond?
-          </h3>
-          {unrevealedCount > 0 && (
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-warning/10 border border-warning/20 rounded-lg text-warning text-xs font-bold">
-              {unrevealedCount} tactics locked
-            </div>
-          )}
+        <div className="pt-4 border-t border-border-subtle flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
+              <Target className="text-purple-400" size={20} /> How do you respond?
+            </h3>
+            {unrevealedCount > 0 && (
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-warning/10 border border-warning/20 rounded-lg text-warning text-xs font-bold">
+                {unrevealedCount} tactics locked
+              </div>
+            )}
+          </div>
+
+          <button
+            onClick={handleOpenDirector}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary border border-border-default transition-colors text-sm font-bold shadow-sm"
+          >
+            <Sparkles className="text-primary" size={16} />
+            Ask the Director
+            <span className="bg-bg-base text-text-muted text-[10px] px-1.5 py-0.5 rounded ml-1 border border-border-subtle">
+              {remainingQuestions} left
+            </span>
+          </button>
         </div>
 
         {/* Tactic Cards */}
         <div className="space-y-4">
-          {tactics.map((tactic, idx) => {
+          {tactics.map((tactic: any, idx: number) => {
             const isRevealed = !!revealedTacticIds[`${activeSituationIdx}-${idx}`];
 
             // Helper for intensity icon/color
@@ -264,6 +314,60 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
           })}
         </div>
       </div>
+
+      {/* Micro-Situations Section (If available in V2) */}
+      {lesson.archetype_phases?.[archetypeId]?.micro_situations && (
+        <div className="bg-gradient-to-br from-bg-surface-hover to-bg-surface border border-border-default rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden mt-8">
+          <div className="absolute top-0 right-0 p-6 opacity-5 text-primary scale-150 rotate-12">
+            <Target size={80} />
+          </div>
+
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-bold text-text-primary flex items-center gap-2 mb-2">
+                <Brain className="text-primary" size={20} />
+                Micro-Situations
+              </h3>
+              <p className="text-sm text-text-secondary max-w-xl">
+                Test your intuition. How would you handle these rapid-fire scenarios involving this archetype?
+              </p>
+            </div>
+
+            <button
+              className="btn-primary flex items-center justify-center gap-2 px-6 py-2.5 shadow-md shadow-primary/20 shrink-0"
+              onClick={() => setIsMicroSituationsOpen(true)}
+            >
+              <Target size={16} /> Start Drill
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Modals */}
+      <AskDirectorModal
+        isOpen={isDirectorOpen}
+        onClose={() => setIsDirectorOpen(false)}
+        situationContext={activeSituation.trigger_statement}
+        archetypeId={archetypeId}
+        targetLanguage={targetLanguage || 'en'}
+        nativeLanguage={(activeSet as any)?.nativeLanguage || 'en'}
+        cefrLevel={(activeSet as any)?.cefrLevel || 'B1'}
+        difficulty={(activeSet as any)?.difficulty || 'Intermediate'}
+        lesson={lesson}
+        activeSet={activeSet}
+      />
+      <MicroSituationsModal
+        isOpen={isMicroSituationsOpen}
+        onClose={() => setIsMicroSituationsOpen(false)}
+        situations={lesson.archetype_phases?.[archetypeId]?.micro_situations || []}
+        archetypeId={archetypeId}
+        targetLanguage={targetLanguage || 'en'}
+        nativeLanguage={(activeSet as any)?.nativeLanguage || 'en'}
+        cefrLevel={(activeSet as any)?.cefrLevel || 'B1'}
+        difficulty={(activeSet as any)?.difficulty || 'Intermediate'}
+        lesson={lesson}
+        activeSet={activeSet}
+      />
     </div>
   );
 };

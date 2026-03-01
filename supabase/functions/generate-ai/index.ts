@@ -4,10 +4,8 @@ import { GoogleGenerativeAI } from "npm:@google/generative-ai";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import {
   SYSTEM_PROMPT_VOCAB,
-  SYSTEM_PROMPT_READING,
   SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
-  SYSTEM_PROMPT_BLUEPRINTS,
   SYSTEM_PROMPT_BLUEPRINT_INIT,
   SYSTEM_PROMPT_BLUEPRINT_SWAP,
   SYSTEM_PROMPT_BLUEPRINT_PHASES,
@@ -270,20 +268,6 @@ IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceL
         }
         break;
 
-      case 'blueprints':
-        {
-          // LEGACY: Keep for backward compat with existing study sets
-          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_BLUEPRINTS;
-          userPrompt = `Generate a Blueprint (immersive scenario lesson). 
-Target Language: ${targetLanguage}, 
-Native Language: ${nativeLanguage}, 
-Scenario: ${topic || theme || 'Restaurant ordering'}, 
-CEFR Level: ${cefrLabel} (${levelMeta.name}), 
-Difficulty: ${difficultyLabel}
-IMPORTANT: Ensure scenario sentences and examples follow a length of around ${levelMeta.sentenceLength}.`;
-        }
-        break;
 
       // ============================================================
       // BLUEPRINT V2 — Modular, CEFR-aware handlers

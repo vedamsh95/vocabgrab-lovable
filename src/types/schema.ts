@@ -546,6 +546,26 @@ export interface BlueprintArchetypeData {
   micro_situations: MicroSituationPrompt[];
   gauntlet_hook: TacticalGauntletPhase; // reuse existing type
   recall_prompts: RecallPrompt[];
+
+  // --- Progression Tracking (Per-Set Limits) ---
+  ask_director_results?: AskDirectorResult[]; // Max 5 total per archetype
+  micro_situation_results?: MicroSituationResult[]; // Max 2 per prompt_index
+  gauntlet_attempts?: TacticalGauntletResult[]; // Max 2 total
+  recall_results?: RecallResult[]; // Max 2 per prompt_index
+}
+
+// Result structure for Gauntlet Review Mode
+export interface TacticalGauntletResult {
+  final_score: number;
+  remaining_hp: number;
+  passed: boolean;
+  history: {
+    speaker: 'ai' | 'player';
+    text: string;
+    translation?: string;
+    score_impact?: number;
+    feedback?: string;
+  }[];
 }
 
 // --- Dynamic Interaction Results ---

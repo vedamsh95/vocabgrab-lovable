@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 
-import { getActiveSet, getAllSets } from '../../lib/storage';
+import { getActiveSet, getAllSets, updateStudySet } from '../../lib/storage';
 import { supabase } from '../../lib/supabaseClient';
+import { aiService } from '../../lib/aiService';
 import {
   Book,
   Brain,
@@ -13,6 +14,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Shield,
+  Loader2,
   Flag,
   Swords,
   Share2,
@@ -22,7 +24,7 @@ import {
 } from 'lucide-react';
 import { SocialDynamics } from './SocialDynamics';
 import { TacticalArsenal } from './TacticalArsenal';
-import { Phase4Curveball } from './Phase4Curveball';
+import { Phase4FinalTest } from './Phase4FinalTest';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { BlueprintLesson } from '../../types/schema';
@@ -257,6 +259,7 @@ const BlueprintView: React.FC = () => {
             <LessonDetail
               lesson={activeLesson}
               index={activeLessonIndex}
+              activeSet={activeSet}
               targetLanguage={activeSet?.targetLanguage}
               onClose={() => setActiveLesson(null)}
             />
@@ -270,14 +273,17 @@ const BlueprintView: React.FC = () => {
 const LessonDetail: React.FC<{
   lesson: BlueprintLesson;
   index: number;
+  activeSet?: any;
   targetLanguage?: string;
   onClose: () => void;
-}> = ({ lesson, index, targetLanguage, onClose }) => {
+}> = ({ lesson, index, activeSet, targetLanguage, onClose }) => {
   const [activeTab, setActiveTab] = useState<
     'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'
   >('immersion');
   const [showShareModal, setShowShareModal] = useState(false);
   const [activePathIndex, setActivePathIndex] = useState<number>(0);
+  const [isGeneratingPhase2, setIsGeneratingPhase2] = useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
 
   // Animation variants
   const fadeIn = {
@@ -301,12 +307,12 @@ const LessonDetail: React.FC<{
         items.length > 0
           ? items
           : [
-              {
-                sentence: 'No phrases extracted',
-                translation: 'Check lesson content',
-                breakdown: '---',
-              },
-            ],
+            {
+              sentence: 'No phrases extracted',
+              translation: 'Check lesson content',
+              breakdown: '---',
+            },
+          ],
     };
   };
 
@@ -314,6 +320,70 @@ const LessonDetail: React.FC<{
   React.useEffect(() => {
     setActiveTab('immersion');
   }, [lesson]);
+
+  const handleSocialDynamicsComplete = async () => {
+    // Legacy support
+    if (lesson.specialist_paths && !lesson.init_data) {
+      setActiveTab('deconstruction');
+      return;
+    }
+
+    // V2 support
+    if (lesson.init_data) {
+      const selectedId = lesson.init_data.archetype_previews[activePathIndex].id;
+
+      // If we already generated phases for this archetype, just move forward
+      if (lesson.archetype_phases && lesson.archetype_phases[selectedId]) {
+        setActiveTab('deconstruction');
+        return;
+      }
+
+      // Otherwise, we need to generate it
+      setIsGeneratingPhase2(true);
+      setGenerationError(null);
+
+      try {
+        const response: any = await aiService.generateBlueprintArchetype({
+          targetLanguage: targetLanguage || 'en',
+          nativeLanguage: activeSet?.nativeLanguage || 'en',
+          cefrLevel: activeSet?.cefrLevel as any || 'B1',
+          difficulty: activeSet?.difficulty || 'Intermediate',
+          archetypeId: selectedId,
+          archetypeContext: lesson.init_data.archetype_previews[activePathIndex],
+          situationDescription: lesson.init_data.situation_description
+        });
+
+        const newPhaseData = response.generation_schema?.blueprint_archetype_data || response;
+
+        // Construct updated lesson
+        const updatedLesson = { ...lesson };
+        if (!updatedLesson.archetype_phases) {
+          updatedLesson.archetype_phases = {};
+        }
+        updatedLesson.archetype_phases[selectedId] = newPhaseData;
+
+        // Attempt to save to storage so the changes persist
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user && activeSet) {
+          const updatedSet = { ...activeSet };
+          const bpIndex = updatedSet.blueprints?.findIndex((b: any) => b.title === lesson.title);
+          if (bpIndex !== undefined && bpIndex >= 0) {
+            updatedSet.blueprints[bpIndex] = updatedLesson;
+            updateStudySet(updatedSet, user.id);
+          }
+        }
+
+        // Since activeSet in BlueprintView is derived from global states, 
+        // the app will reload it due to `storage-update` event dispatched by `updateStudySet`.
+        // We'll also just move to the next tab, assuming the reload will populate the UI.
+        setActiveTab('deconstruction');
+      } catch (err: any) {
+        setGenerationError(err.message || 'Failed to generate tactical arsenal.');
+      } finally {
+        setIsGeneratingPhase2(false);
+      }
+    }
+  };
 
   return (
     <div className="flex flex-col h-full overflow-hidden font-sans text-text-secondary bg-bg-surface">
@@ -352,33 +422,33 @@ const LessonDetail: React.FC<{
               active={activeTab === 'immersion'}
               onClick={() => setActiveTab('immersion')}
               icon={<MessageCircle size={18} />}
-              label={lesson.specialist_paths ? '01. Read the Room' : '01. The Scenario'}
-              subtitle={lesson.specialist_paths ? 'Social Dynamics' : 'Context & Dialogue'}
+              label={(lesson.specialist_paths || lesson.init_data) ? '01. Read the Room' : '01. The Scenario'}
+              subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Social Dynamics' : 'Context & Dialogue'}
               color="blue"
             />
             <TabButton
               active={activeTab === 'deconstruction'}
               onClick={() => setActiveTab('deconstruction')}
               icon={<Book size={18} />}
-              label={lesson.specialist_paths ? '02. The Arsenal' : '02. Smart Vocab'}
-              subtitle={lesson.specialist_paths ? 'Tactics & Decryption' : 'Vocab & Hacks'}
+              label={(lesson.specialist_paths || lesson.init_data) ? '02. The Arsenal' : '02. Smart Vocab'}
+              subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Tactics & Decryption' : 'Vocab & Hacks'}
               color="purple"
             />
             <TabButton
               active={activeTab === 'stress_mode'}
               onClick={() => setActiveTab('stress_mode')}
               icon={<Swords size={18} />}
-              label={lesson.specialist_paths ? '03. The Simulator' : '03. Stress Mode'}
+              label={(lesson.specialist_paths || lesson.init_data) ? '03. The Simulator' : '03. Stress Mode'}
               subtitle="The Gauntlet"
               color="emerald"
             />
-            {lesson.specialist_paths ? (
+            {(lesson.specialist_paths || lesson.init_data) ? (
               <TabButton
                 active={activeTab === 'mission_brief'}
                 onClick={() => setActiveTab('mission_brief')}
                 icon={<Zap size={18} />}
-                label="04. The Curveball"
-                subtitle="Unpredictability Drill"
+                label="04. The Final Test"
+                subtitle="Recall Evaluation"
                 color="orange"
               />
             ) : (
@@ -410,18 +480,38 @@ const LessonDetail: React.FC<{
               {activeTab === 'immersion' && (
                 <motion.div key="immersion" {...fadeIn}>
                   <SectionHeader
-                    title={lesson.specialist_paths ? 'READ THE ROOM' : 'THE SCENARIO'}
-                    subtitle={lesson.specialist_paths ? 'Social Dynamics' : 'Context & Dialogue'}
+                    title={(lesson.specialist_paths || lesson.init_data) ? 'READ THE ROOM' : 'THE SCENARIO'}
+                    subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Social Dynamics' : 'Context & Dialogue'}
                     icon={<MessageCircle />}
                   />
                   <ErrorBoundary label="Phase 1: Scenario" showRetry>
-                    {lesson.specialist_paths ? (
-                      <SocialDynamics
-                        lesson={lesson}
-                        activePathIndex={activePathIndex}
-                        setActivePathIndex={setActivePathIndex}
-                        onComplete={() => setActiveTab('deconstruction')}
-                      />
+                    {(lesson.specialist_paths || lesson.init_data) ? (
+                      <div className="relative">
+                        <SocialDynamics
+                          lesson={lesson}
+                          activeSet={activeSet}
+                          activePathIndex={activePathIndex}
+                          setActivePathIndex={setActivePathIndex}
+                          onComplete={handleSocialDynamicsComplete}
+                        />
+                        {isGeneratingPhase2 && (
+                          <div className="absolute inset-0 z-50 bg-bg-surface/80 backdrop-blur-sm flex flex-col items-center justify-center rounded-3xl border border-primary/20 shadow-[0_0_50px_rgba(var(--primary),0.1)]">
+                            <Loader2 className="animate-spin text-primary mb-4" size={48} />
+                            <h3 className="text-xl font-bold text-text-primary mb-2">Generating Arsenal Strategy</h3>
+                            <p className="text-text-muted font-medium text-center max-w-sm">
+                              The Director is analyzing the situation and formulating survival tactics for your selected archetype...
+                            </p>
+                          </div>
+                        )}
+                        {generationError && (
+                          <div className="mt-4 p-4 bg-danger/10 border border-danger/30 rounded-xl text-center">
+                            <p className="text-danger font-bold text-sm mb-2">{generationError}</p>
+                            <button onClick={handleSocialDynamicsComplete} className="text-xs font-bold px-4 py-2 bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary rounded-lg border border-border-default transition-colors">
+                              Retry Strategy Formulation
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     ) : (
                       <Phase1Immersion lesson={lesson} targetLanguage={targetLanguage} />
                     )}
@@ -431,8 +521,8 @@ const LessonDetail: React.FC<{
               {activeTab === 'deconstruction' && (
                 <motion.div key="deconstruction" {...fadeIn}>
                   <SectionHeader
-                    title={lesson.specialist_paths ? 'THE ARSENAL' : 'SMART VOCAB'}
-                    subtitle={lesson.specialist_paths ? 'Tactics & Decryption' : 'Vocab & Hacks'}
+                    title={(lesson.specialist_paths || lesson.init_data) ? 'THE ARSENAL' : 'SMART VOCAB'}
+                    subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Tactics & Decryption' : 'Vocab & Hacks'}
                     icon={<Book />}
                     actions={
                       <button
@@ -444,7 +534,7 @@ const LessonDetail: React.FC<{
                     }
                   />
                   <ErrorBoundary label="Phase 2: Smart Vocab / Arsenal" showRetry>
-                    {lesson.specialist_paths ? (
+                    {(lesson.specialist_paths || lesson.init_data) ? (
                       <TacticalArsenal
                         lesson={lesson}
                         activePathIndex={activePathIndex}
@@ -466,6 +556,7 @@ const LessonDetail: React.FC<{
                   <ErrorBoundary label="Phase 3: The Simulator" showRetry>
                     <Phase3StressMode
                       lesson={lesson}
+                      activeSet={activeSet}
                       activePathIndex={activePathIndex}
                       targetLanguage={targetLanguage}
                     />
@@ -475,14 +566,15 @@ const LessonDetail: React.FC<{
               {activeTab === 'mission_brief' && (
                 <motion.div key="brief" {...fadeIn}>
                   <SectionHeader
-                    title={lesson.specialist_paths ? 'THE CURVEBALL' : 'MISSION BRIEF'}
-                    subtitle={lesson.specialist_paths ? 'Unpredictability Drill' : 'Roleplay Logic'}
+                    title={lesson.specialist_paths ? 'THE FINAL TEST' : 'MISSION BRIEF'}
+                    subtitle={lesson.specialist_paths ? 'Recall Evaluation' : 'Roleplay Logic'}
                     icon={lesson.specialist_paths ? <Zap /> : <Flag />}
                   />
                   <ErrorBoundary label="Phase 4: Curveball / Mission Brief" showRetry>
                     {lesson.specialist_paths ? (
-                      <Phase4Curveball
+                      <Phase4FinalTest
                         lesson={lesson}
+                        activeSet={activeSet}
                         activePathIndex={activePathIndex}
                         targetLanguage={targetLanguage}
                       />
@@ -928,35 +1020,67 @@ const Phase3StressMode: React.FC<{
   lesson: BlueprintLesson;
   activePathIndex: number;
   targetLanguage?: string;
-}> = ({ lesson, activePathIndex, targetLanguage }) => {
-  // Data check: Priority goes to new specialist path
-  const activePath = lesson.specialist_paths?.[activePathIndex];
-  const gauntletData = activePath?.tactical_gauntlet || lesson.tacticalGauntlet;
+  activeSet?: any;
+}> = ({ lesson, activePathIndex, targetLanguage, activeSet }) => {
+  const isV2 = !!lesson.init_data;
+  let targetName = 'Target';
+  let trait = '';
+  let stakes = '';
+  let gauntletData: any = null;
+
+  if (isV2) {
+    const preview = lesson.init_data!.archetype_previews[activePathIndex];
+    targetName = preview?.name || 'Target';
+    trait = preview?.trait || '';
+    stakes = preview?.failure_stakes || 'Navigate the conversation successfully';
+    const phaseData = lesson.archetype_phases?.[preview?.id || ''];
+    gauntletData = phaseData?.gauntlet_hook;
+  } else {
+    const activePath = lesson.specialist_paths?.[activePathIndex];
+    targetName = activePath?.archetype?.name || 'Target';
+    trait = activePath?.archetype?.trait || '';
+    stakes = activePath?.archetype?.failure_stakes || 'Navigate the conversation successfully';
+    gauntletData = activePath?.tactical_gauntlet || lesson.tacticalGauntlet;
+  }
 
   // We construct a mock scenario if roleplayScenario doesn't exist but we have a specialist_path
   const baseScenario = lesson.roleplayScenario;
   const scenario =
     baseScenario ||
-    (activePath
+    ((isV2 || !!lesson.specialist_paths?.[activePathIndex])
       ? {
-          mission_id: 'sim-' + Date.now(),
-          scenario_name: lesson.title || 'The Simulation',
-          difficulty: 'Dynamic',
-          context: {
-            location: lesson.title || 'Unknown',
-            the_conflict: activePath.archetype.failure_stakes,
-            objective: 'Navigate the conversation successfully',
-          },
-          ai_persona: {
-            name: activePath.archetype.name,
-            disposition: activePath.archetype.trait,
-            trigger_phrases: [],
-          },
-          success_criteria: [],
-        }
+        mission_id: 'sim-' + Date.now(),
+        scenario_name: lesson.title || 'The Simulation',
+        difficulty: 'Dynamic',
+        context: {
+          location: lesson.title || 'Unknown',
+          the_conflict: stakes,
+          objective: 'Navigate the conversation successfully',
+        },
+        ai_persona: {
+          name: targetName,
+          disposition: trait,
+          trigger_phrases: [],
+        },
+        success_criteria: [],
+      }
       : null);
 
-  const hasScenario = !!scenario && !!gauntletData;
+  const previewId = isV2 ? lesson.init_data!.archetype_previews[activePathIndex]?.id || '' : '';
+  const phaseData = isV2 ? lesson.archetype_phases?.[previewId] : null;
+
+  // React state to force a re-render when completing a game
+  const [localAttempts, setLocalAttempts] = useState<any[]>(phaseData?.gauntlet_attempts || []);
+  const isLocked = localAttempts.length >= 2;
+
+  const handleGauntletComplete = (result: any) => {
+    if (phaseData) {
+      if (!phaseData.gauntlet_attempts) phaseData.gauntlet_attempts = [];
+      phaseData.gauntlet_attempts.push(result);
+      if (activeSet?.userId) updateStudySet(activeSet, activeSet.userId);
+    }
+    setLocalAttempts(prev => [...prev, result]);
+  };
 
   return (
     <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
@@ -968,26 +1092,88 @@ const Phase3StressMode: React.FC<{
           </span>
           <span className="text-xl font-bold text-text-primary">The Simulator</span>
         </div>
+        {localAttempts.length > 0 && (
+          <span className={clsx("px-3 py-1 rounded-full text-xs font-bold border", isLocked ? "bg-danger/10 text-danger border-danger/30" : "bg-bg-elevated text-text-muted border-border-default")}>
+            {localAttempts.length}/2 Attempts
+          </span>
+        )}
       </div>
 
       {hasScenario ? (
         <div className="space-y-6">
-          <p className="text-text-muted text-lg leading-relaxed max-w-3xl">
-            Enter the simulation. Your Social HP represents their patience. Make the wrong moves,
-            and they will walk away.
-          </p>
+          {!isLocked && (
+            <p className="text-text-muted text-lg leading-relaxed max-w-3xl">
+              Enter the simulation. Your Social HP represents their patience. Make the wrong moves,
+              and they will walk away.
+            </p>
+          )}
 
-          {/* The Gauntlet UI */}
-          <div className="relative z-10">
-            <ErrorBoundary label="Tactical Gauntlet" showRetry>
-              <TacticalGauntlet
-                scenario={scenario}
-                targetLanguage={targetLanguage || 'Target Language'}
-                nativeLanguage="English"
-                gauntletData={gauntletData!}
-              />
-            </ErrorBoundary>
-          </div>
+          {isLocked ? (
+            <div className="space-y-6">
+              <div className="bg-danger/10 border border-danger/30 p-6 rounded-2xl text-center">
+                <Shield className="mx-auto text-danger mb-4" size={32} />
+                <h3 className="text-xl font-bold text-text-primary mb-2">Max Simulations Reached</h3>
+                <p className="text-text-muted">You have exhausted your 2 tactical attempts for this archetype. Review your performance below.</p>
+              </div>
+
+              <div className="space-y-4">
+                <h4 className="text-sm font-bold text-text-primary uppercase tracking-widest border-b border-border-subtle pb-2">Simulation History</h4>
+                {localAttempts.map((attempt, idx) => (
+                  <div key={idx} className="bg-bg-elevated border border-border-default p-6 rounded-2xl relative">
+                    <div className="absolute top-0 right-0 p-4 opacity-10 font-black text-4xl text-text-muted">#{idx + 1}</div>
+
+                    <div className="flex items-center justify-between mb-6 relative z-10">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block mb-1">Final Score</span>
+                        <div className="text-3xl font-black text-text-primary">{attempt.score}<span className="text-text-muted text-lg">/10</span></div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary block mb-1">Vibe Classification</span>
+                        <div className="text-lg font-bold text-text-primary">{attempt.vibe_label}</div>
+                      </div>
+                    </div>
+
+                    <div className="bg-bg-base border border-border-subtle p-4 rounded-xl mb-6 relative z-10">
+                      <p className="text-sm text-text-secondary italic">"{attempt.vibe_desc}"</p>
+                    </div>
+
+                    <div className="space-y-3 relative z-10">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block border-b border-border-subtle pb-1">Chat Log Summary</span>
+                      <div className="max-h-64 overflow-y-auto pr-2 space-y-4 no-scrollbar">
+                        {attempt.turns?.map((turn: any, tIdx: number) => (
+                          <div key={tIdx} className="space-y-2">
+                            <div className="bg-bg-base p-3 rounded-lg border border-border-subtle">
+                              <span className="text-[10px] font-bold uppercase tracking-widest block text-text-muted mb-1">Target ({turn.phase})</span>
+                              <p className="text-sm font-medium text-text-primary">"{turn.ai_dialogue}"</p>
+                            </div>
+                            {turn.selected_option_id && (
+                              <div className="bg-primary/5 p-3 rounded-lg border border-primary/20 ml-6">
+                                <span className="text-[10px] font-bold uppercase tracking-widest block text-primary mb-1">Your Tactic Choice</span>
+                                <p className="text-sm italic text-text-primary">"{turn.options?.find((o: any) => o.id === turn.selected_option_id)?.label || 'Selected Tactic'}"</p>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="relative z-10">
+              <ErrorBoundary label="Tactical Gauntlet" showRetry>
+                <TacticalGauntlet
+                  scenario={scenario}
+                  targetLanguage={targetLanguage || 'Target Language'}
+                  nativeLanguage="English"
+                  gauntletData={gauntletData!}
+                  onComplete={handleGauntletComplete}
+                />
+              </ErrorBoundary>
+            </div>
+          )}
         </div>
       ) : (
         <div className="bg-bg-elevated border border-border-default rounded-2xl p-12 text-center">

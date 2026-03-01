@@ -42,7 +42,6 @@ import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
-  SYSTEM_PROMPT_BLUEPRINTS,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
   CEFR_LEVELS,
   READING_GENRES,
@@ -240,7 +239,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             parsed = await aiService.generateCheatCodes(baseParams);
             break;
           case 'blueprints':
-            parsed = await aiService.generateBlueprints(baseParams);
+            parsed = await aiService.generateBlueprintInit(baseParams);
             break;
         }
       } else {
@@ -251,9 +250,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             ? SYSTEM_PROMPT_VOCAB
             : mode === 'reading'
               ? SYSTEM_PROMPT_READING_V2
-              : mode === 'blueprints'
-                ? SYSTEM_PROMPT_BLUEPRINTS
-                : SYSTEM_PROMPT_CHEAT_CODES;
+              : SYSTEM_PROMPT_CHEAT_CODES;
 
         // Universal Language Injection
         systemPrompt = systemPrompt
@@ -451,17 +448,33 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           targetLanguage: blueprintModule.targetLanguage || parsed.targetLanguage || targetLanguage,
           difficulty: blueprintModule.proficiencyLevel || parsed.proficiencyLevel || difficulty,
           createdAt: new Date().toISOString(),
-          blueprints: blueprintModule.specialist_paths
+          blueprints: blueprintModule.archetypes
             ? [
               {
                 title: blueprintModule.courseTitle || parsed.courseTitle || 'The Specialist',
-                duration: '20 mins',
+                duration: '10 mins',
                 objectives: [],
                 situation_description: blueprintModule.situation_description,
-                specialist_paths: blueprintModule.specialist_paths,
+                init_data: {
+                  courseTitle: blueprintModule.courseTitle || parsed.courseTitle || topic,
+                  overview: blueprintModule.overview,
+                  situation_description: blueprintModule.situation_description,
+                  eavesdrop_dialogue: blueprintModule.eavesdrop_dialogue,
+                  archetype_previews: blueprintModule.archetypes
+                }
               },
             ]
-            : blueprintModule.lessons || parsed.blueprints || parsed.lessons || [],
+            : blueprintModule.specialist_paths
+              ? [
+                {
+                  title: blueprintModule.courseTitle || parsed.courseTitle || 'The Specialist',
+                  duration: '20 mins',
+                  objectives: [],
+                  situation_description: blueprintModule.situation_description,
+                  specialist_paths: blueprintModule.specialist_paths,
+                },
+              ]
+              : blueprintModule.lessons || parsed.blueprints || parsed.lessons || [],
           courseInfo: {
             overview: blueprintModule.overview || parsed.overview || '',
             proficiencyLevel:

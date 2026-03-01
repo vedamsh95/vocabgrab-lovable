@@ -28,6 +28,7 @@ interface TacticalGauntletProps {
   targetLanguage: string;
   nativeLanguage?: string;
   gauntletData?: TacticalGauntletData;
+  onComplete?: (result: any) => void;
 }
 
 const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({
@@ -35,6 +36,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({
   targetLanguage,
   nativeLanguage = 'English',
   gauntletData,
+  onComplete,
 }) => {
   const { state, startGauntlet, handleOptionSelect, advanceToNextPhase, scrubToPhase } =
     useTacticalGauntlet(scenario, targetLanguage, nativeLanguage, gauntletData);
@@ -523,13 +525,36 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({
               )}
             </div>
 
-            {/* NEXT PHASE BUTTON (Only shown when turn is complete) */}
             {state.turnComplete && (
               <div className="flex justify-end pt-4 animate-in slide-in-from-bottom-4 fade-in duration-500">
                 <button
                   onClick={() => {
                     if (state.currentPhase === 'CLOSE') {
                       setFinishing(true);
+                      if (onComplete) {
+                        const score = state.score.pragmatic;
+                        let vibeLabel = '';
+                        let vibeDesc = '';
+                        if (score >= 9) {
+                          vibeLabel = 'The Native Ghost';
+                          vibeDesc = "You moved through the conversation like a local. The AI didn't even realize you weren't one of them.";
+                        } else if (score >= 6) {
+                          vibeLabel = 'The Fluent Actor';
+                          vibeDesc = 'Smooth. You handled the pressure and used the right hacks. A solid performance.';
+                        } else {
+                          vibeLabel = 'The Textbook Tourist';
+                          vibeDesc = 'Technically correct, but socially stiff. You got the words right, but missed the music.';
+                        }
+
+                        const finalHistory = state.turns['CLOSE'] ? [...state.history, state.turns['CLOSE']] : state.history;
+
+                        onComplete({
+                          score,
+                          vibe_label: vibeLabel,
+                          vibe_desc: vibeDesc,
+                          turns: finalHistory
+                        });
+                      }
                     } else {
                       advanceToNextPhase();
                     }

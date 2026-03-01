@@ -11,7 +11,6 @@ import {
   List,
   Sparkles,
   Pilcrow,
-  GraduationCap,
 } from 'lucide-react';
 import { addStudySet } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
@@ -23,9 +22,8 @@ import { PageHeader } from '../Layout/PageHeader';
 
 import {
   SYSTEM_PROMPT_VOCAB,
-  SYSTEM_PROMPT_READING,
+  SYSTEM_PROMPT_READING_V2,
   SYSTEM_PROMPT_CHEAT_CODES,
-  SYSTEM_PROMPT_BLUEPRINTS,
 } from '../../lib/prompts';
 
 const JsonImporter: React.FC = () => {
@@ -34,7 +32,7 @@ const JsonImporter: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showSyntax, setShowSyntax] = useState(false);
-  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>(
+  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes'>(
     'vocab',
   );
   // Default to AI, will adjust based on params/admin status
@@ -97,10 +95,10 @@ const JsonImporter: React.FC = () => {
           parsed.courseInfo ||
           (parsed.overview
             ? {
-                overview: parsed.overview,
-                proficiencyLevel: difficulty,
-                learningStyle: 'General',
-              }
+              overview: parsed.overview,
+              proficiencyLevel: difficulty,
+              learningStyle: 'General',
+            }
             : undefined),
       };
 
@@ -124,10 +122,8 @@ const JsonImporter: React.FC = () => {
       activeTab === 'vocab'
         ? SYSTEM_PROMPT_VOCAB
         : activeTab === 'reading'
-          ? SYSTEM_PROMPT_READING
-          : activeTab === 'cheat_codes'
-            ? SYSTEM_PROMPT_CHEAT_CODES
-            : SYSTEM_PROMPT_BLUEPRINTS;
+          ? SYSTEM_PROMPT_READING_V2
+          : SYSTEM_PROMPT_CHEAT_CODES;
     navigator.clipboard.writeText(prompt);
   };
   // Returning JSX
@@ -316,17 +312,6 @@ const JsonImporter: React.FC = () => {
                     >
                       <Pilcrow size={16} /> Cheat Codes
                     </button>
-                    <button
-                      onClick={() => setActiveTab('blueprints')}
-                      className={clsx(
-                        'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
-                        activeTab === 'blueprints'
-                          ? 'text-primary border-b-2 border-primary bg-bg-elevated'
-                          : 'text-text-muted hover:text-text-primary',
-                      )}
-                    >
-                      <GraduationCap size={16} /> Blueprints
-                    </button>
                   </div>
 
                   <div className="p-6 overflow-y-auto flex-1 bg-bg-surface">
@@ -345,10 +330,8 @@ const JsonImporter: React.FC = () => {
                       {activeTab === 'vocab'
                         ? SYSTEM_PROMPT_VOCAB
                         : activeTab === 'reading'
-                          ? SYSTEM_PROMPT_READING
-                          : activeTab === 'blueprints'
-                            ? SYSTEM_PROMPT_BLUEPRINTS
-                            : SYSTEM_PROMPT_CHEAT_CODES}
+                          ? SYSTEM_PROMPT_READING_V2
+                          : SYSTEM_PROMPT_CHEAT_CODES}
                     </pre>
                   </div>
                 </div>
