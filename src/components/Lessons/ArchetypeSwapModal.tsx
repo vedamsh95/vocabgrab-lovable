@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, RefreshCw, PencilLine, Check, Loader2, Sparkles, Brain } from 'lucide-react';
-import { clsx } from 'clsx';
+
 import { aiService } from '../../lib/aiService';
 import type { BlueprintLesson, ArchetypePreview } from '../../types/schema';
 import { useUsageStore } from '../../store/useUsageStore';
@@ -12,6 +12,7 @@ interface ArchetypeSwapModalProps {
     onSwapComplete: (newArchetype: ArchetypePreview) => void;
     lesson: BlueprintLesson;
     swapCount: number;
+    activeSet?: any;
 }
 
 export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
@@ -20,6 +21,7 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
     onSwapComplete,
     lesson,
     swapCount,
+    activeSet,
 }) => {
     const [mode, setMode] = useState<'select' | 'custom' | 'generating' | 'preview'>('select');
     const [customDesc, setCustomDesc] = useState('');
@@ -34,11 +36,11 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
             setError(null);
 
             const res = await aiService.swapArchetype({
-                targetLanguage: lesson.targetLanguage,
-                nativeLanguage: lesson.nativeLanguage || 'English',
-                cefrLevel: lesson.cefrLevel,
-                difficulty: lesson.difficulty,
-                situationDescription: lesson.init_data?.situation_description || lesson.overview,
+                targetLanguage: activeSet?.targetLanguage || 'English',
+                nativeLanguage: activeSet?.nativeLanguage || 'English',
+                cefrLevel: activeSet?.cefrLevel || 'Beginner',
+                difficulty: activeSet?.difficulty || 'Beginner',
+                situationDescription: lesson.init_data?.situation_description || activeSet?.courseInfo?.overview || '',
                 customDescription: isCustom ? customDesc : undefined,
             });
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, X, Brain, Loader2, Sparkles, HelpCircle } from 'lucide-react';
+import { CheckCircle, X, Brain, Sparkles, HelpCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { aiService } from '../../lib/aiService';
 import type { MicroSituationPrompt, MicroSituationResult, BlueprintLesson } from '../../types/schema';

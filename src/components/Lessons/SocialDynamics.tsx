@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, AlertTriangle, ShieldAlert, CheckCircle, ChevronRight, Brain, Ear, MessageSquare, Shield, Activity, RefreshCw, Target } from 'lucide-react';
+import { Users, AlertTriangle, ShieldAlert, CheckCircle, ChevronRight, Brain, Ear, Activity, RefreshCw, Target } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { BlueprintLesson, ArchetypePreview } from '../../types/schema';
 import TTSButton from '../Common/TTSButton';
@@ -18,7 +18,7 @@ interface SocialDynamicsProps {
 export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
   lesson,
   activeSet,
-  activePathIndex,
+  activePathIndex: _activePathIndex,
   setActivePathIndex,
   onComplete,
 }) => {
@@ -299,7 +299,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
     setSwappingId(null);
   };
 
-  const handleSelectV2Archetype = (arch: ArchetypePreview, idx: number) => {
+  const handleSelectV2Archetype = (_arch: ArchetypePreview, idx: number) => {
     // We update local state just for visual selection
     setSelectedArchetypeIndex(idx);
     setActivePathIndex(idx); // BlueprintView listens to this 
@@ -550,6 +550,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
         onSwapComplete={handleSwapComplete}
         lesson={lesson}
         swapCount={lesson.swap_count || 0}
+        activeSet={activeSet}
       />
     </div>
   );
