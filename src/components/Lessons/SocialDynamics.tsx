@@ -316,12 +316,19 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                             <Target size={16} /> Select and Proceed
                           </button>
 
-                          {((lesson.swap_count || 0) < 2) && (
+                          {((lesson.swap_count || 0) < 2) ? (
                             <button
                               onClick={() => openSwapModal(arch.id)}
                               className="w-full py-2 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-default text-text-muted hover:text-primary font-bold text-xs transition-colors flex items-center justify-center gap-2"
                             >
                               <RefreshCw size={14} /> Replace Archetype
+                            </button>
+                          ) : (
+                            <button
+                              disabled
+                              className="w-full py-2 rounded-xl bg-bg-surface/50 border border-border-default/50 text-text-muted/50 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed"
+                            >
+                              <RefreshCw size={14} className="opacity-50" /> Max 2 Swaps Reached
                             </button>
                           )}
                         </div>

@@ -45,14 +45,6 @@ const getLimit = (usage: any, feature: string) => {
       return isPro ? 50 : 5;
     case 'prosody_analysis':
       return isPro ? 50 : 5;
-    case 'blueprint_replace':
-      return isPro ? 10 : 2;
-    case 'blueprint_archetype':
-      return isPro ? 24 : 6;
-    case 'blueprint_questions':
-      return isPro ? 100 : 15;
-    case 'blueprint_gauntlet':
-      return isPro ? 50 : 5;
     default:
 
       return 0;
@@ -227,34 +219,6 @@ export const AdminUserDetailPage: React.FC = () => {
       value: usage?.prosody_analysis || 0,
       color: 'bg-purple-500',
       icon: BarChart2,
-    },
-    {
-      label: 'BP: Swaps',
-      key: 'blueprint_replace',
-      value: usage?.blueprint_replace || 0,
-      color: 'bg-pink-500',
-      icon: RefreshCw,
-    },
-    {
-      label: 'BP: Phases',
-      key: 'blueprint_archetype',
-      value: usage?.blueprint_archetype || 0,
-      color: 'bg-cyan-500',
-      icon: Layers,
-    },
-    {
-      label: 'BP: Queries',
-      key: 'blueprint_questions',
-      value: usage?.blueprint_questions || 0,
-      color: 'bg-fuchsia-500',
-      icon: MessageCircle,
-    },
-    {
-      label: 'BP: Gauntlet',
-      key: 'blueprint_gauntlet',
-      value: usage?.blueprint_gauntlet || 0,
-      color: 'bg-orange-500',
-      icon: AlertTriangle,
     },
   ];
 
