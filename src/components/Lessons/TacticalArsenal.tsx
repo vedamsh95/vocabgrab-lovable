@@ -17,7 +17,7 @@ import type { BlueprintLesson } from '../../types/schema';
 import TTSButton from '../Common/TTSButton';
 import { AskDirectorModal } from './AskDirectorModal';
 import { MicroSituationsModal } from './MicroSituationsModal';
-import { useUsageStore } from '../../store/useUsageStore';
+
 
 interface TacticalArsenalProps {
   lesson: BlueprintLesson;
@@ -58,21 +58,18 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
   // Ask Director State
   const [isDirectorOpen, setIsDirectorOpen] = useState(false);
   const [isMicroSituationsOpen, setIsMicroSituationsOpen] = useState(false);
-  const { incrementUsage, getRemaining } = useUsageStore();
-  const remainingQuestions = getRemaining('blueprint_questions');
+
+  // Calculate local remaining questions from the study set
+  const phaseData = isV2 ? lesson.archetype_phases?.[archetypeId] : null;
+  const askedQuestionsCount = phaseData?.ask_director_results?.length || 0;
+  const remainingQuestions = Math.max(0, 5 - askedQuestionsCount);
 
   const handleReveal = (tacticIdx: number) => {
     setRevealedTacticIds((prev) => ({ ...prev, [`${activeSituationIdx}-${tacticIdx}`]: true }));
   };
 
-  const handleOpenDirector = async () => {
-    if (remainingQuestions > 0) {
-      await incrementUsage('blueprint_questions');
-      setIsDirectorOpen(true);
-    } else {
-      // Could show upgrade modal here
-      alert("You've reached your daily limit for Director questions.");
-    }
+  const handleOpenDirector = () => {
+    setIsDirectorOpen(true);
   };
 
   if (situations.length === 0) {

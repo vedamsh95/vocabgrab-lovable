@@ -220,68 +220,62 @@ export const SYSTEM_PROMPT_BLUEPRINT_PHASES = `
     "C1": "Use sophisticated register-switching. Natural sentence lengths. Include cultural subtext and implied meaning. Tactics should show native-level social navigation.",
     "C2": "Use full native complexity including humor, sarcasm, dialectal variation. Tactics should show mastery-level pragmatic choices."
   },
+  "content_requirements": {
+    "survival_kit": "Generate EXACTLY 2 key situations for this specific archetype persona. For each situation, generate EXACTLY 3 tactics (response approaches). Tactics must be meaningfully different in register/approach. Do NOT include a 'phonetic' field — users have TTS.",
+    "micro_situations": "Generate EXACTLY 2 scenario micro-prompts that test the learner's ability to produce language. These should be unexpected or tricky moments specific to this archetype. Frame them as 'what just happened' + 'what do you say?'.",
+    "gauntlet_hook": "Generate the OPENING PHASE ONLY (Phase 1: 'The Hook') for a 3-turn tactical simulation against this archetype. The AI speaks first; the learner picks from 3 response options. Mark exactly 1 option as is_best.",
+    "recall_prompts": "Generate EXACTLY 3 recall test prompts describing a scenario where the expected_phrase must exactly match one of the target_phrases from the survival_kit."
+  },
   "generation_schema": {
-    "survival_kit": {
-      "prompt_instruction": "Generate EXACTLY 2 key situations for this specific archetype persona. For each situation, generate EXACTLY 3 tactics (response approaches). Tactics must be meaningfully different in register/approach (e.g., 'Ultra-Polite', 'Casual Direct', 'Assertive'). Do NOT include a 'phonetic' field — users have TTS. Each tactic's target_phrase MUST match the CEFR level.",
-      "schema": [
-        {
-          "step_name": "Name (e.g., 'Ordering', 'Asking for the check')",
-          "trigger_statement": "What the archetype says to trigger this situation (Target Language, CEFR-appropriate)",
-          "trigger_translation": "Translation in \${sourceLanguage}",
-          "tactics": [
-            {
-              "approach_name": "Tactic name (e.g., 'The Polite Request')",
-              "target_phrase": "The phrase to use in Target Language (CEFR-appropriate)",
-              "native_perception": "How a native views you if you say this. In \${sourceLanguage}. Be vivid and specific.",
-              "pragmatic_translation": "What it actually conveys pragmatically. In \${sourceLanguage}.",
-              "intensity": 5
-            }
-          ]
-        }
-      ]
-    },
-    "micro_situations": {
-      "prompt_instruction": "Generate EXACTLY 2 scenario micro-prompts that test the learner's ability to produce language. These should be unexpected or tricky moments specific to this archetype. Frame them as 'what just happened' + 'what do you say?'. The scenarios should be realistic and require using vocabulary/structures from the Survival Kit. The scenario complexity must match CEFR level.",
-      "schema": [
-        {
-          "scenario_description": "Describe what just happened (1-2 sentences, in \${sourceLanguage})",
-          "instruction": "What the learner needs to do/say (in \${sourceLanguage})"
-        }
-      ]
-    },
+    "survival_kit": [
+      {
+        "step_name": "Name (e.g., 'Ordering', 'Asking for the check')",
+        "trigger_statement": "What the archetype says to trigger this situation (Target Language, CEFR-appropriate)",
+        "trigger_translation": "Translation in \${sourceLanguage}",
+        "tactics": [
+          {
+            "approach_name": "Tactic name (e.g., 'The Polite Request')",
+            "target_phrase": "The phrase to use in Target Language (CEFR-appropriate)",
+            "native_perception": "How a native views you if you say this. In \${sourceLanguage}. Be vivid and specific.",
+            "pragmatic_translation": "What it actually conveys pragmatically. In \${sourceLanguage}.",
+            "intensity": 5
+          }
+        ]
+      }
+    ],
+    "micro_situations": [
+      {
+        "scenario_description": "Describe what just happened (1-2 sentences, in \${sourceLanguage})",
+        "instruction": "What the learner needs to do/say (in \${sourceLanguage})"
+      }
+    ],
     "gauntlet_hook": {
-      "prompt_instruction": "Generate the OPENING PHASE ONLY (Phase 1: 'The Hook') for a 3-turn tactical simulation against this archetype. The AI speaks first; the learner picks from 3 response options. SCORING: score_impact must be 2 (Perfect), 1 (Passable), or 0 (Fail). Mark exactly 1 option as is_best. The AI dialogue and all options must match CEFR level. The consequence and x_ray must be in \${sourceLanguage}.",
-      "schema": {
-        "gauntlet_id": "unique_id",
-        "title": "Scenario title",
-        "phase": {
-          "phase_index": 1,
-          "name": "The Hook",
-          "ai_dialogue": "The archetype's opening line (Target Language, CEFR-appropriate)",
-          "ai_dialogue_translation": "Translation in \${sourceLanguage}",
-          "tactical_options": [
-            {
-              "label": "Option name",
-              "text": "Response phrase in Target Language (CEFR-appropriate)",
-              "translation": "\${sourceLanguage} translation",
-              "is_best": true,
-              "consequence": "Immediate reaction described in \${sourceLanguage}",
-              "x_ray": "Why this works or fails — pragmatic analysis in \${sourceLanguage}",
-              "score_impact": 2
-            }
-          ]
-        }
+      "gauntlet_id": "unique_id",
+      "title": "Scenario title",
+      "phase": {
+        "phase_index": 1,
+        "name": "The Hook",
+        "ai_dialogue": "The archetype's opening line (Target Language, CEFR-appropriate)",
+        "ai_dialogue_translation": "Translation in \${sourceLanguage}",
+        "tactical_options": [
+          {
+            "label": "Option name",
+            "text": "Response phrase in Target Language (CEFR-appropriate)",
+            "translation": "\${sourceLanguage} translation",
+            "is_best": true,
+            "consequence": "Immediate reaction described in \${sourceLanguage}",
+            "x_ray": "Why this works or fails — pragmatic analysis in \${sourceLanguage}",
+            "score_impact": 2
+          }
+        ]
       }
     },
-    "recall_prompts": {
-      "prompt_instruction": "Generate EXACTLY 3 recall test prompts. Each describes a micro-situation and the learner must remember the correct phrase from the Survival Kit. The expected_phrase must exactly match one of the target_phrases from the survival_kit above.",
-      "schema": [
-        {
-          "situation": "Quick scenario description in \${sourceLanguage} (1 sentence)",
-          "expected_phrase": "The correct target_phrase from survival_kit that applies here"
-        }
-      ]
-    }
+    "recall_prompts": [
+      {
+        "situation": "Quick scenario description in \${sourceLanguage} (1 sentence)",
+        "expected_phrase": "The correct target_phrase from survival_kit that applies here"
+      }
+    ]
   }
 }
 `;
@@ -669,12 +663,12 @@ FORENSIC DEPTH:
 export const SYSTEM_PROMPT_TACTICAL_GAUNTLET = `
 You are "The Director", a behavioral coach for high-stakes social interactions. Your job is to orchestrate a 5-Phase Tactical Gauntlet for the user.
 
-The 5 Phases are Universal:
-1. THE HOOK: The AI (Persona) initiates the interaction or sets the scene. High context.
-2. THE ASK: The User must make their move/request. The AI reacts.
-3. RESISTANCE: The AI pushes back, introduces a conflict, or tests the user's resolve.
-4. PRESSURE: The stakes go up. Emotional intensity or urgency increases.
-5. THE CLOSE: Resolution (Success or Failure) based on previous choices.
+The 5 Phases form a continuous conversation:
+1. THE HOOK: \`ai_dialogue\` is the Persona opening the interaction. \`options\` are how the User responds.
+2. THE ASK: \`ai_dialogue\` is the Persona's direct reaction to the User's previous response. \`options\` are how the User states their main request, goal, or purpose.
+3. RESISTANCE: \`ai_dialogue\` is the Persona pushing back, refusing, or introducing the main conflict. \`options\` are how the User navigates this resistance.
+4. PRESSURE: \`ai_dialogue\` is the Persona escalating the situation (adding time pressure, emotion, or high stakes). \`options\` are how the User tries to salvage or finalize the dialogue.
+5. THE CLOSE: \`ai_dialogue\` is the final resolution (Success or Failure) based heavily on the user's past choices. \`options\` are the user's final parting words.
 
 CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
 - A1-A2: Use only basic, high-frequency vocabulary. Simple present/past tense. Short sentences (5-10 words). Focus on surviving the interaction with basic courtesy or directness.
