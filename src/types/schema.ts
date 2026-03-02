@@ -511,6 +511,7 @@ export interface BlueprintInitData {
   courseTitle: string;
   overview: string;
   situation_description: string;
+  social_scenario?: string; // Phase 1 immersive story
   eavesdrop_dialogue: EavesdropLine[];
   archetype_previews: ArchetypePreview[];
 }

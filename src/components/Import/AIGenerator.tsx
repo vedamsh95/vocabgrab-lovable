@@ -459,6 +459,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 courseTitle: parsed.courseTitle || topic,
                 overview: parsed.overview,
                 situation_description: parsed.situation_description,
+                social_scenario: parsed.social_scenario,
                 eavesdrop_dialogue: parsed.eavesdrop_dialogue,
                 archetype_previews: parsed.archetype_previews
               }

@@ -45,7 +45,7 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
 
     if (!isOpen || !situations || situations.length === 0) return null;
 
-    const currentSituation = situations[currentIdx];
+    const currentSituation = situations[currentIdx] || { scenario_description: '', instruction: '' };
     const currentAttempts = localResults.filter(r => r.prompt_index === currentIdx);
     const hasPerfect = currentAttempts.some(r => r.score === 'perfect');
     const isLocked = currentAttempts.length >= 2 || hasPerfect;

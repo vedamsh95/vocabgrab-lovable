@@ -818,6 +818,7 @@ export const SYSTEM_PROMPT_BLUEPRINT_INIT = `
     "courseTitle": "A compelling, scenario-based title",
     "overview": "A 2-3 sentence teaser pitching why this scenario is critical for fluency",
     "situation_description": "Vividly set the scene: location, ambiance, stakes. 2-3 sentences.",
+    "social_scenario": "A 3-4 sentence immersive story setting the scene. This should follow a 'Social Scenario' format where the learner is introduced to the environment and the social stakes. Use \${sourceLanguage}.",
     "eavesdrop_dialogue": {
       "prompt_instruction": "Generate a SHORT overheard dialogue (3-4 exchanges) between locals in this scenario. This is NOT a lesson — it is raw, authentic conversation the learner 'overhears' for context absorption. Each line should feel natural for the CEFR level. For each line, include a cultural_insight that reveals something the learner wouldn't know from a textbook (e.g., tone of address, formality signals, social cues). Cultural insights must be in \${sourceLanguage}.",
       "schema": [
