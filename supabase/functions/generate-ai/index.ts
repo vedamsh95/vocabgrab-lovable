@@ -54,6 +54,7 @@ Deno.serve(async (req: Request) => {
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
     let featureName = 'ai_generations'; // Default
+    let skipUsageCheck = false;
     switch (type) {
       case 'vocab':
       case 'reading':
@@ -64,19 +65,15 @@ Deno.serve(async (req: Request) => {
         featureName = 'ai_generations';
         break;
       case 'blueprint_archetype':
-        featureName = 'blueprint_archetype';
-        break;
       case 'blueprint_swap':
-        featureName = 'blueprint_replace';
-        break;
       case 'blueprint_question':
-        featureName = 'blueprint_questions';
+      case 'tactical_gauntlet':
+        skipUsageCheck = true;
         break;
       case 'scenario':
         featureName = 'roleplay_scenarios';
         break;
       case 'roleplay_chat':
-      case 'tactical_gauntlet':
         featureName = 'roleplay_turns';
         break;
       case 'roleplay_forensics':
@@ -94,13 +91,15 @@ Deno.serve(async (req: Request) => {
         featureName = 'ai_generations'; // Fallback
     }
 
-    const { error: limitError } = await supabaseClient.rpc('check_and_increment_usage', {
-      feature_name: featureName,
-      increment_amount: 1
-    });
+    if (!skipUsageCheck) {
+      const { error: limitError } = await supabaseClient.rpc('check_and_increment_usage', {
+        feature_name: featureName,
+        increment_amount: 1
+      });
 
-    if (limitError) {
-      throw new Error(`Usage Limit Reached: ${limitError.message}`);
+      if (limitError) {
+        throw new Error(`Usage Limit Reached: ${limitError.message}`);
+      }
     }
 
     // 3. Get model from app_config
