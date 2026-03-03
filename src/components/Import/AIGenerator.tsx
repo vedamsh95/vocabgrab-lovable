@@ -397,7 +397,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
       // V2 Reading normalization: unwrap metadata to top-level
       if (parsed.metadata && parsed.readingSections && !parsed.title) {
         parsed.title = parsed.metadata.title || parsed.readingSections?.[0]?.title || topic;
-        parsed.targetLanguage = parsed.targetLanguage || parsed.metadata.targetLanguage || targetLanguage;
+        parsed.targetLanguage =
+          parsed.targetLanguage || parsed.metadata.targetLanguage || targetLanguage;
         // Propagate metadata and targetLanguage down to each reading section
         parsed.readingSections = (parsed.readingSections || []).map((section: any) => ({
           ...section,
@@ -407,7 +408,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             ...(section.metadata || {}),
           },
           // Propagate V2 top-level fields into each section so ReadingLounge can access them
-          comprehensionQuestions: section.comprehensionQuestions || parsed.comprehensionQuestions || [],
+          comprehensionQuestions:
+            section.comprehensionQuestions || parsed.comprehensionQuestions || [],
           conversationContext: section.conversationContext || parsed.conversationContext || null,
           srsData: section.srsData || parsed.srsData || null,
           culturalNotes: section.culturalNotes || parsed.culturalNotes || [],
@@ -461,9 +463,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 situation_description: parsed.situation_description,
                 social_scenario: parsed.social_scenario,
                 eavesdrop_dialogue: parsed.eavesdrop_dialogue,
-                archetype_previews: parsed.archetype_previews
-              }
-            }
+                archetype_previews: parsed.archetype_previews,
+              },
+            },
           ],
           courseInfo: {
             overview: parsed.overview || '',
@@ -523,7 +525,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
       setError('Failed to import: ' + (err as Error).message);
     }
   };
-
 
   return (
     <div className="h-full flex flex-col relative bg-bg-base">
@@ -986,11 +987,13 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                   onChange={(e) => setCefrLevel(e.target.value as any)}
                   className="w-full bg-bg-surface border border-border-default rounded-xl pl-4 pr-10 py-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus:border-primary/50 appearance-none transition-all"
                 >
-                  {(Object.entries(CEFR_LEVELS) as [string, { name: string; canDo: string }][]).map(([key, val]) => (
-                    <option key={key} value={key} className="bg-bg-elevated">
-                      {key} — {val.name}
-                    </option>
-                  ))}
+                  {(Object.entries(CEFR_LEVELS) as [string, { name: string; canDo: string }][]).map(
+                    ([key, val]) => (
+                      <option key={key} value={key} className="bg-bg-elevated">
+                        {key} — {val.name}
+                      </option>
+                    ),
+                  )}
                 </select>
                 <ChevronDown
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"
@@ -1030,7 +1033,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                               'px-4 py-1.5 rounded-lg text-xs font-medium border transition-all',
                               readingMode === m
                                 ? 'bg-info/20 border-info/50 text-info'
-                                : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated'
+                                : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated',
                             )}
                           >
                             {m}
@@ -1041,7 +1044,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
                     {/* Learning Objective */}
                     <div>
-                      <label className="text-xs text-text-muted block mb-2">Learning Objective (Focus Area)</label>
+                      <label className="text-xs text-text-muted block mb-2">
+                        Learning Objective (Focus Area)
+                      </label>
                       <textarea
                         value={learningObjective}
                         onChange={(e) => setLearningObjective(e.target.value)}
@@ -1098,7 +1103,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 {/* Placeholder for future mode-specific advanced options */}
                 {(mode === 'vocab' || mode === 'cheat_codes' || mode === 'blueprints') && (
                   <div className="p-4 bg-bg-surface/50 rounded-xl border border-dashed border-border-default text-center">
-                    <p className="text-xs text-text-muted italic">Advanced options for this mode coming soon.</p>
+                    <p className="text-xs text-text-muted italic">
+                      Advanced options for this mode coming soon.
+                    </p>
                   </div>
                 )}
               </div>
@@ -1244,170 +1251,170 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
               <div className="space-y-3">
                 {(mode === 'vocab'
                   ? [
-                    {
-                      emoji: '🏥',
-                      text: 'The ER Vocabulary Kit: Medical terms for a foreign emergency room',
-                    },
-                    {
-                      emoji: '🍳',
-                      text: 'The Kitchen Arsenal: Cooking verbs and utensil names for any recipe',
-                    },
-                    {
-                      emoji: '🔧',
-                      text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'",
-                    },
-                    {
-                      emoji: '💼',
-                      text: "The Corporate Mask: Office jargon for 'I'm drowning in work'",
-                    },
-                    {
-                      emoji: '🌿',
-                      text: 'The Nature Whisperer: Flora, fauna, and weather for poetic conversations',
-                    },
-                    {
-                      emoji: '🎭',
-                      text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics",
-                    },
-                    {
-                      emoji: '🛒',
-                      text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases",
-                    },
-                    {
-                      emoji: '🚗',
-                      text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary",
-                    },
-                    {
-                      emoji: '👗',
-                      text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases",
-                    },
-                    {
-                      emoji: '🍷',
-                      text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary",
-                    },
-                  ]
-                  : mode === 'reading'
-                    ? [
                       {
-                        emoji: '🌃',
-                        text: 'The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang',
+                        emoji: '🏥',
+                        text: 'The ER Vocabulary Kit: Medical terms for a foreign emergency room',
                       },
                       {
-                        emoji: '📰',
-                        text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing",
+                        emoji: '🍳',
+                        text: 'The Kitchen Arsenal: Cooking verbs and utensil names for any recipe',
                       },
                       {
-                        emoji: '🍱',
-                        text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure",
+                        emoji: '🔧',
+                        text: "The Handyman's Lexicon: Tools and 20 ways to say 'it's broken'",
                       },
                       {
-                        emoji: '😏',
-                        text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'",
+                        emoji: '💼',
+                        text: "The Corporate Mask: Office jargon for 'I'm drowning in work'",
                       },
                       {
-                        emoji: '⚖️',
-                        text: 'The Legal X-Ray: A complex rental contract deconstructed',
+                        emoji: '🌿',
+                        text: 'The Nature Whisperer: Flora, fauna, and weather for poetic conversations',
                       },
                       {
-                        emoji: '👨‍🍳',
-                        text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures",
+                        emoji: '🎭',
+                        text: "The Emotion Palette: 20 shades of 'happy' and 'sad' beyond basics",
                       },
                       {
-                        emoji: '💭',
-                        text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts",
+                        emoji: '🛒',
+                        text: "The Market Haggler's Cheat Sheet: Numbers and bargaining phrases",
                       },
                       {
-                        emoji: '🤖',
-                        text: 'The Technical Briefing: Dense subordinate clauses and passive voice',
+                        emoji: '🚗',
+                        text: "The Road Trip Survival Kit: Car parts and 'we're lost' vocabulary",
                       },
                       {
-                        emoji: '👻',
-                        text: 'The Ghost Story: Atmospheric inversions to build tension',
+                        emoji: '👗',
+                        text: "The Fashionista's Glossary: Clothing, fabrics, and fitting room phrases",
                       },
                       {
-                        emoji: '💌',
-                        text: 'The Lost Letter: Old-fashioned literary hacks we never see in texts',
+                        emoji: '🍷',
+                        text: "The Sommelier's Tongue: Wine and sophisticated dining vocabulary",
                       },
                     ]
-                    : mode === 'cheat_codes'
-                      ? [
+                  : mode === 'reading'
+                    ? [
                         {
-                          emoji: '🌀',
-                          text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter",
+                          emoji: '🌃',
+                          text: 'The Cyberpunk Noir: A high-speed chase through Neo-Seoul using heavy street slang',
                         },
                         {
-                          emoji: '🧩',
-                          text: 'The Word-Order Tetris: Why does the German verb jump to the end?',
+                          emoji: '📰',
+                          text: "The Editorial Sting: A news report where 'Truth' is hidden behind formal distancing",
                         },
                         {
-                          emoji: '🔮',
-                          text: 'The Particle Mystery: These tiny Japanese particles (wa/ga) change everything',
+                          emoji: '🍱',
+                          text: "The Rhythmic Narrative: Every sentence follows a 'Bento-Box' structure",
                         },
                         {
-                          emoji: '⏳',
-                          text: "The Time-Travel Dial: Talking about 'what would have happened'",
+                          emoji: '😏',
+                          text: "The Sarcastic Dialogue: 'Thank you' means 'I hate this'",
                         },
                         {
-                          emoji: '🎲',
-                          text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'",
+                          emoji: '⚖️',
+                          text: 'The Legal X-Ray: A complex rental contract deconstructed',
+                        },
+                        {
+                          emoji: '👨‍🍳',
+                          text: "The Chef's Secret: Verbs hidden in 'Noun-Heavy' formal structures",
+                        },
+                        {
+                          emoji: '💭',
+                          text: "The Inner Monologue: Messy, fast, highly 'native' private thoughts",
                         },
                         {
                           emoji: '🤖',
-                          text: 'The Ghost in the Machine: Why does my literal translation sound robotic?',
+                          text: 'The Technical Briefing: Dense subordinate clauses and passive voice',
                         },
                         {
-                          emoji: '🎯',
-                          text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'",
+                          emoji: '👻',
+                          text: 'The Ghost Story: Atmospheric inversions to build tension',
                         },
                         {
-                          emoji: '🔄',
-                          text: 'The Vowel Swap Hack: How one letter flips a statement into a command',
+                          emoji: '💌',
+                          text: 'The Lost Letter: Old-fashioned literary hacks we never see in texts',
                         },
-                        {
-                          emoji: '🔓',
-                          text: 'The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk',
-                        },
-                        { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" },
                       ]
+                    : mode === 'cheat_codes'
+                      ? [
+                          {
+                            emoji: '🌀',
+                            text: "The Reality Glitch: The Spanish Subjunctive feels like a reality I can't enter",
+                          },
+                          {
+                            emoji: '🧩',
+                            text: 'The Word-Order Tetris: Why does the German verb jump to the end?',
+                          },
+                          {
+                            emoji: '🔮',
+                            text: 'The Particle Mystery: These tiny Japanese particles (wa/ga) change everything',
+                          },
+                          {
+                            emoji: '⏳',
+                            text: "The Time-Travel Dial: Talking about 'what would have happened'",
+                          },
+                          {
+                            emoji: '🎲',
+                            text: "The Gender Coin-Flip: Stop guessing if a table is 'he' or 'she'",
+                          },
+                          {
+                            emoji: '🤖',
+                            text: 'The Ghost in the Machine: Why does my literal translation sound robotic?',
+                          },
+                          {
+                            emoji: '🎯',
+                            text: "The Case System Cipher: Decoding the Dative as a 'Target Tool'",
+                          },
+                          {
+                            emoji: '🔄',
+                            text: 'The Vowel Swap Hack: How one letter flips a statement into a command',
+                          },
+                          {
+                            emoji: '🔓',
+                            text: 'The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk',
+                          },
+                          { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" },
+                        ]
                       : [
-                        // Blueprints
-                        {
-                          emoji: '🏠',
-                          text: 'The Hostile Landlord: Recover your security deposit',
-                        },
-                        {
-                          emoji: '🛍️',
-                          text: 'The Ginza Return: Return a luxury item in Tokyo without a receipt',
-                        },
-                        {
-                          emoji: '🍾',
-                          text: 'The Passive-Aggressive Roommate: Confront about bottles in the kitchen',
-                        },
-                        {
-                          emoji: '🛂',
-                          text: 'The Border Checkpoint: Convince the officer with only a digital ID',
-                        },
-                        { emoji: '💰', text: 'The Salary Standoff: Negotiate a 15% raise' },
-                        {
-                          emoji: '🍝',
-                          text: 'The Overbearing Nonna: Refuse a third plate of pasta politely',
-                        },
-                        {
-                          emoji: '🇫🇷',
-                          text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP",
-                        },
-                        {
-                          emoji: '🧵',
-                          text: 'The Market Haggle: Get an antique rug in Cairo for 40% less',
-                        },
-                        {
-                          emoji: '💔',
-                          text: 'The Dating Minefield: End a first date in Madrid gracefully',
-                        },
-                        {
-                          emoji: '🎉',
-                          text: 'The VIP Shortcut: Convince a Seoul bouncer your friend is inside',
-                        },
-                      ]
+                          // Blueprints
+                          {
+                            emoji: '🏠',
+                            text: 'The Hostile Landlord: Recover your security deposit',
+                          },
+                          {
+                            emoji: '🛍️',
+                            text: 'The Ginza Return: Return a luxury item in Tokyo without a receipt',
+                          },
+                          {
+                            emoji: '🍾',
+                            text: 'The Passive-Aggressive Roommate: Confront about bottles in the kitchen',
+                          },
+                          {
+                            emoji: '🛂',
+                            text: 'The Border Checkpoint: Convince the officer with only a digital ID',
+                          },
+                          { emoji: '💰', text: 'The Salary Standoff: Negotiate a 15% raise' },
+                          {
+                            emoji: '🍝',
+                            text: 'The Overbearing Nonna: Refuse a third plate of pasta politely',
+                          },
+                          {
+                            emoji: '🇫🇷',
+                            text: "The Accidental Insult: You used 'Tu' instead of 'Vous' with a French VIP",
+                          },
+                          {
+                            emoji: '🧵',
+                            text: 'The Market Haggle: Get an antique rug in Cairo for 40% less',
+                          },
+                          {
+                            emoji: '💔',
+                            text: 'The Dating Minefield: End a first date in Madrid gracefully',
+                          },
+                          {
+                            emoji: '🎉',
+                            text: 'The VIP Shortcut: Convince a Seoul bouncer your friend is inside',
+                          },
+                        ]
                 ).map((example, i) => (
                   <button
                     key={i}
@@ -1434,7 +1441,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             </div>
           )}
         </div>
-      </div >
+      </div>
 
       <LimitModal
         isOpen={
@@ -1443,7 +1450,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         onClose={() => setShowLimitModal(false)}
         feature="ai_generations"
       />
-    </div >
+    </div>
   );
 };
 

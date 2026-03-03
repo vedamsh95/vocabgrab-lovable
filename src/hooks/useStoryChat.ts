@@ -38,7 +38,7 @@ const buildSystemPrompt = (
   story: ReadingContent,
   targetLanguage: string,
   nativeLanguage: string,
-  userLevel: string
+  userLevel: string,
 ): string => {
   const context = story.conversationContext;
 
@@ -60,10 +60,10 @@ ${context?.summary || 'A story about interesting events and characters.'}
 - User's Level: ${userLevel}
 
 ## Key Vocabulary to Use Naturally
-${(context?.keyVocabulary || []).map(v => `- ${v.word}: ${v.translation}`).join('\n')}
+${(context?.keyVocabulary || []).map((v) => `- ${v.word}: ${v.translation}`).join('\n')}
 
 ## Grammar Patterns to Reinforce
-${(context?.grammarPatterns || []).map(g => `- ${g}`).join('\n')}
+${(context?.grammarPatterns || []).map((g) => `- ${g}`).join('\n')}
 
 ## Guidelines
 1. Stay IN CHARACTER at all times
@@ -85,7 +85,7 @@ export const useStoryChat = ({
   story,
   targetLanguage,
   nativeLanguage,
-  userLevel = 'B1'
+  userLevel = 'B1',
 }: UseStoryChatOptions): UseStoryChatReturn => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -95,10 +95,10 @@ export const useStoryChat = ({
   // Get conversation context from story
   const conversationContext = story.conversationContext;
   const characters = conversationContext?.characters || [];
-  const defaultCharacter = characters.find(c => c.role === 'protagonist') || characters[0];
+  const defaultCharacter = characters.find((c) => c.role === 'protagonist') || characters[0];
 
   const [selectedCharacter, setSelectedCharacter] = useState<ConversationCharacter | null>(
-    defaultCharacter || null
+    defaultCharacter || null,
   );
 
   // Use a ref to store the current messages for the API calls
@@ -106,62 +106,78 @@ export const useStoryChat = ({
   messagesRef.current = messages;
 
   // Send message to AI
-  const sendToAI = useCallback(async (userMessage: string): Promise<string> => {
-    if (!selectedCharacter) {
-      throw new Error('No character selected');
-    }
-
-    const systemPrompt = buildSystemPrompt(selectedCharacter, story, targetLanguage, nativeLanguage, userLevel);
-
-    // Build conversation history (last 6 messages for context)
-    const recentMessages = messagesRef.current.slice(-6);
-    const history = recentMessages.map(m => ({
-      role: m.role,
-      parts: [{ text: m.content }]
-    }));
-
-    try {
-      // Use the Supabase edge function via generate-ai
-      const { supabase } = await import('../lib/auth');
-      const { data: { session } } = await supabase.auth.getSession();
-
-      if (!session?.access_token) {
-        throw new Error('Not authenticated');
+  const sendToAI = useCallback(
+    async (userMessage: string): Promise<string> => {
+      if (!selectedCharacter) {
+        throw new Error('No character selected');
       }
 
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const response = await fetch(`${supabaseUrl}/functions/v1/generate-ai`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          type: 'roleplay_chat',
-          mode: 'standard',
-          targetLanguage,
-          nativeLanguage,
-          difficulty: userLevel,
-          text: userMessage,
-          scenario: systemPrompt,
-          history,
-        })
-      });
+      const systemPrompt = buildSystemPrompt(
+        selectedCharacter,
+        story,
+        targetLanguage,
+        nativeLanguage,
+        userLevel,
+      );
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Failed to get response');
+      // Build conversation history (last 6 messages for context)
+      const recentMessages = messagesRef.current.slice(-6);
+      const history = recentMessages.map((m) => ({
+        role: m.role,
+        parts: [{ text: m.content }],
+      }));
+
+      try {
+        // Use the Supabase edge function via generate-ai
+        const { supabase } = await import('../lib/auth');
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!session?.access_token) {
+          throw new Error('Not authenticated');
+        }
+
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const response = await fetch(`${supabaseUrl}/functions/v1/generate-ai`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            type: 'roleplay_chat',
+            mode: 'standard',
+            targetLanguage,
+            nativeLanguage,
+            difficulty: userLevel,
+            text: userMessage,
+            scenario: systemPrompt,
+            history,
+          }),
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error || 'Failed to get response');
+        }
+
+        const data = await response.json();
+        // The roleplay_chat response has roleplay_response or ai_response
+        return (
+          data.roleplay_response ||
+          data.ai_response ||
+          data.content ||
+          'I apologize, could you repeat that?'
+        );
+      } catch (err) {
+        console.error('Chat error:', err);
+        // Fallback: use a simple response for demo
+        return getFallbackResponse(userMessage, selectedCharacter);
       }
-
-      const data = await response.json();
-      // The roleplay_chat response has roleplay_response or ai_response
-      return data.roleplay_response || data.ai_response || data.content || 'I apologize, could you repeat that?';
-    } catch (err) {
-      console.error('Chat error:', err);
-      // Fallback: use a simple response for demo
-      return getFallbackResponse(userMessage, selectedCharacter);
-    }
-  }, [selectedCharacter, story, targetLanguage, nativeLanguage, userLevel]);
+    },
+    [selectedCharacter, story, targetLanguage, nativeLanguage, userLevel],
+  );
 
   // Initialize conversation with a starter
   const startConversation = useCallback(async () => {
@@ -197,37 +213,40 @@ export const useStoryChat = ({
   }, [selectedCharacter, conversationContext, sendToAI]);
 
   // Send a message
-  const sendMessage = useCallback(async (userInput: string) => {
-    if (!selectedCharacter) return;
+  const sendMessage = useCallback(
+    async (userInput: string) => {
+      if (!selectedCharacter) return;
 
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: userInput,
-    };
-
-    setMessages(prev => [...prev, userMessage]);
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      setIsTyping(true);
-      const response = await sendToAI(userInput);
-      setIsTyping(false);
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: response,
+      const userMessage: Message = {
+        id: Date.now().toString(),
+        role: 'user',
+        content: userInput,
       };
 
-      setMessages(prev => [...prev, assistantMessage]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send message');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [selectedCharacter, sendToAI]);
+      setMessages((prev) => [...prev, userMessage]);
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        setIsTyping(true);
+        const response = await sendToAI(userInput);
+        setIsTyping(false);
+
+        const assistantMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: response,
+        };
+
+        setMessages((prev) => [...prev, assistantMessage]);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to send message');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [selectedCharacter, sendToAI],
+  );
 
   // Clear conversation
   const clearConversation = useCallback(() => {
@@ -274,6 +293,6 @@ const getFallbackResponse = (userMessage: string, character: ConversationCharact
 
 // Quick reply suggestions hook
 export const useQuickReplies = (story: ReadingContent) => {
-  const quickReplies = story.conversationContext?.conversationStarters?.map(s => s.prompt) || [];
+  const quickReplies = story.conversationContext?.conversationStarters?.map((s) => s.prompt) || [];
   return quickReplies.slice(0, 3);
 };

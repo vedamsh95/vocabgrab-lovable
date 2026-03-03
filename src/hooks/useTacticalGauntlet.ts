@@ -48,7 +48,7 @@ export const useTacticalGauntlet = (
 
       // Ensure we have offline data
       if (!offlineData) {
-        console.warn("No offline data provided.");
+        console.warn('No offline data provided.');
         return;
       }
 
@@ -66,7 +66,9 @@ export const useTacticalGauntlet = (
         if (phase === 'HOOK') {
           phaseData = offlineData.phase;
         } else {
-          console.warn(`V2 offline data (gauntlet_hook) only provides HOOK. Need to generate ${phase}.`);
+          console.warn(
+            `V2 offline data (gauntlet_hook) only provides HOOK. Need to generate ${phase}.`,
+          );
           return; // Allow generatePhase to handle the API call
         }
       } else {
@@ -133,7 +135,8 @@ export const useTacticalGauntlet = (
       if (offlineData) {
         // Check if we actually have data for this phase.
         // V1 has all phases. V2 (gauntlet_hook) only has 'HOOK'.
-        const isV1HasPhase = offlineData.phases && Array.isArray(offlineData.phases) && offlineData.phases.length > 0;
+        const isV1HasPhase =
+          offlineData.phases && Array.isArray(offlineData.phases) && offlineData.phases.length > 0;
         const isV2Hook = !offlineData.phases && offlineData.phase && phase === 'HOOK';
 
         if (isV1HasPhase || isV2Hook) {
@@ -163,10 +166,12 @@ export const useTacticalGauntlet = (
                     ${JSON.stringify(scenarioContext, null, 2)}
     
                     CONVERSATION HISTORY:
-                    ${history.map((h: GauntletTurn) => {
-            const selected = h.options.find(o => o.id === h.selected_option_id);
-            return `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${selected?.ammo || 'No choice'}"`;
-          }).join('\n')}
+                    ${history
+                      .map((h: GauntletTurn) => {
+                        const selected = h.options.find((o) => o.id === h.selected_option_id);
+                        return `[Phase: ${h.phase}] AI: "${h.ai_dialogue}" | User Choice: "${selected?.ammo || 'No choice'}"`;
+                      })
+                      .join('\n')}
     
                     PREVIOUS USER CHOICE (Trigger for this phase):
                     ${lastChoice ? `"${lastChoice.ammo}" (${lastChoice.label})` : 'None (Start of interaction)'}

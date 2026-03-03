@@ -22,7 +22,6 @@ import SyntaxLab from '../Gamification/SyntaxLab';
 import type { AnalyzedSentence, ReadingContent, ComprehensionQuestion } from '../../types/schema';
 import { userService } from '../../lib/userService';
 
-
 interface ReadingLabProps {
   selectedSentence: AnalyzedSentence | null;
   content: ReadingContent;
@@ -101,7 +100,11 @@ function renderFeedback(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={i} className="font-bold text-primary">{part.slice(2, -2)}</strong>;
+      return (
+        <strong key={i} className="font-bold text-primary">
+          {part.slice(2, -2)}
+        </strong>
+      );
     }
     return <span key={i}>{part}</span>;
   });
@@ -142,7 +145,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
   };
 
   const updateState = (idx: number, updater: (prev: QuestionChatState) => QuestionChatState) => {
-    setChatStates(prev => {
+    setChatStates((prev) => {
       const current = prev[idx] ?? defaultChatState(comprehensionQuestions[idx]);
       return { ...prev, [idx]: updater(current) };
     });
@@ -155,7 +158,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
     const userInput = state.input.trim();
 
     // Add user message + loading tutor message
-    updateState(idx, prev => ({
+    updateState(idx, (prev) => ({
       ...prev,
       input: '',
       attemptCount: prev.attemptCount + 1,
@@ -168,7 +171,9 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
 
     try {
       const { supabase } = await import('../../lib/auth');
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error('Not authenticated');
 
       // Build smart context: summary + stripped story text + focus sentence
@@ -207,16 +212,18 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
           cefrLevel: content.metadata?.cefrLevel || 'B1',
           attemptNumber: state.attemptCount + 1,
         }),
-
       });
 
       if (!response.ok) throw new Error('Evaluation failed');
       const data = await response.json();
 
-      updateState(idx, prev => {
+      updateState(idx, (prev) => {
         const msgs = [...prev.messages];
         // Replace loading placeholder with actual response
-        const loadingIdx = findLastIndex(msgs, (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading);
+        const loadingIdx = findLastIndex(
+          msgs,
+          (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading,
+        );
         if (loadingIdx !== -1) {
           msgs[loadingIdx] = {
             role: 'tutor',
@@ -235,15 +242,19 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
       });
     } catch {
       // Fallback response
-      updateState(idx, prev => {
+      updateState(idx, (prev) => {
         const msgs = [...prev.messages];
-        const loadingIdx = findLastIndex(msgs, (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading);
+        const loadingIdx = findLastIndex(
+          msgs,
+          (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading,
+        );
         if (loadingIdx !== -1) {
           msgs[loadingIdx] = {
             role: 'tutor',
-            text: q.type === 'personal' || q.type === 'predictive'
-              ? 'Great reflection! Try expressing it in a complete sentence for extra practice.'
-              : `The answer relates to: "${q.correctAnswer}". Try expressing it as a full sentence in ${content.targetLanguage}!`,
+            text:
+              q.type === 'personal' || q.type === 'predictive'
+                ? 'Great reflection! Try expressing it in a complete sentence for extra practice.'
+                : `The answer relates to: "${q.correctAnswer}". Try expressing it as a full sentence in ${content.targetLanguage}!`,
             isCorrect: null,
             fullSentence: null,
             correction: null,
@@ -255,7 +266,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
     }
   };
 
-  const resolvedCount = Object.values(chatStates).filter(s => s.resolved).length;
+  const resolvedCount = Object.values(chatStates).filter((s) => s.resolved).length;
   const currentQ = comprehensionQuestions[activeQIdx];
   const currentState = getState(activeQIdx);
 
@@ -308,7 +319,6 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
         {activeTool === 'quiz' ? (
           comprehensionQuestions.length > 0 ? (
             <div className="flex-1 flex flex-col overflow-hidden">
-
               {/* Question tabs */}
               <div className="px-4 py-3 flex gap-2 justify-center shrink-0 border-b border-border-subtle">
                 {comprehensionQuestions.map((q, i) => {
@@ -350,13 +360,17 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                     {/* Type badge */}
                     <div className="px-4 pt-3 pb-1 shrink-0 flex items-center gap-2">
                       {(() => {
-                        const meta = QUESTION_TYPE_META[currentQ.type] || QUESTION_TYPE_META.factual;
+                        const meta =
+                          QUESTION_TYPE_META[currentQ.type] || QUESTION_TYPE_META.factual;
                         return (
-                          <span className={clsx(
-                            'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border uppercase tracking-wider',
-                            meta.badgeClass,
-                          )}>
-                            {meta.icon}{meta.label}
+                          <span
+                            className={clsx(
+                              'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border uppercase tracking-wider',
+                              meta.badgeClass,
+                            )}
+                          >
+                            {meta.icon}
+                            {meta.label}
                           </span>
                         );
                       })()}
@@ -392,23 +406,36 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                             </div>
                           )}
 
-                          <div className={clsx(
-                            'max-w-[85%] flex flex-col gap-2',
-                            msg.role === 'user' ? 'items-end' : 'items-start',
-                          )}>
-                            <div className={clsx(
-                              'px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed',
-                              msg.role === 'user'
-                                ? 'bg-primary/20 text-text-primary rounded-tr-md'
-                                : mi === 0
-                                  ? 'bg-bg-elevated border border-border-default text-text-primary font-semibold rounded-tl-md'
-                                  : 'bg-bg-elevated border border-border-default text-text-primary rounded-tl-md',
-                            )}>
+                          <div
+                            className={clsx(
+                              'max-w-[85%] flex flex-col gap-2',
+                              msg.role === 'user' ? 'items-end' : 'items-start',
+                            )}
+                          >
+                            <div
+                              className={clsx(
+                                'px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed',
+                                msg.role === 'user'
+                                  ? 'bg-primary/20 text-text-primary rounded-tr-md'
+                                  : mi === 0
+                                    ? 'bg-bg-elevated border border-border-default text-text-primary font-semibold rounded-tl-md'
+                                    : 'bg-bg-elevated border border-border-default text-text-primary rounded-tl-md',
+                              )}
+                            >
                               {msg.isLoading ? (
                                 <div className="flex gap-1 py-0.5">
-                                  <span className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce" style={{ animationDelay: '0ms' }} />
-                                  <span className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce" style={{ animationDelay: '150ms' }} />
-                                  <span className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce" style={{ animationDelay: '300ms' }} />
+                                  <span
+                                    className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce"
+                                    style={{ animationDelay: '0ms' }}
+                                  />
+                                  <span
+                                    className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce"
+                                    style={{ animationDelay: '150ms' }}
+                                  />
+                                  <span
+                                    className="w-2 h-2 rounded-full bg-text-muted/40 animate-bounce"
+                                    style={{ animationDelay: '300ms' }}
+                                  />
                                 </div>
                               ) : (
                                 <p>{renderFeedback(msg.text)}</p>
@@ -418,8 +445,12 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                             {/* Full sentence model (shown after tutor replies on non-first messages) */}
                             {msg.role === 'tutor' && msg.fullSentence && !msg.isLoading && (
                               <div className="px-3.5 py-2 bg-primary/8 border border-primary/20 rounded-xl rounded-tl-md">
-                                <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Model Answer</p>
-                                <p className="text-sm text-primary font-medium italic">{msg.fullSentence}</p>
+                                <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">
+                                  Model Answer
+                                </p>
+                                <p className="text-sm text-primary font-medium italic">
+                                  {msg.fullSentence}
+                                </p>
                               </div>
                             )}
                           </div>
@@ -446,8 +477,13 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                           <input
                             type="text"
                             value={currentState.input}
-                            onChange={e => updateState(activeQIdx, prev => ({ ...prev, input: e.target.value }))}
-                            onKeyDown={e => e.key === 'Enter' && handleSend(activeQIdx)}
+                            onChange={(e) =>
+                              updateState(activeQIdx, (prev) => ({
+                                ...prev,
+                                input: e.target.value,
+                              }))
+                            }
+                            onKeyDown={(e) => e.key === 'Enter' && handleSend(activeQIdx)}
                             placeholder={
                               currentState.attemptCount > 0
                                 ? `Try again in ${content.targetLanguage}...`
@@ -456,17 +492,21 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                                   : `Answer in ${content.targetLanguage}...`
                             }
                             className="flex-1 bg-bg-elevated border border-border-default rounded-xl px-3 py-2.5 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary/50 placeholder:text-text-muted/40"
-                            disabled={currentState.messages.some(m => m.isLoading)}
+                            disabled={currentState.messages.some((m) => m.isLoading)}
                           />
                           <button
                             onClick={() => handleSend(activeQIdx)}
-                            disabled={!currentState.input.trim() || currentState.messages.some(m => m.isLoading)}
+                            disabled={
+                              !currentState.input.trim() ||
+                              currentState.messages.some((m) => m.isLoading)
+                            }
                             className="p-2.5 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-all disabled:opacity-40 shrink-0"
                           >
-                            {currentState.messages.some(m => m.isLoading)
-                              ? <Loader2 size={16} className="animate-spin" />
-                              : <Send size={16} />
-                            }
+                            {currentState.messages.some((m) => m.isLoading) ? (
+                              <Loader2 size={16} className="animate-spin" />
+                            ) : (
+                              <Send size={16} />
+                            )}
                           </button>
                         </div>
                       )}
@@ -478,7 +518,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
               {/* Navigation */}
               <div className="px-4 pb-4 flex justify-between items-center shrink-0 border-t border-border-subtle pt-2">
                 <button
-                  onClick={() => setActiveQIdx(i => Math.max(0, i - 1))}
+                  onClick={() => setActiveQIdx((i) => Math.max(0, i - 1))}
                   disabled={activeQIdx === 0}
                   className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-text-muted hover:text-text-primary disabled:opacity-30 transition-all"
                 >
@@ -488,7 +528,9 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                   {activeQIdx + 1} / {comprehensionQuestions.length}
                 </span>
                 <button
-                  onClick={() => setActiveQIdx(i => Math.min(comprehensionQuestions.length - 1, i + 1))}
+                  onClick={() =>
+                    setActiveQIdx((i) => Math.min(comprehensionQuestions.length - 1, i + 1))
+                  }
                   disabled={activeQIdx === comprehensionQuestions.length - 1}
                   className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-text-muted hover:text-text-primary disabled:opacity-30 transition-all"
                 >
@@ -514,7 +556,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                 targetSentence={selectedSentence.sentence}
                 translation={selectedSentence.translation}
                 embedded={true}
-                blocks={(selectedSentence.grammarAnalysis || []).map(seg => ({
+                blocks={(selectedSentence.grammarAnalysis || []).map((seg) => ({
                   token: seg.segment,
                   label: seg.label || 'Part',
                   color: seg.color || 'slate',

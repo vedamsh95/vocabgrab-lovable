@@ -46,7 +46,6 @@ const getLimit = (usage: any, feature: string) => {
     case 'prosody_analysis':
       return isPro ? 50 : 5;
     default:
-
       return 0;
   }
 };
@@ -221,7 +220,6 @@ export const AdminUserDetailPage: React.FC = () => {
       icon: BarChart2,
     },
   ];
-
 
   const total = usageBreakdown.reduce((acc, item) => acc + item.value, 0);
 

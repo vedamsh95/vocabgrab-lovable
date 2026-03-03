@@ -35,7 +35,6 @@ Schema:
 Generate 15-20 high-frequency vocab items, ensuring diverse word types (nouns, verbs, adjectives).
 `;
 
-
 export const SYSTEM_PROMPT_CHEAT_CODES = `
 {
   "system_configuration": {
@@ -95,7 +94,6 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
   }
 }
 `;
-
 
 export const SYSTEM_PROMPT_SPEECH_REVIEW = `
 You are a strict but helpful Language Coach specializing in oral proficiency and pragmatics.
@@ -679,7 +677,6 @@ RULES:
 5. Intensity affects stakes: 1-3 = low-stakes practice, 7-10 = high-stakes consequences.
 `;
 
-
 // ==========================================
 // CONVERSATION CONTEXT PROMPTS
 // ==========================================
@@ -788,7 +785,6 @@ export const SUPPORTED_NATIVE_LANGUAGES = [
   { value: 'Japanese', label: 'Japanese' },
   { value: 'Chinese', label: 'Chinese' },
 ];
-
 
 // ========================================================================
 // BLUEPRINT V2 PROMPTS — Modular, CEFR-aware, token-optimized
@@ -1055,22 +1051,74 @@ export const SYSTEM_PROMPT_READING_V2 = `
 `;
 
 // CEFR Level definitions for curriculum
-export const CEFR_LEVELS: Record<string, { name: string; canDo: string; sentenceLength: string; sentenceCount: string }> = {
+export const CEFR_LEVELS: Record<
+  string,
+  { name: string; canDo: string; sentenceLength: string; sentenceCount: string }
+> = {
   A1: {
     name: 'Beginner',
     canDo: 'Can understand basic phrases.',
     sentenceLength: '5-10 words per sentence',
-    sentenceCount: '8-10'
+    sentenceCount: '8-10',
   },
-  A2: { name: 'Elementary', canDo: 'Can communicate simple tasks.', sentenceLength: '8-12 words per sentence', sentenceCount: '8-10' },
-  B1: { name: 'Intermediate', canDo: 'Can understand main points.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
-  B2: { name: 'Upper Intermediate', canDo: 'Can interact with fluency.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
-  C1: { name: 'Advanced', canDo: 'Can express ideas fluently.', sentenceLength: '10-15 words per sentence', sentenceCount: '15-18' },
-  C2: { name: 'Proficient', canDo: 'Can understand with ease.', sentenceLength: '10-15 words per sentence', sentenceCount: '15-18' }
+  A2: {
+    name: 'Elementary',
+    canDo: 'Can communicate simple tasks.',
+    sentenceLength: '8-12 words per sentence',
+    sentenceCount: '8-10',
+  },
+  B1: {
+    name: 'Intermediate',
+    canDo: 'Can understand main points.',
+    sentenceLength: '10-15 words per sentence',
+    sentenceCount: '12-15',
+  },
+  B2: {
+    name: 'Upper Intermediate',
+    canDo: 'Can interact with fluency.',
+    sentenceLength: '10-15 words per sentence',
+    sentenceCount: '12-15',
+  },
+  C1: {
+    name: 'Advanced',
+    canDo: 'Can express ideas fluently.',
+    sentenceLength: '10-15 words per sentence',
+    sentenceCount: '15-18',
+  },
+  C2: {
+    name: 'Proficient',
+    canDo: 'Can understand with ease.',
+    sentenceLength: '10-15 words per sentence',
+    sentenceCount: '15-18',
+  },
 };
 
 // Genre definitions
-export const READING_GENRES = ['default', 'mystery', 'comedy', 'romance', 'thriller', 'slice_of_life', 'drama', 'fantasy', 'sci_fi', 'historical', 'crime'] as const;
+export const READING_GENRES = [
+  'default',
+  'mystery',
+  'comedy',
+  'romance',
+  'thriller',
+  'slice_of_life',
+  'drama',
+  'fantasy',
+  'sci_fi',
+  'historical',
+  'crime',
+] as const;
 
 // Theme definitions
-export const READING_THEMES = ['default', 'travel', 'food', 'work', 'relationships', 'culture', 'nature', 'technology', 'health', 'education', 'entertainment'] as const;
+export const READING_THEMES = [
+  'default',
+  'travel',
+  'food',
+  'work',
+  'relationships',
+  'culture',
+  'nature',
+  'technology',
+  'health',
+  'education',
+  'entertainment',
+] as const;

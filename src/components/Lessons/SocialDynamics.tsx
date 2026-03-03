@@ -30,7 +30,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
 
   // Archetypes state (starts with generated, can be swapped)
   const [archetypes, setArchetypes] = useState<ArchetypePreview[]>(
-    lesson.init_data?.archetype_previews || []
+    lesson.init_data?.archetype_previews || [],
   );
 
   // Tone game state
@@ -54,7 +54,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
   const initData = lesson.init_data!;
 
   const toggleInsight = (idx: number) => {
-    setRevealedInsights(prev => {
+    setRevealedInsights((prev) => {
       const next = new Set(prev);
       if (next.has(idx)) next.delete(idx);
       else next.add(idx);
@@ -63,7 +63,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
   };
 
   const handleToneGuess = (archetypeId: string) => {
-    setGuessedCards(prev => {
+    setGuessedCards((prev) => {
       const next = new Set(prev);
       next.add(archetypeId);
       return next;
@@ -76,7 +76,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
   };
 
   const handleSwapComplete = (newArch: ArchetypePreview) => {
-    const updatedArchetypes = archetypes.map(a => a.id === swappingId ? newArch : a);
+    const updatedArchetypes = archetypes.map((a) => (a.id === swappingId ? newArch : a));
     setArchetypes(updatedArchetypes);
 
     // Persist to local storage limits
@@ -94,17 +94,16 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
 
   const handleSelectV2Archetype = (_arch: ArchetypePreview, idx: number) => {
     // We update local state just for visual selection
-    setActivePathIndex(idx); // BlueprintView listens to this 
+    setActivePathIndex(idx); // BlueprintView listens to this
     // Wait, BlueprintView will use the activePathIndex to find the generated data in Phase 6.
     onComplete(); // Tells BlueprintView to switch to next tab (which will trigger Stage 2 generation in BlueprintView)
   };
 
   // Mock tone options for the Tone Decoder game
-  const TONE_OPTIONS = ["Friendly", "Impatient", "Formal", "Sarcastic", "Curious", "Dismissive"];
+  const TONE_OPTIONS = ['Friendly', 'Impatient', 'Formal', 'Sarcastic', 'Curious', 'Dismissive'];
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
-
       {/* Context Header */}
       <div className="bg-gradient-to-r from-bg-surface-hover to-bg-surface p-6 md:p-8 rounded-3xl border border-border-default shadow-sm">
         <div className="flex items-center gap-3 text-primary mb-4">
@@ -139,7 +138,6 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
       </div>
 
       <AnimatePresence mode="wait">
-
         {/* STEP 1: EAVESDROP MODE */}
         {step === 1 && (
           <motion.div
@@ -158,7 +156,10 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
               {initData.eavesdrop_dialogue.map((line, idx) => {
                 const isRevealed = revealedInsights.has(idx);
                 return (
-                  <div key={idx} className="flex gap-4 p-4 rounded-2xl bg-bg-base border border-border-subtle hover:border-primary/30 transition-colors">
+                  <div
+                    key={idx}
+                    className="flex gap-4 p-4 rounded-2xl bg-bg-base border border-border-subtle hover:border-primary/30 transition-colors"
+                  >
                     <div className="shrink-0 mt-1">
                       <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold font-mono">
                         {line.speaker.charAt(0)}
@@ -166,7 +167,9 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                     </div>
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-text-muted uppercase tracking-wider">{line.speaker}</span>
+                        <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                          {line.speaker}
+                        </span>
                         <TTSButton text={line.nativeText} language={targetLanguage} />
                       </div>
                       <p className="text-lg text-text-primary font-medium">{line.nativeText}</p>
@@ -177,14 +180,14 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                           <button
                             onClick={() => toggleInsight(idx)}
                             className={clsx(
-                              "text-xs font-bold px-3 py-1.5 rounded-lg border flex items-center gap-2 transition-all",
+                              'text-xs font-bold px-3 py-1.5 rounded-lg border flex items-center gap-2 transition-all',
                               isRevealed
-                                ? "bg-info/10 text-info border-info/30"
-                                : "bg-bg-elevated text-text-muted hover:text-info hover:border-info/30 border-border-default"
+                                ? 'bg-info/10 text-info border-info/30'
+                                : 'bg-bg-elevated text-text-muted hover:text-info hover:border-info/30 border-border-default',
                             )}
                           >
                             <Brain size={14} />
-                            {isRevealed ? "Hide Insight" : "Reveal Cultural Insight"}
+                            {isRevealed ? 'Hide Insight' : 'Reveal Cultural Insight'}
                           </button>
 
                           <AnimatePresence>
@@ -233,9 +236,13 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
               {archetypes.map((arch, idx) => {
                 const isFlipped = guessedCards.has(arch.id);
 
-                // Deterministically pick 3 tones to show, ensuring one matches the "trait" vibe loosely 
+                // Deterministically pick 3 tones to show, ensuring one matches the "trait" vibe loosely
                 // (In reality we'd just put the trait as one option, but here we'll mix it)
-                const options = [arch.trait, TONE_OPTIONS[idx % TONE_OPTIONS.length], TONE_OPTIONS[(idx + 2) % TONE_OPTIONS.length]].sort(() => Math.random() - 0.5);
+                const options = [
+                  arch.trait,
+                  TONE_OPTIONS[idx % TONE_OPTIONS.length],
+                  TONE_OPTIONS[(idx + 2) % TONE_OPTIONS.length],
+                ].sort(() => Math.random() - 0.5);
 
                 return (
                   <div key={arch.id} className="perspective-1000 h-[380px]">
@@ -244,26 +251,30 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                       initial={false}
                       animate={{ rotateY: isFlipped ? 180 : 0 }}
                     >
-
                       {/* FRONT OF CARD (Unrevealed) */}
                       <div className="absolute inset-0 backface-hidden bg-bg-surface border border-border-default hover:border-primary/50 transition-colors rounded-3xl p-6 flex flex-col justify-between shadow-sm">
-
                         <div className="space-y-6 text-center pt-8">
                           <div className="w-16 h-16 bg-bg-elevated rounded-full flex items-center justify-center mx-auto text-text-muted mb-2">
                             <Ear size={28} />
                           </div>
 
                           <div>
-                            <span className="text-xs uppercase tracking-widest font-bold text-primary block mb-3">Listen to their opener</span>
+                            <span className="text-xs uppercase tracking-widest font-bold text-primary block mb-3">
+                              Listen to their opener
+                            </span>
                             <div className="inline-block p-4 bg-primary/5 rounded-2xl border border-primary/20 relative">
                               <TTSButton text={arch.opening_statement} language={targetLanguage} />
-                              <p className="mt-3 text-sm italic text-text-secondary">"{arch.opening_statement}"</p>
+                              <p className="mt-3 text-sm italic text-text-secondary">
+                                "{arch.opening_statement}"
+                              </p>
                             </div>
                           </div>
                         </div>
 
                         <div className="mt-8">
-                          <p className="text-sm font-bold text-center mb-3 text-text-muted">What's their tone?</p>
+                          <p className="text-sm font-bold text-center mb-3 text-text-muted">
+                            What's their tone?
+                          </p>
                           <div className="flex flex-wrap justify-center gap-2">
                             {options.map((opt, i) => (
                               <button
@@ -295,15 +306,23 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                           </div>
 
                           <div className="p-3 bg-bg-base rounded-xl border border-border-default">
-                            <span className="text-[10px] uppercase font-bold text-text-muted block mb-1">Opener</span>
-                            <p className="text-sm text-text-secondary italic">"{arch.opening_statement}"</p>
+                            <span className="text-[10px] uppercase font-bold text-text-muted block mb-1">
+                              Opener
+                            </span>
+                            <p className="text-sm text-text-secondary italic">
+                              "{arch.opening_statement}"
+                            </p>
                           </div>
 
                           <div className="flex gap-2 items-start p-3 bg-danger/5 border border-danger/10 rounded-xl">
                             <ShieldAlert className="text-danger shrink-0 mt-0.5" size={16} />
                             <div>
-                              <span className="text-[10px] uppercase font-bold text-danger block mb-0.5">Failure Stakes</span>
-                              <p className="text-xs text-text-secondary leading-snug">{arch.failure_stakes}</p>
+                              <span className="text-[10px] uppercase font-bold text-danger block mb-0.5">
+                                Failure Stakes
+                              </span>
+                              <p className="text-xs text-text-secondary leading-snug">
+                                {arch.failure_stakes}
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -316,7 +335,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                             <Target size={16} /> Select and Proceed
                           </button>
 
-                          {((lesson.swap_count || 0) < 2) ? (
+                          {(lesson.swap_count || 0) < 2 ? (
                             <button
                               onClick={() => openSwapModal(arch.id)}
                               className="w-full py-2 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-default text-text-muted hover:text-primary font-bold text-xs transition-colors flex items-center justify-center gap-2"
@@ -333,7 +352,6 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                           )}
                         </div>
                       </div>
-
                     </motion.div>
                   </div>
                 );

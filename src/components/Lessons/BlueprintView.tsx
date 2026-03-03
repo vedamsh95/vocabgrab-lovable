@@ -305,12 +305,12 @@ const LessonDetail: React.FC<{
         items.length > 0
           ? items
           : [
-            {
-              sentence: 'No phrases extracted',
-              translation: 'Check lesson content',
-              breakdown: '---',
-            },
-          ],
+              {
+                sentence: 'No phrases extracted',
+                translation: 'Check lesson content',
+                breakdown: '---',
+              },
+            ],
     };
   };
 
@@ -344,20 +344,23 @@ const LessonDetail: React.FC<{
         const response: any = await aiService.generateBlueprintArchetype({
           targetLanguage: targetLanguage || 'en',
           nativeLanguage: activeSet?.nativeLanguage || 'en',
-          cefrLevel: activeSet?.cefrLevel as any || 'B1',
+          cefrLevel: (activeSet?.cefrLevel as any) || 'B1',
           difficulty: activeSet?.difficulty || 'Intermediate',
           archetypeId: selectedId,
           archetypeContext: lesson.init_data.archetype_previews[activePathIndex],
-          situationDescription: lesson.init_data.situation_description
+          situationDescription: lesson.init_data.situation_description,
         });
 
-        const newPhaseData = response.generation_schema?.blueprint_archetype_data || response.generation_schema || response;
+        const newPhaseData =
+          response.generation_schema?.blueprint_archetype_data ||
+          response.generation_schema ||
+          response;
 
-        console.log("🔥 [DEBUG] RAW AI RESPONSE for Phase 2: ", response);
-        console.log("🔥 [DEBUG] EXTRACTED newPhaseData: ", newPhaseData);
+        console.log('🔥 [DEBUG] RAW AI RESPONSE for Phase 2: ', response);
+        console.log('🔥 [DEBUG] EXTRACTED newPhaseData: ', newPhaseData);
         // Add safety check/fallback for nested survival_kit.schema
         if (newPhaseData && typeof newPhaseData === 'object') {
-          console.log("🔥 [DEBUG] newPhaseData.survival_kit: ", newPhaseData.survival_kit);
+          console.log('🔥 [DEBUG] newPhaseData.survival_kit: ', newPhaseData.survival_kit);
         }
 
         // Construct updated lesson
@@ -371,7 +374,9 @@ const LessonDetail: React.FC<{
         onLessonUpdate(updatedLesson);
 
         // Attempt to save to storage so the changes persist
-        const { data: { user } } = await supabase.auth.getUser();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
         if (user && activeSet) {
           const updatedSet = { ...activeSet };
           const bpIndex = updatedSet.blueprints?.findIndex((b: any) => b.title === lesson.title);
@@ -381,7 +386,7 @@ const LessonDetail: React.FC<{
           }
         }
 
-        // Since activeSet in BlueprintView is derived from global states, 
+        // Since activeSet in BlueprintView is derived from global states,
         // the app will reload it due to `storage-update` event dispatched by `updateStudySet`.
         // We'll also just move to the next tab.
         setActiveTab('deconstruction');
@@ -473,8 +478,14 @@ const LessonDetail: React.FC<{
               {activeTab === 'immersion' && (
                 <motion.div key="immersion" {...fadeIn}>
                   <SectionHeader
-                    title={(lesson.specialist_paths || lesson.init_data) ? 'READ THE ROOM' : 'THE SCENARIO'}
-                    subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Social Dynamics' : 'Context & Dialogue'}
+                    title={
+                      lesson.specialist_paths || lesson.init_data ? 'READ THE ROOM' : 'THE SCENARIO'
+                    }
+                    subtitle={
+                      lesson.specialist_paths || lesson.init_data
+                        ? 'Social Dynamics'
+                        : 'Context & Dialogue'
+                    }
                     icon={<MessageCircle />}
                   />
                   <ErrorBoundary label="Phase 1: Scenario" showRetry>
@@ -489,16 +500,22 @@ const LessonDetail: React.FC<{
                       {isGeneratingPhase2 && (
                         <div className="absolute inset-0 z-50 bg-bg-surface/80 backdrop-blur-sm flex flex-col items-center justify-center rounded-3xl border border-primary/20 shadow-[0_0_50px_rgba(var(--primary),0.1)]">
                           <Loader2 className="animate-spin text-primary mb-4" size={48} />
-                          <h3 className="text-xl font-bold text-text-primary mb-2">Generating Arsenal Strategy</h3>
+                          <h3 className="text-xl font-bold text-text-primary mb-2">
+                            Generating Arsenal Strategy
+                          </h3>
                           <p className="text-text-muted font-medium text-center max-w-sm">
-                            The Director is analyzing the situation and formulating survival tactics for your selected archetype...
+                            The Director is analyzing the situation and formulating survival tactics
+                            for your selected archetype...
                           </p>
                         </div>
                       )}
                       {generationError && (
                         <div className="mt-4 p-4 bg-danger/10 border border-danger/30 rounded-xl text-center">
                           <p className="text-danger font-bold text-sm mb-2">{generationError}</p>
-                          <button onClick={handleSocialDynamicsComplete} className="text-xs font-bold px-4 py-2 bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary rounded-lg border border-border-default transition-colors">
+                          <button
+                            onClick={handleSocialDynamicsComplete}
+                            className="text-xs font-bold px-4 py-2 bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary rounded-lg border border-border-default transition-colors"
+                          >
                             Retry Strategy Formulation
                           </button>
                         </div>
@@ -510,8 +527,14 @@ const LessonDetail: React.FC<{
               {activeTab === 'deconstruction' && (
                 <motion.div key="deconstruction" {...fadeIn}>
                   <SectionHeader
-                    title={(lesson.specialist_paths || lesson.init_data) ? 'THE ARSENAL' : 'SMART VOCAB'}
-                    subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Tactics & Decryption' : 'Vocab & Hacks'}
+                    title={
+                      lesson.specialist_paths || lesson.init_data ? 'THE ARSENAL' : 'SMART VOCAB'
+                    }
+                    subtitle={
+                      lesson.specialist_paths || lesson.init_data
+                        ? 'Tactics & Decryption'
+                        : 'Vocab & Hacks'
+                    }
                     icon={<Book />}
                     actions={
                       <button
@@ -552,9 +575,17 @@ const LessonDetail: React.FC<{
               {activeTab === 'mission_brief' && (
                 <motion.div key="brief" {...fadeIn}>
                   <SectionHeader
-                    title={(lesson.specialist_paths || lesson.init_data) ? 'THE FINAL TEST' : 'MISSION BRIEF'}
-                    subtitle={(lesson.specialist_paths || lesson.init_data) ? 'Recall Evaluation' : 'Roleplay Logic'}
-                    icon={(lesson.specialist_paths || lesson.init_data) ? <Zap /> : <Flag />}
+                    title={
+                      lesson.specialist_paths || lesson.init_data
+                        ? 'THE FINAL TEST'
+                        : 'MISSION BRIEF'
+                    }
+                    subtitle={
+                      lesson.specialist_paths || lesson.init_data
+                        ? 'Recall Evaluation'
+                        : 'Roleplay Logic'
+                    }
+                    icon={lesson.specialist_paths || lesson.init_data ? <Zap /> : <Flag />}
                   />
                   <ErrorBoundary label="Phase 4: Curveball / Mission Brief" showRetry>
                     <Phase4FinalTest
@@ -621,7 +652,6 @@ const TabButton: React.FC<{
   );
 };
 
-
 const Phase3StressMode: React.FC<{
   lesson: BlueprintLesson;
   activePathIndex: number;
@@ -653,23 +683,23 @@ const Phase3StressMode: React.FC<{
   const baseScenario = lesson.roleplayScenario;
   const scenario =
     baseScenario ||
-    ((isV2 || !!lesson.specialist_paths?.[activePathIndex])
+    (isV2 || !!lesson.specialist_paths?.[activePathIndex]
       ? {
-        mission_id: 'sim-' + Date.now(),
-        scenario_name: lesson.title || 'The Simulation',
-        difficulty: 'Dynamic',
-        context: {
-          location: lesson.title || 'Unknown',
-          the_conflict: stakes,
-          objective: 'Navigate the conversation successfully',
-        },
-        ai_persona: {
-          name: targetName,
-          disposition: trait,
-          trigger_phrases: [],
-        },
-        success_criteria: [],
-      }
+          mission_id: 'sim-' + Date.now(),
+          scenario_name: lesson.title || 'The Simulation',
+          difficulty: 'Dynamic',
+          context: {
+            location: lesson.title || 'Unknown',
+            the_conflict: stakes,
+            objective: 'Navigate the conversation successfully',
+          },
+          ai_persona: {
+            name: targetName,
+            disposition: trait,
+            trigger_phrases: [],
+          },
+          success_criteria: [],
+        }
       : null);
 
   const previewId = isV2 ? lesson.init_data!.archetype_previews[activePathIndex]?.id || '' : '';
@@ -685,7 +715,7 @@ const Phase3StressMode: React.FC<{
       phaseData.gauntlet_attempts.push(result);
       if (activeSet?.userId) updateStudySet(activeSet, activeSet.userId);
     }
-    setLocalAttempts(prev => [...prev, result]);
+    setLocalAttempts((prev) => [...prev, result]);
   };
 
   return (
@@ -699,7 +729,14 @@ const Phase3StressMode: React.FC<{
           <span className="text-xl font-bold text-text-primary">The Simulator</span>
         </div>
         {localAttempts.length > 0 && (
-          <span className={clsx("px-3 py-1 rounded-full text-xs font-bold border", isLocked ? "bg-danger/10 text-danger border-danger/30" : "bg-bg-elevated text-text-muted border-border-default")}>
+          <span
+            className={clsx(
+              'px-3 py-1 rounded-full text-xs font-bold border',
+              isLocked
+                ? 'bg-danger/10 text-danger border-danger/30'
+                : 'bg-bg-elevated text-text-muted border-border-default',
+            )}
+          >
             {localAttempts.length}/2 Attempts
           </span>
         )}
@@ -718,24 +755,45 @@ const Phase3StressMode: React.FC<{
             <div className="space-y-6">
               <div className="bg-danger/10 border border-danger/30 p-6 rounded-2xl text-center">
                 <Shield className="mx-auto text-danger mb-4" size={32} />
-                <h3 className="text-xl font-bold text-text-primary mb-2">Max Simulations Reached</h3>
-                <p className="text-text-muted">You have exhausted your 2 tactical attempts for this archetype. Review your performance below.</p>
+                <h3 className="text-xl font-bold text-text-primary mb-2">
+                  Max Simulations Reached
+                </h3>
+                <p className="text-text-muted">
+                  You have exhausted your 2 tactical attempts for this archetype. Review your
+                  performance below.
+                </p>
               </div>
 
               <div className="space-y-4">
-                <h4 className="text-sm font-bold text-text-primary uppercase tracking-widest border-b border-border-subtle pb-2">Simulation History</h4>
+                <h4 className="text-sm font-bold text-text-primary uppercase tracking-widest border-b border-border-subtle pb-2">
+                  Simulation History
+                </h4>
                 {localAttempts.map((attempt, idx) => (
-                  <div key={idx} className="bg-bg-elevated border border-border-default p-6 rounded-2xl relative">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 font-black text-4xl text-text-muted">#{idx + 1}</div>
+                  <div
+                    key={idx}
+                    className="bg-bg-elevated border border-border-default p-6 rounded-2xl relative"
+                  >
+                    <div className="absolute top-0 right-0 p-4 opacity-10 font-black text-4xl text-text-muted">
+                      #{idx + 1}
+                    </div>
 
                     <div className="flex items-center justify-between mb-6 relative z-10">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block mb-1">Final Score</span>
-                        <div className="text-3xl font-black text-text-primary">{attempt.score}<span className="text-text-muted text-lg">/10</span></div>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block mb-1">
+                          Final Score
+                        </span>
+                        <div className="text-3xl font-black text-text-primary">
+                          {attempt.score}
+                          <span className="text-text-muted text-lg">/10</span>
+                        </div>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary block mb-1">Vibe Classification</span>
-                        <div className="text-lg font-bold text-text-primary">{attempt.vibe_label}</div>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary block mb-1">
+                          Vibe Classification
+                        </span>
+                        <div className="text-lg font-bold text-text-primary">
+                          {attempt.vibe_label}
+                        </div>
                       </div>
                     </div>
 
@@ -744,25 +802,37 @@ const Phase3StressMode: React.FC<{
                     </div>
 
                     <div className="space-y-3 relative z-10">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block border-b border-border-subtle pb-1">Chat Log Summary</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-text-muted block border-b border-border-subtle pb-1">
+                        Chat Log Summary
+                      </span>
                       <div className="max-h-64 overflow-y-auto pr-2 space-y-4 no-scrollbar">
                         {attempt.turns?.map((turn: any, tIdx: number) => (
                           <div key={tIdx} className="space-y-2">
                             <div className="bg-bg-base p-3 rounded-lg border border-border-subtle">
-                              <span className="text-[10px] font-bold uppercase tracking-widest block text-text-muted mb-1">Target ({turn.phase})</span>
-                              <p className="text-sm font-medium text-text-primary">"{turn.ai_dialogue}"</p>
+                              <span className="text-[10px] font-bold uppercase tracking-widest block text-text-muted mb-1">
+                                Target ({turn.phase})
+                              </span>
+                              <p className="text-sm font-medium text-text-primary">
+                                "{turn.ai_dialogue}"
+                              </p>
                             </div>
                             {turn.selected_option_id && (
                               <div className="bg-primary/5 p-3 rounded-lg border border-primary/20 ml-6">
-                                <span className="text-[10px] font-bold uppercase tracking-widest block text-primary mb-1">Your Tactic Choice</span>
-                                <p className="text-sm italic text-text-primary">"{turn.options?.find((o: any) => o.id === turn.selected_option_id)?.label || 'Selected Tactic'}"</p>
+                                <span className="text-[10px] font-bold uppercase tracking-widest block text-primary mb-1">
+                                  Your Tactic Choice
+                                </span>
+                                <p className="text-sm italic text-text-primary">
+                                  "
+                                  {turn.options?.find((o: any) => o.id === turn.selected_option_id)
+                                    ?.label || 'Selected Tactic'}
+                                  "
+                                </p>
                               </div>
                             )}
                           </div>
                         ))}
                       </div>
                     </div>
-
                   </div>
                 ))}
               </div>
@@ -798,6 +868,5 @@ const Phase3StressMode: React.FC<{
     </div>
   );
 };
-
 
 export default BlueprintView;

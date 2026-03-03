@@ -65,12 +65,12 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
   const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
   const [, setElapsedTime] = useState(0);
   const [showShareModal, setShowShareModal] = useState(false);
-  
+
   // --- State: AI Chat & SRS ---
   // TODO: Connect to useStoryChat hook for full AI conversation modal
   // const [showChatModal, setShowChatModal] = useState(false);
   const [srsToast, setSrsToast] = useState<{ word: string; added: boolean } | null>(null);
-  
+
   // SRS: Add word to deck
   const addToSRS = (word: string, translation: string, context?: string) => {
     try {
@@ -832,7 +832,9 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               </button>
               {/* SRS Add Button */}
               <button
-                onClick={() => selectedWord && addToSRS(selectedWord.word, selectedWord.translation)}
+                onClick={() =>
+                  selectedWord && addToSRS(selectedWord.word, selectedWord.translation)
+                }
                 disabled={!selectedWord}
                 className={clsx(
                   'p-2.5 rounded-full transition-all',
@@ -969,7 +971,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
           </motion.div>
         )}
       </AnimatePresence>
-      
+
       {/* SRS Toast Notification */}
       <AnimatePresence>
         {srsToast && (
@@ -979,10 +981,14 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] inset-x-4 z-[250] pointer-events-none flex justify-center"
           >
-            <div className={clsx(
-              'px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto border',
-              srsToast.added ? 'bg-purple-600 text-white border-purple-400' : 'bg-red-600 text-white border-red-400'
-            )}>
+            <div
+              className={clsx(
+                'px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto border',
+                srsToast.added
+                  ? 'bg-purple-600 text-white border-purple-400'
+                  : 'bg-red-600 text-white border-red-400',
+              )}
+            >
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2">
                   <h3 className="text-lg font-bold truncate">{srsToast.word}</h3>

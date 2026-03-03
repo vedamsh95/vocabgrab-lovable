@@ -537,22 +537,27 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({
                         let vibeDesc = '';
                         if (score >= 9) {
                           vibeLabel = 'The Native Ghost';
-                          vibeDesc = "You moved through the conversation like a local. The AI didn't even realize you weren't one of them.";
+                          vibeDesc =
+                            "You moved through the conversation like a local. The AI didn't even realize you weren't one of them.";
                         } else if (score >= 6) {
                           vibeLabel = 'The Fluent Actor';
-                          vibeDesc = 'Smooth. You handled the pressure and used the right hacks. A solid performance.';
+                          vibeDesc =
+                            'Smooth. You handled the pressure and used the right hacks. A solid performance.';
                         } else {
                           vibeLabel = 'The Textbook Tourist';
-                          vibeDesc = 'Technically correct, but socially stiff. You got the words right, but missed the music.';
+                          vibeDesc =
+                            'Technically correct, but socially stiff. You got the words right, but missed the music.';
                         }
 
-                        const finalHistory = state.turns['CLOSE'] ? [...state.history, state.turns['CLOSE']] : state.history;
+                        const finalHistory = state.turns['CLOSE']
+                          ? [...state.history, state.turns['CLOSE']]
+                          : state.history;
 
                         onComplete({
                           score,
                           vibe_label: vibeLabel,
                           vibe_desc: vibeDesc,
-                          turns: finalHistory
+                          turns: finalHistory,
                         });
                       }
                     } else {

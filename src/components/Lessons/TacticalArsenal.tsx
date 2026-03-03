@@ -18,7 +18,6 @@ import TTSButton from '../Common/TTSButton';
 import { AskDirectorModal } from './AskDirectorModal';
 import { MicroSituationsModal } from './MicroSituationsModal';
 
-
 interface TacticalArsenalProps {
   lesson: BlueprintLesson;
   activeSet?: any;
@@ -102,8 +101,8 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
           </span>
         </div>
         <p className="text-text-secondary text-lg leading-relaxed max-w-3xl mb-4">
-          Your target is <strong className="text-primary">{targetName}</strong>.
-          Analyze the situation and choose your response carefully to navigate the interaction.
+          Your target is <strong className="text-primary">{targetName}</strong>. Analyze the
+          situation and choose your response carefully to navigate the interaction.
         </p>
       </div>
 
@@ -328,7 +327,8 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                 Micro-Situations
               </h3>
               <p className="text-sm text-text-secondary max-w-xl">
-                Test your intuition. How would you handle these rapid-fire scenarios involving this archetype?
+                Test your intuition. How would you handle these rapid-fire scenarios involving this
+                archetype?
               </p>
             </div>
 

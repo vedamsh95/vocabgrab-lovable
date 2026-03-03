@@ -20,7 +20,7 @@ interface ScenarioParams extends BaseGenerationParams {
 interface ContentParams extends BaseGenerationParams {
   imageData?: string; // Base64 encoded image for multimodal
   cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-  genre?: string;     // Reading mode only (e.g., 'mystery', 'comedy')
+  genre?: string; // Reading mode only (e.g., 'mystery', 'comedy')
   readingTheme?: string; // Reading mode only (e.g., 'travel', 'food')
   readingMode?: 'Story' | 'Conversation' | 'News';
   learningObjective?: string;
@@ -145,7 +145,6 @@ export const aiService = {
     return callGenerateAI('cheat_codes', params);
   },
 
-
   /**
    * Blueprint V2: Stage 1 - Generate initial blueprint (eavesdrop + archetype previews)
    */
@@ -157,7 +156,11 @@ export const aiService = {
    * Blueprint V2: Stage 2 - Generate full phases for selected archetype
    */
   generateBlueprintArchetype: async (
-    params: ContentParams & { archetypeId: string; archetypeContext: any; situationDescription?: string },
+    params: ContentParams & {
+      archetypeId: string;
+      archetypeContext: any;
+      situationDescription?: string;
+    },
   ) => {
     return callGenerateAI('blueprint_archetype', params);
   },

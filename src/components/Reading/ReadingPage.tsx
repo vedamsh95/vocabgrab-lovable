@@ -136,7 +136,7 @@ const ReadingPage: React.FC = () => {
                     {section.mode === 'News' && <Newspaper className="w-5 h-5 md:w-6 md:h-6" />}
                     {section.mode === 'Story' && <BookOpen className="w-5 h-5 md:w-6 md:h-6" />}
                   </div>
-                  
+
                   {/* Right side: CEFR Badge + Language */}
                   <div className="flex flex-col items-end gap-1">
                     {/* CEFR Level Badge */}
@@ -146,7 +146,7 @@ const ReadingPage: React.FC = () => {
                           'px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider border',
                           CEFR_COLORS[section.metadata.cefrLevel]?.bg || 'bg-gray-500/10',
                           CEFR_COLORS[section.metadata.cefrLevel]?.text || 'text-gray-500',
-                          CEFR_COLORS[section.metadata.cefrLevel]?.border || 'border-gray-500/20'
+                          CEFR_COLORS[section.metadata.cefrLevel]?.border || 'border-gray-500/20',
                         )}
                       >
                         {section.metadata.cefrLevel}
@@ -170,11 +170,16 @@ const ReadingPage: React.FC = () => {
                         {section.metadata.theme}
                       </span>
                     )}
-                    {section.metadata?.subThemes?.slice(0, 2).map((theme: string | number | boolean) => (
-                      <span key={String(theme)} className="px-2 py-0.5 rounded-md bg-bg-surface/50 text-[10px] text-text-muted/70 font-medium">
-                        {String(theme)}
-                      </span>
-                    ))}
+                    {section.metadata?.subThemes
+                      ?.slice(0, 2)
+                      .map((theme: string | number | boolean) => (
+                        <span
+                          key={String(theme)}
+                          className="px-2 py-0.5 rounded-md bg-bg-surface/50 text-[10px] text-text-muted/70 font-medium"
+                        >
+                          {String(theme)}
+                        </span>
+                      ))}
                   </div>
                 )}
 
@@ -198,23 +203,22 @@ const ReadingPage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  
+
                   {/* Difficulty Indicator */}
                   {section.metadata?.difficulty?.vocabularyComplexity && (
                     <div className="flex items-center gap-1">
                       {['basic', 'intermediate', 'advanced'].map((level, i) => {
                         const currentLevel = section.metadata?.difficulty?.vocabularyComplexity;
-                        const isActive = (
+                        const isActive =
                           (currentLevel === 'basic' && i === 0) ||
                           (currentLevel === 'intermediate' && i <= 1) ||
-                          (currentLevel === 'advanced' && i <= 2)
-                        );
+                          (currentLevel === 'advanced' && i <= 2);
                         return (
                           <span
                             key={level}
                             className={clsx(
                               'w-1.5 h-1.5 rounded-full',
-                              isActive ? 'bg-primary' : 'bg-border-default'
+                              isActive ? 'bg-primary' : 'bg-border-default',
                             )}
                           />
                         );
@@ -222,7 +226,7 @@ const ReadingPage: React.FC = () => {
                     </div>
                   )}
                 </div>
-                
+
                 {/* Series Info */}
                 {section.metadata?.seriesName && (
                   <div className="text-[10px] text-text-muted/60 mt-1 font-medium">

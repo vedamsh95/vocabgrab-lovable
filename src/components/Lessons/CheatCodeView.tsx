@@ -721,7 +721,7 @@ const CheatCodeView: React.FC<{
                                       disabled={
                                         i === 4 ||
                                         !(lesson.pedagogy?.the_toolbox as any)?.[
-                                        `tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox
+                                          `tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox
                                         ]
                                       }
                                       onClick={(e) => {
@@ -764,7 +764,7 @@ const CheatCodeView: React.FC<{
 
                                   {/* Interactive Examples (New v2) */}
                                   {tool.interactive_examples &&
-                                    tool.interactive_examples.length > 0 ? (
+                                  tool.interactive_examples.length > 0 ? (
                                     <div className="mt-8 space-y-6">
                                       <div className="flex items-center gap-3 text-primary uppercase font-bold text-xs tracking-wider border-b border-white/10 pb-2">
                                         <Zap size={14} /> Live Field Test
@@ -859,7 +859,7 @@ const CheatCodeView: React.FC<{
 
                           {/* v2: 5 Detailed Traps */}
                           {lesson.pedagogy.contrastive_analysis.traps &&
-                            lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
+                          lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
                             <div className="grid md:grid-cols-2 gap-6">
                               {lesson.pedagogy.contrastive_analysis.traps.map(
                                 (trap: any, i: number) => (

@@ -32,9 +32,7 @@ const JsonImporter: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [showSyntax, setShowSyntax] = useState(false);
-  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes'>(
-    'vocab',
-  );
+  const [activeTab, setActiveTab] = useState<'vocab' | 'reading' | 'cheat_codes'>('vocab');
   // Default to AI, will adjust based on params/admin status
   const [mode, setMode] = useState<'json' | 'ai'>('ai');
 
@@ -95,10 +93,10 @@ const JsonImporter: React.FC = () => {
           parsed.courseInfo ||
           (parsed.overview
             ? {
-              overview: parsed.overview,
-              proficiencyLevel: difficulty,
-              learningStyle: 'General',
-            }
+                overview: parsed.overview,
+                proficiencyLevel: difficulty,
+                learningStyle: 'General',
+              }
             : undefined),
       };
 
