@@ -26,6 +26,8 @@ import EmptyState from '../Common/EmptyState';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 import ImmersiveShell from '../Layout/ImmersiveShell';
+import { MobileTopBar } from '../Layout/MobileTopBar';
+import { PageHeader } from '../Layout/PageHeader';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 
 interface LessonGroup {
@@ -130,7 +132,18 @@ const BlueprintView: React.FC = () => {
   // We use AnimatePresence to slide between them
 
   return (
-    <ImmersiveShell className="bg-bg-base" contentClassName="overflow-hidden">
+    <ImmersiveShell
+      className="bg-bg-base"
+      contentClassName="overflow-hidden"
+      topBar={
+        !activeLesson ? (
+          <>
+            <MobileTopBar title="Immersion Blueprints" />
+            <PageHeader title="Immersion Blueprints" subtitle="Scenario-based learning plans." />
+          </>
+        ) : undefined
+      }
+    >
       {/* 1. LIST VIEW */}
       <AnimatePresence mode="popLayout">
         {!activeLesson && (
@@ -139,7 +152,7 @@ const BlueprintView: React.FC = () => {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
-            className="h-full overflow-y-auto pb-24 lg:pb-0 pt-safe"
+            className="h-full overflow-y-auto pb-24 lg:pb-0"
           >
             {/* Desktop Header included in PageLayout usually, but here we can add custom if needed */}
             {/* We'll use a standardized header for list view */}
@@ -401,8 +414,8 @@ const LessonDetail: React.FC<{
   return (
     <div className="flex flex-col h-full overflow-hidden font-sans text-text-secondary bg-bg-surface">
       {/* Header */}
-      <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full pt-safe">
-        <div className="max-w-4xl mx-auto w-full">
+      <div className="border-b border-border-default bg-transparent backdrop-blur-md sticky top-0 z-10 w-full pt-safe">
+        <div className="max-w-7xl mx-auto w-full">
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-4">
               <div>
@@ -430,7 +443,7 @@ const LessonDetail: React.FC<{
           </div>
 
           {/* Tabs */}
-          <div className="flex items-center gap-6 px-6 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-6 px-4 sm:px-6 lg:px-8 overflow-x-auto no-scrollbar bg-transparent">
             <TabButton
               active={activeTab === 'immersion'}
               onClick={() => setActiveTab('immersion')}
@@ -465,7 +478,7 @@ const LessonDetail: React.FC<{
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* 4. Main Content Area */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
-          <div className="max-w-4xl mx-auto pb-32 md:pb-20">
+          <div className="max-w-7xl mx-auto pb-32 md:pb-20">
             <button
               onClick={onClose}
               className="mb-6 flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-elevated border border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold"
@@ -637,7 +650,7 @@ const TabButton: React.FC<{
       <div
         className={clsx(
           'hidden md:block p-1.5 md:p-2 rounded-lg transition-colors',
-          active ? 'bg-primary/10' : 'bg-bg-elevated group-hover:bg-bg-elevated-hover',
+          active ? 'bg-primary/10' : 'bg-transparent group-hover:bg-bg-elevated/40',
         )}
       >
         {icon}

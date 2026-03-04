@@ -18,6 +18,7 @@ import type { StudySet } from '../../types/schema';
 import AIGenerator from './AIGenerator';
 import HelpButton from '../Common/HelpButton';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 import {
@@ -129,14 +130,20 @@ const JsonImporter: React.FC = () => {
     <StandardAppShell
       header={
         mode !== 'ai' ? (
-          <PageHeader title="Import Studio" subtitle="Create new study sets from AI Generation." />
+          <>
+            <MobileTopBar title="Import Studio" actions={<HelpButton feature="import" />} />
+            <PageHeader
+              title="Import Studio"
+              subtitle="Create new study sets from AI Generation."
+            />
+          </>
         ) : undefined
       }
       contentClassName={mode === 'ai' ? 'overflow-hidden' : undefined}
     >
       <div
         className={clsx(
-          'flex-1 w-full flex flex-col',
+          'flex-1 w-full max-w-7xl mx-auto flex flex-col',
           mode === 'ai' ? 'h-full overflow-hidden' : 'gap-6 p-4 lg:p-6 pb-32',
         )}
       >

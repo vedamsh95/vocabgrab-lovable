@@ -778,7 +778,7 @@ const RoleplayArena: React.FC = () => {
             {/* Input Area - Truly Fixed to Bottom Nav Dock */}
             <div
               className={clsx(
-                'fixed bottom-0 inset-x-0 z-[70] px-4 pb-[calc(4rem+2px)] pb-safe-keyboard',
+                'fixed bottom-0 inset-x-0 z-[70] px-4 pb-[calc(5.5rem+max(var(--safe-bottom),var(--keyboard-height)))]',
                 'xl:static xl:inset-auto xl:bg-transparent xl:pb-4 xl:pt-4',
                 'pointer-events-none',
               )}

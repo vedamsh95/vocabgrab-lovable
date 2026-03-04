@@ -121,9 +121,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div
       className={cn(
-        'min-h-screen w-full max-w-full overflow-x-hidden bg-bg-base text-text-secondary font-sans selection:bg-primary/30',
-        // Global Safe Area Padding (Bottom 80px + safe area to clear dock)
-        'pb-[calc(80px+env(safe-area-inset-bottom))]',
+        'h-screen supports-[height:100dvh]:h-[100dvh] w-full max-w-full overflow-hidden bg-bg-base text-text-secondary font-sans selection:bg-primary/30',
       )}
     >
       {/* Global Translation Handler - Renders floating translate button on selection */}
@@ -131,7 +129,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
       {/* Gamification HUD - REMOVED per user request */}
 
-      <div className="pb-24">{children}</div>
+      {children}
 
       {/* Desktop Floating Dock - Hidden on mobile */}
       <div className="hidden lg:block fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">

@@ -7,6 +7,7 @@ import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles, Clock } from 
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 import { supabase } from '../../lib/auth';
@@ -51,15 +52,25 @@ const ReadingPage: React.FC = () => {
     return (
       <StandardAppShell
         header={
-          <PageHeader
-            title="Reading Anthology"
-            subtitle="Immerse yourself in native content"
-            actions={
-              <Link to="/import?mode=ai" className="text-primary hover:underline">
-                Generate New
-              </Link>
-            }
-          />
+          <>
+            <MobileTopBar
+              title="Reading Anthology"
+              actions={
+                <Link to="/import?mode=ai" className="text-primary hover:underline text-sm">
+                  Generate
+                </Link>
+              }
+            />
+            <PageHeader
+              title="Reading Anthology"
+              subtitle="Immerse yourself in native content"
+              actions={
+                <Link to="/import?mode=ai" className="text-primary hover:underline">
+                  Generate New
+                </Link>
+              }
+            />
+          </>
         }
       >
         <div className="min-h-full flex flex-col items-center justify-center text-center p-6 bg-transparent">
@@ -93,16 +104,26 @@ const ReadingPage: React.FC = () => {
   return (
     <StandardAppShell
       header={
-        <PageHeader
-          title="Reading Anthology"
-          subtitle={activeSet?.title || 'Library'}
-          backUrl="/dashboard"
-          actions={
-            <Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">
-              Generate
-            </Link>
-          }
-        />
+        <>
+          <MobileTopBar
+            title="Reading Anthology"
+            actions={
+              <Link to="/import?mode=ai" className="text-primary hover:underline text-sm">
+                Generate
+              </Link>
+            }
+          />
+          <PageHeader
+            title="Reading Anthology"
+            subtitle={activeSet?.title || 'Library'}
+            backUrl="/dashboard"
+            actions={
+              <Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">
+                Generate
+              </Link>
+            }
+          />
+        </>
       }
       contentClassName="pb-32 xl:pb-0"
     >

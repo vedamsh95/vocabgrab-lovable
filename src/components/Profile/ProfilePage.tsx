@@ -4,6 +4,7 @@ import { Mail, Calendar, Trash2, Globe, AlertTriangle, Loader2 } from 'lucide-re
 import { supabase } from '../../lib/auth';
 import { userService } from '../../lib/userService';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 const ProfilePage: React.FC = () => {
@@ -87,7 +88,14 @@ const ProfilePage: React.FC = () => {
   }
 
   return (
-    <StandardAppShell header={<PageHeader title="Profile Settings" backUrl="/dashboard" />}>
+    <StandardAppShell
+      header={
+        <>
+          <MobileTopBar title="Profile Settings" />
+          <PageHeader title="Profile Settings" backUrl="/dashboard" />
+        </>
+      }
+    >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="max-w-2xl mx-auto space-y-8 pb-20">
           {/* Profile Card */}

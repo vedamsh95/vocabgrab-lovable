@@ -7,6 +7,7 @@ import { Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 import { supabase } from '../../lib/auth';
@@ -107,11 +108,14 @@ const CheatCodePage: React.FC = () => {
   return (
     <StandardAppShell
       header={
-        <PageHeader
-          title="Cheat Code Anthology"
-          subtitle="Master the hidden rules"
-          backUrl="/library"
-        />
+        <>
+          <MobileTopBar title="Cheat Code Anthology" />
+          <PageHeader
+            title="Cheat Code Anthology"
+            subtitle="Master the hidden rules"
+            backUrl="/library"
+          />
+        </>
       }
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-16 pb-20">

@@ -42,6 +42,7 @@ const ImmersiveShell: React.FC<ImmersiveShellProps> = ({
         className={cn(
           'min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]',
           'px-safe',
+          hasBottomBar ? 'pb-safe' : 'pb-[calc(5.5rem+var(--safe-bottom))] lg:pb-safe',
           contentClassName,
         )}
       >

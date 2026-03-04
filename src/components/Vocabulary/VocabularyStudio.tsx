@@ -9,6 +9,8 @@ import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
 import StandardAppShell from '../Layout/StandardAppShell';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
+import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 
 type Tab = 'lexicon' | 'flashcards' | 'practice';
 
@@ -40,7 +42,7 @@ const VocabularyStudio: React.FC = () => {
   if (!activeSet) {
     return (
       <StandardAppShell>
-        <div className="min-h-full flex flex-col items-center justify-center text-center px-4">
+        <div className="min-h-full w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center px-4 md:px-6 lg:px-8">
           <div className="max-w-xl">
             <h1 className="text-3xl font-bold text-text-primary mb-4">No Study Set Selected</h1>
             <Link
@@ -58,85 +60,62 @@ const VocabularyStudio: React.FC = () => {
   return (
     <StandardAppShell
       header={
-        <div className="max-w-7xl mx-auto w-full bg-bg-elevated">
-          <div className="p-4 border-b border-border-default flex items-center justify-between backdrop-blur-md shrink-0 min-h-[72px]">
-            <div className="flex items-center gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => window.history.back()}
-                    className="mr-2 text-text-muted hover:text-text-primary"
-                  >
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="m15 18-6-6 6-6" />
-                    </svg>
-                  </button>
-                  <div className="inline-flex items-center gap-2 text-primary">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                    <h1 className="font-mono text-primary text-sm tracking-wider uppercase truncate max-w-[200px]">
-                      VOCAB // {activeSet.title}
-                    </h1>
-                  </div>
-                </div>
-                <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1 pl-8">
-                  <span>ITEMS: {activeSet.vocabulary?.length || 0}</span>
-                  <span>LANG: {activeSet.targetLanguage.toUpperCase()}</span>
-                </div>
+        <>
+          <MobileTopBar title="Vocabulary Studio" actions={<HelpButton feature="studio" />} />
+          <PageHeader
+            title={`VOCAB // ${activeSet.title}`}
+            subtitle={
+              <div className="flex gap-4 text-[10px] text-text-muted font-mono">
+                <span>ITEMS: {activeSet.vocabulary?.length || 0}</span>
+                <span>LANG: {activeSet.targetLanguage.toUpperCase()}</span>
+              </div>
+            }
+            actions={<HelpButton feature="studio" />}
+          />
+
+          <div className="w-full bg-transparent">
+            <div className="max-w-7xl mx-auto border-b border-border-default overflow-x-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center py-2 gap-2 no-scrollbar shrink-0">
+                <button
+                  onClick={() => handleTabChange('lexicon')}
+                  className={clsx(
+                    'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border',
+                    activeTab === 'lexicon'
+                      ? 'bg-primary/10 text-primary border-primary/20'
+                      : 'text-text-muted hover:text-text-primary border-transparent bg-bg-elevated',
+                  )}
+                >
+                  <Table size={14} />
+                  Lexicon
+                </button>
+                <button
+                  onClick={() => handleTabChange('flashcards')}
+                  className={clsx(
+                    'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border',
+                    activeTab === 'flashcards'
+                      ? 'bg-primary/10 text-primary border-primary/20'
+                      : 'text-text-muted hover:text-text-primary border-transparent bg-bg-elevated',
+                  )}
+                >
+                  <Layers size={14} />
+                  Flashcards
+                </button>
+                <button
+                  onClick={() => handleTabChange('practice')}
+                  className={clsx(
+                    'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border',
+                    activeTab === 'practice'
+                      ? 'bg-primary/10 text-primary border-primary/20'
+                      : 'text-text-muted hover:text-text-primary border-transparent bg-bg-elevated',
+                  )}
+                >
+                  <Zap size={14} />
+                  Arena
+                </button>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <HelpButton feature="studio" />
-            </div>
           </div>
-
-          <div className="w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
-            <button
-              onClick={() => handleTabChange('lexicon')}
-              className={clsx(
-                'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border',
-                activeTab === 'lexicon'
-                  ? 'bg-primary/10 text-primary border-primary/20'
-                  : 'text-text-muted hover:text-text-primary border-transparent bg-bg-elevated',
-              )}
-            >
-              <Table size={14} />
-              Lexicon
-            </button>
-            <button
-              onClick={() => handleTabChange('flashcards')}
-              className={clsx(
-                'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border',
-                activeTab === 'flashcards'
-                  ? 'bg-primary/10 text-primary border-primary/20'
-                  : 'text-text-muted hover:text-text-primary border-transparent bg-bg-elevated',
-              )}
-            >
-              <Layers size={14} />
-              Flashcards
-            </button>
-            <button
-              onClick={() => handleTabChange('practice')}
-              className={clsx(
-                'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all text-xs font-bold whitespace-nowrap border',
-                activeTab === 'practice'
-                  ? 'bg-primary/10 text-primary border-primary/20'
-                  : 'text-text-muted hover:text-text-primary border-transparent bg-bg-elevated',
-              )}
-            >
-              <Zap size={14} />
-              Arena
-            </button>
-          </div>
-        </div>
+        </>
       }
       contentClassName="overflow-x-hidden"
     >

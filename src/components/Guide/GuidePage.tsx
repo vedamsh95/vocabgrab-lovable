@@ -11,10 +11,18 @@ import {
   Settings,
 } from 'lucide-react';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 const GuidePage: React.FC = () => {
   return (
-    <StandardAppShell header={<PageHeader title="Welcome to LangApp" subtitle="Platform Guide" />}>
+    <StandardAppShell
+      header={
+        <>
+          <MobileTopBar title="Guide" />
+          <PageHeader title="Welcome to LangApp" subtitle="Platform Guide" />
+        </>
+      }
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-5xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-16">

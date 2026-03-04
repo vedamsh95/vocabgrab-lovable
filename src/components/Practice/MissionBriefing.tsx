@@ -44,7 +44,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
   };
 
   return (
-    <div className="min-h-full bg-bg-base text-text-primary p-4 md:p-8 pb-safe-keyboard">
+    <div className="min-h-full bg-bg-base text-text-primary p-4 md:p-8 pb-[calc(5.5rem+max(var(--safe-bottom),var(--keyboard-height)))] lg:pb-safe-keyboard">
       <div className="max-w-4xl mx-auto">
         {/* Header Section */}
         <div className="flex items-center justify-between mb-8">

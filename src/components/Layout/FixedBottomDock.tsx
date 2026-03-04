@@ -42,7 +42,7 @@ export const FixedBottomDock: React.FC<{ onOpenMore?: () => void }> = ({ onOpenM
   };
 
   return (
-    <div className="xl:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg-base/90 backdrop-blur-xl border-t border-border-default pb-[env(safe-area-inset-bottom)]">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-bg-base/90 backdrop-blur-xl border-t border-border-default pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-around h-16 max-w-md mx-auto px-2">
         <NavItem to="/dashboard" icon={Home} label="Home" />
         <NavItem to="/roleplay" icon={MessagesSquare} label="Roleplay" />

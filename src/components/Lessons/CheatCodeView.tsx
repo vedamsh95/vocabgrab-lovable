@@ -237,7 +237,7 @@ const CheatCodeView: React.FC<{
     <ImmersiveShell
       topBar={
         <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full">
-          <div className="max-w-4xl mx-auto w-full">
+          <div className="max-w-7xl mx-auto w-full">
             {/* Title Row */}
             <div className="px-4 py-4 flex items-center justify-between text-center">
               <div className="flex items-center gap-4">
@@ -307,42 +307,46 @@ const CheatCodeView: React.FC<{
       className="bg-bg-surface text-text-secondary font-sans"
     >
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
-          <MobileNavTab
-            active={activeSection === 'hook'}
-            onClick={() => setActiveSection('hook')}
-            icon={<PlayCircle size={14} />}
-            label={isMasterFlow ? 'Blueprint' : 'Pain Point'}
-          />
-          <MobileNavTab
-            active={activeSection === 'inductive'}
-            onClick={() => setActiveSection('inductive')}
-            icon={<Database size={14} />}
-            label={isMasterFlow ? 'Syntax Balance' : 'Patterns'}
-          />
-          <MobileNavTab
-            active={activeSection === 'toolbox'}
-            onClick={() => setActiveSection('toolbox')}
-            icon={<Cpu size={14} />}
-            label={isMasterFlow ? 'Toolbox' : 'Syntax Lab'}
-          />
-          <MobileNavTab
-            active={activeSection === 'contrast'}
-            onClick={() => setActiveSection('contrast')}
-            icon={<AlertTriangle size={14} />}
-            label="Traps"
-          />
-          <MobileNavTab
-            active={activeSection === 'practice'}
-            onClick={() => setActiveSection('practice')}
-            icon={<Zap size={14} />}
-            label="Test"
-          />
+        <div className="md:hidden w-full bg-transparent">
+          <div className="max-w-7xl mx-auto border-b border-border-default overflow-x-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center py-2 gap-2 no-scrollbar shrink-0">
+              <MobileNavTab
+                active={activeSection === 'hook'}
+                onClick={() => setActiveSection('hook')}
+                icon={<PlayCircle size={14} />}
+                label={isMasterFlow ? 'Blueprint' : 'Pain Point'}
+              />
+              <MobileNavTab
+                active={activeSection === 'inductive'}
+                onClick={() => setActiveSection('inductive')}
+                icon={<Database size={14} />}
+                label={isMasterFlow ? 'Syntax Balance' : 'Patterns'}
+              />
+              <MobileNavTab
+                active={activeSection === 'toolbox'}
+                onClick={() => setActiveSection('toolbox')}
+                icon={<Cpu size={14} />}
+                label={isMasterFlow ? 'Toolbox' : 'Syntax Lab'}
+              />
+              <MobileNavTab
+                active={activeSection === 'contrast'}
+                onClick={() => setActiveSection('contrast')}
+                icon={<AlertTriangle size={14} />}
+                label="Traps"
+              />
+              <MobileNavTab
+                active={activeSection === 'practice'}
+                onClick={() => setActiveSection('practice')}
+                icon={<Zap size={14} />}
+                label="Test"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Main Content Area */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
-          <div className="max-w-4xl mx-auto pb-20">
+          <div className="max-w-7xl mx-auto pb-20">
             <button
               onClick={onClose}
               className="mb-6 flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-elevated border border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold"

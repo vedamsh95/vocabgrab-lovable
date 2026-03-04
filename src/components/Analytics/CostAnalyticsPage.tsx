@@ -35,6 +35,7 @@ import {
 } from '../../lib/pricingUtils';
 import type { AIGenerationLog, AIModule } from '../../types/schema';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 const MODULE_LABELS: Record<AIModule, { label: string; icon: React.ReactNode; color: string }> = {
@@ -250,50 +251,64 @@ const CostAnalyticsPage: React.FC = () => {
   return (
     <StandardAppShell
       header={
-        <PageHeader
-          title="AI Cost Analytics"
-          subtitle="Track your AI generation costs and usage"
-          actions={
-            <div className="flex gap-3">
+        <>
+          <MobileTopBar
+            title="AI Cost Analytics"
+            actions={
               <button
                 onClick={() => setShowSettings(!showSettings)}
-                className={clsx(
-                  'px-4 py-2 rounded-xl font-medium flex items-center gap-2 transition-all',
-                  showSettings ? 'bg-bg-elevated' : 'bg-bg-elevated/50 hover:bg-bg-elevated',
-                )}
+                className="p-2 rounded-lg bg-bg-elevated/50 hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-all"
+                title="Pricing Settings"
               >
-                <Settings size={18} /> Pricing{' '}
-                {showSettings ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                <Settings size={16} />
               </button>
-              {clearStep === 0 ? (
+            }
+          />
+          <PageHeader
+            title="AI Cost Analytics"
+            subtitle="Track your AI generation costs and usage"
+            actions={
+              <div className="flex gap-3">
                 <button
-                  onClick={handleClearLogs}
-                  className="px-4 py-2 bg-error/10 hover:bg-error/20 text-error rounded-xl font-medium flex items-center gap-2 transition-all"
+                  onClick={() => setShowSettings(!showSettings)}
+                  className={clsx(
+                    'px-4 py-2 rounded-xl font-medium flex items-center gap-2 transition-all',
+                    showSettings ? 'bg-bg-elevated' : 'bg-bg-elevated/50 hover:bg-bg-elevated',
+                  )}
                 >
-                  <Trash2 size={18} /> Clear
+                  <Settings size={18} /> Pricing{' '}
+                  {showSettings ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </button>
-              ) : (
-                <div className="flex gap-2">
+                {clearStep === 0 ? (
                   <button
                     onClick={handleClearLogs}
-                    className={clsx(
-                      'px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all',
-                      clearStep === 1 ? 'bg-warning/20 text-warning' : 'bg-error text-white',
-                    )}
+                    className="px-4 py-2 bg-error/10 hover:bg-error/20 text-error rounded-xl font-medium flex items-center gap-2 transition-all"
                   >
-                    <Trash2 size={18} /> {clearStep === 1 ? 'Confirm?' : 'DELETE ALL'}
+                    <Trash2 size={18} /> Clear
                   </button>
-                  <button
-                    onClick={cancelClear}
-                    className="px-3 py-2 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl text-sm border border-border-default"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
-            </div>
-          }
-        />
+                ) : (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={handleClearLogs}
+                      className={clsx(
+                        'px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all',
+                        clearStep === 1 ? 'bg-warning/20 text-warning' : 'bg-error text-white',
+                      )}
+                    >
+                      <Trash2 size={18} /> {clearStep === 1 ? 'Confirm?' : 'DELETE ALL'}
+                    </button>
+                    <button
+                      onClick={cancelClear}
+                      className="px-3 py-2 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl text-sm border border-border-default"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </div>
+            }
+          />
+        </>
       }
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
