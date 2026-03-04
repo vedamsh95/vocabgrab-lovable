@@ -35,6 +35,8 @@ import { InteractiveSegment } from './InteractiveSegment';
 import { ReadingInspector } from './ReadingInspector';
 import { ReadingLab } from './ReadingLab';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
+import { AppButton } from '../Common/AppButton';
+import { AppDrawer } from '../Common/AppDrawer';
 
 interface ReadingLoungeProps {
   content: ReadingContent;
@@ -42,6 +44,12 @@ interface ReadingLoungeProps {
 }
 
 const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
+  const MOBILE_SHEET_SAFE_BOTTOM_CLASS = 'pb-[env(safe-area-inset-bottom)]';
+  const MOBILE_TOAST_BOTTOM_CLASS = 'bottom-[calc(6rem+env(safe-area-inset-bottom))]';
+  const MOBILE_ACTION_SHEET_DOCK_CLEARANCE_CLASS = 'mb-20';
+  const QUICK_TRANSLATION_TOAST_LAYER_CLASS = 'z-[200]';
+  const SRS_TOAST_LAYER_CLASS = 'z-[250]';
+
   // --- State ---
   const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
   // --- State: View Modes ---
@@ -82,7 +90,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
       });
       setSrsToast({ word, added: true });
       setTimeout(() => setSrsToast(null), 2000);
-    } catch (e) {
+    } catch {
       setSrsToast({ word, added: false });
       setTimeout(() => setSrsToast(null), 2000);
     }
@@ -498,104 +506,106 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
         {/* MOBILE INSPECTOR SHEET (Overlay) - NOW SENTENCE ONLY */}
         <AnimatePresence>
           {selectedSentence && (
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: '0%' }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed inset-x-0 bottom-0 z-[100] bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col pb-[env(safe-area-inset-bottom)]"
+            <AppDrawer
+              isOpen={!!selectedSentence}
+              onClose={() => setSelectedSentence(null)}
+              className="xl:hidden"
+              backdropClassName="bg-black/40 backdrop-blur-sm"
             >
-              {/* Drag Handle */}
-              <div
-                className="flex justify-center pt-3 pb-1"
-                onClick={() => {
-                  setSelectedSentence(null);
-                }}
+              <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: '0%' }}
+                exit={{ y: '100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                className={clsx(
+                  'bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col',
+                  MOBILE_SHEET_SAFE_BOTTOM_CLASS,
+                )}
               >
-                <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
-              </div>
-
-              {/* Actions Header */}
-              <div className="flex items-center justify-between px-4 py-2 border-b border-border-subtle shrink-0">
-                {/* Sentence Mode: Tabs */}
-                <div className="flex bg-bg-elevated rounded-lg p-1">
-                  <button
-                    onClick={() => setActiveTab('reference')}
-                    className={clsx(
-                      'px-3 py-1 rounded-md text-xs font-bold transition-all',
-                      activeTab !== 'lab' ? 'bg-bg-surface shadow text-primary' : 'text-text-muted',
-                    )}
-                  >
-                    Analysis
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('lab')}
-                    className={clsx(
-                      'px-3 py-1 rounded-md text-xs font-bold transition-all',
-                      activeTab === 'lab' ? 'bg-bg-surface shadow text-primary' : 'text-text-muted',
-                    )}
-                  >
-                    Practice
-                  </button>
-                </div>
-
-                <button
+                {/* Drag Handle */}
+                <div
+                  className="flex justify-center pt-3 pb-1"
                   onClick={() => {
                     setSelectedSentence(null);
                   }}
-                  className="p-2 bg-bg-elevated rounded-full text-text-muted hover:text-text-primary"
                 >
-                  <X size={16} />
-                </button>
-              </div>
+                  <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
+                </div>
 
-              <div className="overflow-y-auto p-4 pb-12">
-                <>
-                  {/* Mobile Tab Switching for Sentence */}
-                  <div className={activeTab === 'lab' ? 'hidden' : 'block'}>
-                    <ReadingInspector
-                      selectedWord={null}
-                      selectedSentence={selectedSentence}
-                      onCloseWord={() => setSelectedWord(null)}
-                      onCloseSentence={() => setSelectedSentence(null)}
-                      targetLanguage={content.targetLanguage || 'German'}
-                      modelLoading={modelLoading}
-                      modelProgress={modelProgress}
-                    />
+                {/* Actions Header */}
+                <div className="flex items-center justify-between px-4 py-2 border-b border-border-subtle shrink-0">
+                  {/* Sentence Mode: Tabs */}
+                  <div className="flex bg-bg-elevated rounded-lg p-1">
+                    <AppButton
+                      onClick={() => setActiveTab('reference')}
+                      className={clsx(
+                        'px-3 py-1 rounded-md text-xs font-bold transition-all',
+                        activeTab !== 'lab'
+                          ? 'bg-bg-surface shadow text-primary'
+                          : 'text-text-muted',
+                      )}
+                      variant="unstyled"
+                    >
+                      Analysis
+                    </AppButton>
+                    <AppButton
+                      onClick={() => setActiveTab('lab')}
+                      className={clsx(
+                        'px-3 py-1 rounded-md text-xs font-bold transition-all',
+                        activeTab === 'lab'
+                          ? 'bg-bg-surface shadow text-primary'
+                          : 'text-text-muted',
+                      )}
+                      variant="unstyled"
+                    >
+                      Practice
+                    </AppButton>
                   </div>
-                  <div className={activeTab === 'lab' ? 'block' : 'hidden'}>
-                    <ReadingLab
-                      selectedSentence={selectedSentence}
-                      content={content}
-                      targetLanguage={content.targetLanguage || 'German'}
-                    />
-                  </div>
-                </>
-              </div>
-            </motion.div>
+
+                  <AppButton
+                    onClick={() => {
+                      setSelectedSentence(null);
+                    }}
+                    className="p-2 bg-bg-elevated rounded-full text-text-muted hover:text-text-primary"
+                    variant="unstyled"
+                  >
+                    <X size={16} />
+                  </AppButton>
+                </div>
+
+                <div className="overflow-y-auto p-4 pb-12">
+                  <>
+                    {/* Mobile Tab Switching for Sentence */}
+                    <div className={activeTab === 'lab' ? 'hidden' : 'block'}>
+                      <ReadingInspector
+                        selectedWord={null}
+                        selectedSentence={selectedSentence}
+                        onCloseWord={() => setSelectedWord(null)}
+                        onCloseSentence={() => setSelectedSentence(null)}
+                        targetLanguage={content.targetLanguage || 'German'}
+                        modelLoading={modelLoading}
+                        modelProgress={modelProgress}
+                      />
+                    </div>
+                    <div className={activeTab === 'lab' ? 'block' : 'hidden'}>
+                      <ReadingLab
+                        selectedSentence={selectedSentence}
+                        content={content}
+                        targetLanguage={content.targetLanguage || 'German'}
+                      />
+                    </div>
+                  </>
+                </div>
+              </motion.div>
+            </AppDrawer>
           )}
         </AnimatePresence>
 
         {/* Quick Translation Sheet REMOVED - Using Toast instead */}
-
-        {/* Backdrop for Sheet */}
-        <AnimatePresence>
-          {selectedSentence && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                setSelectedSentence(null);
-              }}
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-            />
-          )}
-        </AnimatePresence>
       </div>
 
       {/* DESKTOP LAYOUT - STANDARD 3-COLUMN GRID */}
-      <div className="hidden xl:flex flex-row gap-6 h-full max-w-[1920px] mx-auto w-full px-6 lg:px-8 pb-8">
+      <div className="hidden xl:flex flex-row gap-6 h-full max-w-7xl mx-auto w-full px-6 lg:px-8 pb-8">
         {/* 1. READER PANEL (Visible if tab='reader' OR desktop) */}
         <div
           className={clsx(
@@ -899,26 +909,26 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
       {/* Mobile Action Sheet Drawer */}
       <AnimatePresence>
         {(selectedWord || selectedSentence) && !quickTranslation && (
-          <div className="xl:hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center pointer-events-none">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/50 backdrop-blur-sm pointer-events-auto"
-              onClick={() => {
-                setSelectedWord(null);
-                setSelectedSentence(null);
-              }}
-            />
-
+          <AppDrawer
+            isOpen={!!(selectedWord || selectedSentence)}
+            onClose={() => {
+              setSelectedWord(null);
+              setSelectedSentence(null);
+            }}
+            className="xl:hidden"
+            backdropClassName="bg-black/50 backdrop-blur-sm"
+            contentClassName="inset-x-0 bottom-0 flex items-end sm:items-center justify-center pointer-events-none"
+          >
             {/* Sheet */}
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="pointer-events-auto bg-bg-surface w-full sm:w-[500px] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col mb-20" // Clears Fixed Dock
+              className={clsx(
+                'pointer-events-auto bg-bg-surface w-full sm:w-[500px] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col',
+                MOBILE_ACTION_SHEET_DOCK_CLEARANCE_CLASS,
+              )} // Clears Fixed Dock
             >
               {/* Handle Bar */}
               <div className="h-1.5 w-12 bg-border-active rounded-full mx-auto my-3 opacity-50 block sm:hidden" />
@@ -935,7 +945,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                 />
               </div>
             </motion.div>
-          </div>
+          </AppDrawer>
         )}
       </AnimatePresence>
       {/* Quick Translation Toast (Word Mode) - Replaces intrusive Sheet */}
@@ -945,7 +955,11 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] inset-x-4 z-[200] pointer-events-none flex justify-center"
+            className={clsx(
+              'fixed inset-x-4 pointer-events-none flex justify-center',
+              QUICK_TRANSLATION_TOAST_LAYER_CLASS,
+              MOBILE_TOAST_BOTTOM_CLASS,
+            )}
           >
             <div
               className="bg-bg-inverse text-bg-base px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto cursor-pointer border border-white/10"
@@ -979,7 +993,11 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] inset-x-4 z-[250] pointer-events-none flex justify-center"
+            className={clsx(
+              'fixed inset-x-4 pointer-events-none flex justify-center',
+              SRS_TOAST_LAYER_CLASS,
+              MOBILE_TOAST_BOTTOM_CLASS,
+            )}
           >
             <div
               className={clsx(

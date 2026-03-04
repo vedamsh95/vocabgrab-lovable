@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { User, LogOut, HelpCircle } from 'lucide-react';
 import { supabase } from '../../lib/auth';
+import { AppButton } from '../Common/AppButton';
 
 const DockProfileMenu: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -68,17 +69,18 @@ const DockProfileMenu: React.FC = () => {
 
   return (
     <>
-      <button
+      <AppButton
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
         className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors group"
+        variant="unstyled"
       >
         <div
           className={`p-2 rounded-2xl transition-all border border-border-default ${isOpen ? 'bg-primary text-white border-primary' : 'bg-bg-elevated hover:bg-bg-surface'}`}
         >
           <User className="w-6 h-6" />
         </div>
-      </button>
+      </AppButton>
 
       {createPortal(
         <AnimatePresence>
@@ -107,14 +109,15 @@ const DockProfileMenu: React.FC = () => {
               >
                 <div className="flex flex-col gap-0.5">
                   {menuItems.map((item, index) => (
-                    <button
+                    <AppButton
                       key={index}
                       onClick={item.onClick}
                       className={`flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium rounded-xl transition-colors hover:bg-bg-elevated text-text-secondary hover:text-text-primary text-left ${item.className || ''}`}
+                      variant="unstyled"
                     >
                       {item.icon}
                       {item.label}
-                    </button>
+                    </AppButton>
                   ))}
                 </div>
               </motion.div>

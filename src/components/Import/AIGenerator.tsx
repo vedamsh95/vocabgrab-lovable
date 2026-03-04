@@ -405,7 +405,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           targetLanguage: section.targetLanguage || parsed.targetLanguage,
           metadata: {
             ...parsed.metadata,
-            ...(section.metadata || {}),
+            ...section.metadata,
           },
           // Propagate V2 top-level fields into each section so ReadingLounge can access them
           comprehensionQuestions:

@@ -27,6 +27,7 @@ import ImmersiveShell from '../../Layout/ImmersiveShell';
 import { useUsageStore } from '../../../store/useUsageStore';
 import { UsageBadge } from '../../Common/UsageBadge';
 import { LimitModal } from '../../Common/LimitModal';
+import { AppButton } from '../../Common/AppButton';
 
 const DEFAULT_SETTINGS: AppSettings = {
   provider: 'Gemini',
@@ -376,13 +377,11 @@ const ProsodyLab: React.FC = () => {
   return (
     <ImmersiveShell
       topBar={
-        <div className="bg-bg-elevated border-b border-border-subtle p-4 flex items-center justify-between shadow-sm">
-          <PageHeader
-            title="Prosody Lab"
-            subtitle="Master the music of language"
-            backUrl="/practice"
-          />
-        </div>
+        <PageHeader
+          title="Prosody Lab"
+          subtitle="Master the music of language"
+          backUrl="/practice"
+        />
       }
       contentClassName="overflow-hidden"
     >
@@ -472,38 +471,42 @@ const ProsodyLab: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-center gap-6">
-                  <button
+                  <AppButton
                     onClick={playReference}
                     className="p-4 rounded-full bg-bg-base border border-border-default hover:border-secondary/50 text-text-primary hover:text-secondary transition-all shadow-sm active:scale-95"
+                    variant="unstyled"
                   >
                     <Volume2 size={24} />
-                  </button>
+                  </AppButton>
 
                   {status === AudioStatus.RECORDING ? (
-                    <button
+                    <AppButton
                       onClick={stopRecording}
                       className="w-20 h-20 rounded-full bg-red-500 shadow-lg shadow-red-500/30 flex items-center justify-center hover:scale-105 active:scale-95 transition-all animate-pulse"
+                      variant="unstyled"
                     >
                       <div className="w-8 h-8 bg-white rounded-lg" />
-                    </button>
+                    </AppButton>
                   ) : (
-                    <button
+                    <AppButton
                       onClick={startRecording}
                       className="w-20 h-20 rounded-full bg-text-primary text-bg-base shadow-lg shadow-primary/10 flex items-center justify-center hover:scale-105 active:scale-95 transition-all"
+                      variant="unstyled"
                     >
                       <Mic size={32} />
-                    </button>
+                    </AppButton>
                   )}
-                  <button
+                  <AppButton
                     onClick={playUserAudio}
                     disabled={!userAudioBuffer}
                     className={clsx(
                       'p-4 rounded-full bg-bg-base border border-border-default hover:border-primary/50 text-text-primary hover:text-primary transition-all shadow-sm active:scale-95',
                       !userAudioBuffer && 'opacity-50 cursor-not-allowed',
                     )}
+                    variant="unstyled"
                   >
                     <Play size={24} />
-                  </button>
+                  </AppButton>
                 </div>
                 <p className="text-xs text-text-muted uppercase tracking-widest font-bold">
                   {status === AudioStatus.RECORDING ? 'Listening...' : 'Tap to Record'}
@@ -514,12 +517,13 @@ const ProsodyLab: React.FC = () => {
                 <p className="text-text-muted mb-6">
                   Select parameters and generate a phrase to begin.
                 </p>
-                <button
+                <AppButton
                   onClick={handleGeneratePhrase}
                   className="w-full py-4 bg-secondary text-white font-bold rounded-xl shadow-lg shadow-secondary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  variant="unstyled"
                 >
                   Start Session
-                </button>
+                </AppButton>
               </div>
             )}
           </div>
@@ -560,36 +564,39 @@ const ProsodyLab: React.FC = () => {
 
         {/* Mobile Bottom Tabs */}
         <div className="lg:hidden absolute bottom-0 left-0 right-0 h-16 bg-bg-elevated border-t border-border-subtle flex items-center justify-around z-50 pb-safe">
-          <button
+          <AppButton
             onClick={() => setMobileTab('config')}
             className={clsx(
               'flex flex-col items-center gap-1 p-2',
               mobileTab === 'config' ? 'text-secondary' : 'text-text-muted',
             )}
+            variant="unstyled"
           >
             <Settings2 size={20} />
             <span className="text-[10px] font-bold uppercase">Setup</span>
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             onClick={() => setMobileTab('studio')}
             className={clsx(
               'flex flex-col items-center gap-1 p-2',
               mobileTab === 'studio' ? 'text-secondary' : 'text-text-muted',
             )}
+            variant="unstyled"
           >
             <Mic size={20} />
             <span className="text-[10px] font-bold uppercase">Studio</span>
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             onClick={() => setMobileTab('analysis')}
             className={clsx(
               'flex flex-col items-center gap-1 p-2',
               mobileTab === 'analysis' ? 'text-secondary' : 'text-text-muted',
             )}
+            variant="unstyled"
           >
             <BarChart3 size={20} />
             <span className="text-[10px] font-bold uppercase">Results</span>
-          </button>
+          </AppButton>
         </div>
       </div>
 

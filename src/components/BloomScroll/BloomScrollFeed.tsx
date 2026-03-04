@@ -7,6 +7,7 @@ import { useBloomStore } from '../../store/useBloomStore';
 import InfinityDeck from './InfinityDeck';
 import { Link } from 'react-router-dom';
 import ImmersiveShell from '../Layout/ImmersiveShell';
+import { AppButton } from '../Common/AppButton';
 
 const BloomScrollFeed: React.FC = () => {
   const {
@@ -82,7 +83,7 @@ const BloomScrollFeed: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2">
-                <button
+                <AppButton
                   onClick={toggleSRSScheduling}
                   className={clsx(
                     'px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all',
@@ -90,15 +91,17 @@ const BloomScrollFeed: React.FC = () => {
                       ? 'bg-success/10 text-success border border-success/20'
                       : 'bg-text-muted/10 text-text-muted border border-text-muted/20',
                   )}
+                  variant="unstyled"
                 >
                   {useSRSScheduling ? 'Smart Feed' : 'Shuffle'}
-                </button>
-                <button
+                </AppButton>
+                <AppButton
                   onClick={resetSession}
                   className="p-1.5 hover:bg-bg-elevated rounded-full text-text-muted transition-colors"
+                  variant="unstyled"
                 >
                   <RotateCcw size={14} />
-                </button>
+                </AppButton>
               </div>
             </div>
           </div>

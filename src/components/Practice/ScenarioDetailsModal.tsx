@@ -2,6 +2,8 @@ import React from 'react';
 import { clsx } from 'clsx';
 import { X, Play, Target, User, Bot, MessageCircle, Brain, MapPin, Zap } from 'lucide-react';
 import type { RoleplayScenario } from '../../lib/presetScenarios';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 interface ScenarioDetailsModalProps {
   isOpen: boolean;
@@ -74,12 +76,13 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-bg-base/90 backdrop-blur-sm" onClick={onClose} />
-
-      {/* Modal */}
-      <div className="relative bg-bg-elevated border border-border-default rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      backdropClassName="bg-bg-base/90 backdrop-blur-sm"
+      contentClassName="max-w-2xl"
+    >
+      <div className="relative bg-bg-elevated border border-border-default rounded-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="sticky top-0 bg-bg-elevated border-b border-border-default p-6 flex items-center justify-between z-10">
           <div className="flex items-center gap-4">
@@ -107,12 +110,13 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
               </div>
             </div>
           </div>
-          <button
+          <AppButton
             onClick={onClose}
             className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white"
+            variant="unstyled"
           >
             <X size={24} />
-          </button>
+          </AppButton>
         </div>
 
         {/* Body */}
@@ -183,19 +187,20 @@ const ScenarioDetailsModal: React.FC<ScenarioDetailsModalProps> = ({
 
         {/* Footer */}
         <div className="sticky bottom-0 bg-bg-elevated border-t border-border-default p-6 z-10">
-          <button
+          <AppButton
             onClick={onStart}
             className={clsx(
               'w-full py-4 rounded-xl font-black text-xl flex items-center justify-center gap-3 transition-all',
               'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:scale-[1.01]',
             )}
+            variant="unstyled"
           >
             <Play size={24} fill="currentColor" />
             START MISSION
-          </button>
+          </AppButton>
         </div>
       </div>
-    </div>
+    </AppModal>
   );
 };
 

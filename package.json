@@ -5,8 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "lint": "oxlint src",
+    "visual:test": "playwright test -c playwright.visual.config.ts",
+    "visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
+    "visual:auth": "VISUAL_INCLUDE_PROTECTED=1 playwright test -c playwright.visual.config.ts --project=setup",
+    "visual:protected:test": "VISUAL_INCLUDE_PROTECTED=1 playwright test -c playwright.visual.config.ts",
+    "visual:protected:update": "VISUAL_INCLUDE_PROTECTED=1 playwright test -c playwright.visual.config.ts --update-snapshots",
+    "visual:install": "playwright install --with-deps chromium",
     "format": "oxfmt src",
     "format:check": "oxfmt --check src",
     "preview": "vite preview",
@@ -53,6 +60,7 @@
     "zustand": "^5.0.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/postcss": "^4.1.17",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^24.10.0",

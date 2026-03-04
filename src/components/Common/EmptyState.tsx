@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, Upload, ArrowRight, Layout } from 'lucide-react';
+import { AppButton } from './AppButton';
 
 interface EmptyStateProps {
   title?: string;
@@ -15,6 +16,9 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   icon: Icon = Layout,
 }) => {
   const navigate = useNavigate();
+  const handleGenerateWithAi = () => navigate('/import?mode=ai');
+  const handleImportJson = () => navigate('/import?mode=json');
+  const handleReturnToDashboard = () => navigate('/dashboard');
 
   return (
     <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center">
@@ -34,29 +38,24 @@ const EmptyState: React.FC<EmptyStateProps> = ({
         </div>
 
         <div className="flex flex-col w-full gap-3 mt-4">
-          <button
-            onClick={() => navigate('/import?mode=ai')}
-            className="btn-primary w-full py-4 text-lg group"
+          <AppButton
+            onClick={handleGenerateWithAi}
+            className="w-full py-4 text-lg group"
+            variant="primary"
           >
             <Sparkles size={20} />
             Generate with AI
             <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-          </button>
+          </AppButton>
 
-          <button
-            onClick={() => navigate('/import?mode=json')}
-            className="btn-secondary w-full py-3"
-          >
+          <AppButton onClick={handleImportJson} className="w-full py-3" variant="secondary">
             <Upload size={18} />
             Import JSON
-          </button>
+          </AppButton>
 
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="text-text-muted hover:text-text-secondary text-sm mt-2 transition-colors"
-          >
+          <AppButton onClick={handleReturnToDashboard} className="text-sm mt-2" variant="ghost">
             Return to Dashboard
-          </button>
+          </AppButton>
         </div>
       </motion.div>
     </div>

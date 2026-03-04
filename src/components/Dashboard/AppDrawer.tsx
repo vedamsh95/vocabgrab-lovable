@@ -15,6 +15,8 @@ import {
   GraduationCap,
   MessagesSquare,
 } from 'lucide-react';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigger }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -134,9 +136,10 @@ const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigge
       {customTrigger ? (
         <div onClick={() => setIsOpen(true)}>{customTrigger}</div>
       ) : (
-        <button
+        <AppButton
           onClick={() => setIsOpen(true)}
           className="w-full p-4 rounded-xl bg-bg-elevated hover:bg-white/10 border border-border-default hover:border-primary/30 transition-all flex items-center justify-between group"
+          variant="unstyled"
         >
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary-muted text-primary">
@@ -149,31 +152,32 @@ const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigge
           <div className="text-text-muted group-hover:text-primary transition-colors">
             <LayoutGrid size={16} />
           </div>
-        </button>
+        </AppButton>
       )}
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 bg-bg-overlay backdrop-blur-xl"
-            onClick={() => setIsOpen(false)}
+          <AppModal
+            isOpen={isOpen}
+            onClose={() => setIsOpen(false)}
+            className="items-end sm:items-center justify-center sm:p-6"
+            backdropClassName="bg-bg-overlay backdrop-blur-xl"
+            contentClassName="max-w-5xl"
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-bg-surface border-t sm:border border-border-default rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 max-w-5xl w-full shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto"
+              className="bg-bg-surface border-t sm:border border-border-default rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
+              <AppButton
                 onClick={() => setIsOpen(false)}
                 className="absolute top-4 right-4 sm:top-6 sm:right-6 p-3 rounded-full bg-bg-elevated hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors"
+                variant="unstyled"
               >
                 <X size={24} />
-              </button>
+              </AppButton>
 
               <h2 className="text-2xl font-bold text-text-primary mb-8 flex items-center gap-3">
                 <LayoutGrid className="text-primary" />
@@ -182,10 +186,11 @@ const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigge
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {features.map((feat) => (
-                  <button
+                  <AppButton
                     key={feat.id}
                     onClick={() => handleNavigate(feat.path)}
                     className={`p-4 rounded-xl border ${feat.border} ${feat.bg} hover:bg-opacity-20 transition-all flex flex-col items-center gap-3 group text-center h-40 justify-center relative overflow-hidden`}
+                    variant="unstyled"
                   >
                     <div
                       className={`p-4 rounded-2xl bg-bg-base/50 ${feat.color} group-hover:scale-110 transition-transform mb-2`}
@@ -195,11 +200,11 @@ const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigge
                     <span className="text-sm font-bold text-text-secondary group-hover:text-text-primary">
                       {feat.label}
                     </span>
-                  </button>
+                  </AppButton>
                 ))}
               </div>
             </motion.div>
-          </motion.div>
+          </AppModal>
         )}
       </AnimatePresence>
     </>

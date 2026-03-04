@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { MessagesSquare, Sparkles, Book, Home, LayoutGrid } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion } from 'framer-motion';
+import { AppButton } from '../Common/AppButton';
 
 export const FixedBottomDock: React.FC<{ onOpenMore?: () => void }> = ({ onOpenMore }) => {
   // Hide dock on purely immersive screens if needed (e.g. specialized game modes),
@@ -49,13 +50,14 @@ export const FixedBottomDock: React.FC<{ onOpenMore?: () => void }> = ({ onOpenM
         <NavItem to="/bloom" icon={Sparkles} label="Bloom" />
         <NavItem to="/library" icon={Book} label="Library" />
 
-        <button
+        <AppButton
           onClick={onOpenMore}
           className="flex flex-col items-center justify-center w-full h-full gap-1 active:scale-90 transition-transform text-text-muted hover:text-text-primary"
+          variant="unstyled"
         >
           <LayoutGrid size={24} strokeWidth={2} />
           <span className="text-[10px] font-medium tracking-tight">More</span>
-        </button>
+        </AppButton>
       </div>
     </div>
   );

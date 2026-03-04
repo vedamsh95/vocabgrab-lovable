@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { Logo } from '../Common/Logo';
+import { AppButton } from '../Common/AppButton';
 
 interface PageHeaderProps {
   title: string;
@@ -56,13 +57,14 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                 <ArrowLeft size={18} />
               </Link>
             ) : (
-              <button
+              <AppButton
                 onClick={handleBack}
                 className="p-1.5 -ml-1 rounded-full text-text-muted hover:text-text-primary hover:bg-white/10 transition-colors shrink-0"
+                variant="unstyled"
                 title={backLabel || 'Go Back'}
               >
                 <ArrowLeft size={18} />
-              </button>
+              </AppButton>
             ))}
 
           {/* Title */}

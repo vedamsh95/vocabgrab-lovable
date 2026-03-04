@@ -54,6 +54,9 @@ import { supabase } from '../../lib/auth';
 import { useUsageStore } from '../../store/useUsageStore';
 import { UsageBadge } from '../Common/UsageBadge';
 import { LimitModal } from '../Common/LimitModal';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
+import { AppDrawer } from '../Common/AppDrawer';
 import { logActivity } from '../../lib/analytics';
 import { userService } from '../../lib/userService';
 
@@ -513,17 +516,113 @@ const RoleplayArena: React.FC = () => {
     return { color: 'shadow-slate-500/10 border-border-default', glow: '' };
   };
   const immersiveState = getImmersiveState();
+  const MOBILE_HEADER_HEIGHT_CLASS = 'h-[120px]';
+  const MOBILE_MESSAGE_BOTTOM_INSET_CLASS =
+    'pb-[calc(139px+max(env(safe-area-inset-bottom),var(--keyboard-height)))]';
+  const MOBILE_COMPOSER_BOTTOM_INSET_CLASS =
+    'pb-[calc(5.5rem+max(var(--safe-bottom),var(--keyboard-height)))]';
 
   return (
     <ImmersiveShell
       topBar={
-        <div className="hidden xl:block">
-          <PageHeader
-            title="Roleplay Arena"
-            subtitle="Immersive Chat Simulations"
-            backUrl="/dashboard"
-            actions={<UsageBadge feature="roleplay_turns" />}
-          />
+        <div className="w-full border-b border-border-default bg-bg-base/95 backdrop-blur-2xl">
+          <div className="hidden xl:block">
+            <PageHeader
+              title="Roleplay Arena"
+              subtitle="Immersive Chat Simulations"
+              backUrl="/dashboard"
+              actions={<UsageBadge feature="roleplay_turns" />}
+            />
+          </div>
+
+          <div className={clsx('xl:hidden', MOBILE_HEADER_HEIGHT_CLASS)}>
+            <div className="flex flex-col w-full h-full">
+              <div className="flex items-center justify-between px-4 py-3">
+                <AppButton
+                  onClick={() => window.history.back()}
+                  className="p-2 -ml-2 text-text-muted hover:text-text-primary"
+                  variant="unstyled"
+                >
+                  <ChevronLeft size={24} />
+                </AppButton>
+
+                <div className="flex flex-col items-center">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={clsx(
+                        'w-2 h-2 rounded-full animate-pulse',
+                        roleplayMode === 'stress' ? 'bg-red-500' : 'bg-emerald-500',
+                      )}
+                    />
+                    <span className="text-sm font-bold text-text-primary">
+                      {selectedPersona?.name || selectedPreset?.scenario_name || 'Roleplay'}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
+                    {roleplayMode === 'stress'
+                      ? 'STRESS TEST'
+                      : roleplayMode === 'social_sim'
+                        ? 'SOCIAL SIM'
+                        : 'PRACTICE'}
+                  </span>
+                </div>
+
+                <AppButton
+                  onClick={handleRestart}
+                  className="p-2 -mr-2 text-text-muted hover:text-text-primary"
+                  variant="unstyled"
+                >
+                  <RotateCcw size={20} />
+                </AppButton>
+              </div>
+
+              <div className="flex items-center justify-around pb-2 px-2">
+                <AppButton
+                  onClick={() => setIsWalkieTalkie(!isWalkieTalkie)}
+                  className={clsx(
+                    'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
+                    isWalkieTalkie
+                      ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                      : 'bg-bg-elevated text-text-muted border-transparent',
+                  )}
+                  variant="unstyled"
+                >
+                  <Radio size={14} className="inline mr-1" />
+                  {isWalkieTalkie ? 'Chat' : 'Walkie'}
+                </AppButton>
+                <AppButton
+                  onClick={() =>
+                    setActiveMobileTab(activeMobileTab === 'lessons' ? 'chat' : 'lessons')
+                  }
+                  className={clsx(
+                    'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
+                    activeMobileTab === 'lessons'
+                      ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                      : 'bg-bg-elevated text-text-muted border-transparent hover:text-text-primary',
+                  )}
+                  variant="unstyled"
+                >
+                  <BookOpen size={14} className="inline mr-1" />
+                  Lessons
+                </AppButton>
+                <AppButton
+                  onClick={() =>
+                    setActiveMobileTab(activeMobileTab === 'settings' ? 'chat' : 'settings')
+                  }
+                  className={clsx(
+                    'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
+                    activeMobileTab === 'settings'
+                      ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                      : 'bg-bg-elevated text-text-muted border-transparent hover:text-text-primary',
+                  )}
+                  variant="unstyled"
+                >
+                  <Target size={14} className="inline mr-1" />
+                  Overview
+                </AppButton>
+              </div>
+            </div>
+          </div>
         </div>
       }
       className="bg-bg-base relative"
@@ -531,94 +630,7 @@ const RoleplayArena: React.FC = () => {
     >
       {/* Mobile: Auto height. Desktop: Fixed height for side-by-side. */}
       {/* Main Wrapper: Responsive Natural Flow */}
-      <div className="max-w-[1600px] mx-auto w-full h-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
-        {/* MOBILE HEADER (Fixed Top) */}
-        <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[90]">
-          <div className="flex flex-col w-full h-full pt-[max(20px,env(safe-area-inset-top))]">
-            {/* 1. Top Row: Identity & Navigation */}
-            <div className="flex items-center justify-between px-4 py-3">
-              <button
-                onClick={() => window.history.back()}
-                className="p-2 -ml-2 text-text-muted hover:text-text-primary"
-              >
-                <ChevronLeft size={24} />
-              </button>
-
-              <div className="flex flex-col items-center">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={clsx(
-                      'w-2 h-2 rounded-full animate-pulse',
-                      roleplayMode === 'stress' ? 'bg-red-500' : 'bg-emerald-500',
-                    )}
-                  />
-                  <span className="text-sm font-bold text-text-primary">
-                    {selectedPersona?.name || selectedPreset?.scenario_name || 'Roleplay'}
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted">
-                  {roleplayMode === 'stress'
-                    ? 'STRESS TEST'
-                    : roleplayMode === 'social_sim'
-                      ? 'SOCIAL SIM'
-                      : 'PRACTICE'}
-                </span>
-              </div>
-
-              <button
-                onClick={handleRestart}
-                className="p-2 -mr-2 text-text-muted hover:text-text-primary"
-              >
-                <RotateCcw size={20} />
-              </button>
-            </div>
-
-            {/* 2. Tabs Row: Mode Switchers */}
-            <div className="flex items-center justify-around pb-2 px-2">
-              <button
-                onClick={() => setIsWalkieTalkie(!isWalkieTalkie)}
-                className={clsx(
-                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
-                  isWalkieTalkie
-                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
-                    : 'bg-bg-elevated text-text-muted border-transparent',
-                )}
-              >
-                <Radio size={14} className="inline mr-1" />
-                {isWalkieTalkie ? 'Chat' : 'Walkie'}
-              </button>
-              <button
-                onClick={() =>
-                  setActiveMobileTab(activeMobileTab === 'lessons' ? 'chat' : 'lessons')
-                }
-                className={clsx(
-                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
-                  activeMobileTab === 'lessons'
-                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
-                    : 'bg-bg-elevated text-text-muted border-transparent hover:text-text-primary',
-                )}
-              >
-                <BookOpen size={14} className="inline mr-1" />
-                Lessons
-              </button>
-              <button
-                onClick={() =>
-                  setActiveMobileTab(activeMobileTab === 'settings' ? 'chat' : 'settings')
-                }
-                className={clsx(
-                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all border',
-                  activeMobileTab === 'settings'
-                    ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
-                    : 'bg-bg-elevated text-text-muted border-transparent hover:text-text-primary',
-                )}
-              >
-                <Target size={14} className="inline mr-1" />
-                Overview
-              </button>
-            </div>
-          </div>
-        </div>
-
+      <div className="max-w-7xl mx-auto w-full h-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
         {/* DESKTOP SIDEBAR: Mission Intel */}
         <div className="hidden xl:flex w-80 flex-col shrink-0 overflow-hidden">
           <ErrorBoundary label="Mission Intel">
@@ -674,7 +686,7 @@ const RoleplayArena: React.FC = () => {
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 50 }}
-                className="xl:hidden fixed inset-0 z-[95] bg-bg-base pt-[120px]"
+                className="xl:hidden absolute inset-0 z-[35] bg-bg-base"
               >
                 <RoleplayWalkieTalkieView
                   isRecording={isRecording}
@@ -720,8 +732,9 @@ const RoleplayArena: React.FC = () => {
             <div
               className={clsx(
                 'flex-1 overflow-y-auto p-4 md:p-6 space-y-6',
-                'xl:pt-6 pt-[140px]', // Header offset
-                'pb-[calc(139px+max(env(safe-area-inset-bottom),var(--keyboard-height)))] xl:pb-40',
+                'xl:pt-6',
+                MOBILE_MESSAGE_BOTTOM_INSET_CLASS,
+                'xl:pb-40',
               )}
             >
               {messages.length === 0 && (
@@ -778,7 +791,8 @@ const RoleplayArena: React.FC = () => {
             {/* Input Area - Truly Fixed to Bottom Nav Dock */}
             <div
               className={clsx(
-                'fixed bottom-0 inset-x-0 z-[70] px-4 pb-[calc(5.5rem+max(var(--safe-bottom),var(--keyboard-height)))]',
+                'fixed bottom-0 inset-x-0 z-[70] px-4',
+                MOBILE_COMPOSER_BOTTOM_INSET_CLASS,
                 'xl:static xl:inset-auto xl:bg-transparent xl:pb-4 xl:pt-4',
                 'pointer-events-none',
               )}
@@ -857,22 +871,18 @@ const RoleplayArena: React.FC = () => {
         {/* MOBILE ACTION SHEETS (Drawer Implementation) */}
         <AnimatePresence>
           {(activeMobileTab === 'lessons' || activeMobileTab === 'settings') && (
-            <>
-              {/* Backdrop */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setActiveMobileTab('chat')}
-                className="xl:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
-              />
-              {/* Sheet Content */}
+            <AppDrawer
+              isOpen={activeMobileTab === 'lessons' || activeMobileTab === 'settings'}
+              onClose={() => setActiveMobileTab('chat')}
+              className="xl:hidden"
+              backdropClassName="bg-black/60 backdrop-blur-sm"
+            >
               <motion.div
                 initial={{ y: '100%' }}
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="xl:hidden fixed inset-x-0 bottom-0 z-[110] bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
+                className="bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
               >
                 {/* Drawer Handle */}
                 <div className="h-10 flex items-center justify-center shrink-0">
@@ -885,12 +895,13 @@ const RoleplayArena: React.FC = () => {
                     <h2 className="text-xl font-bold text-text-primary capitalize">
                       {activeMobileTab === 'lessons' ? 'Mission Intel' : 'Mission Overview'}
                     </h2>
-                    <button
+                    <AppButton
                       onClick={() => setActiveMobileTab('chat')}
                       className="p-2 bg-white/5 rounded-full text-text-muted"
+                      variant="unstyled"
                     >
                       <X size={20} />
-                    </button>
+                    </AppButton>
                   </div>
 
                   {activeMobileTab === 'settings' ? (
@@ -1143,7 +1154,7 @@ const RoleplayArena: React.FC = () => {
                   )}
                 </div>
               </motion.div>
-            </>
+            </AppDrawer>
           )}
         </AnimatePresence>
 
@@ -1419,12 +1430,18 @@ const RoleplayArena: React.FC = () => {
           {/* Stress Mode Info Modal */}
           <AnimatePresence>
             {showStressInfo && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-bg-base/90 backdrop-blur-md">
+              <AppModal
+                isOpen={showStressInfo}
+                onClose={() => setShowStressInfo(false)}
+                className="p-6"
+                backdropClassName="bg-bg-base/90 backdrop-blur-md"
+                contentClassName="max-w-md"
+              >
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="w-full max-w-md bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
+                  className="w-full bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-6"
                 >
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
@@ -1435,12 +1452,13 @@ const RoleplayArena: React.FC = () => {
                         Stress Mode
                       </h2>
                     </div>
-                    <button
+                    <AppButton
                       onClick={() => setShowStressInfo(false)}
                       className="text-slate-500 hover:text-white"
+                      variant="unstyled"
                     >
                       <X size={24} />
-                    </button>
+                    </AppButton>
                   </div>
 
                   <div className="space-y-4 text-sm text-slate-300 leading-relaxed">
@@ -1482,28 +1500,35 @@ const RoleplayArena: React.FC = () => {
                     </ul>
 
                     <div className="pt-4 mt-4 border-t border-white/10 text-center">
-                      <button
+                      <AppButton
                         onClick={() => setShowStressInfo(false)}
                         className="px-6 py-2 bg-white text-black font-bold rounded-full hover:bg-slate-200 transition-colors"
+                        variant="unstyled"
                       >
                         Got it
-                      </button>
+                      </AppButton>
                     </div>
                   </div>
                 </motion.div>
-              </div>
+              </AppModal>
             )}
           </AnimatePresence>
         </div>
         {/* Mission Report Modal */}
         <AnimatePresence>
           {missionReport && (
-            <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
+            <AppModal
+              isOpen={!!missionReport}
+              onClose={() => setMissionReport(null)}
+              className="pb-24"
+              backdropClassName="bg-bg-base/90 backdrop-blur-lg"
+              contentClassName="max-w-2xl"
+            >
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
-                className="w-full max-w-2xl bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+                className="w-full bg-bg-elevated border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
               >
                 {/* Header */}
                 <div
@@ -1544,12 +1569,13 @@ const RoleplayArena: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <button
+                  <AppButton
                     onClick={() => setMissionReport(null)}
                     className="text-slate-500 hover:text-white transition-colors"
+                    variant="unstyled"
                   >
                     <X size={24} />
-                  </button>
+                  </AppButton>
                 </div>
 
                 {/* Content */}
@@ -1605,26 +1631,28 @@ const RoleplayArena: React.FC = () => {
 
                 {/* Footer Actions */}
                 <div className="p-6 border-t border-border-default bg-bg-elevated flex gap-3">
-                  <button
+                  <AppButton
                     onClick={() => {
                       setMissionReport(null); /* Could reset chat here */
                     }}
                     className="flex-1 py-3 rounded-xl font-bold bg-bg-elevated text-text-primary hover:bg-bg-surface transition-colors border border-border-default"
+                    variant="unstyled"
                   >
                     Dismiss
-                  </button>
-                  <button
+                  </AppButton>
+                  <AppButton
                     onClick={() => {
                       setMissionReport(null);
                       clearChat();
                     }}
                     className="flex-1 py-3 rounded-xl font-bold bg-emerald-500 text-white hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
+                    variant="unstyled"
                   >
                     Replay Mission
-                  </button>
+                  </AppButton>
                 </div>
               </motion.div>
-            </div>
+            </AppModal>
           )}
         </AnimatePresence>
 

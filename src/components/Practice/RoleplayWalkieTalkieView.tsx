@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import { Mic, BookOpen, Sparkles } from 'lucide-react';
 import { clsx } from 'clsx';
+import { OVERLAY_Z_INDEX } from '../Common/overlayZIndex';
 
 interface RoleplayWalkieTalkieViewProps {
   isRecording: boolean;
@@ -28,6 +29,10 @@ export const RoleplayWalkieTalkieView: React.FC<RoleplayWalkieTalkieViewProps> =
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const controls = useAnimation();
+  const MOBILE_SHEET_CLEARANCE_CLASS = 'mb-[80px]';
+  const WALKIE_SHEET_CLASS =
+    'absolute inset-x-0 bottom-0 h-[85vh] bg-bg-surface border-t border-white/10 rounded-t-3xl shadow-2xl flex flex-col';
+  const WALKIE_BACKDROP_CLASS = 'absolute inset-0 bg-black/50 backdrop-blur-sm';
 
   // Haptic feedback simulation (will hook up real haptics later)
   const triggerHaptic = () => {
@@ -120,7 +125,12 @@ export const RoleplayWalkieTalkieView: React.FC<RoleplayWalkieTalkieViewProps> =
       </div>
 
       {/* 3. Interaction Area (Bottom) */}
-      <div className="pb-safe w-full flex flex-col items-center justify-end z-20 mb-[80px]">
+      <div
+        className={clsx(
+          'pb-safe w-full flex flex-col items-center justify-end z-20',
+          MOBILE_SHEET_CLEARANCE_CLASS,
+        )}
+      >
         {' '}
         {/* mb-80px to clear the floating sheet handle */}
         <motion.button
@@ -157,7 +167,8 @@ export const RoleplayWalkieTalkieView: React.FC<RoleplayWalkieTalkieViewProps> =
         dragConstraints={{ top: 0, bottom: 0 }} // We control movement via sticky zones
         dragElastic={0.2}
         onDragEnd={handleDragEnd}
-        className="absolute inset-x-0 bottom-0 h-[85vh] bg-bg-surface border-t border-white/10 rounded-t-3xl shadow-2xl z-40 flex flex-col"
+        className={WALKIE_SHEET_CLASS}
+        style={{ zIndex: OVERLAY_Z_INDEX.drawerContent }}
       >
         {/* Handle Area */}
         <div
@@ -189,7 +200,8 @@ export const RoleplayWalkieTalkieView: React.FC<RoleplayWalkieTalkieViewProps> =
               setIsSheetOpen(false);
               controls.start({ y: 'calc(100% - 60px)' });
             }}
-            className="absolute inset-0 bg-black/50 z-30 backdrop-blur-sm"
+            className={WALKIE_BACKDROP_CLASS}
+            style={{ zIndex: OVERLAY_Z_INDEX.drawer }}
           />
         )}
       </AnimatePresence>

@@ -14,6 +14,8 @@ import { useUsageStore } from '../../store/useUsageStore';
 import { UsageBadge } from '../Common/UsageBadge';
 import { supabase } from '../../lib/auth';
 import { useEffect } from 'react';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 interface GenerateScenarioModalProps {
   isOpen: boolean;
@@ -90,12 +92,8 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-bg-base/80 backdrop-blur-sm" onClick={handleClose} />
-
-      {/* Modal */}
-      <div className="relative bg-bg-elevated border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+    <AppModal isOpen={isOpen} onClose={handleClose} contentClassName="max-w-xl">
+      <div className="relative bg-bg-elevated border border-white/10 rounded-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 bg-bg-elevated border-b border-white/10 p-6 flex items-center justify-between z-10">
           <div className="flex items-center gap-3">
@@ -116,12 +114,13 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
           </div>
           <div className="flex items-center gap-4">
             <UsageBadge feature="roleplay_scenarios" compact />
-            <button
+            <AppButton
               onClick={handleClose}
               className="p-2 rounded-full hover:bg-bg-elevated transition-colors"
+              variant="unstyled"
             >
               <X size={20} className="text-slate-400" />
-            </button>
+            </AppButton>
           </div>
         </div>
 
@@ -185,7 +184,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
             <label className="block text-sm font-bold text-slate-300 mb-2">Stakes / Pressure</label>
             <div className="grid grid-cols-4 gap-2">
               {(['Low', 'Medium', 'High', 'Extreme'] as const).map((s) => (
-                <button
+                <AppButton
                   key={s}
                   onClick={() => setStakes(s)}
                   className={clsx(
@@ -194,9 +193,10 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                       ? 'bg-red-500/20 border-red-500/50 text-red-400'
                       : 'bg-bg-elevated border-border-default text-text-secondary hover:bg-bg-surface',
                   )}
+                  variant="unstyled"
                 >
                   {s}
-                </button>
+                </AppButton>
               ))}
             </div>
           </div>
@@ -207,7 +207,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
               <label className="block text-sm font-bold text-slate-300 mb-2">Difficulty</label>
               <div className="flex gap-2">
                 {(['Beginner', 'Intermediate', 'Advanced'] as const).map((d) => (
-                  <button
+                  <AppButton
                     key={d}
                     onClick={() => setDifficulty(d)}
                     className={clsx(
@@ -216,9 +216,10 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                         ? 'bg-blue-500/20 border-blue-500/50 text-blue-400'
                         : 'bg-bg-elevated border-border-default text-text-secondary hover:bg-bg-surface',
                     )}
+                    variant="unstyled"
                   >
                     {d}
-                  </button>
+                  </AppButton>
                 ))}
               </div>
             </div>
@@ -231,7 +232,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                 <label className="block text-sm font-bold text-slate-300 mb-2">AI Archetype</label>
                 <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-2">
                   {SOCIAL_SIM_ARCHETYPES.map((a) => (
-                    <button
+                    <AppButton
                       key={a.id}
                       onClick={() => setArchetype(a.id)}
                       className={clsx(
@@ -240,6 +241,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                           ? 'bg-purple-500/20 border-purple-500/50'
                           : 'bg-bg-elevated border-border-default hover:bg-bg-surface',
                       )}
+                      variant="unstyled"
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-lg">{a.icon}</span>
@@ -253,7 +255,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-500 leading-tight">{a.description}</p>
-                    </button>
+                    </AppButton>
                   ))}
                 </div>
               </div>
@@ -279,7 +281,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
           )}
 
           {/* Generate Button */}
-          <button
+          <AppButton
             onClick={handleGenerate}
             disabled={loading || (!isAdmin && isLimitReached('roleplay_scenarios'))}
             className={clsx(
@@ -296,6 +298,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                 config.color === 'purple' &&
                 'bg-purple-600 hover:bg-purple-500 text-white',
             )}
+            variant="unstyled"
           >
             {loading ? (
               <>
@@ -313,7 +316,7 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
                 Generate Scenario
               </>
             )}
-          </button>
+          </AppButton>
 
           {/* Error */}
           {error && (
@@ -371,27 +374,29 @@ const GenerateScenarioModal: React.FC<GenerateScenarioModalProps> = ({
               </div>
 
               <div className="flex gap-3">
-                <button
+                <AppButton
                   onClick={handleGenerate}
                   disabled={loading}
                   className="flex-1 py-3 px-4 bg-bg-elevated hover:bg-bg-surface text-text-primary rounded-xl font-bold flex items-center justify-center gap-2 transition-all border border-border-default"
+                  variant="unstyled"
                 >
                   <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                   Regenerate
-                </button>
-                <button
+                </AppButton>
+                <AppButton
                   onClick={handleStart}
                   className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all"
+                  variant="unstyled"
                 >
                   <Play size={16} />
                   Start Mission
-                </button>
+                </AppButton>
               </div>
             </div>
           )}
         </div>
       </div>
-    </div>
+    </AppModal>
   );
 };
 

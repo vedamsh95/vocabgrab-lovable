@@ -23,6 +23,7 @@ const CEFR_COLORS: Record<string, { bg: string; text: string; border: string }> 
 };
 
 const ReadingPage: React.FC = () => {
+  const READER_OVERLAY_SAFE_TOP_CLASS = 'pt-[max(20px,env(safe-area-inset-top))]';
   const [activeSet, setActiveSet] = useState<any>(null);
 
   React.useEffect(() => {
@@ -267,7 +268,12 @@ const ReadingPage: React.FC = () => {
         // Z-Index 49 to sit just below dock (50) if we want dock visible, or 60 to cover.
         // User mentioned content hiding BEHIND nav, so nav is likely intended to be visible.
         // We add overflow-y-auto to enable scrolling of this fixed layer.
-        <div className="fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300 overflow-y-auto overscroll-y-contain scrollbar-hide pt-[max(20px,env(safe-area-inset-top))]">
+        <div
+          className={clsx(
+            'fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300 overflow-y-auto overscroll-y-contain scrollbar-hide',
+            READER_OVERLAY_SAFE_TOP_CLASS,
+          )}
+        >
           <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
             <ReadingLounge content={selectedSection} onBack={() => setSelectedId(null)} />
           </ErrorBoundary>

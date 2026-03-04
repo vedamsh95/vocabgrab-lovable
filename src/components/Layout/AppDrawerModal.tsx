@@ -18,6 +18,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { supabase } from '../../lib/auth';
+import { AppButton } from '../Common/AppButton';
+import { AppDrawer } from '../Common/AppDrawer';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -74,23 +76,13 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-[150] bg-bg-overlay backdrop-blur-sm"
-          />
-
-          {/* Modal */}
+        <AppDrawer isOpen={isOpen} onClose={onClose}>
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-[160] bg-bg-surface rounded-t-3xl border-t border-border-default p-6 pb-safe max-h-[80vh] overflow-y-auto"
+            className="bg-bg-surface rounded-t-3xl border-t border-border-default p-6 pb-safe max-h-[80vh] overflow-y-auto"
           >
             {/* Handle Bar */}
             <div className="flex justify-center mb-4">
@@ -100,12 +92,13 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-bold text-text-primary">More Options</h2>
-              <button
+              <AppButton
                 onClick={onClose}
                 className="p-2 rounded-xl bg-bg-elevated hover:bg-bg-surface text-text-muted hover:text-text-primary transition-colors touch-target"
+                variant="unstyled"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </AppButton>
             </div>
 
             {/* Navigation Grid */}
@@ -180,26 +173,28 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
                   </div>
                   <span className="text-sm font-bold text-text-primary">Help & Guide</span>
                 </Link>
-                <button
+                <AppButton
                   onClick={handleLogout}
                   className="flex items-center gap-3 p-3 rounded-xl bg-bg-elevated hover:bg-red-500/10 border border-border-default transition-all text-left"
+                  variant="unstyled"
                 >
                   <div className="p-2 rounded-xl bg-red-500/10">
                     <LogOut className="w-5 h-5 text-red-400" />
                   </div>
                   <span className="text-sm font-bold text-red-400">Log Out</span>
-                </button>
+                </AppButton>
               </div>
             </div>
 
             {/* Theme Toggle */}
             <div className="border-t border-border-default pt-4">
-              <button
+              <AppButton
                 onClick={() => {
                   onToggleTheme();
                   onClose();
                 }}
                 className="w-full flex items-center justify-between p-4 rounded-2xl bg-bg-elevated hover:bg-bg-surface border border-border-default transition-all touch-target"
+                variant="unstyled"
               >
                 <span className="text-sm font-bold text-text-primary">Theme</span>
                 <div className="flex items-center gap-2">
@@ -212,10 +207,10 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
                     )}
                   </div>
                 </div>
-              </button>
+              </AppButton>
             </div>
           </motion.div>
-        </>
+        </AppDrawer>
       )}
     </AnimatePresence>
   );

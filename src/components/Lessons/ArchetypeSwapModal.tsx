@@ -5,6 +5,8 @@ import { X, RefreshCw, PencilLine, Check, Loader2, Sparkles, Brain } from 'lucid
 import { aiService } from '../../lib/aiService';
 import type { BlueprintLesson, ArchetypePreview } from '../../types/schema';
 import { useUsageStore } from '../../store/useUsageStore';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 interface ArchetypeSwapModalProps {
   isOpen: boolean;
@@ -67,20 +69,18 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-bg-base/80 backdrop-blur-sm"
-        />
-
+      <AppModal
+        isOpen={isOpen}
+        onClose={onClose}
+        className="sm:p-6 pb-20 sm:pb-6"
+        backdropClassName="bg-bg-base/80 backdrop-blur-sm"
+        contentClassName="max-w-lg"
+      >
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-lg bg-bg-surface border border-border-default rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative w-full bg-bg-surface border border-border-default rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
         >
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-border-default">
@@ -90,12 +90,13 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
                 {2 - swapCount} swaps remaining for this lesson
               </p>
             </div>
-            <button
+            <AppButton
               onClick={onClose}
               className="p-2 text-text-muted hover:text-text-primary hover:bg-bg-elevated rounded-full transition-colors"
+              variant="unstyled"
             >
               <X size={24} />
-            </button>
+            </AppButton>
           </div>
 
           {/* Content */}
@@ -108,9 +109,10 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
 
             {mode === 'select' && (
               <div className="space-y-4">
-                <button
+                <AppButton
                   onClick={() => handleGenerate(false)}
                   className="w-full p-6 bg-gradient-to-br from-bg-elevated to-bg-surface border border-border-default hover:border-primary/50 hover:shadow-md rounded-2xl text-left transition-all group relative overflow-hidden"
+                  variant="unstyled"
                 >
                   <div className="absolute top-0 right-0 p-4 opacity-5 text-primary group-hover:scale-110 transition-transform">
                     <RefreshCw size={64} />
@@ -126,11 +128,12 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
                       </p>
                     </div>
                   </div>
-                </button>
+                </AppButton>
 
-                <button
+                <AppButton
                   onClick={() => setMode('custom')}
                   className="w-full p-6 bg-gradient-to-br from-bg-elevated to-bg-surface border border-border-default hover:border-info/50 hover:shadow-md rounded-2xl text-left transition-all group relative overflow-hidden"
+                  variant="unstyled"
                 >
                   <div className="absolute top-0 right-0 p-4 opacity-5 text-info group-hover:scale-110 transition-transform">
                     <PencilLine size={64} />
@@ -146,7 +149,7 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
                       </p>
                     </div>
                   </div>
-                </button>
+                </AppButton>
               </div>
             )}
 
@@ -168,22 +171,24 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
                 </div>
 
                 <div className="flex gap-3">
-                  <button
+                  <AppButton
                     onClick={() => {
                       setMode('select');
                       setCustomDesc('');
                     }}
                     className="flex-1 py-3 px-4 rounded-xl border border-border-default text-text-primary font-bold hover:bg-bg-elevated transition-colors"
+                    variant="unstyled"
                   >
                     Back
-                  </button>
-                  <button
+                  </AppButton>
+                  <AppButton
                     onClick={() => handleGenerate(true)}
                     disabled={!customDesc.trim()}
                     className="flex-[2] py-3 px-4 rounded-xl bg-primary text-white font-bold hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    variant="unstyled"
                   >
                     <Sparkles size={18} /> Generate Persona
-                  </button>
+                  </AppButton>
                 </div>
               </div>
             )}
@@ -226,24 +231,26 @@ export const ArchetypeSwapModal: React.FC<ArchetypeSwapModalProps> = ({
                 </div>
 
                 <div className="flex gap-3">
-                  <button
+                  <AppButton
                     onClick={() => setMode('select')}
                     className="flex-1 py-3 px-4 rounded-xl border border-border-default text-text-primary font-bold hover:bg-bg-elevated transition-colors"
+                    variant="unstyled"
                   >
                     Try Again
-                  </button>
-                  <button
+                  </AppButton>
+                  <AppButton
                     onClick={handleConfirm}
                     className="flex-[2] py-3 px-4 rounded-xl bg-primary text-white font-bold hover:bg-primary-hover transition-colors flex items-center justify-center gap-2"
+                    variant="unstyled"
                   >
                     <Check size={18} /> Use This Target
-                  </button>
+                  </AppButton>
                 </div>
               </div>
             )}
           </div>
         </motion.div>
-      </div>
+      </AppModal>
     </AnimatePresence>
   );
 };

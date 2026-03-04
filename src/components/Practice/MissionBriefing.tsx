@@ -6,6 +6,7 @@ import { getPresetsByMode } from '../../lib/presetScenarios';
 import type { SocialSimDifficulty } from '../../types/behavioral_forensics';
 import type { RoleplayMode } from '../../hooks/useScenarioGenerator';
 import ScenarioDetailsModal from './ScenarioDetailsModal';
+import { AppButton } from '../Common/AppButton';
 
 interface MissionBriefingProps {
   targetLanguage: string;
@@ -43,8 +44,16 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
     }
   };
 
+  const MOBILE_BOTTOM_INSET_CLASS =
+    'pb-[calc(5.5rem+max(var(--safe-bottom),var(--keyboard-height)))]';
+
   return (
-    <div className="min-h-full bg-bg-base text-text-primary p-4 md:p-8 pb-[calc(5.5rem+max(var(--safe-bottom),var(--keyboard-height)))] lg:pb-safe-keyboard">
+    <div
+      className={clsx(
+        'min-h-full bg-bg-base text-text-primary p-4 md:p-8 lg:pb-safe-keyboard',
+        MOBILE_BOTTOM_INSET_CLASS,
+      )}
+    >
       <div className="max-w-4xl mx-auto">
         {/* Header Section */}
         <div className="flex items-center justify-between mb-8">
@@ -59,7 +68,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
 
         {/* Mode Selection */}
         <div className="grid grid-cols-3 gap-3 mb-8 p-1.5 bg-bg-elevated rounded-2xl border border-border-default">
-          <button
+          <AppButton
             onClick={() => setSelectedMode('standard')}
             className={clsx(
               'flex flex-col items-center gap-2 py-4 rounded-xl transition-all',
@@ -67,11 +76,12 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 ? 'bg-bg-surface text-blue-400 shadow-sm ring-1 ring-white/10'
                 : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
             )}
+            variant="unstyled"
           >
             <MessageCircle size={24} />
             <span className="font-bold text-sm">Standard</span>
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             onClick={() => setSelectedMode('stress')}
             className={clsx(
               'flex flex-col items-center gap-2 py-4 rounded-xl transition-all',
@@ -79,11 +89,12 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 ? 'bg-bg-surface text-amber-400 shadow-sm ring-1 ring-white/10'
                 : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
             )}
+            variant="unstyled"
           >
             <Zap size={24} />
             <span className="font-bold text-sm">Stress Test</span>
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             onClick={() => setSelectedMode('social_sim')}
             className={clsx(
               'flex flex-col items-center gap-2 py-4 rounded-xl transition-all',
@@ -91,10 +102,11 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                 ? 'bg-bg-surface text-purple-400 shadow-sm ring-1 ring-white/10'
                 : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
             )}
+            variant="unstyled"
           >
             <Brain size={24} />
             <span className="font-bold text-sm">Social Sim</span>
-          </button>
+          </AppButton>
         </div>
 
         {/* Settings Section (Inline) */}
@@ -110,7 +122,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
             <div className="flex gap-2 p-1 bg-bg-base/50 rounded-xl">
               {(['Beginner', 'Intermediate', 'Advanced', 'Elite'] as SocialSimDifficulty[]).map(
                 (level) => (
-                  <button
+                  <AppButton
                     key={level}
                     onClick={() => setDifficulty(level)}
                     className={clsx(
@@ -119,9 +131,10 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                         ? 'bg-bg-surface text-text-primary shadow-sm ring-1 ring-white/10'
                         : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
                     )}
+                    variant="unstyled"
                   >
                     {level}
-                  </button>
+                  </AppButton>
                 ),
               )}
             </div>
@@ -187,10 +200,11 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
         {/* Scenarios Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {presets.map((scenario) => (
-            <button
+            <AppButton
               key={scenario.id}
               onClick={() => handleScenarioClick(scenario)}
               className="group relative p-1 rounded-2xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+              variant="unstyled"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-interactive-hover to-transparent rounded-2xl border border-border-default group-hover:border-primary/30 transition-colors" />
               <div className="relative p-5 text-left h-full flex flex-col">
@@ -244,7 +258,7 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
                       : ''}
                 </p>
               </div>
-            </button>
+            </AppButton>
           ))}
         </div>
       </div>

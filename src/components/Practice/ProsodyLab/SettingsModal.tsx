@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Settings2, X, Save, AlertTriangle, ExternalLink } from 'lucide-react';
 import type { AppSettings, AIProvider } from './types';
+import { AppButton } from '../../Common/AppButton';
+import { AppModal } from '../../Common/AppModal';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -43,16 +45,26 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="animate-in fade-in duration-200"
+      backdropClassName="bg-slate-950/80 backdrop-blur-sm"
+      contentClassName="max-w-md"
+    >
+      <div className="w-full bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-6 border-b border-slate-700 flex items-center justify-between bg-slate-800/50">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Settings2 className="w-5 h-5 text-emerald-500" />
             AI Settings
           </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <AppButton
+            onClick={onClose}
+            className="text-slate-400 hover:text-white transition-colors"
+            variant="unstyled"
+          >
             <X className="w-5 h-5" />
-          </button>
+          </AppButton>
         </div>
 
         <div className="p-6 space-y-6">
@@ -73,33 +85,35 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="space-y-3">
                 <label className="text-sm font-semibold text-slate-300">AI Provider</label>
                 <div className="grid grid-cols-2 gap-3">
-                  <button
+                  <AppButton
                     onClick={() => setProvider('Gemini')}
                     className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${
                       provider === 'Gemini'
                         ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400 ring-1 ring-emerald-500'
                         : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700'
                     }`}
+                    variant="unstyled"
                   >
                     <span className="font-bold">Google Gemini</span>
                     <span className="text-[10px] uppercase tracking-wider opacity-70">
                       Best Overall
                     </span>
-                  </button>
+                  </AppButton>
 
-                  <button
+                  <AppButton
                     onClick={() => setProvider('Groq')}
                     className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${
                       provider === 'Groq'
                         ? 'bg-orange-500/10 border-orange-500 text-orange-400 ring-1 ring-orange-500'
                         : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700'
                     }`}
+                    variant="unstyled"
                   >
                     <span className="font-bold">Groq</span>
                     <span className="text-[10px] uppercase tracking-wider opacity-70">
                       Super Fast
                     </span>
-                  </button>
+                  </AppButton>
                 </div>
               </div>
 
@@ -166,19 +180,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="p-6 border-t border-slate-700 bg-slate-800/30 flex justify-end gap-3">
-          <button
+          <AppButton
             onClick={onClose}
             className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+            variant="unstyled"
           >
             Cancel
-          </button>
-          <button
+          </AppButton>
+          <AppButton
             onClick={handleSave}
             className={`px-6 py-2 text-sm font-bold text-slate-950 rounded-lg transition-all flex items-center gap-2 ${
               provider === 'Gemini'
                 ? 'bg-emerald-500 hover:bg-emerald-400'
                 : 'bg-orange-500 hover:bg-orange-400'
             }`}
+            variant="unstyled"
           >
             {status === 'saving' ? (
               'Saving...'
@@ -187,10 +203,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Save className="w-4 h-4" /> Save Settings
               </>
             )}
-          </button>
+          </AppButton>
         </div>
       </div>
-    </div>
+    </AppModal>
   );
 };
 

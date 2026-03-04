@@ -17,6 +17,8 @@ import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
 import AIGenerator from './AIGenerator';
 import HelpButton from '../Common/HelpButton';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
@@ -251,7 +253,7 @@ const JsonImporter: React.FC = () => {
                 )}
 
                 <div className="absolute bottom-6 left-0 right-0 px-6">
-                  <button
+                  <AppButton
                     onClick={handleImport}
                     disabled={!jsonInput}
                     className={clsx(
@@ -260,31 +262,39 @@ const JsonImporter: React.FC = () => {
                         ? 'bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20'
                         : 'bg-bg-elevated text-text-muted cursor-not-allowed',
                     )}
+                    variant="unstyled"
                   >
                     <Upload size={18} />
                     Import Study Set
-                  </button>
+                  </AppButton>
                 </div>
               </div>
             </div>
 
             {/* Syntax Modal */}
             {showSyntax && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-                <div className="bg-bg-surface border border-border-default rounded-2xl w-full max-w-3xl max-h-[80vh] flex flex-col shadow-2xl">
+              <AppModal
+                isOpen={showSyntax}
+                onClose={() => setShowSyntax(false)}
+                className="animate-in fade-in duration-200"
+                backdropClassName="bg-black/80 backdrop-blur-sm"
+                contentClassName="max-w-3xl"
+              >
+                <div className="bg-bg-surface border border-border-default rounded-2xl w-full max-h-[80vh] flex flex-col shadow-2xl">
                   <div className="p-6 border-b border-border-default flex items-center justify-between">
                     <h3 className="text-xl font-bold text-text-primary">JSON Syntax Guide</h3>
-                    <button
+                    <AppButton
                       onClick={() => setShowSyntax(false)}
                       className="text-text-muted hover:text-text-primary"
+                      variant="unstyled"
                     >
                       <AlertCircle size={24} className="rotate-45" />
-                    </button>
+                    </AppButton>
                   </div>
 
                   {/* Tabs */}
                   <div className="flex border-b border-border-default">
-                    <button
+                    <AppButton
                       onClick={() => setActiveTab('vocab')}
                       className={clsx(
                         'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
@@ -292,10 +302,11 @@ const JsonImporter: React.FC = () => {
                           ? 'text-primary border-b-2 border-primary bg-bg-elevated'
                           : 'text-text-muted hover:text-text-primary',
                       )}
+                      variant="unstyled"
                     >
                       <List size={16} /> Vocabulary & Exercises
-                    </button>
-                    <button
+                    </AppButton>
+                    <AppButton
                       onClick={() => setActiveTab('reading')}
                       className={clsx(
                         'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
@@ -303,10 +314,11 @@ const JsonImporter: React.FC = () => {
                           ? 'text-primary border-b-2 border-primary bg-bg-elevated'
                           : 'text-text-muted hover:text-text-primary',
                       )}
+                      variant="unstyled"
                     >
                       <BookOpen size={16} /> Reading & Stories
-                    </button>
-                    <button
+                    </AppButton>
+                    <AppButton
                       onClick={() => setActiveTab('cheat_codes')}
                       className={clsx(
                         'flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2',
@@ -314,9 +326,10 @@ const JsonImporter: React.FC = () => {
                           ? 'text-primary border-b-2 border-primary bg-bg-elevated'
                           : 'text-text-muted hover:text-text-primary',
                       )}
+                      variant="unstyled"
                     >
                       <Pilcrow size={16} /> Cheat Codes
-                    </button>
+                    </AppButton>
                   </div>
 
                   <div className="p-6 overflow-y-auto flex-1 bg-bg-surface">
@@ -324,12 +337,13 @@ const JsonImporter: React.FC = () => {
                       <p className="text-text-muted text-sm">
                         Copy this prompt to ChatGPT/Gemini to generate content.
                       </p>
-                      <button
+                      <AppButton
                         onClick={copyPrompt}
                         className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-text-primary rounded-lg text-xs font-bold transition-colors"
+                        variant="unstyled"
                       >
                         <Copy size={14} /> Copy Prompt
-                      </button>
+                      </AppButton>
                     </div>
                     <pre className="bg-bg-elevated p-4 rounded-xl text-xs font-mono text-text-secondary overflow-x-auto whitespace-pre-wrap border border-border-default">
                       {activeTab === 'vocab'
@@ -340,7 +354,7 @@ const JsonImporter: React.FC = () => {
                     </pre>
                   </div>
                 </div>
-              </div>
+              </AppModal>
             )}
           </>
         )}

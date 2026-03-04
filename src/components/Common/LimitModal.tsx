@@ -1,6 +1,9 @@
 import React from 'react';
 import { Lock, Zap } from 'lucide-react';
 import { useUsageStore } from '../../store/useUsageStore';
+import { AppCard } from './AppCard';
+import { AppButton } from './AppButton';
+import { AppModal } from './AppModal';
 
 interface LimitModalProps {
   isOpen: boolean;
@@ -16,8 +19,14 @@ export const LimitModal: React.FC<LimitModalProps> = ({ isOpen, onClose, feature
   const isPro = usage?.tier === 'pro';
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-bg-surface w-full max-w-sm rounded-2xl border border-border-default shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="animate-in fade-in duration-200"
+      backdropClassName="bg-black/60 backdrop-blur-sm"
+      contentClassName="max-w-sm"
+    >
+      <AppCard className="w-full shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-6 text-center space-y-4">
           <div className="w-16 h-16 rounded-full bg-error/10 flex items-center justify-center mx-auto text-error mb-2">
             <Lock size={32} />
@@ -48,23 +57,25 @@ export const LimitModal: React.FC<LimitModalProps> = ({ isOpen, onClose, feature
 
           <div className="flex flex-col gap-2 pt-2">
             {!isPro && (
-              <button
+              <AppButton
                 onClick={onClose} // Functionality to be added
                 className="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-accent text-white font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                variant="unstyled"
               >
                 <Zap size={18} />
                 Upgrade to Pro
-              </button>
+              </AppButton>
             )}
-            <button
+            <AppButton
               onClick={onClose}
-              className="w-full py-3 rounded-xl bg-bg-elevated text-text-primary font-medium hover:bg-bg-elevated-hover transition-colors"
+              className="w-full py-3 rounded-xl font-medium"
+              variant="secondary"
             >
               Maybe Later
-            </button>
+            </AppButton>
           </div>
         </div>
-      </div>
-    </div>
+      </AppCard>
+    </AppModal>
   );
 };

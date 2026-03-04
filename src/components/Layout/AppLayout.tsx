@@ -26,6 +26,7 @@ import { AppDrawerModal } from './AppDrawerModal';
 import { Logo } from '../Common/Logo';
 import DockProfileMenu from '../Navigation/DockProfileMenu';
 import { initializeStorage } from '../../lib/storage';
+import { AppButton } from '../Common/AppButton';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -221,19 +222,21 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               {/* Profile Menu (Includes Help & Logout) */}
               <DockProfileMenu />
 
-              <button
+              <AppButton
                 onClick={() => setIsDockExpanded(false)}
                 className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors"
+                variant="unstyled"
               >
                 <div className="p-2 rounded-2xl bg-bg-elevated hover:bg-bg-surface transition-all border border-border-default">
                   <ChevronDown className="w-6 h-6" />
                 </div>
-              </button>
+              </AppButton>
 
               {/* Theme Toggle */}
-              <button
+              <AppButton
                 onClick={toggleTheme}
                 className="flex flex-col items-center justify-center gap-1 min-w-[48px] text-text-muted hover:text-text-primary transition-colors group"
+                variant="unstyled"
               >
                 <div className="p-2 rounded-2xl bg-bg-elevated hover:bg-bg-surface transition-all border border-border-default">
                   <AnimatePresence mode="wait" initial={false}>
@@ -252,7 +255,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     </motion.div>
                   </AnimatePresence>
                 </div>
-              </button>
+              </AppButton>
             </motion.div>
           ) : (
             <motion.div

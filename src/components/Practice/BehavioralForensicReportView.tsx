@@ -17,6 +17,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { BehavioralForensicReport } from '../../types/behavioral_forensics';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 interface Props {
   report: BehavioralForensicReport;
@@ -75,11 +77,17 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
   );
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
+    <AppModal
+      isOpen
+      onClose={onClose}
+      className="pb-24"
+      backdropClassName="bg-bg-base/90 backdrop-blur-lg"
+      contentClassName="max-w-4xl"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-4xl glass-panel rounded-3xl border border-white/10 overflow-hidden max-h-[90vh] flex flex-col"
+        className="w-full glass-panel rounded-3xl border border-white/10 overflow-hidden max-h-[90vh] flex flex-col"
       >
         {/* Compact Header with Grade */}
         <div className="p-5 border-b border-white/5 bg-gradient-to-r from-purple-500/10 via-transparent to-emerald-500/10">
@@ -335,24 +343,26 @@ const BehavioralForensicReportView: React.FC<Props> = ({ report, onClose, onRetr
 
         {/* Footer Actions */}
         <div className="p-4 border-t border-border-default bg-bg-elevated flex justify-between items-center">
-          <button
+          <AppButton
             onClick={onClose}
             className="px-5 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-all font-medium"
+            variant="unstyled"
           >
             Close
-          </button>
+          </AppButton>
           {onRetry && (
-            <button
+            <AppButton
               onClick={onRetry}
               className="px-5 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-bold flex items-center gap-2 transition-all"
+              variant="unstyled"
             >
               <RotateCcw size={16} />
               Try Again
-            </button>
+            </AppButton>
           )}
         </div>
       </motion.div>
-    </div>
+    </AppModal>
   );
 };
 

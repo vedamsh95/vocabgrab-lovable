@@ -15,6 +15,8 @@ import { aiService } from '../../lib/aiService';
 import type { AskDirectorResult, BlueprintLesson } from '../../types/schema';
 import { updateStudySet } from '../../lib/storage';
 import TTSButton from '../Common/TTSButton';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 interface AskDirectorModalProps {
   isOpen: boolean;
@@ -118,12 +120,18 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-bg-base/80 backdrop-blur-sm">
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="sm:p-6"
+      backdropClassName="bg-bg-base/80 backdrop-blur-sm"
+      contentClassName="max-w-2xl"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="w-full max-w-2xl bg-bg-surface border border-border-default rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full bg-bg-surface border border-border-default rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         <div className="p-6 border-b border-border-default flex justify-between items-center bg-bg-elevated">
           <div className="flex items-center gap-3">
@@ -147,12 +155,13 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
               <p className="text-sm text-text-muted">Get a custom tactical response</p>
             </div>
           </div>
-          <button
+          <AppButton
             onClick={onClose}
             className="p-2 hover:bg-bg-elevated-hover rounded-xl text-text-muted transition-colors"
+            variant="unstyled"
           >
             <X size={20} />
-          </button>
+          </AppButton>
         </div>
 
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
@@ -304,43 +313,47 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
           {result ? (
             <>
               {!isLocked && (
-                <button
+                <AppButton
                   onClick={() => {
                     setResult(null);
                     setQuestion('');
                   }}
                   className="px-6 py-2.5 rounded-xl font-bold text-sm bg-bg-elevated hover:bg-bg-elevated-hover text-text-secondary transition-colors"
+                  variant="unstyled"
                 >
                   Ask Another
-                </button>
+                </AppButton>
               )}
-              <button
+              <AppButton
                 onClick={onClose}
                 className="btn-primary flex justify-center items-center gap-2"
+                variant="unstyled"
               >
                 <CheckCircle size={18} /> Done
-              </button>
+              </AppButton>
             </>
           ) : (
             <>
-              <button
+              <AppButton
                 onClick={onClose}
                 className="px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-bg-elevated text-text-secondary transition-colors"
                 disabled={isGenerating}
+                variant="unstyled"
               >
                 Cancel
-              </button>
-              <button
+              </AppButton>
+              <AppButton
                 onClick={handleAsk}
                 disabled={!question.trim() || isGenerating || isLocked}
                 className="btn-primary flex justify-center items-center py-2.5 min-w-[120px]"
+                variant="unstyled"
               >
                 {isGenerating ? <Loader2 className="animate-spin" size={20} /> : 'Consult Director'}
-              </button>
+              </AppButton>
             </>
           )}
         </div>
       </motion.div>
-    </div>
+    </AppModal>
   );
 };

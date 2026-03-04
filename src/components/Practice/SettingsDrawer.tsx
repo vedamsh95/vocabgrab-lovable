@@ -5,6 +5,8 @@ import { clsx } from 'clsx';
 import { X, Cpu, Zap, Globe, Key, Brain } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUPPORTED_LANGUAGES, SUPPORTED_NATIVE_LANGUAGES } from '../../lib/prompts';
+import { AppButton } from '../Common/AppButton';
+import { AppDrawer } from '../Common/AppDrawer';
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -60,23 +62,13 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-bg-overlay backdrop-blur-sm z-[100]"
-            onClick={onClose}
-          />
-
-          {/* Drawer */}
+        <AppDrawer isOpen={isOpen} onClose={onClose} anchor="right">
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-bg-elevated border-l border-border-default shadow-2xl z-[101] overflow-y-auto"
+            className="h-full w-full max-w-md bg-bg-elevated border-l border-border-default shadow-2xl overflow-y-auto"
           >
             {/* Header */}
             <div className="sticky top-0 bg-bg-elevated border-b border-border-subtle p-6 flex items-center justify-between z-10">
@@ -86,12 +78,13 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 </div>
                 <h2 className="text-xl font-bold text-text-primary">Settings</h2>
               </div>
-              <button
+              <AppButton
                 onClick={onClose}
                 className="p-2 rounded-lg hover:bg-bg-elevated text-text-muted hover:text-text-primary transition-colors"
+                variant="unstyled"
               >
                 <X size={20} />
-              </button>
+              </AppButton>
             </div>
 
             {/* Content */}
@@ -313,7 +306,7 @@ const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               </section>
             </div>
           </motion.div>
-        </>
+        </AppDrawer>
       )}
     </AnimatePresence>
   );

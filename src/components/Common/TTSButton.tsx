@@ -2,6 +2,7 @@ import React from 'react';
 import { Volume2 } from 'lucide-react';
 import { useTTS } from '../../hooks/useTTS';
 import { clsx } from 'clsx';
+import { AppButton } from './AppButton';
 
 interface TTSButtonProps {
   text: string;
@@ -40,18 +41,19 @@ const TTSButton: React.FC<TTSButtonProps> = ({
   };
 
   return (
-    <button
+    <AppButton
       onClick={handleClick}
       className={clsx(
         'rounded-full bg-bg-elevated hover:bg-primary-muted text-text-muted hover:text-primary transition-all border border-transparent hover:border-primary-border flex items-center gap-2',
         sizeClasses[size],
         className,
       )}
+      variant="ghost"
       title="Play Audio"
     >
       <Volume2 size={iconSizes[size]} />
       {showLabel && <span className="text-xs font-bold uppercase tracking-wider">Play</span>}
-    </button>
+    </AppButton>
   );
 };
 

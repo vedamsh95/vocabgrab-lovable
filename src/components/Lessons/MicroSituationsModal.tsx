@@ -10,6 +10,8 @@ import type {
 } from '../../types/schema';
 import { updateStudySet } from '../../lib/storage';
 import TTSButton from '../Common/TTSButton';
+import { AppButton } from '../Common/AppButton';
+import { AppModal } from '../Common/AppModal';
 
 interface MicroSituationsModalProps {
   isOpen: boolean;
@@ -113,12 +115,18 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-bg-base/80 backdrop-blur-sm">
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      className="sm:p-6"
+      backdropClassName="bg-bg-base/80 backdrop-blur-sm"
+      contentClassName="max-w-2xl"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="w-full max-w-2xl bg-bg-surface border border-border-default rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full bg-bg-surface border border-border-default rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         <div className="p-6 border-b border-border-default flex justify-between items-center bg-bg-elevated relative overflow-hidden">
           <div className="absolute top-0 right-10 p-2 opacity-5 scale-150 rotate-12 text-primary">
@@ -133,12 +141,13 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
               <p className="text-sm text-text-muted">Rapid-fire tactical decisions</p>
             </div>
           </div>
-          <button
+          <AppButton
             onClick={onClose}
             className="p-2 hover:bg-bg-elevated-hover rounded-xl text-text-muted transition-colors relative z-10"
+            variant="unstyled"
           >
             <X size={20} />
-          </button>
+          </AppButton>
         </div>
 
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
@@ -264,12 +273,13 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
 
                   {/* Action Buttons inside the sequence */}
                   {isLocked && !isComplete && (
-                    <button
+                    <AppButton
                       onClick={handleNext}
                       className="w-full btn-primary py-3 flex items-center justify-center gap-2"
+                      variant="unstyled"
                     >
                       Next Situation <Sparkles size={16} />
-                    </button>
+                    </AppButton>
                   )}
                   {isComplete && (
                     <div className="bg-success/10 border border-success/30 rounded-xl p-6 text-center space-y-3">
@@ -280,12 +290,13 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
                       <p className="text-sm text-text-secondary">
                         You handled {situations.length} high-pressure micro-situations.
                       </p>
-                      <button
+                      <AppButton
                         onClick={onClose}
                         className="btn-primary mt-4 w-full sm:w-auto px-8 mx-auto flex items-center justify-center"
+                        variant="unstyled"
                       >
                         Return to Arsenal
-                      </button>
+                      </AppButton>
                     </div>
                   )}
                 </div>
@@ -309,19 +320,20 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
                   />
                   {error && <p className="text-sm text-danger font-medium">{error}</p>}
 
-                  <button
+                  <AppButton
                     onClick={handleEvaluate}
                     disabled={!userAttempt.trim()}
                     className="w-full btn-primary py-3 flex justify-center items-center gap-2"
+                    variant="unstyled"
                   >
                     <Sparkles size={18} /> Evaluate Response
-                  </button>
+                  </AppButton>
                 </div>
               )}
             </motion.div>
           </AnimatePresence>
         </div>
       </motion.div>
-    </div>
+    </AppModal>
   );
 };

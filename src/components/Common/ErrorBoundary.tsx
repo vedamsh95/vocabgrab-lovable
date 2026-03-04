@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, XCircle } from 'lucide-react';
 import { logError } from '../../lib/errorLogger';
+import { AppButton } from './AppButton';
 
 interface Props {
   children: ReactNode;
@@ -56,13 +57,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <XCircle size={12} className="shrink-0" />
             <span className="truncate">{this.props.label || 'Component'} failed</span>
             {this.props.showRetry && (
-              <button
+              <AppButton
                 onClick={this.handleRetry}
                 className="ml-auto p-1 hover:bg-error/20 rounded transition-colors"
+                variant="unstyled"
                 title="Retry"
               >
                 <RefreshCw size={10} />
-              </button>
+              </AppButton>
             )}
           </div>
         );
@@ -93,13 +95,14 @@ export class ErrorBoundary extends Component<Props, State> {
           {/* Actions */}
           <div className="flex items-center gap-2">
             {this.props.showRetry !== false && (
-              <button
+              <AppButton
                 onClick={this.handleRetry}
                 className="flex-1 py-2 px-3 bg-error/20 hover:bg-error/30 border border-error/30 rounded-lg text-error text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+                variant="unstyled"
               >
                 <RefreshCw size={12} />
                 Retry
-              </button>
+              </AppButton>
             )}
           </div>
         </div>

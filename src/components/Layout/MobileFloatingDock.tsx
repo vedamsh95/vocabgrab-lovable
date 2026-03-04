@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { VocabGrabIcon } from '../Common/VocabGrabIcon';
+import { AppButton } from '../Common/AppButton';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -76,16 +77,17 @@ export const MobileFloatingDock: React.FC<MobileFloatingDockProps> = ({ onOpenDr
             active={isActive('/import')}
           />
 
-          <button
+          <AppButton
             onClick={onOpenDrawer}
             className={cn(
               'flex flex-col items-center justify-center p-3 rounded-full transition-all relative group',
               'text-text-muted hover:text-text-primary hover:bg-white/5',
             )}
+            variant="unstyled"
           >
             <Menu className="w-5 h-5" />
             {/* Manual "More" label is hidden to keep it minimal, relying on icon */}
-          </button>
+          </AppButton>
         </div>
       </div>
     </motion.div>

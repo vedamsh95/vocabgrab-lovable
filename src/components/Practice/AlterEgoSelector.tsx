@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import { ChevronRight, Plus, User, Sparkles, X, Check } from 'lucide-react';
+import { AppModal } from '../Common/AppModal';
 import {
   PRESET_PERSONAS,
   getLocalPersonaForLanguage,
@@ -56,12 +57,17 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
   const emojiOptions = ['🎭', '🦊', '🐺', '🎩', '👤', '🌟', '⚡', '🔥', '💎', '🎯'];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-base/90 backdrop-blur-md">
+    <AppModal
+      isOpen
+      onClose={onCancel}
+      backdropClassName="bg-bg-base/90 backdrop-blur-md"
+      contentClassName="max-w-3xl"
+    >
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-3xl glass-panel rounded-3xl border border-white/10 overflow-hidden"
+        className="w-full glass-panel rounded-3xl border border-white/10 overflow-hidden"
       >
         {/* Header */}
         <div className="p-6 border-b border-white/5 bg-gradient-to-r from-purple-500/10 to-emerald-500/10">
@@ -387,7 +393,7 @@ const AlterEgoSelector: React.FC<Props> = ({ targetLanguage, onSelect, onCancel 
           </div>
         </div>
       </motion.div>
-    </div>
+    </AppModal>
   );
 };
 

@@ -10,7 +10,9 @@ import {
   Dumbbell,
   Upload,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { AppButton } from './AppButton';
+import { AppModal } from './AppModal';
 
 export type HelpFeature =
   | 'dashboard'
@@ -290,94 +292,95 @@ const HelpButton: React.FC<HelpButtonProps> = ({ feature, className = '' }) => {
 
   return (
     <>
-      <button
+      <AppButton
         onClick={() => setIsOpen(true)}
         className={`p-2 rounded-full bg-bg-elevated hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors ${className}`}
+        variant="ghost"
         title="How to use this feature"
       >
         <HelpCircle size={20} />
-      </button>
+      </AppButton>
 
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-bg-overlay backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 0 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 0 }}
-              className="w-full max-w-lg bg-bg-elevated border border-border-default rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+      <AppModal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        backdropClassName="bg-bg-overlay backdrop-blur-sm"
+        contentClassName="max-w-lg"
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 0 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          className="w-full bg-bg-elevated border border-border-default rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+        >
+          {/* Header */}
+          <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-bg-surface">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary-muted text-primary">
+                {/* @ts-ignore */}
+                <content.icon size={20} />
+              </div>
+              <h2 className="text-xl font-bold text-text-primary">{content.title}</h2>
+            </div>
+            <AppButton
+              onClick={() => setIsOpen(false)}
+              className="p-2 rounded-lg hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors"
+              variant="ghost"
             >
-              {/* Header */}
-              <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-bg-surface">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary-muted text-primary">
-                    {/* @ts-ignore */}
-                    <content.icon size={20} />
-                  </div>
-                  <h2 className="text-xl font-bold text-text-primary">{content.title}</h2>
-                </div>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 rounded-lg hover:bg-white/10 text-text-muted hover:text-text-primary transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              {/* Content */}
-              <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
-                <div className="space-y-4">
-                  {content.steps.map((step, index) => (
-                    <div key={index} className="flex gap-4">
-                      <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-muted text-primary flex items-center justify-center text-xs font-bold mt-0.5">
-                        {index + 1}
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-text-primary mb-1">{step.title}</h3>
-                        <p className="text-sm text-text-muted leading-relaxed">
-                          {step.description}
-                        </p>
-                        {step.warning && (
-                          <div className="mt-2 p-2 rounded bg-error-muted border border-error-border text-xs text-error flex items-start gap-2">
-                            <Key size={12} className="mt-0.5 shrink-0" />
-                            {step.warning}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {content.tips && (
-                  <div className="p-4 rounded-xl bg-info-muted border border-info-border">
-                    <h4 className="text-xs font-bold text-info uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Sparkles size={12} /> Pro Tips
-                    </h4>
-                    <ul className="space-y-2">
-                      {content.tips.map((tip, i) => (
-                        <li key={i} className="text-xs text-info flex items-start gap-2">
-                          <span className="w-1 h-1 rounded-full bg-info mt-1.5 shrink-0" />
-                          {tip}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              {/* Footer */}
-              <div className="p-4 border-t border-border-subtle bg-bg-base flex justify-end">
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="btn-secondary px-4 py-2 text-sm"
-                >
-                  Got it
-                </button>
-              </div>
-            </motion.div>
+              <X size={20} />
+            </AppButton>
           </div>
-        )}
-      </AnimatePresence>
+
+          {/* Content */}
+          <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+            <div className="space-y-4">
+              {content.steps.map((step, index) => (
+                <div key={index} className="flex gap-4">
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-muted text-primary flex items-center justify-center text-xs font-bold mt-0.5">
+                    {index + 1}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-text-primary mb-1">{step.title}</h3>
+                    <p className="text-sm text-text-muted leading-relaxed">{step.description}</p>
+                    {step.warning && (
+                      <div className="mt-2 p-2 rounded bg-error-muted border border-error-border text-xs text-error flex items-start gap-2">
+                        <Key size={12} className="mt-0.5 shrink-0" />
+                        {step.warning}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {content.tips && (
+              <div className="p-4 rounded-xl bg-info-muted border border-info-border">
+                <h4 className="text-xs font-bold text-info uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <Sparkles size={12} /> Pro Tips
+                </h4>
+                <ul className="space-y-2">
+                  {content.tips.map((tip, i) => (
+                    <li key={i} className="text-xs text-info flex items-start gap-2">
+                      <span className="w-1 h-1 rounded-full bg-info mt-1.5 shrink-0" />
+                      {tip}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="p-4 border-t border-border-subtle bg-bg-base flex justify-end">
+            <AppButton
+              onClick={() => setIsOpen(false)}
+              className="px-4 py-2 text-sm"
+              variant="secondary"
+            >
+              Got it
+            </AppButton>
+          </div>
+        </motion.div>
+      </AppModal>
     </>
   );
 };

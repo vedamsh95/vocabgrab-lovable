@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { NativeTranslation } from '../../lib/native/translation';
 import { userService } from '../../lib/userService';
 import { getLanguageCode } from '../../lib/languages';
+import { AppButton } from './AppButton';
 
 interface SelectionState {
   text: string;
@@ -140,21 +141,23 @@ export const GlobalTranslationHandler: React.FC = () => {
             }}
             className="flex gap-2 p-1.5 bg-bg-surface border border-border-default rounded-full shadow-xl"
           >
-            <button
+            <AppButton
               onClick={handleTranslate}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-full text-sm font-bold shadow-sm"
+              variant="unstyled"
             >
               <Languages size={14} /> Translate
-            </button>
-            <button
+            </AppButton>
+            <AppButton
               onClick={() => {
                 navigator.clipboard.writeText(selection.text);
                 // Maybe show toast?
               }}
               className="p-2 bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary rounded-full transition-colors"
+              variant="unstyled"
             >
               <Copy size={14} />
-            </button>
+            </AppButton>
           </motion.div>
         )}
       </AnimatePresence>
@@ -187,12 +190,13 @@ export const GlobalTranslationHandler: React.FC = () => {
                   <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider">
                     Translated to {targetLang}
                   </h3>
-                  <button
+                  <AppButton
                     onClick={closeSheet}
                     className="p-2 -mr-2 text-text-muted hover:text-text-primary"
+                    variant="unstyled"
                   >
                     <X size={20} />
-                  </button>
+                  </AppButton>
                 </div>
 
                 <div className="space-y-4">
