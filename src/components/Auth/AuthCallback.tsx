@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/auth';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
+import AuthOnboardingShell from '../Layout/AuthOnboardingShell';
 
 /**
  * AuthCallback handles the redirect from Supabase email verification.
@@ -82,7 +83,7 @@ const AuthCallback: React.FC = () => {
   }, [navigate, searchParams]);
 
   return (
-    <div className="min-h-screen w-full bg-bg-base flex items-center justify-center">
+    <AuthOnboardingShell contentClassName="flex items-center justify-center bg-bg-base">
       <div className="text-center">
         {status === 'loading' && (
           <>
@@ -104,7 +105,7 @@ const AuthCallback: React.FC = () => {
           </>
         )}
       </div>
-    </div>
+    </AuthOnboardingShell>
   );
 };
 

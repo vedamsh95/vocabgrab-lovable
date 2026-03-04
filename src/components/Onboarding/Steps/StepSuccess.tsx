@@ -52,7 +52,7 @@ const StepSuccess: React.FC<StepSuccessProps> = ({
   const firstName = data.name.split(' ')[0];
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen w-full relative p-6">
+    <div className="flex flex-col items-center justify-center min-h-full w-full relative p-6">
       {/* Ambient glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/15 blur-[100px] rounded-full pointer-events-none" />
 

@@ -22,8 +22,8 @@ import * as AudioUtils from '../../../utils/audioUtils';
 import Visualizer from './Visualizer';
 import ConfigurationPanel from './ConfigurationPanel';
 import AnalysisPanel from './AnalysisPanel';
-import { PageLayout } from '../../Layout/PageLayout';
 import { PageHeader } from '../../Layout/PageHeader';
+import ImmersiveShell from '../../Layout/ImmersiveShell';
 import { useUsageStore } from '../../../store/useUsageStore';
 import { UsageBadge } from '../../Common/UsageBadge';
 import { LimitModal } from '../../Common/LimitModal';
@@ -374,28 +374,18 @@ const ProsodyLab: React.FC = () => {
   };
 
   return (
-    <PageLayout variant="full" className="h-[calc(100vh-64px)] pb-20 md:pb-0" noPadding>
-      {/* Header */}
-      <div className="bg-bg-elevated border-b border-border-subtle p-4 flex items-center justify-between shadow-sm sticky top-0 z-20 pt-[max(20px,env(safe-area-inset-top))]">
-        <PageHeader
-          title="Prosody Lab"
-          subtitle="Master the music of language"
-          backUrl="/practice"
-        />
-
-        {/* Desktop Actions */}
-        {/*
-                <div className="hidden md:flex items-center gap-3">
-                    <button 
-                        onClick={() => setIsSettingsOpen(true)}
-                        className="p-2 hover:bg-bg-base rounded-full text-text-muted hover:text-text-primary transition-colors"
-                    >
-                        <Settings2 size={20} />
-                    </button>
-                </div>
-                */}
-      </div>
-
+    <ImmersiveShell
+      topBar={
+        <div className="bg-bg-elevated border-b border-border-subtle p-4 flex items-center justify-between shadow-sm">
+          <PageHeader
+            title="Prosody Lab"
+            subtitle="Master the music of language"
+            backUrl="/practice"
+          />
+        </div>
+      }
+      contentClassName="overflow-hidden"
+    >
       {/* Main Layout */}
       <div className="flex flex-col lg:flex-row h-full overflow-hidden relative">
         {/* Left Panel: Configuration (Desktop: w-1/3, Mobile: Tab) */}
@@ -616,7 +606,7 @@ const ProsodyLab: React.FC = () => {
         onClose={() => setShowLimitModal(false)}
         feature={limitFeature}
       />
-    </PageLayout>
+    </ImmersiveShell>
   );
 };
 

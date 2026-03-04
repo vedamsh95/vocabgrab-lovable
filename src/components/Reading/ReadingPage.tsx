@@ -6,8 +6,8 @@ import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles, Clock } from 
 // import Logo from '../Common/Logo';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
-import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import StandardAppShell from '../Layout/StandardAppShell';
 
 import { supabase } from '../../lib/auth';
 
@@ -49,17 +49,20 @@ const ReadingPage: React.FC = () => {
 
   if (readingSections.length === 0) {
     return (
-      <PageLayout variant="centered">
-        <PageHeader
-          title="Reading Anthology"
-          subtitle="Immerse yourself in native content"
-          actions={
-            <Link to="/import?mode=ai" className="text-primary hover:underline">
-              Generate New
-            </Link>
-          }
-        />
-        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-6 bg-transparent">
+      <StandardAppShell
+        header={
+          <PageHeader
+            title="Reading Anthology"
+            subtitle="Immerse yourself in native content"
+            actions={
+              <Link to="/import?mode=ai" className="text-primary hover:underline">
+                Generate New
+              </Link>
+            }
+          />
+        }
+      >
+        <div className="min-h-full flex flex-col items-center justify-center text-center p-6 bg-transparent">
           <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
             <div className="w-24 h-24 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-accent/20 shadow-2xl shadow-accent/20">
               <BookOpen size={48} className="text-accent" />
@@ -82,28 +85,27 @@ const ReadingPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </PageLayout>
+      </StandardAppShell>
     );
   }
 
   // ANTHOLOGY VIEW (Grid/Feed)
   return (
-    <PageLayout
-      variant="full"
-      noPadding
-      className="min-h-screen pb-32 xl:pb-0 pt-[max(20px,env(safe-area-inset-top))]"
+    <StandardAppShell
+      header={
+        <PageHeader
+          title="Reading Anthology"
+          subtitle={activeSet?.title || 'Library'}
+          backUrl="/dashboard"
+          actions={
+            <Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">
+              Generate
+            </Link>
+          }
+        />
+      }
+      contentClassName="pb-32 xl:pb-0"
     >
-      <PageHeader
-        title="Reading Anthology"
-        subtitle={activeSet?.title || 'Library'}
-        backUrl="/dashboard"
-        actions={
-          <Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">
-            Generate
-          </Link>
-        }
-      />
-
       <div className="p-4 md:p-8 max-w-7xl mx-auto">
         {/* Mobile: Standard List Feed, Desktop: Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
@@ -250,7 +252,7 @@ const ReadingPage: React.FC = () => {
           </ErrorBoundary>
         </div>
       )}
-    </PageLayout>
+    </StandardAppShell>
   );
 };
 

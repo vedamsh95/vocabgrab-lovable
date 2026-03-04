@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '../Common/Logo';
 import FloatingScripts from '../Common/FloatingScripts';
+import AuthOnboardingShell from '../Layout/AuthOnboardingShell';
 
 const AuthPage: React.FC = () => {
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
@@ -117,7 +118,7 @@ const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-bg-base via-bg-surface to-bg-elevated relative overflow-hidden flex items-center justify-center p-4">
+    <AuthOnboardingShell contentClassName="flex items-center justify-center p-4 overflow-hidden bg-gradient-to-br from-bg-base via-bg-surface to-bg-elevated">
       {/* Floating Language Scripts Background */}
       <FloatingScripts density={50} />
 
@@ -431,7 +432,7 @@ const AuthPage: React.FC = () => {
           </p>
         </motion.div>
       </motion.div>
-    </div>
+    </AuthOnboardingShell>
   );
 };
 

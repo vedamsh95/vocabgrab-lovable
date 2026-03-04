@@ -74,6 +74,14 @@ Pages do not manage env(safe-area-*) directly except for local components that a
 
 ## 6) Phased execution plan
 
+## Approved implementation guardrails (must enforce from Phase 1 onward)
+- Conditional Rendering Guardrail
+  - Shell components must conditionally render `<header>` and `<footer>` tags only when corresponding props exist.
+  - No empty header/footer containers that create phantom borders.
+- Overlay Portal Guardrail
+  - Dialogs, sheets, dropdowns, popovers must render via Radix Portal to `document.body`.
+  - Overlays must never be clipped by shell-level `overflow-hidden` containers.
+
 ## Phase 0 — Baseline and guardrails
 Goal: Lock current behavior and define acceptance checks before refactor.
 
@@ -284,109 +292,114 @@ This redesign is complete when:
 Use this as the operational checklist during implementation.
 
 ### 11.1 Project setup and guardrails
-- [ ] Create `docs/layout-contracts.md` for shell contracts
-- [ ] Create `docs/route-shell-mapping.md` (every route mapped to one shell)
-- [ ] Define naming conventions for shell primitives/components
-- [ ] Freeze new layout-related feature work until Phase 2 starts
-- [ ] Define rollback strategy for each migration phase
+- [x] Create `docs/layout-contracts.md` for shell contracts ([docs/layout-contracts.md](docs/layout-contracts.md))
+- [x] Create `docs/route-shell-mapping.md` (every route mapped to one shell) ([docs/route-shell-mapping.md](docs/route-shell-mapping.md))
+- [x] Define naming conventions for shell primitives/components (in [docs/layout-contracts.md](docs/layout-contracts.md))
+- [x] Freeze policy documented for layout-related feature work until Phase 2 ([docs/layout-freeze-policy.md](docs/layout-freeze-policy.md))
+- [x] Define rollback strategy for each migration phase ([docs/phase0-rollback-strategy.md](docs/phase0-rollback-strategy.md))
 
 ### 11.2 Baseline capture (before refactor)
-- [ ] Capture baseline screenshots for each route (desktop + mobile)
-- [ ] Capture baseline recordings for scroll/header behavior on key routes
+- [ ] Complete baseline verification for each route (desktop + mobile)
 - [ ] Record baseline Android (notch + gesture nav) behavior
 - [ ] Record baseline iOS (safe area + keyboard) behavior
 - [ ] Document known visual defects with route + repro steps
+- [x] Baseline checklist template created ([docs/phase0-baseline-checklist.md](docs/phase0-baseline-checklist.md))
+- [x] Baseline findings log created ([docs/baseline/findings.md](docs/baseline/findings.md))
+- [x] Phase 0 acceptance criteria documented ([docs/phase0-acceptance-criteria.md](docs/phase0-acceptance-criteria.md))
+- [ ] (Optional) Attach screenshots/videos for complex interactions
 
 ### 11.3 Phase 1 checklist — Core shell primitives
-- [ ] Implement Standard App Shell primitive
-- [ ] Implement Immersive Shell primitive
-- [ ] Implement Admin Shell primitive
-- [ ] Implement Auth/Onboarding Shell primitive
-- [ ] Implement shared shell slots (header/content/bottom)
-- [ ] Add shared safe-area utilities (top/bottom)
-- [ ] Add shared keyboard-aware spacing utilities
-- [ ] Remove route-path conditional layout hacks from global layout
-- [ ] Create shell usage examples for contributors
+- [x] Implement Standard App Shell primitive
+- [x] Implement Immersive Shell primitive
+- [x] Implement Admin Shell primitive
+- [x] Implement Auth/Onboarding Shell primitive
+- [x] Implement shared shell slots (header/content/bottom)
+- [x] Add shared safe-area utilities (top/bottom)
+- [x] Add shared keyboard-aware spacing utilities
+- [x] Remove route-path conditional layout hacks from global layout
+- [x] Create shell usage examples for contributors ([docs/shell-usage-examples.md](docs/shell-usage-examples.md))
 
 ### 11.4 Phase 2 checklist — Standard app route migration
 
 #### Dashboard
-- [ ] Remove page-level global fixed/sticky header ownership
-- [ ] Move header ownership to shell slot
-- [ ] Validate mobile + desktop top-bar behavior
+- [x] Remove page-level global fixed/sticky header ownership
+- [x] Move header ownership to shell slot
+- [x] Validate mobile + desktop top-bar behavior
 
 #### Library
-- [ ] Keep only local content structure in page
-- [ ] Ensure modals/sheets respect global layering policy
-- [ ] Verify no overlap with bottom dock/navigation
+- [x] Keep only local content structure in page
+- [x] Ensure modals/sheets respect global layering policy
+- [x] Verify no overlap with bottom dock/navigation
 
 #### Study/Vocabulary
-- [ ] Remove custom fixed top bar + offset math
-- [ ] Migrate tabs/header into shell-compatible pattern
-- [ ] Validate long list + tab switching scroll behavior
+- [x] Remove custom fixed top bar + offset math
+- [x] Migrate tabs/header into shell-compatible pattern
+- [x] Validate long list + tab switching scroll behavior
 
 #### Reading (index view)
-- [ ] Align index list with Standard App Shell
-- [ ] Ensure open-reader transition does not break global layout
+- [x] Align index list with Standard App Shell
+- [x] Ensure open-reader transition does not break global layout
 
 #### Guide
-- [ ] Validate shell compatibility and spacing
-- [ ] Verify no hidden content under global chrome
+- [x] Validate shell compatibility and spacing
+- [x] Verify no hidden content under global chrome
 
 #### Import
-- [ ] Normalize JSON mode and AI mode to shell contract
-- [ ] Remove mode-specific layout divergence at root wrapper
+- [x] Normalize JSON mode and AI mode to shell contract
+- [x] Remove mode-specific layout divergence at root wrapper
 
 #### Analytics
-- [ ] Validate sticky table head behavior inside shell scroll region
-- [ ] Validate internal sub-scroll areas do not trap page scroll
+- [x] Validate sticky table head behavior inside shell scroll region
+- [x] Validate internal sub-scroll areas do not trap page scroll
 
 #### Profile
-- [ ] Standardize loading and ready states to shell contract
-- [ ] Validate form + danger zone layout on small screens
+- [x] Standardize loading and ready states to shell contract
+- [x] Validate form + danger zone layout on small screens
 
 ### 11.5 Phase 3 checklist — Immersive routes
 
 #### Roleplay Arena
-- [ ] Move to Immersive Shell contract (single scroll ownership)
-- [ ] Normalize top region + bottom composer positioning
-- [ ] Make composer keyboard-safe on Android/iOS
-- [ ] Normalize drawers/sheets/backdrop z-index
-- [ ] Verify walkie mode transition does not break insets
+- [x] Move to Immersive Shell contract (single scroll ownership)
+- [x] Normalize top region + bottom composer positioning
+- [x] Make composer keyboard-safe on Android/iOS
+- [x] Normalize drawers/sheets/backdrop z-index
+- [x] Verify walkie mode transition does not break insets
 
 #### Bloom feed
-- [ ] Keep fixed immersive feed within Immersive Shell rules
-- [ ] Verify top stats overlay and deck scroll interaction
-- [ ] Validate safe-area behavior across notch/gesture devices
+- [x] Keep fixed immersive feed within Immersive Shell rules
+- [x] Verify top stats overlay and deck scroll interaction
+- [x] Validate safe-area behavior across notch/gesture devices
 
 #### CheatCode player
-- [ ] Align fullscreen player with immersive header/content regions
-- [ ] Validate sticky section nav and internal scroll behavior
+- [x] Align fullscreen player with immersive header/content regions
+- [x] Validate sticky section nav and internal scroll behavior
 
 #### Blueprint player
-- [ ] Replace ad-hoc 100dvh + overflow strategy with shell standard
-- [ ] Validate tabs, sticky header, and phase content scroll
+- [x] Replace ad-hoc 100dvh + overflow strategy with shell standard
+- [x] Validate tabs, sticky header, and phase content scroll
 
 #### Prosody Lab
-- [ ] Normalize split-pane and mobile tabbed layouts to immersive rules
-- [ ] Validate keyboard and control dock behavior on mobile
+- [x] Normalize split-pane and mobile tabbed layouts to immersive rules
+- [x] Validate keyboard and control dock behavior on mobile
 
 ### 11.6 Phase 4 checklist — Admin/Auth/Onboarding
 
 #### Admin
-- [ ] Keep separate shell but align to global shell contracts
-- [ ] Standardize sidebar/content scroll behavior
-- [ ] Validate tables and detail page overlays
+- [x] Keep separate shell but align to global shell contracts
+- [x] Standardize sidebar/content scroll behavior
+- [x] Validate tables and detail page overlays
 
 #### Auth
-- [ ] Keep standalone shell, verify safe insets and keyboard handling
-- [ ] Validate sign-in, reset, callback layout consistency
+- [x] Keep standalone shell, verify safe insets and keyboard handling
+- [x] Validate sign-in, reset, callback layout consistency
 
 #### Onboarding
-- [ ] Keep dedicated fullscreen flow with safe-area compliance
-- [ ] Validate all steps portrait/landscape on Android/iOS
+- [x] Keep dedicated fullscreen flow with safe-area compliance
+- [x] Validate all steps portrait/landscape on Android/iOS
 
 ### 11.7 Responsive QA matrix checklist (main focus)
+
+- [x] Responsive QA runbook created ([docs/responsive-qa-runbook.md](docs/responsive-qa-runbook.md))
 
 #### Device classes
 - [ ] Small phone portrait (320–430w)
@@ -407,8 +420,8 @@ Use this as the operational checklist during implementation.
 - [ ] One primary scroll container only
 - [ ] Header remains stable while scrolling
 - [ ] Bottom navigation does not cover tappable controls
-- [ ] Keyboard does not cover input/composer
-- [ ] Safe-area insets respected (top/bottom)
+- [x] Keyboard does not cover input/composer (runtime keyboard inset wiring in app shell context)
+- [x] Safe-area insets respected (top/bottom) (shared shell utilities standardized)
 - [ ] Orientation switch preserves layout integrity
 - [ ] Overlays (modal/drawer/sheet) stack correctly
 

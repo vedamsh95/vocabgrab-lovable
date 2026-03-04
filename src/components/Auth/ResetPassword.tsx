@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Lock, EyeOff, Eye, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Logo } from '../Common/Logo';
 import FloatingScripts from '../Common/FloatingScripts';
+import AuthOnboardingShell from '../Layout/AuthOnboardingShell';
 
 const ResetPassword: React.FC = () => {
   const [password, setPassword] = useState('');
@@ -71,7 +72,7 @@ const ResetPassword: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-bg-base via-bg-surface to-bg-elevated relative overflow-hidden flex items-center justify-center p-4">
+    <AuthOnboardingShell contentClassName="flex items-center justify-center p-4 overflow-hidden bg-gradient-to-br from-bg-base via-bg-surface to-bg-elevated">
       <FloatingScripts density={50} />
 
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -198,7 +199,7 @@ const ResetPassword: React.FC = () => {
           )}
         </div>
       </motion.div>
-    </div>
+    </AuthOnboardingShell>
   );
 };
 

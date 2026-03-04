@@ -7,7 +7,7 @@ import HelpButton from '../Common/HelpButton';
 import VocabTable from '../Vocab/VocabTable';
 import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
-import { PageLayout } from '../Layout/PageLayout';
+import StandardAppShell from '../Layout/StandardAppShell';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 
 type Tab = 'lexicon' | 'flashcards' | 'practice';
@@ -39,8 +39,8 @@ const VocabularyStudio: React.FC = () => {
 
   if (!activeSet) {
     return (
-      <PageLayout variant="centered">
-        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+      <StandardAppShell>
+        <div className="min-h-full flex flex-col items-center justify-center text-center px-4">
           <div className="max-w-xl">
             <h1 className="text-3xl font-bold text-text-primary mb-4">No Study Set Selected</h1>
             <Link
@@ -51,18 +51,15 @@ const VocabularyStudio: React.FC = () => {
             </Link>
           </div>
         </div>
-      </PageLayout>
+      </StandardAppShell>
     );
   }
 
   return (
-    <PageLayout variant="full" noPadding className="min-h-screen bg-bg-base">
-      {/* 1. FIXED HEADER & TABS GROUP */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-bg-base shadow-sm pt-[max(20px,env(safe-area-inset-top))]">
-        {/* Header Title Row */}
-        {/* Header Title Row */}
+    <StandardAppShell
+      header={
         <div className="max-w-7xl mx-auto w-full bg-bg-elevated">
-          <div className="p-4 border-b border-border-default flex items-center justify-between backdrop-blur-md shrink-0 h-[72px]">
+          <div className="p-4 border-b border-border-default flex items-center justify-between backdrop-blur-md shrink-0 min-h-[72px]">
             <div className="flex items-center gap-4">
               <div>
                 <div className="flex items-center gap-2">
@@ -101,8 +98,7 @@ const VocabularyStudio: React.FC = () => {
             </div>
           </div>
 
-          {/* Navigation Tabs (Horizontal Scroll) */}
-          <div className="w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0 z-40 h-[52px]">
+          <div className="w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
             <button
               onClick={() => handleTabChange('lexicon')}
               className={clsx(
@@ -141,10 +137,10 @@ const VocabularyStudio: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
-
-      {/* 2. SCROLLABLE CONTENT BODY (Native Scroll) */}
-      <div className="max-w-7xl mx-auto pt-[calc(130px+max(20px,env(safe-area-inset-top)))] pb-12 animate-in fade-in duration-500">
+      }
+      contentClassName="overflow-x-hidden"
+    >
+      <div className="max-w-7xl mx-auto pb-12 animate-in fade-in duration-500">
         {activeTab === 'lexicon' && (
           <div className="p-4 md:p-8">
             <ErrorBoundary label="Vocabulary Table" showRetry>
@@ -165,7 +161,7 @@ const VocabularyStudio: React.FC = () => {
           </ErrorBoundary>
         )}
       </div>
-    </PageLayout>
+    </StandardAppShell>
   );
 };
 

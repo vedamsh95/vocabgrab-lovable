@@ -24,6 +24,7 @@ import { InfographicModal, type ShareableContent } from '../Infographics/Infogra
 import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
+import ImmersiveShell from '../Layout/ImmersiveShell';
 import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 import SyntaxLab from '../Gamification/SyntaxLab';
 import ClickableSentence from '../Gamification/ClickableSentence';
@@ -233,76 +234,78 @@ const CheatCodeView: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-bg-surface text-text-secondary font-sans flex flex-col overflow-hidden">
-      {/* Top Bar / Terminal Header */}
-      <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full pt-[max(20px,env(safe-area-inset-top))]">
-        <div className="max-w-4xl mx-auto w-full">
-          {/* Title Row */}
-          <div className="px-4 py-4 flex items-center justify-between text-center">
-            <div className="flex items-center gap-4">
-              {/* Button Removed from Header */}
-              <div>
-                <div className="flex items-center gap-2">
-                  <Terminal size={16} className="text-primary" />
-                  <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
-                    {lesson.title || 'UNKNOWN_PROTOCOL'}
-                  </h1>
-                </div>
-                <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
-                  <span>ID: {lesson.topic_id || 'NULL'}</span>
-                  <span>LANG: {lesson.target_language.toUpperCase()}</span>
-                  <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
+    <ImmersiveShell
+      topBar={
+        <div className="border-b border-border-default bg-bg-elevated backdrop-blur-md sticky top-0 z-10 w-full">
+          <div className="max-w-4xl mx-auto w-full">
+            {/* Title Row */}
+            <div className="px-4 py-4 flex items-center justify-between text-center">
+              <div className="flex items-center gap-4">
+                {/* Button Removed from Header */}
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Terminal size={16} className="text-primary" />
+                    <h1 className="font-mono text-primary text-sm tracking-wider uppercase">
+                      {lesson.title || 'UNKNOWN_PROTOCOL'}
+                    </h1>
+                  </div>
+                  <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
+                    <span>ID: {lesson.topic_id || 'NULL'}</span>
+                    <span>LANG: {lesson.target_language.toUpperCase()}</span>
+                    <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Desktop Navigation (Sticky Tabs - Integrated) */}
-          <div className="hidden md:flex items-center gap-6 px-8 overflow-x-auto no-scrollbar border-t border-border-default/10">
-            <TabButton
-              active={activeSection === 'hook'}
-              onClick={() => setActiveSection('hook')}
-              icon={<PlayCircle size={18} />}
-              label={isMasterFlow ? '01. The Blueprint' : '01. The Pain Point'}
-              subtitle={isMasterFlow ? 'Structural Foundation' : 'Scenario Analysis'}
-              color="blue"
-            />
-            <TabButton
-              active={activeSection === 'inductive'}
-              onClick={() => setActiveSection('inductive')}
-              icon={<Database size={18} />}
-              label={isMasterFlow ? '02. Syntax Balance' : '02. Pattern Rec.'}
-              subtitle={isMasterFlow ? 'Word Order & Dependencies' : 'Inductive Discovery'}
-              color="purple"
-            />
-            <TabButton
-              active={activeSection === 'toolbox'}
-              onClick={() => setActiveSection('toolbox')}
-              icon={<Cpu size={18} />}
-              label="03. The Toolbox"
-              subtitle={isMasterFlow ? 'Logic Switchboard' : 'Grammar Mechanics'}
-              color="emerald"
-            />
-            <TabButton
-              active={activeSection === 'contrast'}
-              onClick={() => setActiveSection('contrast')}
-              icon={<AlertTriangle size={18} />}
-              label="04. Logic Traps"
-              subtitle="Contrastive Analysis"
-              color="orange"
-            />
-            <TabButton
-              active={activeSection === 'practice'}
-              onClick={() => setActiveSection('practice')}
-              icon={<Zap size={18} />}
-              label="05. System Test"
-              subtitle="Verification"
-              color="blue"
-            />
+            {/* Desktop Navigation (Sticky Tabs - Integrated) */}
+            <div className="hidden md:flex items-center gap-6 px-8 overflow-x-auto no-scrollbar border-t border-border-default/10">
+              <TabButton
+                active={activeSection === 'hook'}
+                onClick={() => setActiveSection('hook')}
+                icon={<PlayCircle size={18} />}
+                label={isMasterFlow ? '01. The Blueprint' : '01. The Pain Point'}
+                subtitle={isMasterFlow ? 'Structural Foundation' : 'Scenario Analysis'}
+                color="blue"
+              />
+              <TabButton
+                active={activeSection === 'inductive'}
+                onClick={() => setActiveSection('inductive')}
+                icon={<Database size={18} />}
+                label={isMasterFlow ? '02. Syntax Balance' : '02. Pattern Rec.'}
+                subtitle={isMasterFlow ? 'Word Order & Dependencies' : 'Inductive Discovery'}
+                color="purple"
+              />
+              <TabButton
+                active={activeSection === 'toolbox'}
+                onClick={() => setActiveSection('toolbox')}
+                icon={<Cpu size={18} />}
+                label="03. The Toolbox"
+                subtitle={isMasterFlow ? 'Logic Switchboard' : 'Grammar Mechanics'}
+                color="emerald"
+              />
+              <TabButton
+                active={activeSection === 'contrast'}
+                onClick={() => setActiveSection('contrast')}
+                icon={<AlertTriangle size={18} />}
+                label="04. Logic Traps"
+                subtitle="Contrastive Analysis"
+                color="orange"
+              />
+              <TabButton
+                active={activeSection === 'practice'}
+                onClick={() => setActiveSection('practice')}
+                icon={<Zap size={18} />}
+                label="05. System Test"
+                subtitle="Verification"
+                color="blue"
+              />
+            </div>
           </div>
         </div>
-      </div>
-
+      }
+      className="bg-bg-surface text-text-secondary font-sans"
+    >
       <div className="flex-1 flex flex-col overflow-hidden">
         <div className="md:hidden w-full border-b border-border-default bg-bg-elevated overflow-x-auto flex items-center px-4 py-2 gap-2 no-scrollbar shrink-0">
           <MobileNavTab
@@ -1097,7 +1100,7 @@ const CheatCodeView: React.FC<{
           content={getShareableContent()}
         />
       )}
-    </div>
+    </ImmersiveShell>
   );
 };
 

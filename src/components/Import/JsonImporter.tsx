@@ -17,8 +17,8 @@ import { v4 as uuidv4 } from 'uuid';
 import type { StudySet } from '../../types/schema';
 import AIGenerator from './AIGenerator';
 import HelpButton from '../Common/HelpButton';
-import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import StandardAppShell from '../Layout/StandardAppShell';
 
 import {
   SYSTEM_PROMPT_VOCAB,
@@ -126,14 +126,14 @@ const JsonImporter: React.FC = () => {
   };
   // Returning JSX
   return (
-    <PageLayout
-      variant="centered"
-      className={mode === 'ai' ? 'h-full overflow-hidden bg-bg-base' : ''}
+    <StandardAppShell
+      header={
+        mode !== 'ai' ? (
+          <PageHeader title="Import Studio" subtitle="Create new study sets from AI Generation." />
+        ) : undefined
+      }
+      contentClassName={mode === 'ai' ? 'overflow-hidden' : undefined}
     >
-      {mode !== 'ai' && (
-        <PageHeader title="Import Studio" subtitle="Create new study sets from AI Generation." />
-      )}
-
       <div
         className={clsx(
           'flex-1 w-full flex flex-col',
@@ -338,7 +338,7 @@ const JsonImporter: React.FC = () => {
           </>
         )}
       </div>
-    </PageLayout>
+    </StandardAppShell>
   );
 };
 

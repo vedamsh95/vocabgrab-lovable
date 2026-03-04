@@ -6,8 +6,8 @@ import type { CheatCodeLesson } from '../../types/schema';
 import { Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
-import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import StandardAppShell from '../Layout/StandardAppShell';
 
 import { supabase } from '../../lib/auth';
 
@@ -78,8 +78,8 @@ const CheatCodePage: React.FC = () => {
 
   if (groups.length === 0) {
     return (
-      <PageLayout variant="centered">
-        <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
+      <StandardAppShell>
+        <div className="min-h-full flex flex-col items-center justify-center text-center px-4">
           <div className="max-w-xl animate-in fade-in zoom-in duration-700">
             <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
               <Brain size={48} className="text-primary" />
@@ -100,19 +100,21 @@ const CheatCodePage: React.FC = () => {
             </button>
           </div>
         </div>
-      </PageLayout>
+      </StandardAppShell>
     );
   }
 
   return (
-    <PageLayout variant="centered" className="pt-[max(20px,env(safe-area-inset-top))]">
-      <PageHeader
-        title="Cheat Code Anthology"
-        subtitle="Master the hidden rules"
-        backUrl="/library"
-      />
-
-      <div className="space-y-16 pb-20">
+    <StandardAppShell
+      header={
+        <PageHeader
+          title="Cheat Code Anthology"
+          subtitle="Master the hidden rules"
+          backUrl="/library"
+        />
+      }
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-16 pb-20">
         {groups.map((group, groupIdx) => (
           <section
             key={groupIdx}
@@ -261,7 +263,7 @@ const CheatCodePage: React.FC = () => {
           </section>
         ))}
       </div>
-    </PageLayout>
+    </StandardAppShell>
   );
 };
 

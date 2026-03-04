@@ -95,6 +95,44 @@ function AppContent() {
     };
   }, [checkStreak, setUser]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+
+    const updateKeyboardHeight = () => {
+      const viewport = window.visualViewport;
+      if (!viewport) {
+        root.style.setProperty('--keyboard-height', '0px');
+        return;
+      }
+
+      const keyboardHeight = Math.max(
+        0,
+        Math.round(window.innerHeight - viewport.height - viewport.offsetTop),
+      );
+      root.style.setProperty('--keyboard-height', `${keyboardHeight}px`);
+    };
+
+    updateKeyboardHeight();
+
+    const viewport = window.visualViewport;
+    if (viewport) {
+      viewport.addEventListener('resize', updateKeyboardHeight);
+      viewport.addEventListener('scroll', updateKeyboardHeight);
+    }
+    window.addEventListener('orientationchange', updateKeyboardHeight);
+    window.addEventListener('resize', updateKeyboardHeight);
+
+    return () => {
+      if (viewport) {
+        viewport.removeEventListener('resize', updateKeyboardHeight);
+        viewport.removeEventListener('scroll', updateKeyboardHeight);
+      }
+      window.removeEventListener('orientationchange', updateKeyboardHeight);
+      window.removeEventListener('resize', updateKeyboardHeight);
+      root.style.setProperty('--keyboard-height', '0px');
+    };
+  }, []);
+
   return (
     <Routes location={location}>
       {/* Public Routes */}

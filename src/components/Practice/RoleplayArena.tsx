@@ -48,8 +48,8 @@ import { type RoleplayScenario } from '../../lib/presetScenarios';
 import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 import MissionBriefing from './MissionBriefing';
 import MissionIntelPanel from './MissionIntelPanel';
-import { PageLayout } from '../Layout/PageLayout';
 import { PageHeader } from '../Layout/PageHeader';
+import ImmersiveShell from '../Layout/ImmersiveShell';
 import { supabase } from '../../lib/auth';
 import { useUsageStore } from '../../store/useUsageStore';
 import { UsageBadge } from '../Common/UsageBadge';
@@ -459,7 +459,18 @@ const RoleplayArena: React.FC = () => {
   // Show Mission Briefing if not started
   if (!missionStarted) {
     return (
-      <>
+      <ImmersiveShell
+        topBar={
+          <div className="hidden xl:block">
+            <PageHeader
+              title="Roleplay Arena"
+              subtitle="Immersive Chat Simulations"
+              backUrl="/dashboard"
+              actions={<UsageBadge feature="roleplay_turns" />}
+            />
+          </div>
+        }
+      >
         <MissionBriefing
           targetLanguage={targetLanguage}
           nativeLanguage={nativeLanguage}
@@ -467,7 +478,6 @@ const RoleplayArena: React.FC = () => {
           onNativeLanguageChange={handleNativeLanguageChange}
           onStartMission={handleStartMission}
         />
-        ,
         <GenerateScenarioModal
           isOpen={showGenerateModal}
           onClose={() => setShowGenerateModal(false)}
@@ -478,7 +488,7 @@ const RoleplayArena: React.FC = () => {
             handleStartMission(scenario as RoleplayScenario, roleplayMode);
           }}
         />
-      </>
+      </ImmersiveShell>
     );
   }
 
@@ -505,24 +515,25 @@ const RoleplayArena: React.FC = () => {
   const immersiveState = getImmersiveState();
 
   return (
-    <PageLayout
-      variant="full"
-      noPadding
-      className="h-screen xl:min-h-screen bg-bg-base relative overflow-hidden xl:overflow-auto"
+    <ImmersiveShell
+      topBar={
+        <div className="hidden xl:block">
+          <PageHeader
+            title="Roleplay Arena"
+            subtitle="Immersive Chat Simulations"
+            backUrl="/dashboard"
+            actions={<UsageBadge feature="roleplay_turns" />}
+          />
+        </div>
+      }
+      className="bg-bg-base relative"
+      contentClassName="overflow-hidden"
     >
-      <div className="hidden xl:block">
-        <PageHeader
-          title="Roleplay Arena"
-          subtitle="Immersive Chat Simulations"
-          backUrl="/dashboard"
-          actions={<UsageBadge feature="roleplay_turns" />}
-        />
-      </div>
       {/* Mobile: Auto height. Desktop: Fixed height for side-by-side. */}
       {/* Main Wrapper: Responsive Natural Flow */}
       <div className="max-w-[1600px] mx-auto w-full h-full flex flex-col xl:flex-row xl:gap-6 p-0 xl:p-6 relative">
         {/* MOBILE HEADER (Fixed Top) */}
-        <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[80]">
+        <div className="xl:hidden fixed top-0 left-0 right-0 h-[120px] shrink-0 bg-bg-base/95 backdrop-blur-2xl border-b border-border-default z-[90]">
           <div className="flex flex-col w-full h-full pt-[max(20px,env(safe-area-inset-top))]">
             {/* 1. Top Row: Identity & Navigation */}
             <div className="flex items-center justify-between px-4 py-3">
@@ -663,7 +674,7 @@ const RoleplayArena: React.FC = () => {
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 50 }}
-                className="xl:hidden fixed inset-0 z-[60] bg-bg-base pt-[120px]"
+                className="xl:hidden fixed inset-0 z-[95] bg-bg-base pt-[120px]"
               >
                 <RoleplayWalkieTalkieView
                   isRecording={isRecording}
@@ -710,7 +721,7 @@ const RoleplayArena: React.FC = () => {
               className={clsx(
                 'flex-1 overflow-y-auto p-4 md:p-6 space-y-6',
                 'xl:pt-6 pt-[140px]', // Header offset
-                'pb-[calc(139px+env(safe-area-inset-bottom))] xl:pb-40',
+                'pb-[calc(139px+max(env(safe-area-inset-bottom),var(--keyboard-height)))] xl:pb-40',
               )}
             >
               {messages.length === 0 && (
@@ -767,7 +778,7 @@ const RoleplayArena: React.FC = () => {
             {/* Input Area - Truly Fixed to Bottom Nav Dock */}
             <div
               className={clsx(
-                'fixed bottom-[calc(4rem+env(safe-area-inset-bottom)+2px)] inset-x-0 z-[60] px-4',
+                'fixed bottom-0 inset-x-0 z-[70] px-4 pb-[calc(4rem+2px)] pb-safe-keyboard',
                 'xl:static xl:inset-auto xl:bg-transparent xl:pb-4 xl:pt-4',
                 'pointer-events-none',
               )}
@@ -853,7 +864,7 @@ const RoleplayArena: React.FC = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setActiveMobileTab('chat')}
-                className="xl:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[110]"
+                className="xl:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
               />
               {/* Sheet Content */}
               <motion.div
@@ -861,7 +872,7 @@ const RoleplayArena: React.FC = () => {
                 animate={{ y: 0 }}
                 exit={{ y: '100%' }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="xl:hidden fixed inset-x-0 bottom-0 z-[120] bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
+                className="xl:hidden fixed inset-x-0 bottom-0 z-[110] bg-bg-surface rounded-t-[32px] border-t border-white/10 shadow-2xl h-[85vh] flex flex-col overflow-hidden"
               >
                 {/* Drawer Handle */}
                 <div className="h-10 flex items-center justify-center shrink-0">
@@ -1487,7 +1498,7 @@ const RoleplayArena: React.FC = () => {
         {/* Mission Report Modal */}
         <AnimatePresence>
           {missionReport && (
-            <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
+            <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 pb-24 bg-bg-base/90 backdrop-blur-lg">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -1650,7 +1661,7 @@ const RoleplayArena: React.FC = () => {
           )}
         </AnimatePresence>
       </div>
-    </PageLayout>
+    </ImmersiveShell>
   );
 };
 

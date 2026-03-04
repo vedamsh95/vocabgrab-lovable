@@ -2,6 +2,16 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Environment setup
+
+Create a local env file before starting the app:
+
+1. Copy `.env.example` to `.env`
+2. Set `VITE_SUPABASE_URL`
+3. Set `VITE_SUPABASE_ANON_KEY`
+
+Then restart the Vite dev server.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh

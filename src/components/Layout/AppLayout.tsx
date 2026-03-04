@@ -76,8 +76,6 @@ import { supabase } from '../../lib/auth';
 
 const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
-  // Only apply strict full-screen layout for the main feed, not the importer
-  const isBloomMode = location.pathname === '/bloom';
   const [isDockExpanded, setIsDockExpanded] = React.useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
@@ -126,7 +124,6 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         'min-h-screen w-full max-w-full overflow-x-hidden bg-bg-base text-text-secondary font-sans selection:bg-primary/30',
         // Global Safe Area Padding (Bottom 80px + safe area to clear dock)
         'pb-[calc(80px+env(safe-area-inset-bottom))]',
-        isBloomMode ? 'h-screen overflow-hidden py-0' : '', // Bloom mode handles its own layout
       )}
     >
       {/* Global Translation Handler - Renders floating translate button on selection */}
@@ -134,14 +131,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
       {/* Gamification HUD - REMOVED per user request */}
 
-      <div
-        className={cn(
-          'pb-24', // Default padding for dock
-          isBloomMode && 'pb-0 h-full',
-        )}
-      >
-        {children}
-      </div>
+      <div className="pb-24">{children}</div>
 
       {/* Desktop Floating Dock - Hidden on mobile */}
       <div className="hidden lg:block fixed bottom-6 left-1/2 -translate-x-1/2 z-[100]">

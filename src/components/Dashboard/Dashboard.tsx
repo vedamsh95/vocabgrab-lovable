@@ -19,7 +19,7 @@ import { syncGamificationState } from '../../lib/gamification';
 import type { StudySet } from '../../types/schema';
 import HelpButton from '../Common/HelpButton';
 import { secureRandom } from '../../utils/secureRandom';
-import { PageLayout } from '../Layout/PageLayout';
+import StandardAppShell from '../Layout/StandardAppShell';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 // Components
@@ -253,178 +253,181 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <PageLayout
-      variant="full"
-      className="relative overflow-hidden bg-bg-base text-text-secondary"
-      noPadding
+    <StandardAppShell
+      header={
+        <>
+          <MobileTopBar
+            title={
+              <div className="flex items-center gap-2">
+                <Sparkles className="text-primary" size={20} />
+                <span className="font-black text-xl tracking-tight">LangApp</span>
+              </div>
+            }
+            actions={<AppDrawer />}
+          />
+          <PageHeader
+            title={`Welcome back, ${userName}`}
+            actions={<HelpButton feature="dashboard" />}
+          />
+        </>
+      }
+      contentClassName="overflow-x-hidden"
     >
-      <FloatingLetters />
-      {/* Standard Header */}
-      <MobileTopBar
-        title={
-          <div className="flex items-center gap-2">
-            <Sparkles className="text-primary" size={20} />
-            <span className="font-black text-xl tracking-tight">LangApp</span>
-          </div>
-        }
-        actions={<AppDrawer />}
-      />
-      <PageHeader
-        title={`Welcome back, ${userName}`}
-        actions={<HelpButton feature="dashboard" />}
-      />
-      {/* Main Max-Width Content Container */}
-      <div className="w-full max-w-7xl mx-auto p-4 md:p-6 lg:p-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* CENTER COLUMN (Hero & Focus) */}
-          <div className="col-span-1 lg:col-span-6 flex flex-col gap-6 order-1 lg:order-2">
-            {/* Hero (Compact) */}
-            <div className="relative rounded-3xl overflow-hidden glass-card p-6 lg:p-8 border border-primary-border shadow-2xl shadow-primary/10 group shrink-0 bg-gradient-to-br from-primary/5 to-transparent">
-              <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-700">
-                <Sparkles size={120} className="text-primary" />
-              </div>
-              <h1 className="text-2xl lg:text-3xl font-black text-text-primary mb-2">
-                Ready to deploy?
-              </h1>
-              <p className="text-sm text-text-muted mb-6 max-w-md">
-                No forced drills. Just pure mastery.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => navigate('/import?mode=ai')}
-                  className="btn-primary px-4 py-2 text-sm"
-                >
-                  <Sparkles size={16} /> Generate Course
-                </button>
-                <button
-                  onClick={() => navigate('/import?mode=ai')}
-                  className="btn-secondary px-4 py-2 text-sm border-primary-border text-primary hover:text-primary-hover"
-                >
-                  <Upload size={16} /> Import
-                </button>
-              </div>
-            </div>
-            {/* Smart Focus */}
-            <ErrorBoundary label="Smart Focus" compact>
-              <SmartFocusTile
-                activeSet={activeSet}
-                allSets={sets}
-                onActivateSet={(id) => handleSetSelect(id)}
-              />
-            </ErrorBoundary>
-            {/* Features Tiles */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Roleplay */}
-              <div
-                onClick={() => navigate('/roleplay')}
-                className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-roleplay/30"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-roleplay/10 flex items-center justify-center text-roleplay group-hover:scale-110 transition-transform shrink-0">
-                  <MessagesSquare size={28} />
+      <div className="relative min-h-full overflow-hidden bg-bg-base text-text-secondary">
+        <FloatingLetters />
+        {/* Main Max-Width Content Container */}
+        <div className="w-full max-w-7xl mx-auto p-4 md:p-6 lg:p-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* CENTER COLUMN (Hero & Focus) */}
+            <div className="col-span-1 lg:col-span-6 flex flex-col gap-6 order-1 lg:order-2">
+              {/* Hero (Compact) */}
+              <div className="relative rounded-3xl overflow-hidden glass-card p-6 lg:p-8 border border-primary-border shadow-2xl shadow-primary/10 group shrink-0 bg-gradient-to-br from-primary/5 to-transparent">
+                <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-700">
+                  <Sparkles size={120} className="text-primary" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-roleplay transition-colors truncate">
-                    Roleplay Arena
-                  </h3>
-                  <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                    Practice real with AI.
-                  </p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-roleplay/20 group-hover:text-roleplay transition-colors shrink-0">
-                  <ArrowRight size={14} />
+                <h1 className="text-2xl lg:text-3xl font-black text-text-primary mb-2">
+                  Ready to deploy?
+                </h1>
+                <p className="text-sm text-text-muted mb-6 max-w-md">
+                  No forced drills. Just pure mastery.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => navigate('/import?mode=ai')}
+                    className="btn-primary px-4 py-2 text-sm"
+                  >
+                    <Sparkles size={16} /> Generate Course
+                  </button>
+                  <button
+                    onClick={() => navigate('/import?mode=ai')}
+                    className="btn-secondary px-4 py-2 text-sm border-primary-border text-primary hover:text-primary-hover"
+                  >
+                    <Upload size={16} /> Import
+                  </button>
                 </div>
               </div>
-              {/* Prosody */}
-              <div
-                onClick={() => navigate('/prosody')}
-                className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-primary/30"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-primary-muted flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0">
-                  <Activity size={28} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-primary transition-colors truncate">
-                    Prosody Lab
-                  </h3>
-                  <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                    Perfect your accent.
-                  </p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-primary-muted group-hover:text-primary transition-colors shrink-0">
-                  <ArrowRight size={14} />
-                </div>
-              </div>
-              {/* Practice */}
-              <div
-                onClick={() => navigate('/study?tab=practice')}
-                className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-warning/30"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-warning/10 flex items-center justify-center text-warning group-hover:scale-110 transition-transform shrink-0">
-                  <Zap size={28} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-warning transition-colors truncate">
-                    Practice Arena
-                  </h3>
-                  <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                    Drill vocabulary.
-                  </p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-warning/20 group-hover:text-warning transition-colors shrink-0">
-                  <ArrowRight size={14} />
-                </div>
-              </div>
-            </div>
-            {/* Admin Panel (Conditionally Rendered) */}
-            {isAdmin && (
-              <div
-                onClick={() => navigate('/admin')}
-                className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-red-500/30"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500 group-hover:scale-110 transition-transform shrink-0">
-                  <ShieldAlert size={28} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-red-500 transition-colors truncate">
-                    Admin Panel
-                  </h3>
-                  <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
-                    Manage users & analytics.
-                  </p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-red-500/20 group-hover:text-red-500 transition-colors shrink-0">
-                  <ArrowRight size={14} />
-                </div>
-              </div>
-            )}
-          </div>
-          {/* LEFT COLUMN (Library) */}
-          <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
-            <LibraryHighlights sets={sets} onSelect={handleSetSelect} />
-          </div>
-          {/* RIGHT COLUMN (Stats) */}
-          <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-3 lg:order-3">
-            <SmartSearch />
-            <div className="space-y-6">
-              <ErrorBoundary label="Usage Summary" compact>
-                <UsageSummaryTile />
+              {/* Smart Focus */}
+              <ErrorBoundary label="Smart Focus" compact>
+                <SmartFocusTile
+                  activeSet={activeSet}
+                  allSets={sets}
+                  onActivateSet={(id) => handleSetSelect(id)}
+                />
               </ErrorBoundary>
-              <ErrorBoundary label="Quest Board" compact>
-                <QuestBoard />
-              </ErrorBoundary>
-              <div className="bg-bg-surface/50 border border-border-subtle rounded-3xl p-1">
-                <ErrorBoundary label="Stats" compact>
-                  <StatsSlider />
+              {/* Features Tiles */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Roleplay */}
+                <div
+                  onClick={() => navigate('/roleplay')}
+                  className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-roleplay/30"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-roleplay/10 flex items-center justify-center text-roleplay group-hover:scale-110 transition-transform shrink-0">
+                    <MessagesSquare size={28} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-roleplay transition-colors truncate">
+                      Roleplay Arena
+                    </h3>
+                    <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
+                      Practice real with AI.
+                    </p>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-roleplay/20 group-hover:text-roleplay transition-colors shrink-0">
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+                {/* Prosody */}
+                <div
+                  onClick={() => navigate('/prosody')}
+                  className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-primary/30"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-primary-muted flex items-center justify-center text-primary group-hover:scale-110 transition-transform shrink-0">
+                    <Activity size={28} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-primary transition-colors truncate">
+                      Prosody Lab
+                    </h3>
+                    <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
+                      Perfect your accent.
+                    </p>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-primary-muted group-hover:text-primary transition-colors shrink-0">
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+                {/* Practice */}
+                <div
+                  onClick={() => navigate('/study?tab=practice')}
+                  className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-warning/30"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-warning/10 flex items-center justify-center text-warning group-hover:scale-110 transition-transform shrink-0">
+                    <Zap size={28} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-warning transition-colors truncate">
+                      Practice Arena
+                    </h3>
+                    <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
+                      Drill vocabulary.
+                    </p>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-warning/20 group-hover:text-warning transition-colors shrink-0">
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+              </div>
+              {/* Admin Panel (Conditionally Rendered) */}
+              {isAdmin && (
+                <div
+                  onClick={() => navigate('/admin')}
+                  className="group card-interactive p-5 cursor-pointer flex items-center gap-5 hover:border-red-500/30"
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500 group-hover:scale-110 transition-transform shrink-0">
+                    <ShieldAlert size={28} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-red-500 transition-colors truncate">
+                      Admin Panel
+                    </h3>
+                    <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
+                      Manage users & analytics.
+                    </p>
+                  </div>
+                  <div className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center group-hover:bg-red-500/20 group-hover:text-red-500 transition-colors shrink-0">
+                    <ArrowRight size={14} />
+                  </div>
+                </div>
+              )}
+            </div>
+            {/* LEFT COLUMN (Library) */}
+            <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-2 lg:order-1">
+              <LibraryHighlights sets={sets} onSelect={handleSetSelect} />
+            </div>
+            {/* RIGHT COLUMN (Stats) */}
+            <div className="col-span-1 lg:col-span-3 flex flex-col gap-6 order-3 lg:order-3">
+              <SmartSearch />
+              <div className="space-y-6">
+                <ErrorBoundary label="Usage Summary" compact>
+                  <UsageSummaryTile />
+                </ErrorBoundary>
+                <ErrorBoundary label="Quest Board" compact>
+                  <QuestBoard />
+                </ErrorBoundary>
+                <div className="bg-bg-surface/50 border border-border-subtle rounded-3xl p-1">
+                  <ErrorBoundary label="Stats" compact>
+                    <StatsSlider />
+                  </ErrorBoundary>
+                </div>
+                <ErrorBoundary label="Setup Guide" compact>
+                  <SetupGuideTile />
                 </ErrorBoundary>
               </div>
-              <ErrorBoundary label="Setup Guide" compact>
-                <SetupGuideTile />
-              </ErrorBoundary>
             </div>
           </div>
         </div>
       </div>
-    </PageLayout>
+    </StandardAppShell>
   );
 };
 export default Dashboard;

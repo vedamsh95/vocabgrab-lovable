@@ -22,8 +22,8 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
       className={twMerge(
         clsx(
           'xl:hidden sticky top-0 z-40 w-full bg-bg-base/95 backdrop-blur-md flex items-center justify-between shadow-sm',
-          'pt-[max(20px,env(safe-area-inset-top))] pb-3 px-4', // Safe area padding (min 20px) + standard padding
-          'min-h-[calc(3rem+max(20px,env(safe-area-inset-top)))]', // Ensure min height covers status bar
+          'pt-safe pb-3 px-4',
+          'min-h-[calc(3rem+var(--safe-top))]',
           'border-b border-border-custom',
           className,
         ),
