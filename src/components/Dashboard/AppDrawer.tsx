@@ -14,6 +14,7 @@ import {
   Layers,
   GraduationCap,
   MessagesSquare,
+  Palette,
 } from 'lucide-react';
 import { AppButton } from '../Common/AppButton';
 import { AppModal } from '../Common/AppModal';
@@ -123,6 +124,15 @@ const AppDrawer: React.FC<{ customTrigger?: React.ReactNode }> = ({ customTrigge
       color: 'text-secondary',
       bg: 'bg-secondary/10',
       border: 'border-secondary/20',
+    },
+    {
+      id: 'components',
+      label: 'Components',
+      icon: Palette,
+      path: '/components',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
+      border: 'border-primary/20',
     },
   ];
 

@@ -13,11 +13,26 @@ interface AppTabsProps {
   activeId: string;
   onChange: (id: string) => void;
   className?: string;
+  size?: 'sm' | 'md' | 'lg';
 }
 
-export const AppTabs: React.FC<AppTabsProps> = ({ items, activeId, onChange, className }) => {
+const tabSizeClasses: Record<NonNullable<AppTabsProps['size']>, string> = {
+  sm: 'gap-1.5 px-2.5 py-1 text-[11px] rounded-md',
+  md: 'gap-2 px-3 py-1.5 text-xs rounded-lg',
+  lg: 'gap-2.5 px-4 py-2 text-sm rounded-xl',
+};
+
+export const AppTabs: React.FC<AppTabsProps> = ({
+  items,
+  activeId,
+  onChange,
+  className,
+  size = 'md',
+}) => {
   return (
-    <div className={`flex items-center gap-2 overflow-x-auto ${className || ''}`.trim()}>
+    <div
+      className={`flex items-center ${size === 'lg' ? 'gap-3' : 'gap-2'} overflow-x-auto ${className || ''}`.trim()}
+    >
       {items.map((item) => {
         const isActive = item.id === activeId;
         return (
@@ -28,7 +43,8 @@ export const AppTabs: React.FC<AppTabsProps> = ({ items, activeId, onChange, cla
             disabled={item.disabled}
             variant="unstyled"
             className={[
-              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold border whitespace-nowrap transition-colors',
+              'flex items-center font-bold border whitespace-nowrap transition-colors',
+              tabSizeClasses[size],
               isActive
                 ? 'bg-primary/15 border-primary/30 text-primary'
                 : 'bg-bg-elevated border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover',

@@ -2,6 +2,8 @@
 
 This document defines how UI primitives are adopted without breaking business logic.
 
+Companion policy: `docs/hybrid-ui-standardization-policy.md`
+
 ## Logic Preservation Rules (Mandatory)
 
 - Never delete/rename/modify existing `useState`, `useEffect`, custom hooks, API calls, or fetch logic during primitive migration.
@@ -26,11 +28,25 @@ Path: `src/components/Common/AppButton.tsx`
 - `primary`
 - `secondary`
 - `ghost`
+- `chip`
 - `unstyled` (for style-preserving migrations)
 
 ### Notes
 - For ref-based positioning/focus behavior, use forwarded refs directly on `AppButton`.
 - Use `unstyled` when replacing legacy buttons to preserve exact existing classes.
+- `selected` is available for stateful secondary/chip-like controls.
+
+## Size Contracts
+
+Standardized size props are available on shared primitives:
+
+- `AppCard`: `sm | md | lg`
+- `AppHeader`: `sm | md | lg`
+- `AppSection`: `sm | md | lg`
+- `AppTabs`: `sm | md | lg`
+- `AppEmptyState`: `sm | md | lg`
+
+Use these as defaults and apply justified exceptions per `docs/hybrid-ui-standardization-policy.md`.
 
 ## Migration Pattern
 

@@ -18,6 +18,7 @@ import Library from './components/Library/Library';
 import ReadingPage from './components/Reading/ReadingPage';
 import CheatCodePage from './components/Lessons/CheatCodePage';
 import GuidePage from './components/Guide/GuidePage';
+import ComponentShowcasePage from './components/Guide/ComponentShowcasePage';
 import CostAnalyticsPage from './components/Analytics/CostAnalyticsPage';
 import BloomScrollFeed from './components/BloomScroll/BloomScrollFeed';
 import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
@@ -221,6 +222,14 @@ function AppContent() {
             element={
               <ErrorBoundary label="Guide">
                 <GuidePage />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/components"
+            element={
+              <ErrorBoundary label="Component Showcase">
+                <ComponentShowcasePage />
               </ErrorBoundary>
             }
           />

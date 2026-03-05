@@ -481,6 +481,14 @@
     @apply bg-bg-elevated hover:bg-int-hover text-text-secondary hover:text-text-primary font-bold rounded-xl border border-border-default hover:border-border-strong transition-all active:scale-95 px-6 py-3 text-base;
   }
 
+  [data-theme='light'] .btn-secondary[data-selected='true'] {
+    color: var(--color-text-primary) !important;
+  }
+
+  [data-theme='light'] .btn-secondary[data-selected='true'] svg {
+    color: var(--color-text-primary) !important;
+  }
+
   .btn-accent {
     @apply bg-accent hover:bg-accent-hover text-white font-bold rounded-xl shadow-lg shadow-accent/20 hover:shadow-accent/40 transition-all active:scale-95 px-6 py-3 text-base;
   }
