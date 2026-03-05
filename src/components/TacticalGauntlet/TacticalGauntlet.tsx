@@ -371,7 +371,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({
                       Translate your intent
                     </h4>
                     <p className="text-xl md:text-2xl text-text-primary italic font-serif text-center max-w-lg mx-auto leading-relaxed">
-                      "{activeTacticOption.label}"
+                      "{activeTacticOption.translation || activeTacticOption.ammo}"
                     </p>
                   </div>
 
@@ -485,7 +485,7 @@ const TacticalGauntlet: React.FC<TacticalGauntletProps> = ({
                               : 'text-text-primary font-medium text-lg',
                           )}
                         >
-                          "{option.label}"
+                          "{option.ammo}"
                         </p>
                         {/* Option Translation (Reveal Mode) */}
                         {showDetails && option.translation && (

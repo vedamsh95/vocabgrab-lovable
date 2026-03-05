@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield,
@@ -13,10 +13,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { BlueprintLesson } from '../../types/schema';
+import type { AskDirectorResult, BlueprintLesson, SurvivalSituation } from '../../types/schema';
 import TTSButton from '../Common/TTSButton';
 import { AskDirectorModal } from './AskDirectorModal';
 import { MicroSituationsModal } from './MicroSituationsModal';
+import { updateStudySet } from '../../lib/storage';
 
 interface TacticalArsenalProps {
   lesson: BlueprintLesson;
@@ -34,7 +35,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
   const isV2 = !!lesson.init_data;
   let targetName = 'Target';
   let archetypeId = '';
-  let situations: any[] = [];
+  let initialSituations: any[] = [];
 
   if (isV2) {
     const preview = lesson.init_data!.archetype_previews[activePathIndex];
@@ -43,14 +44,15 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
     const phaseData = lesson.archetype_phases?.[archetypeId];
     // Handle potential nesting under 'schema' from some LLM outputs
     const rawKit = phaseData?.survival_kit;
-    situations = Array.isArray(rawKit) ? rawKit : (rawKit as any)?.schema || [];
+    initialSituations = Array.isArray(rawKit) ? rawKit : (rawKit as any)?.schema || [];
   } else {
     const activePath = lesson.specialist_paths?.[activePathIndex];
     targetName = activePath?.archetype?.name || 'Target';
     archetypeId = activePath?.archetype?.id || '';
-    situations = activePath?.tactical_arsenal || [];
+    initialSituations = activePath?.tactical_arsenal || [];
   }
 
+  const [situations, setSituations] = useState<any[]>(initialSituations);
   const [activeSituationIdx, setActiveSituationIdx] = useState(0);
   const [revealedTacticIds, setRevealedTacticIds] = useState<Record<string, boolean>>({});
 
@@ -62,6 +64,72 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
   const phaseData = isV2 ? lesson.archetype_phases?.[archetypeId] : null;
   const askedQuestionsCount = phaseData?.ask_director_results?.length || 0;
   const remainingQuestions = Math.max(0, 5 - askedQuestionsCount);
+
+  useEffect(() => {
+    setSituations(initialSituations);
+    setActiveSituationIdx(0);
+    setRevealedTacticIds({});
+  }, [archetypeId, activePathIndex, lesson]);
+
+  const toSurvivalSituations = (directorResult: AskDirectorResult): SurvivalSituation[] => {
+    const questionLabel = (directorResult.question || '').trim();
+    const compactQuestionLabel = questionLabel
+      ? questionLabel.length > 42
+        ? `${questionLabel.slice(0, 39)}...`
+        : questionLabel
+      : 'Director';
+
+    const ensureQuestion = (value: string) => {
+      const trimmed = (value || '').trim();
+      if (!trimmed) return '';
+      return /[?؟]$/.test(trimmed) ? trimmed : `${trimmed}?`;
+    };
+
+    return (directorResult.micro_situations || [])
+      .map((sit, idx) => {
+        const tactics = (sit.tactics || []).filter((t) => t.target_phrase).slice(0, 3);
+        if (!tactics.length) return null;
+
+        const triggerStatement =
+          ensureQuestion(sit.trigger_statement || '') ||
+          ensureQuestion(tactics[0]?.target_phrase || '') ||
+          ensureQuestion(sit.scenario_setup || '') ||
+          ensureQuestion(directorResult.question || '') ||
+          'Can you help me with this?';
+
+        const triggerTranslation =
+          (sit.trigger_translation || '').trim() ||
+          (tactics[0]?.literal_translation || '').trim() ||
+          (sit.way_to_respond || '').trim() ||
+          (sit.scenario_setup || '').trim();
+
+        return {
+          step_name: compactQuestionLabel,
+          trigger_statement: triggerStatement,
+          trigger_translation: triggerTranslation,
+          tactics,
+        };
+      })
+      .filter(Boolean) as SurvivalSituation[];
+  };
+
+  const handleDirectorGenerationComplete = (directorResult: AskDirectorResult) => {
+    const generatedSituations = toSurvivalSituations(directorResult);
+    if (!generatedSituations.length) return;
+
+    setSituations((prev) => [...prev, ...generatedSituations]);
+
+    if (isV2 && phaseData) {
+      if (!Array.isArray(phaseData.survival_kit)) {
+        phaseData.survival_kit = [];
+      }
+      phaseData.survival_kit.push(...generatedSituations);
+
+      if (activeSet?.userId) {
+        updateStudySet(activeSet, activeSet.userId);
+      }
+    }
+  };
 
   const handleReveal = (tacticIdx: number) => {
     setRevealedTacticIds((prev) => ({ ...prev, [`${activeSituationIdx}-${tacticIdx}`]: true }));
@@ -92,22 +160,14 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       {/* Header section */}
       <div className="bg-gradient-to-r from-bg-surface-hover to-bg-surface p-6 md:p-8 rounded-3xl border border-border-default shadow-sm">
-        <div className="flex items-center gap-3 text-purple-400 mb-4">
-          <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-bold uppercase tracking-wider">
-            Phase 2
-          </span>
-          <span className="text-xl md:text-2xl font-bold text-text-primary">
-            The Tactical Arsenal
-          </span>
-        </div>
-        <p className="text-text-secondary text-lg leading-relaxed max-w-3xl mb-4">
+        <p className="text-text-secondary text-lg leading-relaxed max-w-3xl">
           Your target is <strong className="text-primary">{targetName}</strong>. Analyze the
           situation and choose your response carefully to navigate the interaction.
         </p>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 items-center">
         {situations.map((sit, idx) => (
           <button
             key={idx}
@@ -122,6 +182,17 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
             <span>{idx + 1}.</span> {sit.step_name}
           </button>
         ))}
+
+        <button
+          onClick={handleOpenDirector}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary border border-border-default transition-colors text-sm font-bold shadow-sm ml-auto"
+        >
+          <Sparkles className="text-primary" size={16} />
+          Ask the Director
+          <span className="bg-bg-base text-text-muted text-[10px] px-1.5 py-0.5 rounded ml-1 border border-border-subtle">
+            {remainingQuestions} left
+          </span>
+        </button>
       </div>
 
       {/* Active Situation Content */}
@@ -152,17 +223,6 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
               </div>
             )}
           </div>
-
-          <button
-            onClick={handleOpenDirector}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary border border-border-default transition-colors text-sm font-bold shadow-sm"
-          >
-            <Sparkles className="text-primary" size={16} />
-            Ask the Director
-            <span className="bg-bg-base text-text-muted text-[10px] px-1.5 py-0.5 rounded ml-1 border border-border-subtle">
-              {remainingQuestions} left
-            </span>
-          </button>
         </div>
 
         {/* Tactic Cards */}
@@ -265,6 +325,9 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                               <h3 className="text-xl font-black text-text-primary mb-1">
                                 {tactic.target_phrase}
                               </h3>
+                              <p className="text-text-muted text-sm italic mb-1">
+                                "{tactic.literal_translation}"
+                              </p>
                               <p className="text-purple-400 font-mono text-xs tracking-widest opacity-80 select-all">
                                 /{tactic.phonetic}/
                               </p>
@@ -287,7 +350,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                               Native Perception
                             </span>
                             <p className="text-text-secondary italic text-sm">
-                              "{tactic.native_perception || (tactic as any).literal_translation}"
+                              "{tactic.native_perception}"
                             </p>
                           </div>
 
@@ -296,10 +359,10 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                               <Brain size={14} />
                             </div>
                             <span className="text-[9px] font-bold uppercase tracking-widest text-purple-400 block mb-0.5">
-                              Pragmatic Meaning (The Vibe)
+                              Grammar Tip (How + Why)
                             </span>
                             <p className="text-text-primary text-sm font-medium">
-                              "{tactic.pragmatic_translation}"
+                              "{tactic.grammar_hack}"
                             </p>
                           </div>
                         </div>
@@ -315,55 +378,31 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
 
       {/* Micro-Situations Section (If available in V2) */}
       {lesson.archetype_phases?.[archetypeId]?.micro_situations && (
-        <div className="bg-gradient-to-br from-bg-surface-hover to-bg-surface border border-border-default rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden mt-8">
-          <div className="absolute top-0 right-0 p-6 opacity-5 text-primary scale-150 rotate-12">
-            <Target size={80} />
-          </div>
-
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h3 className="text-xl font-bold text-text-primary flex items-center gap-2 mb-2">
-                <Brain className="text-primary" size={20} />
-                Micro-Situations
-              </h3>
-              <p className="text-sm text-text-secondary max-w-xl">
-                Test your intuition. How would you handle these rapid-fire scenarios involving this
-                archetype?
-              </p>
-            </div>
-
-            <button
-              className="btn-primary flex items-center justify-center gap-2 px-6 py-2.5 shadow-md shadow-primary/20 shrink-0"
-              onClick={() => setIsMicroSituationsOpen(true)}
-            >
-              <Target size={16} /> Start Drill
-            </button>
-          </div>
-        </div>
+        <MicroSituationsModal
+          isOpen={true}
+          onClose={() => {}}
+          situations={lesson.archetype_phases?.[archetypeId]?.micro_situations || []}
+          archetypeId={archetypeId}
+          targetLanguage={targetLanguage || 'en'}
+          nativeLanguage={(activeSet as any)?.nativeLanguage || 'en'}
+          cefrLevel={(activeSet as any)?.cefrLevel || 'B1'}
+          difficulty={(activeSet as any)?.difficulty || 'Intermediate'}
+          lesson={lesson}
+          activeSet={activeSet}
+        />
       )}
 
       {/* Modals */}
       <AskDirectorModal
         isOpen={isDirectorOpen}
         onClose={() => setIsDirectorOpen(false)}
-        situationContext={activeSituation.trigger_statement}
+        situationContext={`Archetype: ${targetName}\nSituation Step: ${activeSituation?.step_name || 'Unknown'}\nArchetype says: ${activeSituation?.trigger_statement || ''}\nTranslation: ${activeSituation?.trigger_translation || ''}\nYou must answer only for this situation and this archetype.`}
         archetypeId={archetypeId}
         targetLanguage={targetLanguage || 'en'}
         nativeLanguage={(activeSet as any)?.nativeLanguage || 'en'}
         cefrLevel={(activeSet as any)?.cefrLevel || 'B1'}
         difficulty={(activeSet as any)?.difficulty || 'Intermediate'}
-        lesson={lesson}
-        activeSet={activeSet}
-      />
-      <MicroSituationsModal
-        isOpen={isMicroSituationsOpen}
-        onClose={() => setIsMicroSituationsOpen(false)}
-        situations={lesson.archetype_phases?.[archetypeId]?.micro_situations || []}
-        archetypeId={archetypeId}
-        targetLanguage={targetLanguage || 'en'}
-        nativeLanguage={(activeSet as any)?.nativeLanguage || 'en'}
-        cefrLevel={(activeSet as any)?.cefrLevel || 'B1'}
-        difficulty={(activeSet as any)?.difficulty || 'Intermediate'}
+        onGenerationComplete={handleDirectorGenerationComplete}
         lesson={lesson}
         activeSet={activeSet}
       />

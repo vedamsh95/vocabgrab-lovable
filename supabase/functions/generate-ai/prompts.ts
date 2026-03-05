@@ -300,12 +300,27 @@ export const SYSTEM_PROMPT_BLUEPRINT_QUESTION = `
   },
   "sub_types": {
     "ask_director": {
-      "description": "User asks a free-text question about what to say in a situation. Generate a useful phrase.",
+      "description": "User asks a free-text question about what to say in a situation. Generate tactical mini survival-kits. For EACH micro_situation, provide a trigger question that the learner asks the archetype person (NOT the learner's meta-question), and generate EXACTLY 3 tactics with distinct tone/register.",
       "output_schema": {
-        "target_phrase": "The phrase in Target Language (CEFR-appropriate)",
-        "pragmatic_translation": "What it actually means/conveys in \${sourceLanguage}",
-        "native_perception": "How a native perceives someone saying this. In \${sourceLanguage}.",
-        "intensity": 5
+        "question": "The question the user asked",
+        "micro_situations": [
+          {
+            "trigger_statement": "Question in Target Language that the learner asks the archetype person (must be an actual question sentence)",
+            "trigger_translation": "Translation of trigger_statement in \${sourceLanguage}",
+            "scenario_setup": "A brief setup of what specific angle of the question this situation tackles",
+            "way_to_respond": "A stylistic description of the approach (e.g. 'The direct polite way', 'The street-smart way')",
+            "tactics": [
+              {
+                "approach_name": "Tactic name (e.g. 'The Blunt Honest Way')",
+                "target_phrase": "The phrase to use in Target Language (CEFR-appropriate)",
+                "literal_translation": "Literal translation of the phrase in \${sourceLanguage}",
+                "native_perception": "How a native perceives someone saying this. In \${sourceLanguage}.",
+                "grammar_hack": "A concise grammar tip explaining HOW and WHY this phrasing works naturally in context",
+                "intensity": 5
+              }
+            ]
+          }
+        ]
       }
     },
     "micro_situation": {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle,
@@ -46,9 +46,8 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
   activeSet,
 }) => {
   const phaseData = lesson.archetype_phases?.[archetypeId];
-  const [localResults, setLocalResults] = useState<AskDirectorResult[]>(
-    phaseData?.ask_director_results || [],
-  );
+  const persistedResults = phaseData?.ask_director_results || [];
+  const [localResults, setLocalResults] = useState<AskDirectorResult[]>(persistedResults);
 
   const [question, setQuestion] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -56,6 +55,104 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const isLocked = localResults.length >= 5;
+
+  useEffect(() => {
+    setLocalResults(persistedResults);
+  }, [archetypeId, isOpen, persistedResults.length]);
+
+  const normalizeApproachName = (rawName: any, index = 0) => {
+    const cleaned = typeof rawName === 'string' ? rawName.trim() : '';
+    if (cleaned && !/director tactic/i.test(cleaned)) return cleaned;
+    const defaults = ['The Polite Route', 'The Direct Route', 'The Friendly Route'];
+    return defaults[index] || `Tactic ${index + 1}`;
+  };
+
+  const normalizeAskDirectorResponse = (raw: any): AskDirectorResult => {
+    const buildFallbackGrammarTip = (phrase: string, approachName?: string) => {
+      const text = (phrase || '').trim();
+      const approach = (approachName || '').toLowerCase();
+
+      if (text.endsWith('?')) {
+        return 'Use question word order and polite particles so your request sounds natural, not blunt.';
+      }
+      if (approach.includes('polite') || approach.includes('formal')) {
+        return 'Choose polite verb forms and softeners; this works because it protects social distance while staying clear.';
+      }
+      if (approach.includes('direct') || approach.includes('blunt')) {
+        return 'Keep a short clause with explicit intent; this works when urgency is high and ambiguity hurts clarity.';
+      }
+      return 'Anchor the phrase with a clear verb pattern and natural word order; this works because natives optimize for clarity + tone together.';
+    };
+
+    const pickGrammarTip = (rawTip: any, phrase: string, approachName?: string) => {
+      const cleaned = typeof rawTip === 'string' ? rawTip.trim() : '';
+      if (!cleaned) return buildFallbackGrammarTip(phrase, approachName);
+      if (/keep (it\s+)?short(\s+and\s+simple)?/i.test(cleaned)) {
+        return buildFallbackGrammarTip(phrase, approachName);
+      }
+      return cleaned;
+    };
+
+    if (raw?.micro_situations && Array.isArray(raw.micro_situations)) {
+      return {
+        question: raw.question || question.trim(),
+        micro_situations: raw.micro_situations
+          .map((s: any) => ({
+            trigger_statement: s?.trigger_statement || '',
+            trigger_translation: s?.trigger_translation || '',
+            scenario_setup: s?.scenario_setup || 'Director scenario',
+            way_to_respond: s?.way_to_respond || '',
+            tactics: Array.isArray(s?.tactics)
+              ? s.tactics
+                  .map((t: any, tacticIdx: number) => ({
+                    approach_name: normalizeApproachName(t?.approach_name, tacticIdx),
+                    target_phrase: t?.target_phrase || '',
+                    literal_translation: t?.literal_translation || t?.pragmatic_translation || '',
+                    native_perception: t?.native_perception || '',
+                    grammar_hack: pickGrammarTip(
+                      t?.grammar_hack,
+                      t?.target_phrase || '',
+                      t?.approach_name || '',
+                    ),
+                    intensity: Number(t?.intensity) || 5,
+                  }))
+                  .filter((t: any) => !!t.target_phrase)
+                  .slice(0, 3)
+              : [],
+          }))
+          .filter((s: any) => s.tactics.length > 0),
+      };
+    }
+
+    const fallbackPhrase = raw?.target_phrase || raw?.corrected_phrase || '';
+    return {
+      question: raw?.question || question.trim(),
+      micro_situations: fallbackPhrase
+        ? [
+            {
+              trigger_statement: raw?.trigger_statement || '',
+              trigger_translation: raw?.trigger_translation || '',
+              scenario_setup: raw?.scenario_setup || 'Director recommendation',
+              way_to_respond: raw?.way_to_respond || '',
+              tactics: [
+                {
+                  approach_name: normalizeApproachName(raw?.approach_name, 0),
+                  target_phrase: fallbackPhrase,
+                  literal_translation: raw?.literal_translation || raw?.pragmatic_translation || '',
+                  native_perception: raw?.native_perception || '',
+                  grammar_hack: pickGrammarTip(
+                    raw?.grammar_hack,
+                    fallbackPhrase,
+                    raw?.approach_name || '',
+                  ),
+                  intensity: Number(raw?.intensity) || 5,
+                },
+              ],
+            },
+          ]
+        : [],
+    };
+  };
 
   const handleAsk = async () => {
     if (!question.trim()) return;
@@ -65,6 +162,8 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
     setResult(null);
 
     try {
+      const contextAnchor = `Context Lock:\n${situationContext}\nDo NOT switch scenario, topic, or archetype. Keep all outputs grounded in this exact context.`;
+
       const response = await aiService.blueprintQuestion({
         targetLanguage,
         nativeLanguage,
@@ -73,10 +172,13 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
         subType: 'ask_director',
         scenarioContext: situationContext,
         archetypeContext: archetypeId, // Hacky, but aiService expects 'any', we can just pass ID
-        userAttempt: question,
+        userAttempt: `${question}\n\n${contextAnchor}`,
       });
 
-      const data = response as AskDirectorResult;
+      const data = normalizeAskDirectorResponse(response);
+      if (!data.micro_situations.length) {
+        throw new Error('Director response was empty. Please try again.');
+      }
 
       // Persist globally
       if (phaseData) {
@@ -207,14 +309,10 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
                         <p className="text-text-secondary text-sm italic mb-3 relative z-10">
                           "{r.question}"
                         </p>
-                        <div className="flex items-center gap-2 relative z-10">
+                        <div className="flex flex-col gap-2 relative z-10">
                           <span className="text-xs text-primary uppercase font-bold tracking-widest">
-                            Target Phrase:
+                            Generated {r.micro_situations?.length || 2} Situations
                           </span>
-                          <span className="text-text-primary font-bold text-sm">
-                            {r.target_phrase}
-                          </span>
-                          <TTSButton text={r.target_phrase} language={targetLanguage} />
                         </div>
                       </div>
                     ))}
@@ -242,69 +340,98 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
                 <p className="text-text-primary italic">"{result.question}"</p>
               </div>
 
-              <div className="bg-gradient-to-br from-bg-surface to-bg-elevated border border-primary/30 rounded-2xl p-6 shadow-sm relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-4 opacity-5 text-primary scale-150 transform transition-transform group-hover:scale-110 duration-700">
-                  <Sparkles size={80} />
-                </div>
-
-                <div className="flex justify-between items-start mb-6 relative z-10">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary block">
-                      Target Phrase
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <h3 className="text-2xl font-black text-text-primary">
-                        {result.target_phrase}
-                      </h3>
-                      <TTSButton text={result.target_phrase} language={targetLanguage} />
-                    </div>
+              {result.micro_situations?.map((sit, sIdx) => (
+                <div
+                  key={sIdx}
+                  className="bg-gradient-to-br from-bg-surface to-bg-elevated border border-primary/30 rounded-2xl p-6 shadow-sm relative overflow-hidden group"
+                >
+                  <div className="absolute top-0 right-0 p-4 opacity-5 text-primary scale-150 transform transition-transform group-hover:scale-110 duration-700">
+                    <Sparkles size={80} />
                   </div>
 
-                  {(() => {
-                    const viz = getIntensityVisuals(result.intensity);
-                    const Icon = viz.icon;
-                    return (
-                      <div
-                        className={clsx(
-                          'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border',
-                          viz.bg,
-                          viz.border,
-                          viz.color,
-                        )}
-                      >
-                        <Icon size={14} />
-                        <span className="text-xs font-bold uppercase tracking-widest">
-                          Intensity: {result.intensity}/10
-                        </span>
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                <div className="space-y-4 relative z-10">
-                  <div className="bg-bg-base/50 p-4 rounded-xl border border-border-subtle">
-                    <div className="flex items-center gap-2 text-text-muted mb-1 border-b border-border-subtle pb-2">
-                      <Brain size={14} />
-                      <span className="text-[10px] font-bold uppercase tracking-widest">
-                        Native Perception
+                  <div className="relative z-10 mb-6 border-b border-border-subtle pb-4">
+                    <h3 className="text-lg font-bold text-text-primary mb-2 flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-md bg-primary/20 text-primary flex items-center justify-center text-sm font-black">
+                        {sIdx + 1}
                       </span>
-                    </div>
-                    <p className="text-text-secondary text-sm pt-2">"{result.native_perception}"</p>
+                      {sit.scenario_setup}
+                    </h3>
+                    <p className="text-sm text-text-secondary italic">"{sit.way_to_respond}"</p>
                   </div>
 
-                  <div className="bg-primary/5 p-4 rounded-xl border border-primary/20">
-                    <div className="flex items-center gap-2 text-primary mb-1 border-b border-primary/10 pb-2">
-                      <Sparkles size={14} />
-                      <span className="text-[10px] font-bold uppercase tracking-widest">
-                        Pragmatic Meaning (The Vibe)
-                      </span>
-                    </div>
-                    <p className="text-text-primary text-sm font-medium pt-2">
-                      "{result.pragmatic_translation}"
-                    </p>
+                  <div className="space-y-4 relative z-10">
+                    {sit.tactics?.map((tactic, tIdx) => {
+                      const viz = getIntensityVisuals(tactic.intensity);
+                      const Icon = viz.icon;
+
+                      return (
+                        <div
+                          key={tIdx}
+                          className="bg-bg-base/50 p-4 rounded-xl border border-border-subtle"
+                        >
+                          <div className="flex justify-between items-start mb-3 border-b border-border-subtle pb-3">
+                            <div>
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-primary block mb-1">
+                                {tactic.approach_name}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <h4 className="text-lg font-black text-text-primary">
+                                  {tactic.target_phrase}
+                                </h4>
+                                <TTSButton
+                                  text={tactic.target_phrase}
+                                  language={targetLanguage}
+                                  size="sm"
+                                />
+                              </div>
+                              {tactic.literal_translation && (
+                                <p className="text-xs text-text-muted italic mt-1 border-l-[3px] border-border-default pl-2 break-words whitespace-pre-wrap max-w-full">
+                                  "{tactic.literal_translation}"
+                                </p>
+                              )}
+                            </div>
+                            <div
+                              className={clsx(
+                                'flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] font-bold uppercase tracking-widest',
+                                viz.bg,
+                                viz.border,
+                                viz.color,
+                              )}
+                            >
+                              <Icon size={12} /> Intensity: {tactic.intensity}/10
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                              <div className="flex items-center gap-1.5 text-text-muted mb-1">
+                                <Brain size={12} />
+                                <span className="text-[9px] font-bold uppercase tracking-widest">
+                                  Native Perception
+                                </span>
+                              </div>
+                              <p className="text-text-secondary text-xs italic">
+                                "{tactic.native_perception}"
+                              </p>
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-1.5 text-primary mb-1">
+                                <Sparkles size={12} />
+                                <span className="text-[9px] font-bold uppercase tracking-widest">
+                                  Grammar Tip (How + Why)
+                                </span>
+                              </div>
+                              <p className="text-text-primary text-xs font-medium">
+                                "{tactic.grammar_hack}"
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
           )}
         </div>

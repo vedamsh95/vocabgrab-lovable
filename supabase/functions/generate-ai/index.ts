@@ -328,7 +328,8 @@ IMPORTANT: ALL phrases in the survival_kit, gauntlet_hook, and micro_situations 
             case 'ask_director':
               questionContext = `Sub-type: ask_director
 User's question: "${userAttempt || inputText}"
-Generate a useful phrase that answers their question.`;
+Generate mini survival-kit output with micro_situations. For each micro_situation include trigger_statement (question in target language), trigger_translation, and EXACTLY 3 tactics with approach_name, target_phrase, literal_translation, native_perception, grammar_hack (HOW + WHY tip), and intensity.
+CRITICAL: Stay strictly within the provided Scenario + Archetype context. Do NOT invent a new setting, person, or objective.`;
               break;
             case 'micro_situation':
               questionContext = `Sub-type: micro_situation
@@ -691,6 +692,118 @@ Output ONLY this JSON:
     // Prepare contents array
     let contents = [{ role: "user", parts: contentParts }];
 
+    const normalizeAskDirectorResponseText = (rawText: string): string => {
+      if (!(type === 'blueprint_question' && subType === 'ask_director')) return rawText;
+
+      const buildGrammarTip = (approach: string) => {
+        if (/polite|formal/i.test(approach)) {
+          return 'Use polite verb forms and softening words; this works because it protects social distance while staying clear.';
+        }
+        if (/direct|firm/i.test(approach)) {
+          return 'Use explicit intent with compact sentence structure; this works because clarity is prioritized over softness.';
+        }
+        return 'Use natural word order plus tone markers; this works because natives optimize meaning and social tone together.';
+      };
+
+      const normalizeApproach = (value: any, index: number) => {
+        const cleaned = typeof value === 'string' ? value.trim() : '';
+        if (cleaned && !/director tactic/i.test(cleaned)) return cleaned;
+        const defaults = ['The Polite Route', 'The Direct Route', 'The Friendly Route'];
+        return defaults[index] || `Tactic ${index + 1}`;
+      };
+
+      const toDirectorSchema = (raw: any) => {
+        const question = (raw?.question || userAttempt || inputText || '').toString();
+
+        if (Array.isArray(raw?.micro_situations)) {
+          const micro_situations = raw.micro_situations
+            .map((sit: any) => {
+              const tactics = Array.isArray(sit?.tactics)
+                ? sit.tactics
+                    .map((t: any, idx: number) => ({
+                      approach_name: normalizeApproach(t?.approach_name, idx),
+                      target_phrase: (t?.target_phrase || '').toString(),
+                      literal_translation: (t?.literal_translation || t?.pragmatic_translation || '').toString(),
+                      native_perception: (t?.native_perception || '').toString(),
+                      grammar_hack: (t?.grammar_hack || buildGrammarTip(normalizeApproach(t?.approach_name, idx))).toString(),
+                      intensity: Number(t?.intensity) || 5,
+                    }))
+                    .filter((t: any) => !!t.target_phrase)
+                : [];
+
+              const expanded = [...tactics];
+              const seed = expanded[0];
+              while (seed && expanded.length < 3) {
+                const nextIndex = expanded.length;
+                const approach = normalizeApproach('', nextIndex);
+                expanded.push({
+                  ...seed,
+                  approach_name: approach,
+                  grammar_hack: buildGrammarTip(approach),
+                  intensity: nextIndex === 1 ? 6 : 4,
+                });
+              }
+
+              if (!expanded.length) return null;
+
+              return {
+                trigger_statement: (sit?.trigger_statement || '').toString(),
+                trigger_translation: (sit?.trigger_translation || '').toString(),
+                scenario_setup: (sit?.scenario_setup || 'Director scenario').toString(),
+                way_to_respond: (sit?.way_to_respond || '').toString(),
+                tactics: expanded.slice(0, 3),
+              };
+            })
+            .filter(Boolean);
+
+          return { question, micro_situations };
+        }
+
+        const target_phrase = (raw?.target_phrase || raw?.corrected_phrase || '').toString();
+        if (!target_phrase) {
+          return { question, micro_situations: [] };
+        }
+
+        const literal = (raw?.literal_translation || raw?.pragmatic_translation || '').toString();
+        const perception = (raw?.native_perception || '').toString();
+        const baseTactics = ['The Polite Route', 'The Direct Route', 'The Friendly Route'].map((label, idx) => ({
+          approach_name: label,
+          target_phrase,
+          literal_translation: literal,
+          native_perception: perception,
+          grammar_hack: buildGrammarTip(label),
+          intensity: idx === 1 ? 6 : 4,
+        }));
+
+        return {
+          question,
+          micro_situations: [
+            {
+              trigger_statement: (raw?.trigger_statement || '').toString(),
+              trigger_translation: (raw?.trigger_translation || '').toString(),
+              scenario_setup: (raw?.scenario_setup || 'Director recommendation').toString(),
+              way_to_respond: (raw?.way_to_respond || '').toString(),
+              tactics: baseTactics,
+            },
+          ],
+        };
+      };
+
+      try {
+        const parsed = JSON.parse(rawText);
+
+        if (parsed?.candidates?.[0]?.content?.parts?.[0]?.text) {
+          const innerText = parsed.candidates[0].content.parts[0].text;
+          const innerParsed = JSON.parse(innerText);
+          return JSON.stringify(toDirectorSchema(innerParsed));
+        }
+
+        return JSON.stringify(toDirectorSchema(parsed));
+      } catch {
+        return rawText;
+      }
+    };
+
     // For roleplay_chat, PREPEND the conversation history
     if (type === 'roleplay_chat' && history && Array.isArray(history) && history.length > 0) {
       // Ensure history items are valid Content objects { role, parts }
@@ -707,7 +820,7 @@ Output ONLY this JSON:
         contents: contents,
         systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
       });
-      return new Response(result.response.text(), {
+      return new Response(normalizeAskDirectorResponseText(result.response.text()), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     } catch (primaryError) {
@@ -724,7 +837,7 @@ Output ONLY this JSON:
           systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
         });
 
-        return new Response(result.response.text(), {
+        return new Response(normalizeAskDirectorResponseText(result.response.text()), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       } catch (backupError) {

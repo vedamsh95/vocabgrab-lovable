@@ -12,7 +12,7 @@ interface SocialDynamicsProps {
   activeSet?: any;
   activePathIndex: number;
   setActivePathIndex: (idx: number) => void;
-  onComplete: () => void;
+  onComplete: (idx?: number) => void;
 }
 
 export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
@@ -33,8 +33,9 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
     lesson.init_data?.archetype_previews || [],
   );
 
-  // Tone game state
+  // Tone Decoder game state
   const [guessedCards, setGuessedCards] = useState<Set<string>>(new Set()); // archetype IDs that have been flipped
+  const [wrongToneHints, setWrongToneHints] = useState<Record<string, string>>({}); // { archetypeId: "try again message" }
 
   // Swap Modal
   const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
@@ -62,12 +63,29 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
     });
   };
 
-  const handleToneGuess = (archetypeId: string) => {
-    setGuessedCards((prev) => {
-      const next = new Set(prev);
-      next.add(archetypeId);
-      return next;
-    });
+  const handleToneGuess = (archetypeId: string, guessedTone: string) => {
+    const arch = archetypes.find((a) => a.id === archetypeId);
+    if (!arch) return;
+
+    if (guessedTone === arch.trait) {
+      // Correct!
+      setGuessedCards((prev) => {
+        const next = new Set(prev);
+        next.add(archetypeId);
+        return next;
+      });
+      setWrongToneHints((prev) => {
+        const next = { ...prev };
+        delete next[archetypeId];
+        return next;
+      });
+    } else {
+      // Wrong
+      setWrongToneHints((prev) => ({
+        ...prev,
+        [archetypeId]: 'Not quite! Try another tone.',
+      }));
+    }
   };
 
   const openSwapModal = (archetypeId: string) => {
@@ -96,7 +114,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
     // We update local state just for visual selection
     setActivePathIndex(idx); // BlueprintView listens to this
     // Wait, BlueprintView will use the activePathIndex to find the generated data in Phase 6.
-    onComplete(); // Tells BlueprintView to switch to next tab (which will trigger Stage 2 generation in BlueprintView)
+    onComplete(idx); // Tells BlueprintView to switch to next tab (which will trigger Stage 2 generation in BlueprintView)
   };
 
   // Mock tone options for the Tone Decoder game
@@ -106,13 +124,6 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       {/* Context Header */}
       <div className="bg-gradient-to-r from-bg-surface-hover to-bg-surface p-6 md:p-8 rounded-3xl border border-border-default shadow-sm">
-        <div className="flex items-center gap-3 text-primary mb-4">
-          <span className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-bold uppercase tracking-wider">
-            Phase 1
-          </span>
-          <span className="text-xl md:text-2xl font-bold text-text-primary">Read the Room</span>
-        </div>
-
         {step === 1 && (
           <p className="text-text-secondary text-lg leading-relaxed max-w-3xl mb-4">
             Before stepping in, listen to the locals. Pay attention to the cultural undertones.
@@ -152,60 +163,114 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
               <h3 className="text-xl font-bold text-text-primary">Eavesdrop</h3>
             </div>
 
-            <div className="bg-bg-surface border border-border-default rounded-3xl p-6 space-y-4">
+            <div className="bg-bg-surface border border-border-default rounded-3xl p-6 space-y-6 flex flex-col">
               {initData.eavesdrop_dialogue.map((line, idx) => {
                 const isRevealed = revealedInsights.has(idx);
+                const firstSpeaker = initData.eavesdrop_dialogue[0]?.speaker;
+                const isFirstSpeaker = line.speaker === firstSpeaker;
+
                 return (
                   <div
                     key={idx}
-                    className="flex gap-4 p-4 rounded-2xl bg-bg-base border border-border-subtle hover:border-primary/30 transition-colors"
+                    className={clsx('flex max-w-[85%]', isFirstSpeaker ? 'self-start' : 'self-end')}
                   >
-                    <div className="shrink-0 mt-1">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold font-mono">
-                        {line.speaker.charAt(0)}
-                      </div>
-                    </div>
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-                          {line.speaker}
-                        </span>
-                        <TTSButton text={line.nativeText} language={targetLanguage} />
-                      </div>
-                      <p className="text-lg text-text-primary font-medium">{line.nativeText}</p>
-                      <p className="text-sm text-text-secondary italic">"{line.translation}"</p>
+                    <div
+                      className={clsx(
+                        'flex flex-col',
+                        isFirstSpeaker ? 'items-start' : 'items-end',
+                      )}
+                    >
+                      <span className="text-[11px] font-medium text-text-muted mb-1 px-1">
+                        {line.speaker}
+                      </span>
 
-                      {line.cultural_insight && (
-                        <div className="pt-2">
-                          <button
-                            onClick={() => toggleInsight(idx)}
+                      <div
+                        className={clsx(
+                          'p-4 relative transition-colors shadow-sm',
+                          isFirstSpeaker
+                            ? 'bg-bg-elevated border border-border-default rounded-2xl rounded-bl-sm'
+                            : 'bg-primary/20 border border-primary/30 rounded-2xl rounded-br-sm',
+                        )}
+                      >
+                        <div
+                          className={clsx(
+                            'flex items-start gap-3',
+                            isFirstSpeaker ? '' : 'flex-row-reverse',
+                          )}
+                        >
+                          <div className={clsx('flex-1', isFirstSpeaker ? '' : 'text-right')}>
+                            <p
+                              className={clsx(
+                                'text-[16px] leading-snug',
+                                isFirstSpeaker
+                                  ? 'text-text-primary'
+                                  : 'text-primary-light font-medium',
+                              )}
+                            >
+                              {line.nativeText}
+                            </p>
+                            <p
+                              className={clsx(
+                                'text-sm mt-1',
+                                isFirstSpeaker ? 'text-text-secondary' : 'text-primary/70',
+                              )}
+                            >
+                              {line.translation}
+                            </p>
+                          </div>
+                          <div className="shrink-0" dir="ltr">
+                            <TTSButton text={line.nativeText} language={targetLanguage} size="sm" />
+                          </div>
+                        </div>
+
+                        {line.cultural_insight && (
+                          <div
                             className={clsx(
-                              'text-xs font-bold px-3 py-1.5 rounded-lg border flex items-center gap-2 transition-all',
-                              isRevealed
-                                ? 'bg-info/10 text-info border-info/30'
-                                : 'bg-bg-elevated text-text-muted hover:text-info hover:border-info/30 border-border-default',
+                              'pt-3 mt-3 border-t',
+                              isFirstSpeaker ? 'border-border-subtle' : 'border-primary/20',
+                              isFirstSpeaker ? 'text-left' : 'text-right',
                             )}
                           >
-                            <Brain size={14} />
-                            {isRevealed ? 'Hide Insight' : 'Reveal Cultural Insight'}
-                          </button>
+                            <button
+                              onClick={() => toggleInsight(idx)}
+                              className={clsx(
+                                'text-[11px] font-bold px-3 py-1.5 rounded-full border flex items-center gap-1.5 transition-all w-fit',
+                                !isFirstSpeaker && 'ml-auto flex-row-reverse',
+                                isRevealed
+                                  ? 'bg-info/10 text-info border-info/30'
+                                  : isFirstSpeaker
+                                    ? 'bg-bg-base text-text-muted hover:text-info hover:border-info/30 border-border-default'
+                                    : 'bg-primary/10 text-primary-light hover:text-primary hover:border-primary/40 border-primary/20',
+                              )}
+                            >
+                              <Brain size={12} />
+                              {isRevealed ? 'Hide Insight' : 'Insight'}
+                            </button>
 
-                          <AnimatePresence>
-                            {isRevealed && (
-                              <motion.div
-                                initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                                animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
-                                exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                                className="overflow-hidden"
-                              >
-                                <div className="p-3 bg-info/5 border-l-2 border-info text-sm text-info-light leading-relaxed">
-                                  {line.cultural_insight}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      )}
+                            <AnimatePresence>
+                              {isRevealed && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                                  animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
+                                  exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                                  className="overflow-hidden text-left"
+                                >
+                                  <div
+                                    className={clsx(
+                                      'p-2.5 text-xs rounded-xl',
+                                      isFirstSpeaker
+                                        ? 'bg-bg-base text-text-secondary border border-border-subtle'
+                                        : 'bg-black/10 text-primary-light',
+                                    )}
+                                  >
+                                    {line.cultural_insight}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -279,77 +344,90 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                             {options.map((opt, i) => (
                               <button
                                 key={i}
-                                onClick={() => handleToneGuess(arch.id)}
+                                onClick={() => handleToneGuess(arch.id, opt)}
                                 className="px-3 py-1.5 rounded-lg border border-border-subtle bg-bg-base hover:bg-bg-elevated hover:text-primary transition-colors text-xs font-medium"
                               >
                                 {opt}
                               </button>
                             ))}
                           </div>
+                          {wrongToneHints[arch.id] && (
+                            <motion.p
+                              initial={{ opacity: 0, y: -5 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="text-xs text-danger font-medium text-center mt-3"
+                            >
+                              {wrongToneHints[arch.id]}
+                            </motion.p>
+                          )}
                         </div>
                       </div>
 
                       {/* BACK OF CARD (Revealed) */}
                       <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-bg-surface to-bg-elevated border border-primary/30 rounded-3xl p-6 flex flex-col justify-between shadow-lg">
-                        <div className="space-y-4">
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <div className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-400 mb-2">
-                                {arch.is_custom ? 'Custom Target' : 'Target Identified'}
+                        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                          <div className="space-y-4 shrink-0">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1 min-w-0 pr-2">
+                                <div className="inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-400 mb-2">
+                                  {arch.is_custom ? 'Custom Target' : 'Target Identified'}
+                                </div>
+                                <h3 className="text-xl sm:text-2xl font-black text-text-primary">
+                                  {arch.name}
+                                </h3>
+                                <p className="text-primary font-medium">{arch.trait}</p>
                               </div>
-                              <h3 className="text-2xl font-black text-text-primary">{arch.name}</h3>
-                              <p className="text-primary font-medium">{arch.trait}</p>
+                              <div className="p-2 sm:p-3 bg-bg-base/50 rounded-full border border-border-default opacity-50 shrink-0">
+                                <Brain size={20} className="sm:w-6 sm:h-6" />
+                              </div>
                             </div>
-                            <div className="p-3 bg-bg-base/50 rounded-full border border-border-default opacity-50">
-                              <Brain size={24} />
-                            </div>
-                          </div>
 
-                          <div className="p-3 bg-bg-base rounded-xl border border-border-default">
-                            <span className="text-[10px] uppercase font-bold text-text-muted block mb-1">
-                              Opener
-                            </span>
-                            <p className="text-sm text-text-secondary italic">
-                              "{arch.opening_statement}"
-                            </p>
-                          </div>
-
-                          <div className="flex gap-2 items-start p-3 bg-danger/5 border border-danger/10 rounded-xl">
-                            <ShieldAlert className="text-danger shrink-0 mt-0.5" size={16} />
-                            <div>
-                              <span className="text-[10px] uppercase font-bold text-danger block mb-0.5">
-                                Failure Stakes
+                            <div className="p-3 bg-bg-base rounded-xl border border-border-default">
+                              <span className="text-[10px] uppercase font-bold text-text-muted block mb-1">
+                                Opener
                               </span>
-                              <p className="text-xs text-text-secondary leading-snug">
-                                {arch.failure_stakes}
+                              <p className="text-sm text-text-secondary italic">
+                                "{arch.opening_statement}"
                               </p>
                             </div>
+
+                            <div className="flex gap-2 items-start p-3 bg-danger/5 border border-danger/10 rounded-xl">
+                              <ShieldAlert className="text-danger shrink-0 mt-0.5" size={16} />
+                              <div>
+                                <span className="text-[10px] uppercase font-bold text-danger block mb-0.5">
+                                  Failure Stakes
+                                </span>
+                                <p className="text-xs text-text-secondary leading-snug">
+                                  {arch.failure_stakes}
+                                </p>
+                              </div>
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="mt-4 pt-4 border-t border-border-default flex flex-col gap-2">
-                          <button
-                            onClick={() => handleSelectV2Archetype(arch, idx)}
-                            className="w-full py-3 rounded-xl bg-primary hover:bg-primary-hover text-bg-base font-bold text-sm transition-colors flex items-center gap-2 justify-center"
-                          >
-                            <Target size={16} /> Select and Proceed
-                          </button>
+                          <div className="mt-4 pt-4 border-t border-border-default flex flex-col gap-2 shrink-0">
+                            <button
+                              onClick={() => handleSelectV2Archetype(arch, idx)}
+                              className="w-full py-2.5 sm:py-3 rounded-xl bg-primary hover:bg-primary-hover text-bg-base font-bold text-sm transition-colors flex items-center gap-2 justify-center"
+                            >
+                              <Target size={16} /> Select and Proceed
+                            </button>
 
-                          {(lesson.swap_count || 0) < 2 ? (
-                            <button
-                              onClick={() => openSwapModal(arch.id)}
-                              className="w-full py-2 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-default text-text-muted hover:text-primary font-bold text-xs transition-colors flex items-center justify-center gap-2"
-                            >
-                              <RefreshCw size={14} /> Replace Archetype
-                            </button>
-                          ) : (
-                            <button
-                              disabled
-                              className="w-full py-2 rounded-xl bg-bg-surface/50 border border-border-default/50 text-text-muted/50 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed"
-                            >
-                              <RefreshCw size={14} className="opacity-50" /> Max 2 Swaps Reached
-                            </button>
-                          )}
+                            {(lesson.swap_count || 0) < 2 ? (
+                              <button
+                                onClick={() => openSwapModal(arch.id)}
+                                className="w-full py-2 rounded-xl bg-bg-surface hover:bg-bg-elevated border border-border-default text-text-muted hover:text-primary font-bold text-xs transition-colors flex items-center justify-center gap-2"
+                              >
+                                <RefreshCw size={14} /> Replace
+                              </button>
+                            ) : (
+                              <button
+                                disabled
+                                className="w-full py-2 rounded-xl bg-bg-surface/50 border border-border-default/50 text-text-muted/50 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed"
+                              >
+                                <RefreshCw size={14} className="opacity-50" /> Max Swaps Reached
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </motion.div>

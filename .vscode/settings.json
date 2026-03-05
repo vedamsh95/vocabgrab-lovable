@@ -14,5 +14,9 @@
   },
   "[javascriptreact]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "chat.tools.terminal.autoApprove": {
+    "EOF": true,
+    "base64": true
   }
 }

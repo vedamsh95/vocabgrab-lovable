@@ -467,9 +467,10 @@ export interface BlueprintTactic {
   approach_name: string; // e.g. "Hyper-Formal", "Casual Direct"
   prompt_statement: string; // "When they ask what you want..."
   target_phrase: string;
+  literal_translation: string;
   phonetic: string;
   native_perception: string; // e.g. "Makes you sound like a 19th-century aristocrat."
-  pragmatic_translation: string;
+  grammar_hack: string;
   intensity: number; // 1-10
 }
 
@@ -521,8 +522,9 @@ export interface BlueprintInitData {
 export interface SurvivalTactic {
   approach_name: string;
   target_phrase: string;
+  literal_translation: string;
   native_perception: string;
-  pragmatic_translation: string;
+  grammar_hack: string;
   intensity: number; // 1-10
 }
 
@@ -575,10 +577,20 @@ export interface TacticalGauntletResult {
 
 export interface AskDirectorResult {
   question: string;
-  target_phrase: string;
-  pragmatic_translation: string;
-  native_perception: string;
-  intensity: number;
+  micro_situations: {
+    trigger_statement?: string;
+    trigger_translation?: string;
+    scenario_setup: string;
+    way_to_respond: string;
+    tactics: {
+      approach_name: string;
+      target_phrase: string;
+      literal_translation: string;
+      native_perception: string;
+      grammar_hack: string;
+      intensity: number;
+    }[];
+  }[];
 }
 
 export interface MicroSituationResult {
@@ -590,6 +602,7 @@ export interface MicroSituationResult {
   corrected_phrase: string;
   native_hack: string;
   native_hack_explanation: string;
+  grammar_hack?: string;
 }
 
 export interface RecallResult {

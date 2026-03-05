@@ -36,29 +36,16 @@ interface LessonGroup {
 }
 
 const SectionHeader = ({
-  title,
-  subtitle,
-  icon,
   actions,
 }: {
   title: string;
   subtitle: string;
   icon: React.ReactNode;
   actions?: React.ReactNode;
-}) => (
-  <div className="flex items-center justify-between mb-8 border-b border-border-subtle pb-6">
-    <div className="flex items-center gap-4">
-      <div className="w-12 h-12 rounded-xl bg-bg-elevated flex items-center justify-center text-primary border border-border-subtle">
-        {icon}
-      </div>
-      <div>
-        <h2 className="text-2xl font-bold text-text-primary tracking-tight">{title}</h2>
-        <p className="text-text-muted text-sm font-mono uppercase tracking-wider">{subtitle}</p>
-      </div>
-    </div>
-    {actions}
-  </div>
-);
+}) => {
+  if (!actions) return null;
+  return <div className="flex justify-end mb-4">{actions}</div>;
+};
 
 const BlueprintView: React.FC = () => {
   // Note: This component acts as both the Index and the Player.
@@ -332,7 +319,7 @@ const LessonDetail: React.FC<{
     setActiveTab('immersion');
   }, [lesson]);
 
-  const handleSocialDynamicsComplete = async () => {
+  const handleSocialDynamicsComplete = async (idx?: number) => {
     // Legacy support
     if (lesson.specialist_paths && !lesson.init_data) {
       setActiveTab('deconstruction');
@@ -341,7 +328,8 @@ const LessonDetail: React.FC<{
 
     // V2 support
     if (lesson.init_data) {
-      const selectedId = lesson.init_data.archetype_previews[activePathIndex].id;
+      const idxToUse = idx !== undefined ? idx : activePathIndex;
+      const selectedId = lesson.init_data.archetype_previews[idxToUse].id;
 
       // If we already generated phases for this archetype, just move forward
       if (lesson.archetype_phases && lesson.archetype_phases[selectedId]) {
@@ -526,7 +514,7 @@ const LessonDetail: React.FC<{
                         <div className="mt-4 p-4 bg-danger/10 border border-danger/30 rounded-xl text-center">
                           <p className="text-danger font-bold text-sm mb-2">{generationError}</p>
                           <button
-                            onClick={handleSocialDynamicsComplete}
+                            onClick={() => handleSocialDynamicsComplete()}
                             className="text-xs font-bold px-4 py-2 bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary rounded-lg border border-border-default transition-colors"
                           >
                             Retry Strategy Formulation
@@ -734,13 +722,7 @@ const Phase3StressMode: React.FC<{
   return (
     <div className="space-y-12 animate-in slide-in-from-bottom-4 duration-500">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-3 text-emerald-500">
-          <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-bold uppercase tracking-wider">
-            Phase 3
-          </span>
-          <span className="text-xl font-bold text-text-primary">The Simulator</span>
-        </div>
+      <div className="flex items-center justify-end mb-4">
         {localAttempts.length > 0 && (
           <span
             className={clsx(
