@@ -52,6 +52,25 @@ export const decodeAudioData = async (
   return buffer;
 };
 
+export const decodeAudioDataWithFallback = async (
+  base64Data: string,
+  audioContext: AudioContext,
+  sampleRate: number = 24000,
+): Promise<AudioBuffer> => {
+  try {
+    return await decodeAudioData(base64Data, audioContext, sampleRate);
+  } catch {
+    const binaryString = atob(base64Data);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    const copied = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    return await audioContext.decodeAudioData(copied);
+  }
+};
+
 // New Helper: Convert recorded Blob to AudioBuffer for visualization
 export const blobToAudioBuffer = async (
   blob: Blob,

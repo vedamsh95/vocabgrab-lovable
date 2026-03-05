@@ -208,7 +208,7 @@ export const aiService = {
    * Analyze Pronunciation (Takes Audio Blob Base64)
    */
   analyzePronunciation: async (
-    params: BaseGenerationParams & { text: string; audioData: string },
+    params: BaseGenerationParams & { text: string; audioData: string; audioMimeType?: string },
   ) => {
     return callGenerateAI('prosody_analysis', params);
   },

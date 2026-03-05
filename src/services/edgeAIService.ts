@@ -55,11 +55,13 @@ export class EdgeAIService implements AIService {
     targetText: string,
     userAudioBase64: string,
     targetLanguage: string,
+    audioMimeType?: string,
   ): Promise<FeedbackResult> {
     const res = await aiService.analyzePronunciation({
       targetLanguage,
       text: targetText,
       audioData: userAudioBase64,
+      audioMimeType,
     });
     return res as FeedbackResult;
   }

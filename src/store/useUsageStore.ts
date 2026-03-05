@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { supabase } from '../lib/auth';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 
 export interface UserUsage {
   user_id: string;
@@ -13,6 +14,15 @@ export interface UserUsage {
   blueprint_archetype: number;
   blueprint_questions: number;
   blueprint_replace: number;
+  limit_ai_generations?: number | null;
+  limit_roleplay_turns?: number | null;
+  limit_roleplay_scenarios?: number | null;
+  limit_forensic_reports?: number | null;
+  limit_prosody_generations?: number | null;
+  limit_prosody_analysis?: number | null;
+  limit_blueprint_archetype?: number | null;
+  limit_blueprint_questions?: number | null;
+  limit_blueprint_replace?: number | null;
   last_reset_date: string;
 }
 
@@ -29,6 +39,51 @@ interface UsageStore {
   getRemaining: (feature: keyof UserUsage) => number;
   incrementUsage: (feature: keyof UserUsage, amount?: number) => Promise<void>;
 }
+
+let usageRealtimeChannel: RealtimeChannel | null = null;
+let subscribedUserId: string | null = null;
+
+const teardownUsageRealtime = async () => {
+  if (!usageRealtimeChannel) return;
+  try {
+    await supabase.removeChannel(usageRealtimeChannel);
+  } catch (err) {
+    console.warn('Failed to remove usage realtime channel', err);
+  }
+  usageRealtimeChannel = null;
+  subscribedUserId = null;
+};
+
+const ensureUsageRealtime = async (
+  userId: string,
+  onUsageUpdate: (next: UserUsage | null) => void,
+) => {
+  if (usageRealtimeChannel && subscribedUserId === userId) return;
+
+  await teardownUsageRealtime();
+
+  usageRealtimeChannel = supabase
+    .channel(`user-usage-${userId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'user_usage',
+        filter: `user_id=eq.${userId}`,
+      },
+      (payload) => {
+        if (payload.eventType === 'DELETE') {
+          onUsageUpdate(null);
+          return;
+        }
+        onUsageUpdate(payload.new as UserUsage);
+      },
+    )
+    .subscribe();
+
+  subscribedUserId = userId;
+};
 
 // Limits Configuration
 const LIMITS = {
@@ -56,6 +111,26 @@ const LIMITS = {
   },
 };
 
+const LIMIT_FEATURE_KEYS = new Set<keyof UserUsage>([
+  'ai_generations',
+  'roleplay_turns',
+  'roleplay_scenarios',
+  'forensic_reports',
+  'prosody_generations',
+  'prosody_analysis',
+  'blueprint_archetype',
+  'blueprint_questions',
+  'blueprint_replace',
+]);
+
+const getCustomLimit = (usage: UserUsage, feature: keyof UserUsage): number | null => {
+  if (!LIMIT_FEATURE_KEYS.has(feature)) return null;
+  const limitKey = `limit_${feature}` as keyof UserUsage;
+  const value = usage[limitKey];
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  return null;
+};
+
 export const useUsageStore = create<UsageStore>((set, get) => ({
   usage: null,
   isLoading: false,
@@ -67,7 +142,11 @@ export const useUsageStore = create<UsageStore>((set, get) => ({
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        await teardownUsageRealtime();
+        set({ usage: null, isLoading: false });
+        return;
+      }
 
       // RPC ensures creation if missing
       await supabase.rpc('get_or_create_usage');
@@ -80,6 +159,10 @@ export const useUsageStore = create<UsageStore>((set, get) => ({
 
       if (error) throw error;
       set({ usage: data as UserUsage, isLoading: false });
+
+      await ensureUsageRealtime(user.id, (next) => {
+        set({ usage: next });
+      });
     } catch (err: any) {
       console.error('Failed to fetch usage:', err);
       set({ error: err.message, isLoading: false });
@@ -89,8 +172,11 @@ export const useUsageStore = create<UsageStore>((set, get) => ({
   getLimit: (feature: keyof UserUsage) => {
     const { usage } = get();
     if (!usage) return 0; // Default to 0 if not loaded
-    // @ts-ignore - dynamic key access
-    return LIMITS[usage.tier][feature] || 0;
+
+    const custom = getCustomLimit(usage, feature);
+    if (custom !== null) return custom;
+
+    return (LIMITS[usage.tier] as Record<string, number>)[feature as string] || 0;
   },
 
   isLimitReached: (feature: keyof UserUsage) => {

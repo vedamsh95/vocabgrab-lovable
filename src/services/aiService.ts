@@ -22,5 +22,6 @@ export interface AIService {
     targetText: string,
     userAudioBase64: string,
     targetLanguage: string,
+    audioMimeType?: string,
   ): Promise<FeedbackResult>;
 }

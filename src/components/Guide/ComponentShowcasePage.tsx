@@ -304,6 +304,33 @@ const ComponentShowcasePage: React.FC = () => {
                   </AppButton>
                 </div>
               </AppCard>
+
+              <AppCard
+                variant="prosody"
+                title="Prosody Custom Card"
+                subtitle="Reusable custom surface for shadowing setup/stage/analysis"
+                badge="Gemini"
+              >
+                <div className="space-y-3">
+                  <p className="text-sm text-text-muted">
+                    This is the dedicated Prosody card style used in the practice flow.
+                  </p>
+                  <div className="flex gap-2">
+                    <AppButton
+                      variant={preferredVariant}
+                      className={`h-9 px-3 rounded-lg ${previewButtonBase}`}
+                    >
+                      Primary action
+                    </AppButton>
+                    <AppButton
+                      variant="chip"
+                      className={`h-9 px-3 rounded-lg ${previewButtonBase}`}
+                    >
+                      Option
+                    </AppButton>
+                  </div>
+                </div>
+              </AppCard>
             </div>
           </AppSection>
         )}

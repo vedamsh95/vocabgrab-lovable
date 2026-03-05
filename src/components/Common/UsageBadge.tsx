@@ -23,7 +23,7 @@ export const UsageBadge: React.FC<UsageBadgeProps> = ({ feature, label, compact 
   const limit = getLimit(feature);
   const current = usage[feature as keyof typeof usage] as number;
   const remaining = getRemaining(feature);
-  const percent = Math.min(100, (current / limit) * 100);
+  const percent = limit > 0 ? Math.min(100, (current / limit) * 100) : 0;
 
   // Color logic
   let colorClass = 'text-success bg-success/10 border-success/20';

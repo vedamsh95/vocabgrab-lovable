@@ -81,6 +81,7 @@ export class GroqService implements AIService {
     targetText: string,
     userAudioBase64: string,
     targetLanguage: string,
+    _audioMimeType?: string,
   ): Promise<FeedbackResult> {
     // Rate Limit Check
     const { allowed, waitTimeMs } = checkRateLimit(

@@ -7,6 +7,7 @@ import type { SocialSimDifficulty } from '../../types/behavioral_forensics';
 import type { RoleplayMode } from '../../hooks/useScenarioGenerator';
 import ScenarioDetailsModal from './ScenarioDetailsModal';
 import { AppButton } from '../Common/AppButton';
+import AppSelectableTile from '../Common/AppSelectableTile';
 
 interface MissionBriefingProps {
   targetLanguage: string;
@@ -67,46 +68,31 @@ const MissionBriefing: React.FC<MissionBriefingProps> = ({
         </div>
 
         {/* Mode Selection */}
-        <div className="grid grid-cols-3 gap-3 mb-8 p-1.5 bg-bg-elevated rounded-2xl border border-border-default">
-          <AppButton
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
+          <AppSelectableTile
+            title="Standard"
+            description="Balanced day-to-day roleplay"
+            icon={<MessageCircle size={16} />}
+            tone="info"
+            selected={selectedMode === 'standard'}
             onClick={() => setSelectedMode('standard')}
-            className={clsx(
-              'flex flex-col items-center gap-2 py-4 rounded-xl transition-all',
-              selectedMode === 'standard'
-                ? 'bg-bg-surface text-blue-400 shadow-sm ring-1 ring-white/10'
-                : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
-            )}
-            variant="unstyled"
-          >
-            <MessageCircle size={24} />
-            <span className="font-bold text-sm">Standard</span>
-          </AppButton>
-          <AppButton
+          />
+          <AppSelectableTile
+            title="Stress Test"
+            description="High-pressure challenge mode"
+            icon={<Zap size={16} />}
+            tone="warning"
+            selected={selectedMode === 'stress'}
             onClick={() => setSelectedMode('stress')}
-            className={clsx(
-              'flex flex-col items-center gap-2 py-4 rounded-xl transition-all',
-              selectedMode === 'stress'
-                ? 'bg-bg-surface text-amber-400 shadow-sm ring-1 ring-white/10'
-                : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
-            )}
-            variant="unstyled"
-          >
-            <Zap size={24} />
-            <span className="font-bold text-sm">Stress Test</span>
-          </AppButton>
-          <AppButton
+          />
+          <AppSelectableTile
+            title="Social Sim"
+            description="Persona and context simulation"
+            icon={<Brain size={16} />}
+            tone="primary"
+            selected={selectedMode === 'social_sim'}
             onClick={() => setSelectedMode('social_sim')}
-            className={clsx(
-              'flex flex-col items-center gap-2 py-4 rounded-xl transition-all',
-              selectedMode === 'social_sim'
-                ? 'bg-bg-surface text-purple-400 shadow-sm ring-1 ring-white/10'
-                : 'text-text-muted hover:text-text-primary hover:bg-interactive-hover',
-            )}
-            variant="unstyled"
-          >
-            <Brain size={24} />
-            <span className="font-bold text-sm">Social Sim</span>
-          </AppButton>
+          />
         </div>
 
         {/* Settings Section (Inline) */}

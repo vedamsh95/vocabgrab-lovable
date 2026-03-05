@@ -50,7 +50,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, audioMimeType, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase } = body;
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
     let featureName = 'ai_generations'; // Default
@@ -119,6 +119,10 @@ Deno.serve(async (req: Request) => {
       console.warn("Could not fetch model config, using default:", e);
     }
 
+    if (type === 'prosody_analysis') {
+      modelName = 'gemini-2.5-flash';
+    }
+
     // 3. AI GENERATION
     const apiKey = Deno.env.get("GEMINI_API_KEY");
     if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
@@ -129,50 +133,45 @@ Deno.serve(async (req: Request) => {
 
     // SPECIAL HANDLING FOR TTS
     if (type === 'prosody_tts') {
-      const ttsModelName = "gemini-2.0-flash-exp"; // Fallback to a known model if specific preview not avail
-      // Use the model requested or a default audio-capable model
-      const ttsModel = genAI.getGenerativeModel({
-        model: "gemini-2.0-flash-exp",
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Kore' },
-            },
-          }
-        } as any // Cast to any because SDK types might be old
-      });
-
       const styleInstruction = pace === 'Slow' ? "Speak very slowly and articulate every syllable clearly" :
         pace === 'Fast' ? "Speak at a fast, native-level conversational speed" :
           "Speak clearly at a moderate, steady pace";
 
       const ttsPrompt = `${styleInstruction} in ${targetLanguage || 'English'}: ${inputText}`;
 
-      let result;
-      try {
-        result = await ttsModel.generateContent({
-          contents: [{ role: 'user', parts: [{ text: ttsPrompt }] }]
-        });
-      } catch (err) {
-        console.warn("Primary TTS model failed, retrying with gemini-2.5-flash-lite", err);
-        const backupTtsModel = genAI.getGenerativeModel({
-          model: "gemini-2.5-flash-lite",
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: 'Kore' },
-              },
-            }
-          } as any
-        });
-        result = await backupTtsModel.generateContent({
-          contents: [{ role: 'user', parts: [{ text: ttsPrompt }] }]
-        });
+      const ttsModels = ["gemini-2.5-flash-preview-tts", "gemini-2.0-flash-exp"];
+      let response: any = null;
+      let ttsErr: unknown = null;
+
+      for (const ttsModelName of ttsModels) {
+        try {
+          const ttsModel = genAI.getGenerativeModel({
+            model: ttsModelName,
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: 'Kore' },
+                },
+              }
+            } as any
+          });
+
+          const result = await ttsModel.generateContent({
+            contents: [{ role: 'user', parts: [{ text: ttsPrompt }] }]
+          });
+          response = await result.response;
+          if (response) break;
+        } catch (err) {
+          ttsErr = err;
+          console.warn(`TTS model ${ttsModelName} failed`, err);
+        }
       }
 
-      const response = await result.response;
+      if (!response) {
+        throw new Error(`No TTS response from Gemini. ${(ttsErr as Error)?.message || ''}`.trim());
+      }
+
       // Extract audio
       // The SDK usually returns it in parts
       let base64Audio = null;
@@ -683,7 +682,7 @@ Output ONLY this JSON:
     if (audioData) {
       contentParts.unshift({
         inlineData: {
-          mimeType: "audio/webm",
+          mimeType: typeof audioMimeType === 'string' && audioMimeType.length > 0 ? audioMimeType : "audio/webm",
           data: audioData
         }
       });
@@ -804,6 +803,59 @@ Output ONLY this JSON:
       }
     };
 
+    const normalizeProsodyAnalysisResponseText = (rawText: string): string => {
+      if (type !== 'prosody_analysis') return rawText;
+
+      const fallback = {
+        score: 0,
+        transcription: '',
+        feedback: 'Analysis could not be parsed. Please try recording again in a quieter environment.',
+        phoneticComparison: '',
+        matched: false,
+        wordBreakdown: []
+      };
+
+      const sanitizeStatus = (status: string) => {
+        if (status === 'correct' || status === 'distorted' || status === 'omitted' || status === 'inserted') {
+          return status;
+        }
+        return 'distorted';
+      };
+
+      const normalizePayload = (payload: any) => {
+        const words = Array.isArray(payload?.wordBreakdown) ? payload.wordBreakdown : [];
+        return {
+          score: Number(payload?.score) || 0,
+          transcription: String(payload?.transcription || ''),
+          feedback: String(payload?.feedback || fallback.feedback),
+          phoneticComparison: String(payload?.phoneticComparison || ''),
+          matched: Boolean(payload?.matched),
+          wordBreakdown: words.map((item: any) => ({
+            word: String(item?.word || ''),
+            score: Number(item?.score) || 0,
+            status: sanitizeStatus(String(item?.status || 'distorted')),
+            ipa: String(item?.ipa || ''),
+            targetIpa: String(item?.targetIpa || ''),
+            spokenWord: String(item?.spokenWord || ''),
+            suggestion: item?.suggestion ? String(item.suggestion) : ''
+          }))
+        };
+      };
+
+      try {
+        const cleaned = rawText
+          .replace(/^```json\s*/i, '')
+          .replace(/^```\s*/i, '')
+          .replace(/```$/i, '')
+          .trim();
+
+        const parsed = JSON.parse(cleaned);
+        return JSON.stringify(normalizePayload(parsed));
+      } catch {
+        return JSON.stringify(fallback);
+      }
+    };
+
     // For roleplay_chat, PREPEND the conversation history
     if (type === 'roleplay_chat' && history && Array.isArray(history) && history.length > 0) {
       // Ensure history items are valid Content objects { role, parts }
@@ -820,7 +872,9 @@ Output ONLY this JSON:
         contents: contents,
         systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
       });
-      return new Response(normalizeAskDirectorResponseText(result.response.text()), {
+      const normalizedText = normalizeAskDirectorResponseText(result.response.text());
+      const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
+      return new Response(responseText, {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     } catch (primaryError) {
@@ -828,7 +882,7 @@ Output ONLY this JSON:
 
       try {
         const backupModel = genAI.getGenerativeModel({
-          model: "gemini-2.5-flash-lite",
+          model: 'gemini-2.5-flash-lite',
           generationConfig: { responseMimeType: "application/json" }
         });
 
@@ -837,7 +891,9 @@ Output ONLY this JSON:
           systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
         });
 
-        return new Response(normalizeAskDirectorResponseText(result.response.text()), {
+        const normalizedText = normalizeAskDirectorResponseText(result.response.text());
+        const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
+        return new Response(responseText, {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       } catch (backupError) {

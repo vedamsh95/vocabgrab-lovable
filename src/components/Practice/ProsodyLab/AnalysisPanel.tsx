@@ -148,6 +148,25 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
             )}
 
             <div className="pt-4 border-t border-border-default">
+              {(feedback.transcription || feedback.phoneticComparison) && (
+                <div className="mb-3 rounded-xl border border-border-subtle bg-bg-elevated p-4 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                    Gemini Insights
+                  </p>
+                  {feedback.transcription && (
+                    <p className="text-xs text-text-secondary">
+                      <span className="font-semibold text-text-primary">Heard:</span>{' '}
+                      {feedback.transcription}
+                    </p>
+                  )}
+                  {feedback.phoneticComparison && (
+                    <p className="text-xs text-text-secondary italic">
+                      {feedback.phoneticComparison}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="bg-bg-elevated rounded-xl p-4 border border-border-subtle">
                 <p className="text-sm text-text-secondary leading-relaxed font-medium">
                   "{feedback.feedback}"

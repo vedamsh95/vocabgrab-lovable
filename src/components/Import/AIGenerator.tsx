@@ -31,6 +31,7 @@ import { useUsageStore } from '../../store/useUsageStore';
 import { repairJson } from '../../lib/jsonRepair';
 import { UsageBadge } from '../Common/UsageBadge';
 import { LimitModal } from '../Common/LimitModal';
+import AppSelectableTile from '../Common/AppSelectableTile';
 
 const GROQ_MODELS = [
   { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Smart)' },
@@ -744,121 +745,40 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             )}
           </div>
 
-          {/* Mode Toggle - Original 2x2 grid */}
-          <div className="grid grid-cols-2 gap-2 md:gap-3 px-1">
-            <button
+          {/* Mode Toggle */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 px-1">
+            <AppSelectableTile
+              title="Vocabulary"
+              description="Words, flashcards and exercises."
+              icon={<List size={16} />}
+              tone="primary"
+              selected={mode === 'vocab'}
               onClick={() => setMode('vocab')}
-              className={clsx(
-                'relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left',
-                mode === 'vocab'
-                  ? 'bg-gradient-to-br from-primary/20 to-teal-500/10 border-primary/50 text-text-primary shadow-lg'
-                  : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-primary/30',
-              )}
-            >
-              {mode === 'vocab' && (
-                <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-primary" />
-              )}
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div
-                    className={clsx(
-                      'p-1.5 rounded-lg',
-                      mode === 'vocab' ? 'bg-primary/20 text-primary' : 'bg-bg-elevated',
-                    )}
-                  >
-                    <List size={16} />
-                  </div>
-                  <span className="font-bold text-sm">Vocabulary</span>
-                </div>
-                <p className="text-[10px] opacity-70 leading-tight">
-                  Words, flashcards and exercises.
-                </p>
-              </div>
-            </button>
-
-            <button
+            />
+            <AppSelectableTile
+              title="Reading"
+              description="Stories and comprehension."
+              icon={<BookOpen size={16} />}
+              tone="info"
+              selected={mode === 'reading'}
               onClick={() => setMode('reading')}
-              className={clsx(
-                'relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left',
-                mode === 'reading'
-                  ? 'bg-gradient-to-br from-info/20 to-blue-500/10 border-info/50 text-text-primary shadow-lg'
-                  : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-info/30',
-              )}
-            >
-              {mode === 'reading' && (
-                <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-info" />
-              )}
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div
-                    className={clsx(
-                      'p-1.5 rounded-lg',
-                      mode === 'reading' ? 'bg-info/20 text-info' : 'bg-bg-elevated',
-                    )}
-                  >
-                    <BookOpen size={16} />
-                  </div>
-                  <span className="font-bold text-sm">Reading</span>
-                </div>
-                <p className="text-[10px] opacity-70 leading-tight">Stories and comprehension.</p>
-              </div>
-            </button>
-
-            <button
+            />
+            <AppSelectableTile
+              title="Cheat Codes"
+              description="Grammar hacks and patterns."
+              icon={<Zap size={16} />}
+              tone="warning"
+              selected={mode === 'cheat_codes'}
               onClick={() => setMode('cheat_codes')}
-              className={clsx(
-                'relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left',
-                mode === 'cheat_codes'
-                  ? 'bg-gradient-to-br from-warning/20 to-orange-500/10 border-warning/50 text-text-primary shadow-lg'
-                  : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-warning/30',
-              )}
-            >
-              {mode === 'cheat_codes' && (
-                <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-warning" />
-              )}
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div
-                    className={clsx(
-                      'p-1.5 rounded-lg',
-                      mode === 'cheat_codes' ? 'bg-warning/20 text-warning' : 'bg-bg-elevated',
-                    )}
-                  >
-                    <Zap size={16} />
-                  </div>
-                  <span className="font-bold text-sm">Cheat Codes</span>
-                </div>
-                <p className="text-[10px] opacity-70 leading-tight">Grammar hacks & patterns.</p>
-              </div>
-            </button>
-
-            <button
+            />
+            <AppSelectableTile
+              title="Blueprints"
+              description="Complete lesson scenarios."
+              icon={<GraduationCap size={16} />}
+              tone="primary"
+              selected={mode === 'blueprints'}
               onClick={() => setMode('blueprints')}
-              className={clsx(
-                'relative p-3 rounded-xl border-2 transition-all overflow-hidden text-left',
-                mode === 'blueprints'
-                  ? 'bg-gradient-to-br from-primary/20 to-emerald-500/10 border-primary/50 text-text-primary shadow-lg'
-                  : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated hover:border-primary/30',
-              )}
-            >
-              {mode === 'blueprints' && (
-                <div className="absolute top-0 right-0 w-16 h-16 rounded-full blur-2xl opacity-20 bg-primary" />
-              )}
-              <div className="relative z-10">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div
-                    className={clsx(
-                      'p-1.5 rounded-lg',
-                      mode === 'blueprints' ? 'bg-primary/20 text-primary' : 'bg-bg-elevated',
-                    )}
-                  >
-                    <GraduationCap size={16} />
-                  </div>
-                  <span className="font-bold text-sm">Blueprints</span>
-                </div>
-                <p className="text-[10px] opacity-70 leading-tight">Complete lesson scenarios.</p>
-              </div>
-            </button>
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
