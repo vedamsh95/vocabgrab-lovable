@@ -13,7 +13,6 @@ import {
 import { clsx } from 'clsx';
 import { aiService } from '../../lib/aiService';
 import type { AskDirectorResult, BlueprintLesson } from '../../types/schema';
-import { updateStudySet } from '../../lib/storage';
 import TTSButton from '../Common/TTSButton';
 import { AppButton } from '../Common/AppButton';
 import { AppModal } from '../Common/AppModal';
@@ -178,15 +177,6 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
       const data = normalizeAskDirectorResponse(response);
       if (!data.micro_situations.length) {
         throw new Error('Director response was empty. Please try again.');
-      }
-
-      // Persist globally
-      if (phaseData) {
-        if (!phaseData.ask_director_results) phaseData.ask_director_results = [];
-        phaseData.ask_director_results.push(data);
-        if (activeSet?.userId) {
-          updateStudySet(activeSet, activeSet.userId);
-        }
       }
 
       setLocalResults((prev) => [...prev, data]);

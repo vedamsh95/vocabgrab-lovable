@@ -17,7 +17,7 @@ import type { AskDirectorResult, BlueprintLesson, SurvivalSituation } from '../.
 import TTSButton from '../Common/TTSButton';
 import { AskDirectorModal } from './AskDirectorModal';
 import { MicroSituationsModal } from './MicroSituationsModal';
-import { updateStudySet } from '../../lib/storage';
+import { getAllSets, updateStudySet } from '../../lib/storage';
 
 interface TacticalArsenalProps {
   lesson: BlueprintLesson;
@@ -120,13 +120,35 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
     setSituations((prev) => [...prev, ...generatedSituations]);
 
     if (isV2 && phaseData) {
+      if (!Array.isArray(phaseData.ask_director_results)) {
+        phaseData.ask_director_results = [];
+      }
+      phaseData.ask_director_results.push(directorResult);
+
       if (!Array.isArray(phaseData.survival_kit)) {
         phaseData.survival_kit = [];
       }
       phaseData.survival_kit.push(...generatedSituations);
 
-      if (activeSet?.userId) {
-        updateStudySet(activeSet, activeSet.userId);
+      if (activeSet?.userId && activeSet?.id) {
+        const latestSets = getAllSets(activeSet.userId);
+        const setIndex = latestSets.findIndex((s) => s.id === activeSet.id);
+
+        if (setIndex >= 0) {
+          const latestSet = { ...latestSets[setIndex] } as any;
+          const blueprints = Array.isArray(latestSet.blueprints) ? [...latestSet.blueprints] : [];
+          const blueprintIndex = blueprints.findIndex((b: any) => b?.title === lesson.title);
+
+          if (blueprintIndex >= 0) {
+            blueprints[blueprintIndex] = lesson;
+            latestSet.blueprints = blueprints;
+            updateStudySet(latestSet, activeSet.userId);
+          } else {
+            updateStudySet(activeSet, activeSet.userId);
+          }
+        } else {
+          updateStudySet(activeSet, activeSet.userId);
+        }
       }
     }
   };
