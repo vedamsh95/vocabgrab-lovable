@@ -19,6 +19,7 @@ import AIGenerator from './AIGenerator';
 import HelpButton from '../Common/HelpButton';
 import { AppButton } from '../Common/AppButton';
 import { AppModal } from '../Common/AppModal';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
@@ -131,15 +132,28 @@ const JsonImporter: React.FC = () => {
   return (
     <StandardAppShell
       header={
-        mode !== 'ai' ? (
-          <>
-            <MobileTopBar title="Import Studio" actions={<HelpButton feature="import" />} />
-            <PageHeader
-              title="Import Studio"
-              subtitle="Create new study sets from AI Generation."
-            />
-          </>
-        ) : undefined
+        <>
+          <MobileTopBar
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            title={mode === 'ai' ? 'AI Studio' : 'Import Studio'}
+            meta={
+              mode === 'ai'
+                ? 'Generate complete study sets with AI.'
+                : 'Create new study sets from AI Generation.'
+            }
+            actions={<HelpButton feature="import" />}
+          />
+          <PageHeader
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+            title={mode === 'ai' ? 'AI Studio' : 'Import Studio'}
+            meta={
+              mode === 'ai'
+                ? 'Generate complete study sets with AI.'
+                : 'Create new study sets from AI Generation.'
+            }
+            actions={mode === 'ai' ? <HelpButton feature="import" /> : undefined}
+          />
+        </>
       }
       contentClassName={mode === 'ai' ? 'overflow-hidden' : undefined}
     >

@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Mail, Calendar, Trash2, Globe, AlertTriangle, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/auth';
 import { userService } from '../../lib/userService';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
+import { HeaderBackButton } from '../Layout/HeaderBackButton';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 const ProfilePage: React.FC = () => {
@@ -91,8 +93,24 @@ const ProfilePage: React.FC = () => {
     <StandardAppShell
       header={
         <>
-          <MobileTopBar title="Profile Settings" />
-          <PageHeader title="Profile Settings" backUrl="/dashboard" />
+          <MobileTopBar
+            leading={
+              <>
+                <HeaderBackButton to="/dashboard" />
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              </>
+            }
+            title="Profile Settings"
+          />
+          <PageHeader
+            leading={
+              <>
+                <HeaderBackButton to="/dashboard" />
+                <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+              </>
+            }
+            title="Profile Settings"
+          />
         </>
       }
     >

@@ -34,10 +34,10 @@ import { RefreshCw, Cloud, CloudOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import HelpButton from '../Common/HelpButton';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
-import AppDrawer from '../Dashboard/AppDrawer';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 const Library: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'sets' | 'collections'>('sets');
@@ -343,19 +343,15 @@ const Library: React.FC = () => {
       header={
         <>
           <MobileTopBar
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
             title="Library"
-            actions={
-              <div className="flex items-center gap-2">
-                <HelpButton feature="library" />
-                <div className="scale-75 origin-right">
-                  <AppDrawer />
-                </div>
-              </div>
-            }
+            meta="Organize your learning journey"
+            actions={<HelpButton feature="library" />}
           />
           <PageHeader
-            title="Library Manager"
-            subtitle="Organize your learning journey"
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+            title="Library"
+            meta="Organize your learning journey"
             actions={
               <div className="flex items-center gap-3">
                 <HelpButton feature="library" />

@@ -20,6 +20,7 @@ import { AppEmptyState } from '../Common/AppEmptyState';
 import { AppModal } from '../Common/AppModal';
 import { AppDrawer } from '../Common/AppDrawer';
 import { UsageBadge } from '../Common/UsageBadge';
+import { Logo } from '../Common/Logo';
 import StandardAppShell from '../Layout/StandardAppShell';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import { PageHeader } from '../Layout/PageHeader';
@@ -76,10 +77,15 @@ const ComponentShowcasePage: React.FC = () => {
     <StandardAppShell
       header={
         <>
-          <MobileTopBar title="Components" />
+          <MobileTopBar
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            title="Components"
+            meta="Design system preview"
+          />
           <PageHeader
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
             title="Component Showcase"
-            subtitle="Preview and pick styles before we standardize across the app."
+            meta="Preview and pick styles before we standardize across the app."
           />
         </>
       }

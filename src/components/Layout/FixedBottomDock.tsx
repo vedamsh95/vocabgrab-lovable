@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { MessagesSquare, Sparkles, Book, Home, LayoutGrid } from 'lucide-react';
+import { MessagesSquare, Sparkles, Book, Home, LayoutGrid, Upload } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion } from 'framer-motion';
 import { AppButton } from '../Common/AppButton';
@@ -47,6 +47,7 @@ export const FixedBottomDock: React.FC<{ onOpenMore?: () => void }> = ({ onOpenM
       <div className="flex items-center justify-around h-16 max-w-md mx-auto px-2">
         <NavItem to="/dashboard" icon={Home} label="Home" />
         <NavItem to="/roleplay" icon={MessagesSquare} label="Roleplay" />
+        <NavItem to="/import?mode=ai" icon={Upload} label="Import" />
         <NavItem to="/bloom" icon={Sparkles} label="Bloom" />
         <NavItem to="/library" icon={Book} label="Library" />
 

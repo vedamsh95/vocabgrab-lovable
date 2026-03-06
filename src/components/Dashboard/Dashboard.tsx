@@ -22,6 +22,7 @@ import { secureRandom } from '../../utils/secureRandom';
 import StandardAppShell from '../Layout/StandardAppShell';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
+import { Logo } from '../Common/Logo';
 // Components
 import AppDrawer from './AppDrawer';
 import UsageSummaryTile from './UsageSummaryTile';
@@ -257,16 +258,15 @@ const Dashboard: React.FC = () => {
       header={
         <>
           <MobileTopBar
-            title={
-              <div className="flex items-center gap-2">
-                <Sparkles className="text-primary" size={20} />
-                <span className="font-black text-xl tracking-tight">LangApp</span>
-              </div>
-            }
-            actions={<AppDrawer />}
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            title="Dashboard"
+            meta={`Welcome back, ${userName}`}
+            actions={<HelpButton feature="dashboard" />}
           />
           <PageHeader
-            title={`Welcome back, ${userName}`}
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+            title="Dashboard"
+            meta={`Welcome back, ${userName}`}
             actions={<HelpButton feature="dashboard" />}
           />
         </>

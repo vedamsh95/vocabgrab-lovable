@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
 import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles, Clock } from 'lucide-react';
-// import Logo from '../Common/Logo';
+import { Logo } from '../Common/Logo';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
+import { HeaderBackButton } from '../Layout/HeaderBackButton';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 import { supabase } from '../../lib/auth';
@@ -55,7 +56,9 @@ const ReadingPage: React.FC = () => {
         header={
           <>
             <MobileTopBar
+              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
               title="Reading Anthology"
+              meta="Immerse yourself in native content"
               actions={
                 <Link to="/import?mode=ai" className="text-primary hover:underline text-sm">
                   Generate
@@ -63,8 +66,9 @@ const ReadingPage: React.FC = () => {
               }
             />
             <PageHeader
+              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
               title="Reading Anthology"
-              subtitle="Immerse yourself in native content"
+              meta="Immerse yourself in native content"
               actions={
                 <Link to="/import?mode=ai" className="text-primary hover:underline">
                   Generate New
@@ -107,7 +111,14 @@ const ReadingPage: React.FC = () => {
       header={
         <>
           <MobileTopBar
+            leading={
+              <>
+                <HeaderBackButton to="/dashboard" />
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              </>
+            }
             title="Reading Anthology"
+            meta={activeSet?.title || 'Library'}
             actions={
               <Link to="/import?mode=ai" className="text-primary hover:underline text-sm">
                 Generate
@@ -115,9 +126,14 @@ const ReadingPage: React.FC = () => {
             }
           />
           <PageHeader
+            leading={
+              <>
+                <HeaderBackButton to="/dashboard" />
+                <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+              </>
+            }
             title="Reading Anthology"
-            subtitle={activeSet?.title || 'Library'}
-            backUrl="/dashboard"
+            meta={activeSet?.title || 'Library'}
             actions={
               <Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">
                 Generate

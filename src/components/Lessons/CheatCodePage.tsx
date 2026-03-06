@@ -6,8 +6,10 @@ import type { CheatCodeLesson } from '../../types/schema';
 import { Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
+import { HeaderBackButton } from '../Layout/HeaderBackButton';
 import StandardAppShell from '../Layout/StandardAppShell';
 
 import { supabase } from '../../lib/auth';
@@ -79,7 +81,32 @@ const CheatCodePage: React.FC = () => {
 
   if (groups.length === 0) {
     return (
-      <StandardAppShell>
+      <StandardAppShell
+        header={
+          <>
+            <MobileTopBar
+              leading={
+                <>
+                  <HeaderBackButton to="/library" />
+                  <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+                </>
+              }
+              title="Cheat Code Anthology"
+              meta="Master the hidden rules"
+            />
+            <PageHeader
+              leading={
+                <>
+                  <HeaderBackButton to="/library" />
+                  <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+                </>
+              }
+              title="Cheat Code Anthology"
+              meta="Master the hidden rules"
+            />
+          </>
+        }
+      >
         <div className="min-h-full flex flex-col items-center justify-center text-center px-4">
           <div className="max-w-xl animate-in fade-in zoom-in duration-700">
             <div className="w-24 h-24 bg-primary-muted rounded-full flex items-center justify-center mx-auto mb-8 border border-primary/20 shadow-2xl shadow-primary/20">
@@ -109,11 +136,25 @@ const CheatCodePage: React.FC = () => {
     <StandardAppShell
       header={
         <>
-          <MobileTopBar title="Cheat Code Anthology" />
-          <PageHeader
+          <MobileTopBar
+            leading={
+              <>
+                <HeaderBackButton to="/library" />
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              </>
+            }
             title="Cheat Code Anthology"
-            subtitle="Master the hidden rules"
-            backUrl="/library"
+            meta="Master the hidden rules"
+          />
+          <PageHeader
+            leading={
+              <>
+                <HeaderBackButton to="/library" />
+                <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+              </>
+            }
+            title="Cheat Code Anthology"
+            meta="Master the hidden rules"
           />
         </>
       }

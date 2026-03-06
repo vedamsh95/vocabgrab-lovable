@@ -28,6 +28,7 @@ import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 import ImmersiveShell from '../Layout/ImmersiveShell';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import { PageHeader } from '../Layout/PageHeader';
+import { Logo } from '../Common/Logo';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 
 interface LessonGroup {
@@ -125,8 +126,16 @@ const BlueprintView: React.FC = () => {
       topBar={
         !activeLesson ? (
           <>
-            <MobileTopBar title="Immersion Blueprints" />
-            <PageHeader title="Immersion Blueprints" subtitle="Scenario-based learning plans." />
+            <MobileTopBar
+              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+              title="Immersion Blueprints"
+              meta="Scenario-based learning plans."
+            />
+            <PageHeader
+              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+              title="Immersion Blueprints"
+              meta="Scenario-based learning plans."
+            />
           </>
         ) : undefined
       }

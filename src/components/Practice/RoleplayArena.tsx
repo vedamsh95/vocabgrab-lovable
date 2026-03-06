@@ -49,6 +49,8 @@ import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 import MissionBriefing from './MissionBriefing';
 import MissionIntelPanel from './MissionIntelPanel';
 import { PageHeader } from '../Layout/PageHeader';
+import { Logo } from '../Common/Logo';
+import { HeaderBackButton } from '../Layout/HeaderBackButton';
 import ImmersiveShell from '../Layout/ImmersiveShell';
 import { supabase } from '../../lib/auth';
 import { useUsageStore } from '../../store/useUsageStore';
@@ -466,9 +468,14 @@ const RoleplayArena: React.FC = () => {
         topBar={
           <div className="hidden xl:block">
             <PageHeader
+              leading={
+                <>
+                  <HeaderBackButton to="/dashboard" />
+                  <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+                </>
+              }
               title="Roleplay Arena"
-              subtitle="Immersive Chat Simulations"
-              backUrl="/dashboard"
+              meta="Immersive Chat Simulations"
               actions={<UsageBadge feature="roleplay_turns" />}
             />
           </div>
@@ -528,9 +535,14 @@ const RoleplayArena: React.FC = () => {
         <div className="w-full border-b border-border-default bg-bg-base/95 backdrop-blur-2xl">
           <div className="hidden xl:block">
             <PageHeader
+              leading={
+                <>
+                  <HeaderBackButton to="/dashboard" />
+                  <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+                </>
+              }
               title="Roleplay Arena"
-              subtitle="Immersive Chat Simulations"
-              backUrl="/dashboard"
+              meta="Immersive Chat Simulations"
               actions={<UsageBadge feature="roleplay_turns" />}
             />
           </div>

@@ -32,7 +32,10 @@ import * as AudioUtils from '../../../utils/audioUtils';
 import Visualizer from './Visualizer';
 import AnalysisPanel from './AnalysisPanel';
 import WaveformComparison from './WaveformComparison';
+import { Logo } from '../../Common/Logo';
 import { PageHeader } from '../../Layout/PageHeader';
+import { MobileTopBar } from '../../Layout/MobileTopBar';
+import { HeaderBackButton } from '../../Layout/HeaderBackButton';
 import StandardAppShell from '../../Layout/StandardAppShell';
 import { AppCard } from '../../Common/AppCard';
 import { AppSection } from '../../Common/AppSection';
@@ -525,17 +528,36 @@ const ProsodyLab: React.FC = () => {
   ];
 
   return (
-    <StandardAppShell hasTabBar={true}>
+    <StandardAppShell
+      hasTabBar={true}
+      header={
+        <>
+          <MobileTopBar
+            leading={
+              <>
+                <HeaderBackButton to="/dashboard" />
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              </>
+            }
+            title="Prosody Lab"
+            meta="Real-time pronunciation and intonation analysis"
+            actions={<UsageBadge feature="prosody_generations" />}
+          />
+          <PageHeader
+            leading={
+              <>
+                <HeaderBackButton to="/dashboard" />
+                <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+              </>
+            }
+            title="Prosody Lab"
+            meta="Real-time pronunciation and intonation analysis"
+            actions={<UsageBadge feature="prosody_generations" />}
+          />
+        </>
+      }
+    >
       <div className="flex flex-col max-w-3xl mx-auto w-full pb-32 gap-6 p-4">
-        {/* Header */}
-        <PageHeader
-          title="Prosody Lab"
-          subtitle="Real-time pronunciation and intonation analysis"
-          backTo="/dashboard"
-          theme="primary"
-          action={<UsageBadge feature="prosody_generations" />}
-        />
-
         {/* STEP 1: SETUP */}
         <AppCard
           variant="prosody"

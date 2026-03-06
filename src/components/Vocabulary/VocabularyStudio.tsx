@@ -4,11 +4,14 @@ import { Table, Layers, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
 import { getActiveSet } from '../../lib/storage';
 import HelpButton from '../Common/HelpButton';
+import { AppHeader } from '../Common/AppHeader';
+import { AppEmptyState } from '../Common/AppEmptyState';
 import VocabTable from '../Vocab/VocabTable';
 import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
 import StandardAppShell from '../Layout/StandardAppShell';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 
@@ -41,17 +44,35 @@ const VocabularyStudio: React.FC = () => {
 
   if (!activeSet) {
     return (
-      <StandardAppShell>
-        <div className="min-h-full w-full max-w-7xl mx-auto flex flex-col items-center justify-center text-center px-4 md:px-6 lg:px-8">
-          <div className="max-w-xl">
-            <h1 className="text-3xl font-bold text-text-primary mb-4">No Study Set Selected</h1>
-            <Link
-              to="/import"
-              className="text-primary hover:text-primary-hover underline underline-offset-4"
-            >
-              Select or Import a Set
-            </Link>
-          </div>
+      <StandardAppShell
+        header={
+          <>
+            <MobileTopBar
+              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+              title="Vocabulary Studio"
+              meta="No active study set"
+            />
+            <PageHeader
+              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+              title="Vocabulary Studio"
+              meta="No active study set"
+            />
+          </>
+        }
+      >
+        <div className="min-h-full w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
+          <AppEmptyState
+            title="No Study Set Selected"
+            message="Select an active set from Library or create one in Import Studio."
+            actions={
+              <Link
+                to="/import"
+                className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              >
+                Select or Import a Set
+              </Link>
+            }
+          />
         </div>
       </StandardAppShell>
     );
@@ -61,10 +82,16 @@ const VocabularyStudio: React.FC = () => {
     <StandardAppShell
       header={
         <>
-          <MobileTopBar title="Vocabulary Studio" actions={<HelpButton feature="studio" />} />
+          <MobileTopBar
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            title="Vocabulary Studio"
+            meta={`${activeSet.targetLanguage.toUpperCase()} • ${activeSet.vocabulary?.length || 0} items`}
+            actions={<HelpButton feature="studio" />}
+          />
           <PageHeader
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
             title={`VOCAB // ${activeSet.title}`}
-            subtitle={
+            meta={
               <div className="flex gap-4 text-[10px] text-text-muted font-mono">
                 <span>ITEMS: {activeSet.vocabulary?.length || 0}</span>
                 <span>LANG: {activeSet.targetLanguage.toUpperCase()}</span>
@@ -120,15 +147,23 @@ const VocabularyStudio: React.FC = () => {
       contentClassName="overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto pb-12 animate-in fade-in duration-500">
+        <div className="p-4 md:p-8 pb-2 md:pb-3">
+          <AppHeader
+            title={activeSet.title}
+            subtitle={`${activeSet.targetLanguage.toUpperCase()} • ${activeSet.vocabulary?.length || 0} items`}
+            size="sm"
+          />
+        </div>
+
         {activeTab === 'lexicon' && (
-          <div className="p-4 md:p-8">
+          <div className="p-4 md:p-8 pt-2 md:pt-3">
             <ErrorBoundary label="Vocabulary Table" showRetry>
               <VocabTable embedded activeSet={activeSet} />
             </ErrorBoundary>
           </div>
         )}
         {activeTab === 'flashcards' && (
-          <div className="p-4 md:p-8">
+          <div className="p-4 md:p-8 pt-2 md:pt-3">
             <ErrorBoundary label="Flashcard Deck" showRetry>
               <FlashcardDeck embedded activeSet={activeSet} />
             </ErrorBoundary>

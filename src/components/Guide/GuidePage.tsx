@@ -10,6 +10,7 @@ import {
   Sparkles,
   Settings,
 } from 'lucide-react';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
@@ -18,8 +19,16 @@ const GuidePage: React.FC = () => {
     <StandardAppShell
       header={
         <>
-          <MobileTopBar title="Guide" />
-          <PageHeader title="Welcome to LangApp" subtitle="Platform Guide" />
+          <MobileTopBar
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            title="Guide"
+            meta="Platform Guide"
+          />
+          <PageHeader
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+            title="Welcome to LangApp"
+            meta="Platform Guide"
+          />
         </>
       }
     >

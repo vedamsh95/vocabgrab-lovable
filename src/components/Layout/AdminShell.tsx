@@ -1,6 +1,7 @@
 import React from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { HEADER_SHELL_CHROME_CLASS } from './headerStyles';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -29,11 +30,7 @@ const AdminShell: React.FC<AdminShellProps> = ({
       )}
     >
       <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)]">
-        {header ? (
-          <header className="z-30 border-b border-border-default bg-bg-base/95 backdrop-blur-md px-safe pt-safe">
-            {header}
-          </header>
-        ) : null}
+        {header ? <header className={HEADER_SHELL_CHROME_CLASS}>{header}</header> : null}
 
         <div className="grid min-h-0 grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
           {sidebar ? (

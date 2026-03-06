@@ -1,6 +1,7 @@
 import React from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { HEADER_SHELL_CHROME_CLASS } from './headerStyles';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -35,11 +36,7 @@ const StandardAppShell: React.FC<StandardAppShellProps> = ({
         gridTemplateRows: `${hasHeader ? 'auto ' : ''}minmax(0, 1fr)${hasFooter ? ' auto' : ''}`,
       }}
     >
-      {hasHeader ? (
-        <header className="z-30 border-b border-border-default bg-bg-base/95 backdrop-blur-md px-safe pt-safe">
-          {header}
-        </header>
-      ) : null}
+      {hasHeader ? <header className={HEADER_SHELL_CHROME_CLASS}>{header}</header> : null}
 
       <main
         id="app-scroll-region"

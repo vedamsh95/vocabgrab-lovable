@@ -34,6 +34,7 @@ import {
   type ModelPricing,
 } from '../../lib/pricingUtils';
 import type { AIGenerationLog, AIModule } from '../../types/schema';
+import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
@@ -253,7 +254,9 @@ const CostAnalyticsPage: React.FC = () => {
       header={
         <>
           <MobileTopBar
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
             title="AI Cost Analytics"
+            meta="Track your AI generation costs and usage"
             actions={
               <button
                 onClick={() => setShowSettings(!showSettings)}
@@ -265,8 +268,9 @@ const CostAnalyticsPage: React.FC = () => {
             }
           />
           <PageHeader
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
             title="AI Cost Analytics"
-            subtitle="Track your AI generation costs and usage"
+            meta="Track your AI generation costs and usage"
             actions={
               <div className="flex gap-3">
                 <button

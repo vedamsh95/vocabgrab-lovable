@@ -1,6 +1,7 @@
 import React from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { HEADER_SHELL_CHROME_CLASS } from './headerStyles';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -35,7 +36,7 @@ const ImmersiveShell: React.FC<ImmersiveShellProps> = ({
         gridTemplateRows: `${hasTopBar ? 'auto ' : ''}minmax(0, 1fr)${hasBottomBar ? ' auto' : ''}`,
       }}
     >
-      {hasTopBar ? <div className="z-40 px-safe pt-safe">{topBar}</div> : null}
+      {hasTopBar ? <header className={HEADER_SHELL_CHROME_CLASS}>{topBar}</header> : null}
 
       <main
         id="immersive-scroll-region"
