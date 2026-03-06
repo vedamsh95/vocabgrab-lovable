@@ -11,7 +11,6 @@ import type {
 import { updateStudySet } from '../../lib/storage';
 import TTSButton from '../Common/TTSButton';
 import { AppButton } from '../Common/AppButton';
-import { AppModal } from '../Common/AppModal';
 
 interface MicroSituationsModalProps {
   isOpen: boolean;
@@ -27,8 +26,6 @@ interface MicroSituationsModalProps {
 }
 
 export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
-  isOpen,
-  onClose,
   situations,
   archetypeId,
   targetLanguage,
@@ -55,9 +52,6 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
   const currentAttempts = localResults.filter((r) => r.prompt_index === currentIdx);
   const hasPerfect = currentAttempts.some((r) => r.score === 'perfect');
   const isLocked = currentAttempts.length >= 2 || hasPerfect;
-
-  // We consider the drill complete if they are on the last question AND it is locked.
-  const isComplete = currentIdx >= situations.length - 1 && isLocked;
 
   const handleEvaluate = async () => {
     if (!userAttempt.trim() || isLocked) return;
@@ -97,14 +91,6 @@ export const MicroSituationsModal: React.FC<MicroSituationsModalProps> = ({
       setError(err.message || 'Failed to evaluate response. Please try again.');
     } finally {
       setIsEvaluating(false);
-    }
-  };
-
-  const handleNext = () => {
-    if (currentIdx < situations.length - 1) {
-      setCurrentIdx((prev) => prev + 1);
-      setUserAttempt('');
-      setError(null);
     }
   };
 

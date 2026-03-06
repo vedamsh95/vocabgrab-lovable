@@ -529,7 +529,6 @@ const ProsodyLab: React.FC = () => {
 
   return (
     <StandardAppShell
-      hasTabBar={true}
       header={
         <>
           <MobileTopBar
@@ -638,7 +637,6 @@ const ProsodyLab: React.FC = () => {
 
             <AppButton
               variant="secondary"
-              size="lg"
               className="w-full mt-1"
               disabled={
                 status !== AudioStatus.IDLE ||

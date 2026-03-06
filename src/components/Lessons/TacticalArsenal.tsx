@@ -58,7 +58,6 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
 
   // Ask Director State
   const [isDirectorOpen, setIsDirectorOpen] = useState(false);
-  const [isMicroSituationsOpen, setIsMicroSituationsOpen] = useState(false);
 
   // Calculate local remaining questions from the study set
   const phaseData = isV2 ? lesson.archetype_phases?.[archetypeId] : null;
@@ -86,7 +85,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
     };
 
     return (directorResult.micro_situations || [])
-      .map((sit, idx) => {
+      .map((sit) => {
         const tactics = (sit.tactics || []).filter((t) => t.target_phrase).slice(0, 3);
         if (!tactics.length) return null;
 

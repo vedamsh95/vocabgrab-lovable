@@ -42,7 +42,6 @@ export const AskDirectorModal: React.FC<AskDirectorModalProps> = ({
   difficulty,
   onGenerationComplete,
   lesson,
-  activeSet,
 }) => {
   const phaseData = lesson.archetype_phases?.[archetypeId];
   const persistedResults = phaseData?.ask_director_results || [];
