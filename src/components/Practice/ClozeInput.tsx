@@ -5,9 +5,10 @@ import { clsx } from 'clsx';
 interface ClozeInputProps {
   answer: string;
   onComplete: (isCorrect: boolean) => void;
+  size?: 'sm' | 'md';
 }
 
-const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
+const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete, size = 'md' }) => {
   const [value, setValue] = useState('');
   const [status, setStatus] = useState<'idle' | 'correct' | 'incorrect'>('idle');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -17,9 +18,13 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
   // Auto-resize input based on content
   useEffect(() => {
     if (spanRef.current) {
-      setWidth(Math.max(60, spanRef.current.offsetWidth + 20));
+      const minWidth = size === 'sm' ? 120 : 60;
+      const maxWidth = size === 'sm' ? 220 : 420;
+      const horizontalPadding = size === 'sm' ? 16 : 20;
+      const computed = Math.max(minWidth, spanRef.current.offsetWidth + horizontalPadding);
+      setWidth(Math.min(maxWidth, computed));
     }
-  }, [value]);
+  }, [value, size]);
 
   const checkAnswer = () => {
     if (status !== 'idle' || !value.trim()) return;
@@ -46,16 +51,25 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
   };
 
   return (
-    <div className="inline-flex items-center gap-2 relative mx-1 align-baseline">
+    <div
+      className={clsx(
+        size === 'sm'
+          ? 'flex items-center gap-2 relative w-full min-w-0'
+          : 'inline-flex items-center gap-2 relative mx-1 align-baseline',
+      )}
+    >
       {/* Hidden span to measure width */}
       <span
         ref={spanRef}
-        className="absolute opacity-0 pointer-events-none whitespace-pre font-medium text-lg"
+        className={clsx(
+          'absolute opacity-0 pointer-events-none whitespace-pre font-medium',
+          size === 'sm' ? 'text-sm' : 'text-lg',
+        )}
       >
         {value || answer}
       </span>
 
-      <div className="relative">
+      <div className="relative min-w-0">
         <motion.div
           animate={status === 'incorrect' ? { x: [-5, 5, -5, 5, 0] } : {}}
           transition={{ duration: 0.4 }}
@@ -70,7 +84,8 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
             disabled={status !== 'idle'}
             style={{ width: `${width}px` }}
             className={clsx(
-              'bg-transparent border-b-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 text-center font-medium text-lg transition-all duration-300',
+              'bg-transparent border-b-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/50 text-center font-medium transition-all duration-300',
+              size === 'sm' ? 'text-sm' : 'text-lg',
               status === 'idle' && 'border-border-default text-text-primary focus:border-primary',
               status === 'correct' && 'border-success text-success font-bold',
               status === 'incorrect' && 'border-error text-error',
@@ -86,10 +101,10 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete }) => {
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 min-w-0 flex-wrap"
           >
             {status === 'incorrect' && (
-              <span className="text-sm text-primary font-medium bg-primary-muted px-2 py-0.5 rounded whitespace-nowrap">
+              <span className="text-sm text-primary font-medium bg-primary-muted px-2 py-0.5 rounded break-all">
                 {answer}
               </span>
             )}

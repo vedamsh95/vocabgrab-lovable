@@ -526,6 +526,12 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
       setError('Failed to import: ' + (err as Error).message);
     }
   };
+  const isGenerationLimitReached = !useCustomKey && isLimitReached('ai_generations');
+  const isGenerateBlockedByKey =
+    isAdmin &&
+    useCustomKey &&
+    ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey));
+  const isGenerateDisabled = isLoading || !topic || isGenerateBlockedByKey;
 
   return (
     <div className="h-full flex flex-col relative bg-bg-base">
@@ -1055,31 +1061,26 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
             <div className="flex gap-3">
               <button
-                onClick={handleGenerate}
-                disabled={
-                  isLoading ||
-                  !topic ||
-                  (isAdmin &&
-                    useCustomKey &&
-                    ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) ||
-                  (!useCustomKey && isLimitReached('ai_generations'))
-                }
+                onClick={isGenerationLimitReached ? () => setShowLimitModal(true) : handleGenerate}
+                disabled={isGenerateDisabled}
                 className={clsx(
                   'flex-1 py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg',
-                  isLoading ||
-                    !topic ||
-                    (isAdmin &&
-                      useCustomKey &&
-                      ((provider === 'gemini' && !apiKey) || (provider === 'groq' && !groqKey))) ||
-                    (!useCustomKey && isLimitReached('ai_generations'))
+                  isGenerateDisabled
                     ? 'bg-bg-elevated text-text-disabled cursor-not-allowed'
-                    : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]',
+                    : isGenerationLimitReached
+                      ? 'bg-amber-500/15 border border-amber-400/30 text-amber-200 hover:bg-amber-500/20'
+                      : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]',
                 )}
               >
                 {isLoading ? (
                   <>
                     <Loader2 size={24} className="animate-spin" />
                     Generating...
+                  </>
+                ) : isGenerationLimitReached ? (
+                  <>
+                    <Zap size={20} />
+                    Limit Reached
                   </>
                 ) : (
                   <>
@@ -1364,9 +1365,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
       </div>
 
       <LimitModal
-        isOpen={
-          showLimitModal || (!useCustomKey && isLimitReached('ai_generations') && !generatedJson)
-        }
+        isOpen={showLimitModal}
         onClose={() => setShowLimitModal(false)}
         feature="ai_generations"
       />

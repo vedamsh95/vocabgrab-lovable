@@ -50,6 +50,7 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
   const [progress, setProgress] = useState(0);
   const addXP = useProgressStore((state) => state.addXP);
   const [resetKey, setResetKey] = useState(0);
+  const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({});
 
   // Stable Vocab List (Fixes infinite loop)
   const shuffledVocab = useMemo(() => {
@@ -114,7 +115,12 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
   const handleResetAll = () => {
     setResetKey((prev) => prev + 1);
     setProgress(0);
+    setRevealedAnswers({});
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const toggleRevealAnswer = (key: string) => {
+    setRevealedAnswers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const tabs: { id: Tab; label: string; icon: typeof LayoutGrid }[] = [
@@ -246,63 +252,99 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
           >
             {/* VOCABULARY TAB */}
             {activeTab === 'vocab' && (
-              <div className="space-y-4">
-                {shuffledVocab.map((word, i) => (
-                  <div
-                    key={i}
-                    className="glass-card p-5 border-l-4 border-l-indigo-500/50 flex flex-col gap-3"
-                  >
-                    <div className="flex justify-between items-start">
-                      <span className="text-sm font-mono text-text-muted">{i + 1}.</span>
-                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
-                        Translate
-                      </span>
-                    </div>
-                    <div className="text-lg font-medium text-text-secondary">
-                      {word.translation}
-                    </div>
-                    <div className="pt-2 border-t border-border-subtle">
-                      <ClozeInput answer={word.word} onComplete={handleQuestionComplete} />
-                    </div>
-                  </div>
-                ))}
+              <div className="space-y-2">
+                {shuffledVocab.map((word, i) =>
+                  (() => {
+                    const revealKey = `vocab-${i}-${word.word}`;
+                    const isRevealed = Boolean(revealedAnswers[revealKey]);
+
+                    return (
+                      <div key={i} className="glass-card p-3 border-l-2 border-l-indigo-500/40">
+                        <div className="flex flex-col gap-2 md:flex-row md:items-start md:gap-4">
+                          <div className="flex items-start gap-3 md:gap-4 md:shrink-0">
+                            <span className="w-7 shrink-0 text-xs font-mono text-text-muted text-right pt-0.5">
+                              {i + 1}.
+                            </span>
+                            <div className="min-w-0 flex-1 md:flex-none md:min-w-[14rem] md:max-w-[24rem] md:mr-12 text-sm md:text-base font-medium text-text-secondary whitespace-normal break-words leading-snug">
+                              {word.translation}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 min-w-0 md:flex-1">
+                            <div className="min-w-0 flex-1">
+                              <ClozeInput
+                                answer={word.word}
+                                onComplete={handleQuestionComplete}
+                                size="sm"
+                              />
+                            </div>
+                            <button
+                              onClick={() => toggleRevealAnswer(revealKey)}
+                              className="shrink-0 px-2 py-1 rounded-md text-xs font-medium bg-bg-elevated text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
+                            >
+                              {isRevealed ? 'Hide' : 'Reveal'}
+                            </button>
+                          </div>
+                        </div>
+                        {isRevealed ? (
+                          <div className="mt-2 pl-10 md:pl-11 text-xs text-primary font-mono">
+                            Answer: {word.word}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })(),
+                )}
               </div>
             )}
 
             {/* FILL IN BLANKS TAB */}
             {activeTab === 'fill' && (
-              <div className="space-y-6">
+              <div className="space-y-3">
                 {activeSet.exercises?.fillInBlanks?.length > 0 ? (
-                  activeSet.exercises.fillInBlanks.map((ex, i) => (
-                    <div
-                      key={ex.id || i}
-                      className="glass-card p-6 border-l-4 border-l-purple-500/50"
-                    >
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="text-sm font-bold text-purple-400 uppercase tracking-wider">
-                          Fill in Blanks
-                        </span>
-                        <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">
-                          #{i + 1}
-                        </span>
+                  activeSet.exercises.fillInBlanks.map((ex, i) => {
+                    const revealKey = `fill-${ex.id || i}`;
+                    const isRevealed = Boolean(revealedAnswers[revealKey]);
+
+                    return (
+                      <div
+                        key={ex.id || i}
+                        className="glass-card p-3 md:p-4 border-l-2 border-l-purple-500/40"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">
+                            #{i + 1}
+                          </span>
+                          <button
+                            onClick={() => toggleRevealAnswer(revealKey)}
+                            className="px-2 py-1 rounded-md text-xs font-medium bg-bg-elevated text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
+                          >
+                            {isRevealed ? 'Hide' : 'Reveal'}
+                          </button>
+                        </div>
+                        <p className="text-sm md:text-base font-medium text-text-primary leading-relaxed">
+                          {ex.question.split('___').map((part, index, arr) => (
+                            <React.Fragment key={index}>
+                              {part}
+                              {index < arr.length - 1 && (
+                                <span className="inline-block mx-1 align-middle">
+                                  <ClozeInput
+                                    answer={ex.answer}
+                                    onComplete={handleQuestionComplete}
+                                    size="sm"
+                                  />
+                                </span>
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </p>
+                        {isRevealed ? (
+                          <div className="mt-2 text-xs text-primary font-mono">
+                            Answer: {ex.answer}
+                          </div>
+                        ) : null}
                       </div>
-                      <p className="text-xl font-medium text-text-primary leading-relaxed mb-6">
-                        {ex.question.split('___').map((part, index, arr) => (
-                          <React.Fragment key={index}>
-                            {part}
-                            {index < arr.length - 1 && (
-                              <span className="inline-block mx-1 transform translate-y-2">
-                                <ClozeInput
-                                  answer={ex.answer}
-                                  onComplete={handleQuestionComplete}
-                                />
-                              </span>
-                            )}
-                          </React.Fragment>
-                        ))}
-                      </p>
-                    </div>
-                  ))
+                    );
+                  })
                 ) : (
                   <div className="text-center p-10 text-text-muted">
                     No fill-in-the-blank exercises found.
@@ -313,26 +355,44 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
 
             {/* MULTIPLE CHOICE TAB */}
             {activeTab === 'choice' && (
-              <div className="space-y-6">
+              <div className="space-y-3">
                 {activeSet.exercises?.multipleChoice?.length > 0 ? (
-                  activeSet.exercises.multipleChoice.map((ex, i) => (
-                    <div key={ex.id || i} className="glass-card p-6 border-l-4 border-l-sky-500/50">
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="text-sm font-bold text-sky-400 uppercase tracking-wider">
-                          Multiple Choice
-                        </span>
-                        <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">
-                          #{i + 1}
-                        </span>
+                  activeSet.exercises.multipleChoice.map((ex, i) => {
+                    const revealKey = `choice-${ex.id || i}`;
+                    const isRevealed = Boolean(revealedAnswers[revealKey]);
+
+                    return (
+                      <div
+                        key={ex.id || i}
+                        className="glass-card p-3 md:p-4 border-l-2 border-l-sky-500/40"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">
+                            #{i + 1}
+                          </span>
+                          <button
+                            onClick={() => toggleRevealAnswer(revealKey)}
+                            className="px-2 py-1 rounded-md text-xs font-medium bg-bg-elevated text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
+                          >
+                            {isRevealed ? 'Hide' : 'Reveal'}
+                          </button>
+                        </div>
+                        <h3 className="text-sm md:text-base font-semibold text-text-primary mb-3 leading-snug">
+                          {ex.question}
+                        </h3>
+                        <ChoiceGroup
+                          options={ex.options}
+                          correctAnswer={ex.answer}
+                          onComplete={handleQuestionComplete}
+                        />
+                        {isRevealed ? (
+                          <div className="mt-2 text-xs text-primary font-mono">
+                            Answer: {ex.answer}
+                          </div>
+                        ) : null}
                       </div>
-                      <h3 className="text-lg font-bold text-text-primary mb-6">{ex.question}</h3>
-                      <ChoiceGroup
-                        options={ex.options}
-                        correctAnswer={ex.answer}
-                        onComplete={handleQuestionComplete}
-                      />
-                    </div>
-                  ))
+                    );
+                  })
                 ) : (
                   <div className="text-center p-10 text-text-muted">
                     No multiple choice exercises found.

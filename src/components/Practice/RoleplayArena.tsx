@@ -49,6 +49,7 @@ import { SOCIAL_SIM_ARCHETYPES } from '../../lib/prompts';
 import MissionBriefing from './MissionBriefing';
 import MissionIntelPanel from './MissionIntelPanel';
 import { PageHeader } from '../Layout/PageHeader';
+import { MobileTopBar } from '../Layout/MobileTopBar';
 import { Logo } from '../Common/Logo';
 import { HeaderBackButton } from '../Layout/HeaderBackButton';
 import ImmersiveShell from '../Layout/ImmersiveShell';
@@ -466,7 +467,17 @@ const RoleplayArena: React.FC = () => {
     return (
       <ImmersiveShell
         topBar={
-          <div className="hidden xl:block">
+          <>
+            <MobileTopBar
+              leading={
+                <>
+                  <HeaderBackButton to="/dashboard" />
+                  <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+                </>
+              }
+              title="Roleplay Arena"
+              meta="Immersive Chat Simulations"
+            />
             <PageHeader
               leading={
                 <>
@@ -478,7 +489,7 @@ const RoleplayArena: React.FC = () => {
               meta="Immersive Chat Simulations"
               actions={<UsageBadge feature="roleplay_turns" />}
             />
-          </div>
+          </>
         }
       >
         <MissionBriefing
