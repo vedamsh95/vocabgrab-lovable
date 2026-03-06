@@ -36,13 +36,20 @@ const VocabularyStudio: React.FC = () => {
   const initialTab = (searchParams.get('tab') as Tab) || 'lexicon';
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
 
+  const hasUsableVocabulary =
+    Array.isArray(activeSet?.vocabulary) && activeSet.vocabulary.length > 0;
+  const isBlueprintOnlyActiveSet =
+    Boolean(activeSet) &&
+    !hasUsableVocabulary &&
+    ((activeSet?.blueprints?.length ?? 0) > 0 || (activeSet?.childSetIds?.length ?? 0) > 0);
+
   // Update URL when tab changes
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
 
-  if (!activeSet) {
+  if (!activeSet || !hasUsableVocabulary) {
     return (
       <StandardAppShell
         header={
@@ -50,26 +57,42 @@ const VocabularyStudio: React.FC = () => {
             <MobileTopBar
               leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
               title="Vocabulary Studio"
-              meta="No active study set"
+              meta={
+                isBlueprintOnlyActiveSet
+                  ? 'Blueprint set active - no vocabulary set'
+                  : 'No active study set'
+              }
             />
             <PageHeader
               leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
               title="Vocabulary Studio"
-              meta="No active study set"
+              meta={
+                isBlueprintOnlyActiveSet
+                  ? 'Blueprint set active - no vocabulary set'
+                  : 'No active study set'
+              }
             />
           </>
         }
       >
         <div className="min-h-full w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
           <AppEmptyState
-            title="No Study Set Selected"
-            message="Select an active set from Library or create one in Import Studio."
+            title={
+              isBlueprintOnlyActiveSet
+                ? 'No Vocabulary In Active Blueprint Set'
+                : 'No Study Set Selected'
+            }
+            message={
+              isBlueprintOnlyActiveSet
+                ? 'The current active set is blueprint-focused and has no vocabulary items. Select a vocabulary set from Library to use Vocabulary Studio.'
+                : 'Select an active set from Library or create one in Import Studio.'
+            }
             actions={
               <Link
-                to="/import"
+                to="/library"
                 className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
               >
-                Select or Import a Set
+                Select Vocabulary Set
               </Link>
             }
           />

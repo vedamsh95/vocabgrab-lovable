@@ -85,22 +85,12 @@ const CheatCodePage: React.FC = () => {
         header={
           <>
             <MobileTopBar
-              leading={
-                <>
-                  <HeaderBackButton to="/library" />
-                  <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
-                </>
-              }
+              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
               title="Cheat Code Anthology"
               meta="Master the hidden rules"
             />
             <PageHeader
-              leading={
-                <>
-                  <HeaderBackButton to="/library" />
-                  <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
-                </>
-              }
+              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
               title="Cheat Code Anthology"
               meta="Master the hidden rules"
             />

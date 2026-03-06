@@ -136,7 +136,7 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
         className={clsx(
           'z-20 border-b border-border-subtle bg-bg-base/95 backdrop-blur-xl',
           embedded
-            ? 'sticky top-[124px] pt-2 pb-2'
+            ? 'sticky top-0 pt-2 pb-2'
             : 'mb-8 sticky top-0 py-4 -mx-6 px-6 md:-mx-8 md:px-8',
         )}
       >
