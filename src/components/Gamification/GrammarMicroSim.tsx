@@ -74,7 +74,7 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
       const mechanic = conceptData?.mechanics?.find(
         (m) => m.name.toLowerCase() === toolName.toLowerCase(),
       );
-      return mechanic?.rule_formula || '';
+      return mechanic?.structure_formula || '';
     };
 
     (realWorldData?.situations || []).forEach((sit) => {

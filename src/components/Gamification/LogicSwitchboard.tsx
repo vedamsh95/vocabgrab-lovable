@@ -62,11 +62,10 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
       .filter(Boolean)
       .map((t: any) => ({
         name: t.name,
-        rule_formula: t.structure_formula || '',
-        mental_model: t.spatial_metaphor || '',
-        usage_scenario: t.usage_scenario || '',
-        practice_examples: (t.practice_sentences || []).map((ps: any) => ({
-          base_phrase: ps.base_sentence,
+        structure_formula: t.structure_formula || t.rule_formula || '',
+        mental_model: t.spatial_metaphor || t.mental_model || '',
+        practice_examples: (t.practice_examples || t.practice_sentences || []).map((ps: any) => ({
+          base_phrase: ps.base_phrase || ps.base_sentence,
           base_translation: ps.base_translation,
           dynamic_transformations: (ps.logic_switches || []).map((ls: any) => ({
             id: ls.id,
@@ -270,9 +269,9 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                 </span>
                 <span className="text-sm text-text-secondary">
                   {activeTool.mental_model}
-                  {activeTool.rule_formula && (
+                  {activeTool.structure_formula && (
                     <div className="mt-2 font-mono text-xs bg-primary/10 border border-primary/20 p-2 rounded text-primary">
-                      📐 {activeTool.rule_formula}
+                      📐 {activeTool.structure_formula}
                     </div>
                   )}
                 </span>

@@ -20,7 +20,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
   const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const controls = useAnimation();
-  const currentItem: ConceptSorterItem | undefined = data.items[currentIndex];
+  const currentItem: ConceptSorterItem | undefined = data.categorized_scenarios[currentIndex];
 
   const triggerHaptic = (type: 'success' | 'error' | 'light') => {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -33,7 +33,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
   const handleSort = async (categoryId: string) => {
     if (feedback || finished || !currentItem) return;
 
-    const isCorrect = categoryId === currentItem.target_category_id;
+    const isCorrect = categoryId === currentItem.category;
     triggerHaptic(isCorrect ? 'success' : 'error');
 
     // Find the index of the zone (roughly) for animation context
@@ -56,7 +56,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
       });
     }
 
-    setFeedback({ isCorrect, explanation: currentItem.explanation });
+    setFeedback({ isCorrect, explanation: currentItem.mental_model_link });
     if (isCorrect) {
       setScore((s) => ({ correct: s.correct + 1, total: s.total + 1 }));
     } else {
@@ -66,7 +66,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
 
   const handleNext = async () => {
     setFeedback(null);
-    if (currentIndex < data.items.length - 1) {
+    if (currentIndex < data.categorized_scenarios.length - 1) {
       setCurrentIndex((i) => i + 1);
       // Reset position for next card
       controls.set({ x: 0, y: 0, opacity: 1, scale: 1 });
@@ -141,7 +141,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
 
       {/* Progress */}
       <div className="absolute top-0 right-4 font-mono text-xs text-text-disabled z-0 pointer-events-none">
-        {currentIndex + 1} / {data.items.length}
+        {currentIndex + 1} / {data.categorized_scenarios.length}
       </div>
 
       {/* Card Area */}
@@ -158,10 +158,10 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
             >
               <AppCard className="p-8 text-center shadow-xl border-border-default/50 bg-bg-surface cursor-grab active:cursor-grabbing backdrop-blur-sm sm:px-6 xs:px-2">
                 <p className="text-2xl font-medium text-text-primary mb-4 leading-relaxed font-serif pt-4">
-                  "{currentItem.sentence}"
+                  "{currentItem.scenario}"
                 </p>
                 <p className="text-text-muted text-sm italic border-t border-border-subtle pt-4 mx-4">
-                  "{currentItem.translation}"
+                  Sorting Task
                 </p>
               </AppCard>
             </motion.div>
@@ -181,13 +181,13 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
             <AppCard
               className={clsx(
                 'p-4 shadow-2xl border-2 backdrop-blur-md',
-                feedback.isCorrect
+                feedback?.isCorrect
                   ? 'bg-emerald-500/10 border-emerald-500/50'
                   : 'bg-error/10 border-error/50',
               )}
             >
               <div className="flex items-start gap-3 justify-center mb-3">
-                {feedback.isCorrect ? (
+                {feedback?.isCorrect ? (
                   <CheckCircle2 className="text-emerald-500 shrink-0" size={20} />
                 ) : (
                   <XCircle className="text-error shrink-0" size={20} />
@@ -195,17 +195,17 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
                 <p
                   className={clsx(
                     'text-sm font-medium',
-                    feedback.isCorrect ? 'text-emerald-400' : 'text-error',
+                    feedback?.isCorrect ? 'text-emerald-400' : 'text-error',
                   )}
                 >
-                  {feedback.explanation}
+                  {feedback?.explanation}
                 </p>
               </div>
               <button
                 onClick={handleNext}
                 className="w-full py-2.5 rounded-lg font-bold bg-bg-elevated text-text-primary hover:bg-bg-elevated-hover transition-colors flex items-center justify-center gap-2 border border-border-default"
               >
-                {feedback.isCorrect ? 'Next Card' : 'Acknowledge'}
+                {feedback?.isCorrect ? 'Next Card' : 'Acknowledge'}
                 <ArrowRight size={16} />
               </button>
             </AppCard>

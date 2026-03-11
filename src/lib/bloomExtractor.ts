@@ -199,36 +199,36 @@ function extractGrammarTips(set: StudySet): BloomCard[] {
 }
 
 /**
- * Type 5: False Friend / Pitfalls
- * Show common traps for reading/learning
+ * Type 5: Concept Sorting (from CheatCodes)
+ * Extracts categorized scenarios for the Bloom engine
  */
-function extractPitfalls(set: StudySet): BloomCard[] {
+function extractConceptSorting(set: StudySet): BloomCard[] {
   const cards: BloomCard[] = [];
 
   for (const lesson of set.grammarLessons || []) {
-    // Extract traps from contrastive analysis
-    const traps = lesson.pedagogy?.contrastive_analysis?.traps;
-    if (traps && Array.isArray(traps)) {
-      for (const trap of traps) {
-        if (!trap || !trap.trap) continue;
+    // Extract items from concept sorter
+    const items = lesson.pedagogy?.concept_sorter?.categorized_scenarios;
+    if (items && Array.isArray(items)) {
+      for (const item of items) {
+        if (!item || !item.scenario) continue;
         cards.push({
           id: genId(),
-          type: 'false_friend',
+          type: 'false_friend', // Repurposing false_friend for sorting/logic checks
           front: {
-            icon: '⚠️',
-            title: 'COMMON PITFALL',
-            content: `⚠️ ${trap.trap}`,
-            subtext: 'Watch out for this!',
+            icon: '🧩',
+            title: 'LOGIC CHECK',
+            content: item.scenario,
+            subtext: 'Which rule applies here?',
           },
           back: {
-            content: `✅ ${trap.solution}`,
-            tip: trap.explanation,
+            content: `Rule: ${item.category}`,
+            tip: item.mental_model_link,
           },
           interaction: 'tap_reveal',
           language: lesson.target_language,
           sourceSetId: set.id,
-          sourceType: 'pitfall',
-          srsId: `pit_${set.id}_${trap.trap.slice(0, 20)}`,
+          sourceType: 'concept_sorter',
+          srsId: `sort_${set.id}_${item.scenario.slice(0, 20)}`,
         });
       }
     }
@@ -375,8 +375,8 @@ export function extractAllBloomCards(userId: string): BloomCard[] {
         cards.push(...extractFromMultipleChoice(set));
         // 4. Grammar Tips (Read/learn)
         cards.push(...extractGrammarTips(set));
-        // 5. Pitfalls (Read/learn)
-        cards.push(...extractPitfalls(set));
+        // 5. Concept Sorting (Read/learn)
+        cards.push(...extractConceptSorting(set));
         // 6. Blueprints (Native Phrases & Grammar Hacks)
         cards.push(...extractFromBlueprints(set));
         // 7. Reading (Smart Lessons)

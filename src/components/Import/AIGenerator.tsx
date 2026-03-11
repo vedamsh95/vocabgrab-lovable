@@ -71,8 +71,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
   const [cefrLevel, setCefrLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('B1');
   const [readingMode, setReadingMode] = useState<'Story' | 'Conversation' | 'News'>('Story');
   const [learningObjective, setLearningObjective] = useState('');
-  const [genre, setGenre] = useState('default');
-  const [readingTheme, setReadingTheme] = useState('default');
+  const [genre, setGenre] = useState<string>(READING_GENRES[0]);
+  const [readingTheme, setReadingTheme] = useState<string>(READING_THEMES[0]);
   const [mode, setMode] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>(
     'blueprints',
   );
@@ -997,7 +997,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated',
                             )}
                           >
-                            {g === 'default' ? 'Default' : g.replace(/_/g, ' ')}
+                            {g.replace(/_/g, ' ')}
                           </button>
                         ))}
                       </div>
@@ -1018,7 +1018,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                                 : 'bg-bg-surface border-border-default text-text-muted hover:bg-bg-elevated',
                             )}
                           >
-                            {t === 'default' ? 'Default' : t.replace(/_/g, ' ')}
+                            {t.replace(/_/g, ' ')}
                           </button>
                         ))}
                       </div>

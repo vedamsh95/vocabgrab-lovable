@@ -704,9 +704,8 @@ export interface CheatCodeToolbox {
 
 export interface ConceptMechanic {
   name: string;
-  rule_formula: string;
+  structure_formula: string; // Renamed from rule_formula to match prompt mapping
   mental_model: string;
-  usage_scenario: string;
   practice_examples: ConceptPracticeExample[];
 }
 
@@ -773,16 +772,17 @@ export interface ConceptSorterCategory {
 }
 
 export interface ConceptSorterItem {
-  sentence: string;
-  translation: string;
-  target_category_id: string;
-  explanation: string;
+  id: string; // Matches prompt
+  scenario: string; // Renamed from sentence
+  category: string; // Renamed from target_category_id
+  distractor_category: string; // Added from prompt
+  mental_model_link: string; // Renamed from explanation
 }
 
 export interface ConceptSorterPhase {
   introduction: string;
   categories: ConceptSorterCategory[];
-  items: ConceptSorterItem[];
+  categorized_scenarios: ConceptSorterItem[]; // Renamed from items to match prompt
 }
 
 export interface CheatCodePracticeItem {
