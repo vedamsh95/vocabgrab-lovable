@@ -61,9 +61,10 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
     ]
       .filter(Boolean)
       .map((t: any) => ({
-        name: t.name,
+        pattern_name: t.pattern_name || t.name || '',
         structure_formula: t.structure_formula || t.rule_formula || '',
-        mental_model: t.spatial_metaphor || t.mental_model || '',
+        mental_model: t.mental_model || t.spatial_metaphor || '',
+        usage_scenario: t.usage_scenario || '',
         practice_examples: (t.practice_examples || t.practice_sentences || []).map((ps: any) => ({
           base_phrase: ps.base_phrase || ps.base_sentence,
           base_translation: ps.base_translation,
@@ -244,7 +245,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                 : 'bg-bg-surface text-text-muted border-border-default hover:bg-bg-elevated hover:text-text-primary',
             )}
           >
-            {tool.name}
+            {tool.pattern_name}
           </button>
         ))}
       </div>

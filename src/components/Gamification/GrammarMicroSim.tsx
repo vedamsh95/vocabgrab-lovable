@@ -72,7 +72,7 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
     // Find matching formula for a grammar tool name
     const findFormula = (toolName: string): string => {
       const mechanic = conceptData?.mechanics?.find(
-        (m) => m.name.toLowerCase() === toolName.toLowerCase(),
+        (m) => m.pattern_name.toLowerCase() === toolName.toLowerCase(),
       );
       return mechanic?.structure_formula || '';
     };

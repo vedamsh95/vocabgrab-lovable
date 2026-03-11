@@ -216,8 +216,8 @@ const CheatCodeView: React.FC<{
         type: 'cheatcode',
         title: lesson.title,
         items: breakdown.mechanics.map((m) => ({
-          toolName: m.name,
-          formula: m.rule_formula,
+          toolName: m.pattern_name,
+          formula: m.structure_formula,
           example: m.practice_examples?.[0]?.base_phrase || '',
           usageScenario: m.usage_scenario,
         })),

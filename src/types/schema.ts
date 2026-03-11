@@ -703,9 +703,10 @@ export interface CheatCodeToolbox {
 }
 
 export interface ConceptMechanic {
-  name: string;
+  pattern_name: string; // Matches prompt 'pattern_name'
   structure_formula: string; // Renamed from rule_formula to match prompt mapping
   mental_model: string;
+  usage_scenario: string; // Restored
   practice_examples: ConceptPracticeExample[];
 }
 
