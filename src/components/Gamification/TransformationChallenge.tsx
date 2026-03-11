@@ -50,7 +50,7 @@ export const TransformationChallenge: React.FC<TransformationChallengeProps> = (
 
           if (distractors.length > 0) {
             items.push({
-              mechanicName: mechanic.name,
+              mechanicName: mechanic.pattern_name,
               basePhrase: example.base_phrase,
               baseTranslation: example.base_translation,
               transformationType: trans.transformation_type,
