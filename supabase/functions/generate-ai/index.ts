@@ -1,3 +1,4 @@
+// @ts-nocheck
 /// <reference lib="deno.ns" />
 import { createCorsHeaders } from "../_shared/cors.ts";
 import { GoogleGenerativeAI } from "npm:@google/generative-ai";
@@ -19,7 +20,8 @@ import {
   SYSTEM_PROMPT_ROLEPLAY_ANALYSIS,
   SYSTEM_PROMPT_SOCIAL_SIMULATOR,
   SYSTEM_PROMPT_BEHAVIORAL_FORENSICS,
-  CEFR_LEVELS
+  CEFR_LEVELS,
+  SYSTEM_PROMPT_CHEATCODE_GRADE
 } from "./prompts.ts";
 
 Deno.serve(async (req: Request) => {
@@ -50,7 +52,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, audioMimeType, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, audioMimeType, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase, context, grammarTool, attemptNumber } = body;
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
     let featureName = 'ai_generations'; // Default
@@ -211,7 +213,7 @@ Deno.serve(async (req: Request) => {
       case 'vocab':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_VOCAB;
+          systemPrompt = SYSTEM_PROMPT_VOCAB.replace(/\${targetLevel}/g, cefrLabel);
           userPrompt = `Generate vocabulary content. 
 Target Language: ${targetLanguage}, 
 Native Language: ${nativeLanguage}, 
@@ -254,7 +256,7 @@ IMPORTANT: Average sentence length should be ${wordsPerSentence}.`;
       case 'cheat_codes':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES;
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
           userPrompt = `Generate a Cheat Code module. \r
 Target Language: ${targetLanguage}, \r
 Native Language: ${nativeLanguage}, \r
@@ -265,6 +267,17 @@ IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceL
         }
         break;
 
+      case 'cheatcode_grade':
+        {
+          systemPrompt = SYSTEM_PROMPT_CHEATCODE_GRADE;
+          userPrompt = `Grade the user's attempt.
+Context: ${context || 'Unknown'}
+Grammar Tool / Pattern: ${grammarTool || 'Unknown'}
+Expected Answer: ${expectedPhrase || 'Unknown'}
+User Attempt: ${userAttempt || ''}
+Attempt Number: ${attemptNumber || 1}`;
+        }
+        break;
 
       // ============================================================
       // BLUEPRINT V2 — Modular, CEFR-aware handlers
@@ -663,6 +676,10 @@ Output ONLY this JSON:
 
       default:
         throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprint_init, blueprint_archetype, blueprint_swap, blueprint_question, scenario, prosody_phrase, prosody_tts, prosody_analysis, question_evaluator`);
+    }
+
+    if (systemPrompt && cefrLabel) {
+      systemPrompt = systemPrompt.replace(/\${targetLevel}/g, cefrLabel);
     }
 
     // Build content parts (handle multimodal if image provided)

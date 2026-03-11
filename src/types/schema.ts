@@ -766,42 +766,23 @@ export interface CheatCodeMorphology {
   examples: CheatCodeMorphologyExample[];
 }
 
-export interface CheatCodeTrapExercise {
-  // New Native Interference fields
-  english_thought?: string;
-  common_trap?: string;
-  correct_phrase?: string;
-  mental_pivot?: string;
-
-  // Legacy fields
-  trap?: string;
-  solution?: string;
-  solution_translation?: string;
-  ghost_sentence?: string;
-  explanation?: string;
+export interface ConceptSorterCategory {
+  id: string;
+  label: string;
+  description: string;
 }
 
-export interface CheatCodeTrap {
-  label?: string; // Concept Name
-  memory_anchor?: string;
-  exercises?: CheatCodeTrapExercise[];
-
-  // Legacy fields
-  trap?: string;
-  solution?: string;
-  solution_translation?: string;
-  ghost_sentence?: string;
-  explanation?: string;
+export interface ConceptSorterItem {
+  sentence: string;
+  translation: string;
+  target_category_id: string;
+  explanation: string;
 }
 
-export interface CheatCodeContrastive {
-  introduction?: string; // New Master flow intro
-  description?: string; // Legacy
-  traps?: CheatCodeTrap[];
-
-  // Legacy v1 - Optional
-  pitfall_explanation?: string;
-  correction_strategy?: string;
+export interface ConceptSorterPhase {
+  introduction: string;
+  categories: ConceptSorterCategory[];
+  items: ConceptSorterItem[];
 }
 
 export interface CheatCodePracticeItem {
@@ -890,8 +871,8 @@ export interface CheatCodePedagogy {
 
   // Shared Phases (Updated for Master Builder)
   the_toolbox?: CheatCodeToolbox; // Legacy Flow
-  concept_breakdown?: ConceptBreakdownPhase; // New SOTA Phase 3
-  contrastive_analysis?: CheatCodeContrastive;
+  concept_breakdown?: ConceptBreakdownPhase; // New SOTA Phase 2
+  concept_sorter?: ConceptSorterPhase; // New SOTA Phase 3
   interactive_practice?: CheatCodePractice;
   real_world_practice?: RealWorldPracticePhase;
 
@@ -902,6 +883,50 @@ export interface CheatCodePedagogy {
   morphology_focus?: CheatCodeMorphology;
 }
 
+// Phase 4: Transformation Challenge Results
+export interface CheatCodeTransformationResult {
+  mechanic_name: string;
+  base_phrase: string;
+  transformation_type: string;
+  user_answer: string;
+  correct_answer: string;
+  is_correct: boolean;
+  timestamp: string;
+}
+
+// Phase 4: Recall Prompt Results
+export interface CheatCodeRecallResult {
+  situation: string;
+  user_answer: string;
+  expected_formula: string;
+  score: 'perfect' | 'close' | 'wrong';
+  feedback: string;
+  timestamp: string;
+}
+
+// Phase 5: Micro-Simulation Results
+export interface CheatCodeMicroSimResult {
+  prompt: string;
+  grammar_tool: string;
+  user_attempt: string;
+  is_correct: boolean;
+  score: 'perfect' | 'close' | 'needs_work';
+  feedback: string;
+  corrected_phrase: string | null;
+  grammar_note?: string;
+  attempt_number: number; // 1 or 2
+  timestamp: string;
+}
+
+export interface CheatCodeProgress {
+  last_reviewed?: string; // ISO Date
+  strength?: number; // 0-100 (Decay metric)
+  transformation_results?: CheatCodeTransformationResult[];
+  recall_results?: CheatCodeRecallResult[];
+  micro_sim_results?: CheatCodeMicroSimResult[];
+  completed_phases?: number[]; // e.g., [1, 2, 3]
+}
+
 export interface CheatCodeLesson {
   topic_id: string;
   title: string;
@@ -909,10 +934,7 @@ export interface CheatCodeLesson {
   difficulty: string;
   pedagogy: CheatCodePedagogy;
   // SRS Progress Tracking
-  progress?: {
-    last_reviewed?: string; // ISO Date
-    strength?: number; // 0-100 (Decay metric)
-  };
+  progress?: CheatCodeProgress;
 }
 
 // AI Cost Analytics

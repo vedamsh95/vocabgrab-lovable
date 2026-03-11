@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import type { CheatCodeLesson } from '../../types/schema';
-import { updateCheatCodeProgress } from '../../lib/storage'; // Import helper
+import type {
+  CheatCodeLesson,
+  CheatCodeTransformationResult,
+  CheatCodeMicroSimResult,
+} from '../../types/schema';
+import { updateCheatCodeProgress, saveCheatCodePhaseResults } from '../../lib/storage';
+import { aiService } from '../../lib/aiService';
 import {
   Terminal,
-  Shield,
   Cpu,
   Zap,
   AlertTriangle,
@@ -16,7 +20,8 @@ import {
   Activity,
   BrainCircuit,
   Compass,
-  Pin,
+  Mic,
+  Target,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,15 +30,16 @@ import EmptyState from '../Common/EmptyState';
 import TTSButton from '../Common/TTSButton';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import ImmersiveShell from '../Layout/ImmersiveShell';
-import LogicSwapSlider from '../Gamification/LogicSwapSlider';
 import SyntaxLab from '../Gamification/SyntaxLab';
 import ClickableSentence from '../Gamification/ClickableSentence';
 import DecryptionSprint from '../Gamification/DecryptionSprint';
 import BlueprintConstructor from '../Gamification/BlueprintConstructor';
-import SyntaxBalanceScale from '../Gamification/SyntaxBalanceScale';
 import LogicSwitchboard from '../Gamification/LogicSwitchboard';
 import RealWorldPractice from '../Gamification/RealWorldPractice';
-import LogicTrapMinefield from '../Gamification/LogicTrapMinefield';
+import ConfidenceCheck from '../Gamification/ConfidenceCheck';
+import GrammarMicroSim from '../Gamification/GrammarMicroSim';
+import SyntaxBalanceScale from '../Gamification/SyntaxBalanceScale';
+import ConceptSorter from '../Gamification/ConceptSorter';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({
@@ -145,7 +151,7 @@ const CheatCodeView: React.FC<{
 }> = ({ lesson, onClose, userId }) => {
   const isMasterFlow = !!lesson.pedagogy?.grammar_constructor;
   const [activeSection, setActiveSection] = useState<
-    'hook' | 'inductive' | 'toolbox' | 'syntax' | 'contrast' | 'practice'
+    'hook' | 'inductive' | 'toolbox' | 'syntax' | 'sorter' | 'practice' | 'microsim'
   >('hook');
 
   // Animation variants
@@ -172,6 +178,9 @@ const CheatCodeView: React.FC<{
   // If set, we show the modal for this example index
   const [interrogationTarget, setInterrogationTarget] = useState<any>(null); // Using any for SOTA object structure
   const [showDirectorModal, setShowDirectorModal] = useState(false);
+  const [localMicroSimResults, setLocalMicroSimResults] = useState<CheatCodeMicroSimResult[]>(
+    lesson.progress?.micro_sim_results || [],
+  );
 
   const confirmVerification = (index: number) => {
     setVerifiedExamples((prev) => [...prev, index]);
@@ -183,6 +192,7 @@ const CheatCodeView: React.FC<{
   useEffect(() => {
     setVerifiedExamples([]);
     setActiveToolIndex(0); // Reset tab to first tool
+    setLocalMicroSimResults(lesson.progress?.micro_sim_results || []);
   }, [lesson.topic_id]);
 
   // Toolbox State
@@ -269,37 +279,47 @@ const CheatCodeView: React.FC<{
                 color="blue"
               />
               <TabButton
-                active={activeSection === 'inductive'}
-                onClick={() => setActiveSection('inductive')}
-                icon={<Database size={18} />}
-                label={isMasterFlow ? '02. Syntax Balance' : '02. Pattern Rec.'}
-                subtitle={isMasterFlow ? 'Word Order & Dependencies' : 'Inductive Discovery'}
-                color="purple"
-              />
-              <TabButton
                 active={activeSection === 'toolbox'}
                 onClick={() => setActiveSection('toolbox')}
                 icon={<Cpu size={18} />}
-                label="03. The Toolbox"
-                subtitle={isMasterFlow ? 'Logic Switchboard' : 'Grammar Mechanics'}
+                label={isMasterFlow ? '02. Concept Breakdown' : '02. Pattern Rec.'}
+                subtitle={isMasterFlow ? 'Logic Switchboard' : 'Inductive Discovery'}
                 color="emerald"
               />
               <TabButton
-                active={activeSection === 'contrast'}
-                onClick={() => setActiveSection('contrast')}
+                active={activeSection === 'sorter'}
+                onClick={() => setActiveSection('sorter')}
                 icon={<AlertTriangle size={18} />}
-                label="04. Logic Traps"
-                subtitle="Contrastive Analysis"
+                label="03. Concept Sorter"
+                subtitle="Rule Mapping"
                 color="orange"
               />
               <TabButton
                 active={activeSection === 'practice'}
                 onClick={() => setActiveSection('practice')}
-                icon={<Zap size={18} />}
-                label="05. System Test"
-                subtitle="Verification"
+                icon={<Target size={18} />}
+                label="04. Confidence Check"
+                subtitle="Combined Practice"
+                color="purple"
+              />
+              <TabButton
+                active={activeSection === 'microsim'}
+                onClick={() => setActiveSection('microsim')}
+                icon={<Mic size={18} />}
+                label="05. Micro-Sim"
+                subtitle="Free Production"
                 color="blue"
               />
+              {!isMasterFlow && (
+                <TabButton
+                  active={activeSection === 'inductive'}
+                  onClick={() => setActiveSection('inductive')}
+                  icon={<Database size={18} />}
+                  label="Pattern Rec."
+                  subtitle="Inductive Discovery"
+                  color="purple"
+                />
+              )}
             </div>
           </div>
         </div>
@@ -316,30 +336,61 @@ const CheatCodeView: React.FC<{
                 icon={<PlayCircle size={14} />}
                 label={isMasterFlow ? 'Blueprint' : 'Pain Point'}
               />
-              <MobileNavTab
-                active={activeSection === 'inductive'}
-                onClick={() => setActiveSection('inductive')}
-                icon={<Database size={14} />}
-                label={isMasterFlow ? 'Syntax Balance' : 'Patterns'}
-              />
-              <MobileNavTab
-                active={activeSection === 'toolbox'}
-                onClick={() => setActiveSection('toolbox')}
-                icon={<Cpu size={14} />}
-                label={isMasterFlow ? 'Toolbox' : 'Syntax Lab'}
-              />
-              <MobileNavTab
-                active={activeSection === 'contrast'}
-                onClick={() => setActiveSection('contrast')}
-                icon={<AlertTriangle size={14} />}
-                label="Traps"
-              />
-              <MobileNavTab
-                active={activeSection === 'practice'}
-                onClick={() => setActiveSection('practice')}
-                icon={<Zap size={14} />}
-                label="Test"
-              />
+              {isMasterFlow ? (
+                <>
+                  <MobileNavTab
+                    active={activeSection === 'toolbox'}
+                    onClick={() => setActiveSection('toolbox')}
+                    icon={<Cpu size={14} />}
+                    label="Concepts"
+                  />
+                  <MobileNavTab
+                    active={activeSection === 'sorter'}
+                    onClick={() => setActiveSection('sorter')}
+                    icon={<AlertTriangle size={14} />}
+                    label="Sorter"
+                  />
+                  <MobileNavTab
+                    active={activeSection === 'practice'}
+                    onClick={() => setActiveSection('practice')}
+                    icon={<Target size={14} />}
+                    label="Practice"
+                  />
+                  <MobileNavTab
+                    active={activeSection === 'microsim'}
+                    onClick={() => setActiveSection('microsim')}
+                    icon={<Mic size={14} />}
+                    label="Micro-Sim"
+                  />
+                </>
+              ) : (
+                <>
+                  <MobileNavTab
+                    active={activeSection === 'inductive'}
+                    onClick={() => setActiveSection('inductive')}
+                    icon={<Database size={14} />}
+                    label="Patterns"
+                  />
+                  <MobileNavTab
+                    active={activeSection === 'toolbox'}
+                    onClick={() => setActiveSection('toolbox')}
+                    icon={<Cpu size={14} />}
+                    label="Syntax Lab"
+                  />
+                  <MobileNavTab
+                    active={activeSection === 'sorter'}
+                    onClick={() => setActiveSection('sorter')}
+                    icon={<AlertTriangle size={14} />}
+                    label="Sorter"
+                  />
+                  <MobileNavTab
+                    active={activeSection === 'practice'}
+                    onClick={() => setActiveSection('practice')}
+                    icon={<Zap size={14} />}
+                    label="Test"
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -365,7 +416,7 @@ const CheatCodeView: React.FC<{
                   {isMasterFlow && lesson.pedagogy?.grammar_constructor ? (
                     <BlueprintConstructor
                       data={lesson.pedagogy.grammar_constructor}
-                      onComplete={() => setActiveSection('inductive')}
+                      onComplete={() => setActiveSection('toolbox')}
                     />
                   ) : lesson.pedagogy?.hook ? (
                     <div className="bg-bg-elevated border border-border-subtle rounded-xl p-6 relative overflow-hidden">
@@ -436,7 +487,7 @@ const CheatCodeView: React.FC<{
                   <SectionHeader
                     title={isMasterFlow ? 'SYNTAX BALANCE SCALE' : 'PATTERN RECOGNITION'}
                     subtitle={
-                      isMasterFlow ? 'Phase 2: Word Order & Dependencies' : 'Inductive Discovery'
+                      isMasterFlow ? 'Phase 4: Word Order & Dependencies' : 'Inductive Discovery'
                     }
                     icon={<Database />}
                   />
@@ -595,7 +646,7 @@ const CheatCodeView: React.FC<{
                 <motion.div key="tools" {...fadeIn} className="space-y-8">
                   <SectionHeader
                     title="THE TOOLBOX"
-                    subtitle={isMasterFlow ? 'Logic Switchboard' : 'Mental Algorithms'}
+                    subtitle={isMasterFlow ? 'Phase 2: Logic Switchboard' : 'Mental Algorithms'}
                     icon={<Cpu />}
                     actions={
                       <button
@@ -610,14 +661,14 @@ const CheatCodeView: React.FC<{
                   {lesson.pedagogy?.concept_breakdown ? (
                     <LogicSwitchboard
                       conceptData={lesson.pedagogy.concept_breakdown}
-                      onComplete={() => setActiveSection('contrast')}
+                      onComplete={() => setActiveSection('sorter')}
                     />
                   ) : isMasterFlow &&
                     lesson.pedagogy?.the_toolbox &&
                     'practice_sentences' in ((lesson.pedagogy.the_toolbox.tool_1 as any) || {}) ? (
                     <LogicSwitchboard
                       legacyData={lesson.pedagogy.the_toolbox as any}
-                      onComplete={() => setActiveSection('contrast')}
+                      onComplete={() => setActiveSection('sorter')}
                     />
                   ) : lesson.pedagogy?.the_toolbox ? (
                     <div className="flex flex-col space-y-6">
@@ -836,100 +887,27 @@ const CheatCodeView: React.FC<{
               {/* SOTA: ARCHITECTURE REMOVED AS PER USER REQUEST (Simplification) */}
               {/* {activeSection === 'syntax' && ( ... )} */}
 
-              {activeSection === 'contrast' && (
-                <motion.div key="contrast" {...fadeIn} className="space-y-8">
-                  {isMasterFlow && lesson.pedagogy?.contrastive_analysis ? (
-                    <LogicTrapMinefield
-                      data={lesson.pedagogy.contrastive_analysis}
-                      onComplete={() => setActiveSection('practice')}
-                    />
-                  ) : (
-                    <>
-                      <SectionHeader
-                        title="LOGIC TRAPS"
-                        subtitle="Contrastive Analysis"
-                        icon={<AlertTriangle />}
+              {activeSection === 'sorter' && (
+                <motion.div key="sorter" {...fadeIn} className="space-y-8">
+                  <SectionHeader
+                    title="THE CONCEPT SORTER"
+                    subtitle={isMasterFlow ? 'Phase 3: Rule Mapping' : 'Rule Mapping'}
+                    icon={<AlertTriangle />}
+                  />
+
+                  {lesson.pedagogy?.concept_sorter ? (
+                    <ErrorBoundary label="Concept Sorter Minigame" showRetry>
+                      <ConceptSorter
+                        data={lesson.pedagogy.concept_sorter}
+                        onComplete={() => setActiveSection('practice')}
                       />
-
-                      {lesson.pedagogy?.contrastive_analysis ? (
-                        <div className="space-y-8">
-                          {/* Header Card */}
-                          <div className="bg-error/5 border border-error/20 rounded-2xl p-8 text-center">
-                            <Shield size={48} className="mx-auto text-error mb-6" />
-                            <h3 className="text-2xl font-bold text-text-primary mb-4">
-                              Warning: English Logic Detected
-                            </h3>
-                            <p className="text-lg text-text-muted max-w-2xl mx-auto">
-                              {lesson.pedagogy.contrastive_analysis.description}
-                            </p>
-                          </div>
-
-                          {/* v2: 5 Detailed Traps */}
-                          {lesson.pedagogy.contrastive_analysis.traps &&
-                          lesson.pedagogy.contrastive_analysis.traps.length > 0 ? (
-                            <div className="grid md:grid-cols-2 gap-6">
-                              {lesson.pedagogy.contrastive_analysis.traps.map(
-                                (trap: any, i: number) => (
-                                  <ErrorBoundary key={i} label={`Logic Trap ${i + 1}`} compact>
-                                    <div className="flex flex-col gap-4">
-                                      <LogicSwapSlider
-                                        label={trap.label}
-                                        trap={trap.trap}
-                                        solution={trap.solution}
-                                        explanation={trap.explanation}
-                                        ghostSentence={trap.ghost_sentence}
-                                        solutionTranslation={trap.solution_translation}
-                                      />
-                                      {trap.memory_anchor && (
-                                        <div className="bg-orange-500/10 border border-orange-500/30 p-4 rounded-xl flex items-start gap-4 shadow-sm relative overflow-hidden">
-                                          <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl -mr-10 -mt-10" />
-                                          <Pin
-                                            className="text-orange-400 shrink-0 mt-0.5 relative z-10"
-                                            size={18}
-                                          />
-                                          <span className="text-sm text-text-secondary leading-relaxed relative z-10">
-                                            <strong className="text-orange-400">
-                                              Memory Anchor &mdash;
-                                            </strong>{' '}
-                                            {trap.memory_anchor}
-                                          </span>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </ErrorBoundary>
-                                ),
-                              )}
-                            </div>
-                          ) : (
-                            /* v1: Legacy Single Trap Fallback */
-                            <div className="grid md:grid-cols-2 gap-8 text-left">
-                              <div className="bg-bg-elevated p-6 rounded-xl border border-error/30">
-                                <div className="text-error font-bold mb-2 uppercase tracking-wider text-xs">
-                                  The Trap (Pitfall)
-                                </div>
-                                <p className="text-sm text-text-secondary">
-                                  {lesson.pedagogy.contrastive_analysis.pitfall_explanation}
-                                </p>
-                              </div>
-                              <div className="bg-primary/10 p-6 rounded-xl border border-primary/30">
-                                <div className="text-primary font-bold mb-2 uppercase tracking-wider text-xs">
-                                  The Fix (Strategy)
-                                </div>
-                                <p className="text-sm text-text-secondary">
-                                  {lesson.pedagogy.contrastive_analysis.correction_strategy}
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <EmptyState
-                          title="No Traps Detected"
-                          message="Contrastive analysis data is undefined."
-                          icon={CheckCircle}
-                        />
-                      )}
-                    </>
+                    </ErrorBoundary>
+                  ) : (
+                    <EmptyState
+                      title="No Sorter Data"
+                      message="The concept sorter module is missing for this lesson."
+                      icon={CheckCircle}
+                    />
                   )}
                 </motion.div>
               )}
@@ -937,18 +915,32 @@ const CheatCodeView: React.FC<{
               {activeSection === 'practice' && (
                 <motion.div key="practice" {...fadeIn} className="space-y-8">
                   <SectionHeader
-                    title="SYSTEM TEST"
-                    subtitle="Real World Practice"
-                    icon={<Zap />}
+                    title={isMasterFlow ? 'CONFIDENCE CHECK' : 'SYSTEM TEST'}
+                    subtitle={isMasterFlow ? 'Phase 4: Combined Practice' : 'Real World Practice'}
+                    icon={isMasterFlow ? <Target /> : <Zap />}
                   />
 
-                  {isMasterFlow && lesson.pedagogy?.real_world_practice ? (
+                  {isMasterFlow ? (
+                    <ErrorBoundary label="Confidence Check" showRetry>
+                      <ConfidenceCheck
+                        syntaxData={lesson.pedagogy?.syntax_balance_scale}
+                        conceptData={lesson.pedagogy?.concept_breakdown}
+                        realWorldData={lesson.pedagogy?.real_world_practice}
+                        progress={lesson.progress}
+                        onTransformResult={(result: CheatCodeTransformationResult) => {
+                          if (userId && lesson.topic_id) {
+                            saveCheatCodePhaseResults(lesson.topic_id, userId, {
+                              transformation_results: [result],
+                            });
+                          }
+                        }}
+                        onComplete={() => setActiveSection('microsim')}
+                      />
+                    </ErrorBoundary>
+                  ) : lesson.pedagogy?.real_world_practice ? (
                     <RealWorldPractice
                       data={lesson.pedagogy.real_world_practice}
-                      onComplete={() => {
-                        // Handle complete
-                        onClose();
-                      }}
+                      onComplete={() => onClose()}
                     />
                   ) : lesson.pedagogy?.interactive_practice ? (
                     lesson.pedagogy.interactive_practice.sprint_mode ? (
@@ -1010,6 +1002,54 @@ const CheatCodeView: React.FC<{
                       icon={FileX}
                     />
                   )}
+                </motion.div>
+              )}
+
+              {activeSection === 'microsim' && isMasterFlow && (
+                <motion.div key="microsim" {...fadeIn} className="space-y-8">
+                  <SectionHeader
+                    title="MICRO-SIMULATIONS"
+                    subtitle={isMasterFlow ? 'Phase 5: Free Production' : 'Free Production'}
+                    icon={<Mic />}
+                  />
+
+                  <ErrorBoundary label="Micro-Simulations" showRetry>
+                    <GrammarMicroSim
+                      realWorldData={lesson.pedagogy?.real_world_practice}
+                      conceptData={lesson.pedagogy?.concept_breakdown}
+                      previousResults={localMicroSimResults}
+                      onGrade={async (input) => {
+                        return (await aiService.gradeCheatCodeMicroSim({
+                          targetLanguage: lesson.target_language,
+                          nativeLanguage: 'English',
+                          context: input.context,
+                          grammarTool: input.grammarTool,
+                          expectedPhrase: input.expected,
+                          userAttempt: input.userInput,
+                          attemptNumber: input.attemptNumber,
+                        })) as any;
+                      }}
+                      onResult={(result: CheatCodeMicroSimResult) => {
+                        setLocalMicroSimResults((prev) => {
+                          const updated = [...prev, result];
+                          if (userId && lesson.topic_id) {
+                            saveCheatCodePhaseResults(lesson.topic_id, userId, {
+                              micro_sim_results: updated,
+                            });
+                          }
+                          return updated;
+                        });
+                      }}
+                      onComplete={() => {
+                        if (userId && lesson.topic_id) {
+                          saveCheatCodePhaseResults(lesson.topic_id, userId, {
+                            completed_phases: [1, 2, 3, 4, 5],
+                          });
+                        }
+                        onClose();
+                      }}
+                    />
+                  </ErrorBoundary>
                 </motion.div>
               )}
             </AnimatePresence>

@@ -1,4 +1,4 @@
-import type { StudySet } from '../types/schema';
+import type { StudySet, CheatCodeProgress } from '../types/schema';
 
 // Helper to get the correct storage key for a user
 const getStorageKey = (userId: string) => `user_${userId}_sets`;
@@ -236,9 +236,64 @@ export const updateCheatCodeProgress = (topicId: string, userId: string): void =
     const lesson = set.grammarLessons?.find((l) => l.topic_id === topicId);
     if (lesson) {
       lesson.progress = {
+        ...lesson.progress,
         last_reviewed: new Date().toISOString(),
         strength: 100,
       };
+      set.lastModified = new Date().toISOString();
+      updated = true;
+    }
+  });
+
+  if (updated) saveSetsToStorage(userId, sets);
+};
+
+/**
+ * Persist results from interactive cheatcode phases (4 + 5).
+ * Merges new results into the lesson's progress object.
+ */
+export const saveCheatCodePhaseResults = (
+  topicId: string,
+  userId: string,
+  results: Pick<
+    CheatCodeProgress,
+    'transformation_results' | 'recall_results' | 'micro_sim_results' | 'completed_phases'
+  >,
+): void => {
+  if (!userId) return;
+  const sets = getAllSets(userId);
+  let updated = false;
+
+  sets.forEach((set) => {
+    const lesson = set.grammarLessons?.find((l) => l.topic_id === topicId);
+    if (lesson) {
+      if (!lesson.progress) lesson.progress = {};
+
+      // Append array results
+      if (results.transformation_results) {
+        lesson.progress.transformation_results = [
+          ...(lesson.progress.transformation_results || []),
+          ...results.transformation_results,
+        ];
+      }
+      if (results.recall_results) {
+        lesson.progress.recall_results = [
+          ...(lesson.progress.recall_results || []),
+          ...results.recall_results,
+        ];
+      }
+      if (results.micro_sim_results) {
+        lesson.progress.micro_sim_results = [
+          ...(lesson.progress.micro_sim_results || []),
+          ...results.micro_sim_results,
+        ];
+      }
+      if (results.completed_phases) {
+        const existing = new Set(lesson.progress.completed_phases || []);
+        results.completed_phases.forEach((p) => existing.add(p));
+        lesson.progress.completed_phases = Array.from(existing).sort();
+      }
+
       set.lastModified = new Date().toISOString();
       updated = true;
     }

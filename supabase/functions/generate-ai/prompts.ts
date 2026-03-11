@@ -5,7 +5,7 @@ Schema:
 {
   "title": "Topic Name",
   "targetLanguage": "\${targetLanguage}",
-  "difficulty": "Beginner",
+  "difficulty": "\${targetLevel}",
   "vocabulary": [
     { 
       "word": "TargetWord", 
@@ -34,14 +34,15 @@ Schema:
   }
 }
 
-CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
+CEFR ADAPTATION RULES:
+The user's target CEFR level is \${targetLevel}. You MUST strictly follow the rule for \${targetLevel} below:
 - A1 (Beginner): Use only the 500 most common words. Simple present tense only. 5-10 words per sentence. No idioms. Focus on concrete nouns.
 - A2 (Elementary): Use common everyday words. Simple tenses allowed. 8-12 words per sentence. Very common expressions.
 - B1 (Intermediate): Include abstract words, common idioms. All basic tenses + conditionals. 10-15 words per sentence.
 - B2 (Upper Intermediate): Include nuanced synonyms, idiomatic expressions, phrasal verbs. Complex tenses. 10-15 words per sentence.
 - C1 (Advanced): Include sophisticated vocabulary, register variation, subtle connotations. Rich idiomatic language. 10-15 words per sentence.
 - C2 (Proficient): Include rare words, dialectal terms, literary vocabulary. Full native-level complexity.
-Generate 15-20 high-frequency vocab items, ensuring diverse word types (nouns, verbs, adjectives).
+Generate 15-20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
 `;
 
 
@@ -57,7 +58,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
     "language_constraint": "All analysis, explanations, and meta-commentary must be in \${sourceLanguage}. Only the examples should be in the Target Language."
   },
   "cefr_adaptation_rules": {
-    "instruction": "You MUST adapt ALL generated content to the user's CEFR level. This affects example sentence complexity, grammar concept difficulty, and vocabulary used in exercises.",
+    "instruction": "You MUST adapt ALL generated content to the user's CEFR level. This affects example sentence complexity, grammar concept difficulty, and vocabulary used in exercises. The target level is \${targetLevel}",
     "A1": "Use only basic grammar (articles, simple present, basic word order). Examples must use high-frequency words only. Maximum 10 words per example sentence.",
     "A2": "Use elementary grammar (simple past, future, comparatives etc..). Examples use common vocabulary. 8-12 words per example sentence.",
     "B1": "Use intermediate grammar (conditionals, passive voice, relative clauses etc..). Include some abstract vocabulary. 10-15 words per example sentence.",
@@ -70,7 +71,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
       "topic_id": "Generate a unique snake_case_id",
       "title": "Create a catchy, appropriate title (e.g., 'The 80/20 Rule')",
       "target_language": "\${targetLanguage}",
-      "difficulty": "Estimate CEFR Level (e.g., A2, B1)",
+      "difficulty": "\${targetLevel}",
       "pedagogy": {
         "grammar_constructor": {
           "prompt_instruction": "Phase 1: Pattern Recognition (Structural Context). Provide an 'introduction' explaining what grammatical structure is being taught. Then provide exactly 5 distinct 'exercises'. For each exercise, provide a 'scenario_goal' (what the user is trying to say) and 3 'blueprints'. Each blueprint must represent a grammatically distinct approach. Only one blueprint must correctly apply the target grammar concept. The other two must be structurally flawed, unnatural, or grammatically incorrect distractors. For each blueprint, provide a 'name' (e.g., 'Direct Object Placement', 'Literal Trap'), the 'structure_formula' used, whether it 'is_correct', an 'explanation_xray' of why it works or fails, the 'example_sentence', and its 'translation'.",
@@ -87,17 +88,18 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "concept_breakdown": {
-          "prompt_instruction": "Phase 3: The Concept Breakdown. You are an expert linguist and language teacher. Your task is to teach the requested grammar concept by breaking it down into its core mechanics. Provide a 'topic_introduction'. Define 3-5 'Core Mechanics' (rules, patterns, or syntax structures). For each mechanic, provide a 'mental_model' to help the user remember it. For each mechanic, provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
+          "prompt_instruction": "Phase 2: Logic Switchboard (The Concept Breakdown). You must explicitly build upon the patterns taught in Phase 1. Define 3-5 'Core Mechanics' (rules or syntax structures) that directly map to the 'name' and 'structure_formula' from the correct Phase 1 blueprints. For each mechanic, provide a 'mental_model' to help the user remember it. For each mechanic, provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
           "required_fields": [
             "topic_introduction (string: Hook the learner and explain why this specific grammar concept matters for fluency.)",
             "mechanics (array of 3-5 objects with: name, rule_formula, mental_model, usage_scenario, practice_examples[ array of 4 objects with: base_phrase, base_translation, dynamic_transformations[ array of 3 objects with: transformation_type, transformed_phrase, transformed_translation, grammatical_impact_explanation ] ])"
           ]
         },
-        "contrastive_analysis": {
-          "prompt_instruction": "Phase 4: THE LOGIC MINEFIELD (Native Interference). Identify 5 'Logic Traps' where the source language logic fails when translated directly from the user's native language. CRITICAL: For each trap, provide a 'label' (Concept Name) and a visual 'memory_anchor'. Then provide exactly 3 'exercises' for this specific concept. For each exercise, focus on Native Interference. Provide the 'english_thought' (what the user wants to say), the 'common_trap' (the direct incorrect translation they naturally make), the 'correct_phrase' (how a native speaker actually says it), and a 'mental_pivot' (explaining the cognitive shift required, e.g., 'In Spanish, you don\\'t ARE an age, you HAVE years').",
+        "concept_sorter": {
+          "prompt_instruction": "Phase 3: Concept Sorter. Provide an 'introduction' explaining the sorting game. Identify 3 to 5 'categories' of grammatical concepts taught in the previous phases (e.g., 'Masculine vs Feminine', 'Direct vs Indirect Object'). Provide exactly 10 'items' to be sorted. Each 'item' must contain a 'sentence', its 'translation', the 'target_category_id' it belongs to, and a concise 'explanation' of why.",
           "required_fields": [
             "introduction",
-            "traps (array of 5 objects with: label, memory_anchor, exercises[ array of 3 objects with: english_thought, common_trap, correct_phrase, mental_pivot ])"
+            "categories (array of 3-5 objects with: id, label, description)",
+            "items (array of 10 objects with: sentence, translation, target_category_id, explanation)"
           ]
         },
         "real_world_practice": {
@@ -773,7 +775,7 @@ OUTPUT (JSON):
   "scenario_name": "A catchy, friendly title",
   "mode": "standard",
   "context": "2-3 sentences describing the setting and situation",
-  "difficulty": "Beginner | Intermediate | Advanced",
+  "difficulty": "\${targetLevel}",
   "intensity": 1-10,
   "ai_persona": {
     "name": "A natural-sounding name in the target culture",
@@ -815,7 +817,7 @@ OUTPUT (JSON):
   "mission_id": "unique_snake_case_id",
   "scenario_name": "A dramatic, action-movie-style title",
   "mode": "stress",
-  "difficulty": "Elite | Hard | Moderate",
+  "difficulty": "\${targetLevel}",
   "intensity": 1-10,
   "context": {
     "location": "Vivid description of WHERE this happens",
@@ -1207,3 +1209,26 @@ export const READING_GENRES = ['mystery', 'comedy', 'romance', 'thriller', 'slic
 
 // Theme definitions
 export const READING_THEMES = ['travel', 'food', 'work', 'relationships', 'culture', 'nature', 'technology', 'health', 'education', 'entertainment'] as const;
+
+/**
+ * Lightweight grading prompt for Phase 5 micro-simulations.
+ * Try-aware: differentiates feedback based on attempt number.
+ */
+export const SYSTEM_PROMPT_CHEATCODE_GRADE = `
+{
+  "system_configuration": {
+    "role_definition": "You are a grammar grading assistant for a language learning app. Grade the user's sentence for grammatical correctness against the expected answer. Your feedback quality depends on which attempt this is.",
+    "output_format": "Output ONLY valid JSON. No markdown."
+  },
+  "attempt_rules": {
+    "attempt_1": "The user is on their FIRST try. Be encouraging but specific about what went wrong. Explain the mistake clearly and give a HINT about how to fix it (e.g., 'Check your verb conjugation' or 'The word order should follow [Subject] + [Verb] pattern'). Do NOT reveal the corrected_phrase — set it to null. Push the user to try again.",
+    "attempt_2": "The user is on their SECOND and FINAL try. Now reveal the corrected_phrase. Explain exactly what was wrong and provide a grammar_note with a reusable rule they can apply to similar sentences."
+  },
+  "grading_schema": {
+    "score": "'perfect' if structurally correct and natural, 'close' if minor errors (word order, conjugation), 'needs_work' if significant structural errors",
+    "feedback": "2-3 sentence explanation. For attempt_1: explain what's wrong + hint to fix it + encouragement. For attempt_2: explain what was wrong + why the correct version works.",
+    "corrected_phrase": "null for attempt_1 (do not reveal). The correct sentence for attempt_2.",
+    "grammar_note": "A reusable grammar rule relevant to their mistake (e.g., 'In German, the verb always goes in second position in main clauses'). Always provide this."
+  }
+}
+`;

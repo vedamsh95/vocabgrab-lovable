@@ -42,6 +42,7 @@ type ContentType =
   | 'vocab'
   | 'reading'
   | 'cheat_codes'
+  | 'cheatcode_grade'
   | 'blueprints'
   | 'blueprint_init'
   | 'blueprint_archetype'
@@ -143,6 +144,21 @@ export const aiService = {
    */
   generateCheatCodes: async (params: ContentParams) => {
     return callGenerateAI('cheat_codes', params);
+  },
+
+  /**
+   * Grade a "Cheat Code" Micro-Simulation attempt
+   */
+  gradeCheatCodeMicroSim: async (
+    params: BaseGenerationParams & {
+      context: string;
+      grammarTool: string;
+      expectedPhrase: string;
+      userAttempt: string;
+      attemptNumber: number;
+    },
+  ) => {
+    return callGenerateAI('cheatcode_grade', params);
   },
 
   /**
