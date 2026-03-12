@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import ReadingLounge from './ReadingLounge';
-import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Sparkles, Clock } from 'lucide-react';
+import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Layers, Clock } from 'lucide-react';
 import { Logo } from '../Common/Logo';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { clsx } from 'clsx';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
-import { HeaderBackButton } from '../Layout/HeaderBackButton';
 import StandardAppShell from '../Layout/StandardAppShell';
+import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 
 import { supabase } from '../../lib/auth';
 
@@ -26,85 +25,59 @@ const CEFR_COLORS: Record<string, { bg: string; text: string; border: string }> 
 const ReadingPage: React.FC = () => {
   const READER_OVERLAY_SAFE_TOP_CLASS = 'pt-[max(20px,env(safe-area-inset-top))]';
   const [activeSet, setActiveSet] = useState<any>(null);
+  const [showGrid, setShowGrid] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const loadReading = (set: any) => {
+    setActiveSet(set);
+    setShowGrid(false);
+  };
 
   React.useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (uid) {
-        setActiveSet(getActiveSet(uid));
+        const active = getActiveSet(uid);
+        if (active && active.readingSections && active.readingSections.length > 0) {
+          setActiveSet(active);
+          setShowGrid(false);
+        } else {
+          setShowGrid(true);
+        }
       }
     });
   }, []);
 
   const readingSections = (activeSet?.readingSections || []).filter((s: any) => s && s.content);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  // If only one section exists, default to it (optional UX choice, but grid is safer for transparency)
-  // For now, let's always show grid if > 1, or auto-select if 1?
-  // Consistency with other "Anthology" views suggests a grid is always accessible,
-  // but if I have 1 story, simple is better.
-  // Let's stick to: If selectedId is null, show Grid.
-
-  // Auto-select if only 1 and not explicitly navigating back?
-  // To enable "Back to Menu", we need state.
-
   const selectedSection = readingSections.find((s: any) => s.id === selectedId);
 
-  if (readingSections.length === 0) {
+  if (showGrid || !activeSet) {
     return (
       <StandardAppShell
         header={
           <>
             <MobileTopBar
               leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
-              title="Reading Anthology"
-              meta="Immerse yourself in native content"
-              actions={
-                <Link to="/import?mode=ai" className="text-primary hover:underline text-sm">
-                  Generate
-                </Link>
-              }
+              title="Reading"
+              meta="Select a study protocol"
             />
             <PageHeader
               leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-              title="Reading Anthology"
-              meta="Immerse yourself in native content"
-              actions={
-                <Link to="/import?mode=ai" className="text-primary hover:underline">
-                  Generate New
-                </Link>
-              }
+              title="Reading"
+              meta="Select a study protocol"
             />
           </>
         }
       >
-        <div className="min-h-full flex flex-col items-center justify-center text-center p-6 bg-transparent">
-          <div className="max-w-2xl animate-in fade-in zoom-in duration-700">
-            <div className="w-24 h-24 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-accent/20 shadow-2xl shadow-accent/20">
-              <BookOpen size={48} className="text-accent" />
-            </div>
-            <h1 className="text-4xl md:text-5xl font-black text-text-primary mb-6">
-              Reading Anthology
-            </h1>
-            <p className="text-xl text-text-muted mb-10 leading-relaxed">
-              Immerse yourself in <span className="text-accent font-bold">native content</span>.
-              Click words for instant definitions, hear AI narration, and master prosody through
-              storytelling.
-            </p>
-            <div className="flex justify-center gap-4">
-              <Link
-                to="/import?mode=ai"
-                className="px-8 py-4 bg-accent hover:bg-accent-hover text-white rounded-xl font-bold text-lg shadow-lg shadow-accent/20 transition-all hover:scale-105 flex items-center gap-2"
-              >
-                <Sparkles size={20} /> Generate Story
-              </Link>
-            </div>
-          </div>
-        </div>
+        <ModuleEntryGrid
+          contentType="reading"
+          title="Reading Anthology"
+          subtitle="Immerse yourself in native content. Click words for instant definitions and master prosody through storytelling."
+          onSelect={loadReading}
+        />
       </StandardAppShell>
     );
   }
-
   // ANTHOLOGY VIEW (Grid/Feed)
   return (
     <StandardAppShell
@@ -112,32 +85,36 @@ const ReadingPage: React.FC = () => {
         <>
           <MobileTopBar
             leading={
-              <>
-                <HeaderBackButton to="/dashboard" />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowGrid(true)}
+                  className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
+                >
+                  <Layers size={18} />
+                </button>
                 <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
-              </>
+              </div>
             }
-            title="Reading Anthology"
+            title="Reading"
             meta={activeSet?.title || 'Library'}
-            actions={
-              <Link to="/import?mode=ai" className="text-primary hover:underline text-sm">
-                Generate
-              </Link>
-            }
           />
           <PageHeader
             leading={
-              <>
-                <HeaderBackButton to="/dashboard" />
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => setShowGrid(true)}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-bg-elevated hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary rounded-lg transition-all border border-border-default text-xs font-bold"
+                >
+                  <Layers size={16} /> All Sets
+                </button>
                 <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
-              </>
+              </div>
             }
-            title="Reading Anthology"
-            meta={activeSet?.title || 'Library'}
-            actions={
-              <Link to="/import?mode=ai" className="text-primary hover:underline font-bold text-sm">
-                Generate
-              </Link>
+            title={`READ // ${activeSet?.title || 'Anthology'}`}
+            meta={
+              <div className="flex gap-4 text-[10px] text-text-muted font-mono">
+                <span>LANG: {activeSet?.targetLanguage?.toUpperCase() || 'LANG'}</span>
+              </div>
             }
           />
         </>

@@ -1,24 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Trash2,
   Plus,
-  BookOpen,
-  List,
-  Brain,
-  GraduationCap,
-  Download,
-  Upload,
-  HelpCircle,
-  Play,
-  Book,
-  CheckSquare,
-  Square,
+  RefreshCw,
   Layers,
-  Edit2,
+  Upload,
+  Book,
   Sparkles,
-  Share2,
+  Edit2,
+  HelpCircle,
+  Trash2,
+  Download,
+  List,
 } from 'lucide-react';
+import { clsx } from 'clsx';
+import { motion, AnimatePresence } from 'framer-motion';
+import { StudySetCard } from '../Common/StudySetCard';
 import {
   getActiveSet,
   setActiveSetId,
@@ -30,9 +27,6 @@ import {
 import type { StudySet } from '../../types/schema';
 import { useStudySetSync } from '../../hooks/useStudySetSync';
 import { supabase } from '../../lib/auth';
-import { RefreshCw, Cloud, CloudOff } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { clsx } from 'clsx';
 import HelpButton from '../Common/HelpButton';
 import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
@@ -51,7 +45,7 @@ const Library: React.FC = () => {
   const [activeSetId, setActiveSetIdState] = useState<string | null>(null);
   const [selectedSets, setSelectedSets] = useState<Set<string>>(new Set());
   const [filterLang, setFilterLang] = useState<string>('all');
-  const [sortBy, setSortBy] = useState<'smart' | 'date' | 'lastUsed' | 'difficulty'>('smart');
+  const [sortBy, setSortBy] = useState<'date' | 'lastUsed' | 'difficulty'>('date');
   const [showWhyExport, setShowWhyExport] = useState(false);
   // Smart Sheet State
   const [exportingSet, setExportingSet] = useState<StudySet | null>(null);
@@ -116,16 +110,6 @@ const Library: React.FC = () => {
         setSelectedSets(newSelected);
       }
     }
-  };
-  const toggleSelection = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    const newSelected = new Set(selectedSets);
-    if (newSelected.has(id)) {
-      newSelected.delete(id);
-    } else {
-      newSelected.add(id);
-    }
-    setSelectedSets(newSelected);
   };
   const handleCreateGroup = () => {
     if (!newGroupName.trim() || !userId) return;
@@ -313,26 +297,16 @@ const Library: React.FC = () => {
     // 3. Sort
     processed.sort((a, b) => {
       switch (sortBy) {
-        case 'date':
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case 'lastUsed':
+        case 'lastUsed': {
           const timeA = a.lastUsed ? new Date(a.lastUsed).getTime() : 0;
           const timeB = b.lastUsed ? new Date(b.lastUsed).getTime() : 0;
           return timeB - timeA;
+        }
         case 'difficulty':
           return (a.difficulty || '').localeCompare(b.difficulty || '');
-        case 'smart':
+        case 'date':
         default:
-          if (a.targetLanguage !== b.targetLanguage) {
-            return (a.targetLanguage || '').localeCompare(b.targetLanguage || '');
-          }
-          const smartTimeA = a.lastUsed
-            ? new Date(a.lastUsed).getTime()
-            : new Date(a.createdAt).getTime();
-          const smartTimeB = b.lastUsed
-            ? new Date(b.lastUsed).getTime()
-            : new Date(b.createdAt).getTime();
-          return smartTimeB - smartTimeA;
+          return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
       }
     });
     return processed;
@@ -475,8 +449,7 @@ const Library: React.FC = () => {
                       onChange={(e) => setSortBy(e.target.value as any)}
                       className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                     >
-                      <option value="smart">✨ Smart Sort</option>
-                      <option value="date">Date Created</option>
+                      <option value="date">Recently Added</option>
                       <option value="lastUsed">Last Used</option>
                       <option value="difficulty">Difficulty</option>
                     </select>
@@ -493,18 +466,19 @@ const Library: React.FC = () => {
                           <Download size={20} />
                         </button>
                         {/* Dropdown for Import/Export */}
-                        <div className="absolute right-0 top-full mt-2 w-48 bg-bg-surface border border-border-default rounded-xl shadow-xl overflow-hidden hidden group-hover:block z-50">
+                        {/* Dropdown for Import/Export */}
+                        <div className="absolute right-0 top-full mt-2 w-48 bg-bg-elevated border border-border-default rounded-xl shadow-xl overflow-hidden hidden group-hover:block z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
                           <button
                             onClick={() => handleExport(true)}
-                            className="w-full text-left px-4 py-3 hover:bg-bg-elevated text-sm text-text-secondary flex items-center gap-2"
+                            className="w-full text-left px-4 py-3 hover:bg-bg-elevated-hover text-sm text-text-primary flex items-center gap-2 transition-colors"
                           >
-                            <Download size={14} /> Export Backup
+                            <Download size={14} className="text-primary" /> Export Backup
                           </button>
                           <button
                             onClick={() => fileInputRef.current?.click()}
-                            className="w-full text-left px-4 py-3 hover:bg-bg-elevated text-sm text-text-secondary flex items-center gap-2 border-t border-border-subtle"
+                            className="w-full text-left px-4 py-3 hover:bg-bg-elevated-hover text-sm text-text-primary flex items-center gap-2 border-t border-border-default transition-colors"
                           >
-                            <Upload size={14} /> Restore Backup
+                            <Upload size={14} className="text-accent" /> Restore Backup
                           </button>
                         </div>
                       </div>
@@ -556,166 +530,34 @@ const Library: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
-                        <motion.div
+                        <StudySetCard
                           key={set.id}
-                          layoutId={set.id}
-                          className={clsx(
-                            'glass-card p-4 relative group cursor-pointer border-2 transition-all flex flex-col h-full',
-                            activeSetId === set.id
-                              ? 'border-primary/50 bg-primary/5'
-                              : 'border-transparent hover:border-border-default',
-                            selectedSets.has(set.id) ? 'ring-2 ring-info/50 bg-info/5' : '',
-                          )}
-                          onClick={() => handleActivate(set.id)}
-                        >
-                          {/* Selection Checkbox */}
-                          <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button
-                              onClick={(e) => toggleSelection(e, set.id)}
-                              className="text-text-muted hover:text-info transition-colors"
-                            >
-                              {selectedSets.has(set.id) ? (
-                                <CheckSquare size={18} className="text-info" />
-                              ) : (
-                                <Square size={18} />
-                              )}
-                            </button>
-                          </div>
-                          <div className="flex justify-between items-start mb-3">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary/20 to-teal-500/20 flex items-center justify-center text-primary text-xs font-bold relative">
-                              {set.targetLanguage.substring(0, 2).toUpperCase()}
-                              {set.isSynced ? (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (
-                                      window.confirm(
-                                        'Desync this set? It will be removed from the cloud but kept on this device.',
-                                      )
-                                    ) {
-                                      toggleSync(set.id, false);
-                                    }
-                                  }}
-                                  className="absolute -bottom-1 -right-1 bg-bg-base rounded-full p-1 shadow-sm hover:scale-110 transition-transform z-20"
-                                  title="Synced to Cloud (Click to Desync)"
-                                >
-                                  <Cloud size={14} className="text-primary" />
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    toggleSync(set.id, true);
-                                  }}
-                                  className="absolute -bottom-1 -right-1 bg-bg-base rounded-full p-1 shadow-sm hover:scale-110 transition-transform z-20 group-hover/cloud:text-primary"
-                                  title="Local Only (Click to Sync)"
-                                >
-                                  <CloudOff
-                                    size={14}
-                                    className="text-text-muted hover:text-primary"
-                                  />
-                                </button>
-                              )}
-                            </div>
-                            {activeSetId === set.id && (
-                              <div className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                                Active
-                              </div>
-                            )}
-                          </div>
-                          <h3 className="text-sm font-bold text-text-primary mb-1 line-clamp-2 leading-tight min-h-[2.5em]">
-                            {set.title}
-                          </h3>
-                          {/* Metadata Tags */}
-                          <div className="flex flex-wrap gap-1 mb-3">
-                            {set.difficulty && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-bg-elevated text-text-muted border border-border-subtle">
-                                {set.difficulty}
-                              </span>
-                            )}
-                            {set.vocabulary.length > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-info/10 text-info border border-info/20 flex items-center gap-1">
-                                <List size={8} /> Vocab
-                              </span>
-                            )}
-                            {set.readingSections && set.readingSections.length > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent border border-accent/20 flex items-center gap-1">
-                                <BookOpen size={8} /> Read
-                              </span>
-                            )}
-                            {set.grammarLessons && set.grammarLessons.length > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center gap-1">
-                                <Brain size={8} /> Cheat Codes
-                              </span>
-                            )}
-                            {set.blueprints && set.blueprints.length > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
-                                <GraduationCap size={8} /> Blueprints
-                              </span>
-                            )}
-                            {set.childSetIds && set.childSetIds.length > 0 && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-info/10 text-info border border-info/20 flex items-center gap-1">
-                                <Layers size={8} /> Collection
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-auto pt-3 border-t border-border-subtle flex items-center gap-2">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleActivate(set.id);
-                                // Snap-to-Study Logic:
-                                // Priority 1: Blueprints (Immersion/Complex)
-                                if (set.blueprints && set.blueprints.length > 0) {
-                                  navigate('/blueprints');
-                                }
-                                // Priority 2: Cheat Codes (Grammar Rules)
-                                else if (set.grammarLessons && set.grammarLessons.length > 0) {
-                                  navigate('/cheat-codes');
-                                }
-                                // Priority 3: Vocabulary (Main Study Module)
-                                else if (set.vocabulary && set.vocabulary.length > 0) {
-                                  navigate('/study');
-                                }
-                                // Fallback: Dashboard
-                                else {
-                                  navigate('/dashboard');
-                                }
-                              }}
-                              className="flex-1 py-1.5 rounded-md bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-medium transition-colors flex items-center justify-center gap-1"
-                            >
-                              <Play size={10} /> Study
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setRenamingSetId(set.id);
-                                setRenamingTitle(set.title);
-                              }}
-                              className="p-1.5 rounded-md hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary transition-colors"
-                              title="Rename Set"
-                            >
-                              <Edit2 size={12} />
-                            </button>
-                            <button
-                              onClick={(e) => handleDelete(e, set.id)}
-                              className="p-1.5 rounded-md hover:bg-error/20 text-text-muted hover:text-error transition-colors"
-                              title="Delete Set"
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setExportingSet(set);
-                              }}
-                              className="p-1.5 rounded-md hover:bg-primary/20 text-text-muted hover:text-primary transition-colors"
-                              title="Create Smart Sheet"
-                            >
-                              <Share2 size={12} />
-                            </button>
-                          </div>
-                        </motion.div>
+                          set={set as any}
+                          isActive={activeSetId === set.id}
+                          isSelected={selectedSets.has(set.id)}
+                          onSelect={(id) => {
+                            const newSelected = new Set(selectedSets);
+                            if (newSelected.has(id)) newSelected.delete(id);
+                            else newSelected.add(id);
+                            setSelectedSets(newSelected);
+                          }}
+                          onActivate={handleActivate}
+                          onStudy={(s) => {
+                            handleActivate(s.id);
+                            if (s.blueprints && s.blueprints.length > 0) navigate('/blueprints');
+                            else if (s.grammarLessons && s.grammarLessons.length > 0)
+                              navigate('/cheat-codes');
+                            else if (s.vocabulary && s.vocabulary.length > 0) navigate('/study');
+                            else navigate('/dashboard');
+                          }}
+                          onRename={(s) => {
+                            setRenamingSetId(s.id);
+                            setRenamingTitle(s.title);
+                          }}
+                          onDelete={(id) => handleDelete(null as any, id)}
+                          onExport={(s) => setExportingSet(s as any)}
+                          onToggleSync={toggleSync}
+                        />
                       ))}
                     </AnimatePresence>
                   </div>

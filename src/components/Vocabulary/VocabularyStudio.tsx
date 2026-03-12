@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Table, Layers, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
 import { getActiveSet } from '../../lib/storage';
 import HelpButton from '../Common/HelpButton';
 import { AppHeader } from '../Common/AppHeader';
-import { AppEmptyState } from '../Common/AppEmptyState';
 import VocabTable from '../Vocab/VocabTable';
 import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
@@ -14,19 +13,32 @@ import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
+import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 
 type Tab = 'lexicon' | 'flashcards' | 'practice';
 
 import { supabase } from '../../lib/auth';
 
 const VocabularyStudio: React.FC = () => {
-  const [activeSet, setActiveSet] = useState<any>(null); // Use state to trigger re-render
+  const [activeSet, setActiveSet] = useState<any>(null);
+  const [showGrid, setShowGrid] = useState(false);
+
+  const loadVocab = (set: any) => {
+    setActiveSet(set);
+    setShowGrid(false);
+  };
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (uid) {
-        setActiveSet(getActiveSet(uid));
+        const active = getActiveSet(uid);
+        if (active && active.vocabulary && active.vocabulary.length > 0) {
+          setActiveSet(active);
+          setShowGrid(false);
+        } else {
+          setShowGrid(true);
+        }
       }
     });
   }, []);
@@ -36,67 +48,36 @@ const VocabularyStudio: React.FC = () => {
   const initialTab = (searchParams.get('tab') as Tab) || 'lexicon';
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
 
-  const hasUsableVocabulary =
-    Array.isArray(activeSet?.vocabulary) && activeSet.vocabulary.length > 0;
-  const isBlueprintOnlyActiveSet =
-    Boolean(activeSet) &&
-    !hasUsableVocabulary &&
-    ((activeSet?.blueprints?.length ?? 0) > 0 || (activeSet?.childSetIds?.length ?? 0) > 0);
-
   // Update URL when tab changes
   const handleTabChange = (tab: Tab) => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
 
-  if (!activeSet || !hasUsableVocabulary) {
+  if (showGrid || !activeSet) {
     return (
       <StandardAppShell
         header={
           <>
             <MobileTopBar
               leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
-              title="Vocabulary Studio"
-              meta={
-                isBlueprintOnlyActiveSet
-                  ? 'Blueprint set active - no vocabulary set'
-                  : 'No active study set'
-              }
+              title="Vocabulary"
+              meta="Select a study protocol"
             />
             <PageHeader
               leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-              title="Vocabulary Studio"
-              meta={
-                isBlueprintOnlyActiveSet
-                  ? 'Blueprint set active - no vocabulary set'
-                  : 'No active study set'
-              }
+              title="Vocabulary"
+              meta="Select a study protocol"
             />
           </>
         }
       >
-        <div className="min-h-full w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
-          <AppEmptyState
-            title={
-              isBlueprintOnlyActiveSet
-                ? 'No Vocabulary In Active Blueprint Set'
-                : 'No Study Set Selected'
-            }
-            message={
-              isBlueprintOnlyActiveSet
-                ? 'The current active set is blueprint-focused and has no vocabulary items. Select a vocabulary set from Library to use Vocabulary Studio.'
-                : 'Select an active set from Library or create one in Import Studio.'
-            }
-            actions={
-              <Link
-                to="/library"
-                className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-              >
-                Select Vocabulary Set
-              </Link>
-            }
-          />
-        </div>
+        <ModuleEntryGrid
+          contentType="vocabulary"
+          title="Vocabulary Anthology"
+          subtitle="Master your lexicon through tactical repetition and immersive practice."
+          onSelect={loadVocab}
+        />
       </StandardAppShell>
     );
   }
@@ -106,18 +87,38 @@ const VocabularyStudio: React.FC = () => {
       header={
         <>
           <MobileTopBar
-            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            leading={
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowGrid(true)}
+                  className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
+                >
+                  <Layers size={18} />
+                </button>
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              </div>
+            }
             title="Vocabulary Studio"
-            meta={`${activeSet.targetLanguage.toUpperCase()} • ${activeSet.vocabulary?.length || 0} items`}
+            meta={`${activeSet?.targetLanguage?.toUpperCase() || 'LANG'} • ${activeSet?.vocabulary?.length || 0} items`}
             actions={<HelpButton feature="studio" />}
           />
           <PageHeader
-            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-            title={`VOCAB // ${activeSet.title}`}
+            leading={
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => setShowGrid(true)}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-bg-elevated hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary rounded-lg transition-all border border-border-default text-xs font-bold"
+                >
+                  <Layers size={16} /> All Sets
+                </button>
+                <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+              </div>
+            }
+            title={`VOCAB // ${activeSet?.title || 'Studio'}`}
             meta={
               <div className="flex gap-4 text-[10px] text-text-muted font-mono">
                 <span>ITEMS: {activeSet.vocabulary?.length || 0}</span>
-                <span>LANG: {activeSet.targetLanguage.toUpperCase()}</span>
+                <span>LANG: {activeSet?.targetLanguage?.toUpperCase() || 'LANG'}</span>
               </div>
             }
             actions={<HelpButton feature="studio" />}

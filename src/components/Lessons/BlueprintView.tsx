@@ -14,6 +14,10 @@ import {
   Flag,
   Swords,
   Share2,
+  Layers,
+  Cloud,
+  CloudOff,
+  List,
 } from 'lucide-react';
 import { SocialDynamics } from './SocialDynamics';
 import { TacticalArsenal } from './TacticalArsenal';
@@ -22,13 +26,13 @@ import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { BlueprintLesson } from '../../types/schema';
 
-import EmptyState from '../Common/EmptyState';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import TacticalGauntlet from '../TacticalGauntlet/TacticalGauntlet';
 import ImmersiveShell from '../Layout/ImmersiveShell';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import { PageHeader } from '../Layout/PageHeader';
 import { Logo } from '../Common/Logo';
+import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 
 interface LessonGroup {
@@ -53,49 +57,46 @@ const BlueprintView: React.FC = () => {
   // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
 
   // const navigate = useNavigate();
-  const [groups, setGroups] = useState<LessonGroup[]>([]);
+  const [showGrid, setShowGrid] = useState(false);
   const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
+  const [groups, setGroups] = useState<LessonGroup[]>([]);
   const [activeSet, setActiveSet] = useState<any | null>(null);
 
-  const loadData = async () => {
+  const loadData = async (targetSet?: any) => {
     const { data } = await supabase.auth.getUser();
     const uid = data.user?.id;
-    if (!uid) {
-      setGroups([]);
-      return;
-    }
+    if (!uid) return;
 
-    const currentSet = getActiveSet(uid);
-    setActiveSet(currentSet);
+    const currentSet = targetSet || getActiveSet(uid);
 
-    if (!currentSet) {
-      setGroups([]);
-      return;
-    }
+    if (currentSet && currentSet.blueprints && currentSet.blueprints.length > 0) {
+      setActiveSet(currentSet);
+      setShowGrid(false);
 
-    const allSets = getAllSets(uid);
-    const loadedGroups: LessonGroup[] = [];
+      const allSets = getAllSets(uid);
+      const loadedGroups: LessonGroup[] = [];
 
-    if (currentSet.childSetIds && currentSet.childSetIds.length > 0) {
-      currentSet.childSetIds.forEach((childId: string) => {
-        const child = allSets.find((s) => s.id === childId);
-        const childSet = child as any;
-        if (childSet && childSet.blueprints && childSet.blueprints.length > 0) {
-          loadedGroups.push({
-            sourceTitle: childSet.title,
-            blueprints: childSet.blueprints,
-          });
-        }
-      });
-    } else {
-      if (currentSet.blueprints && currentSet.blueprints.length > 0) {
+      if (currentSet.childSetIds && currentSet.childSetIds.length > 0) {
+        currentSet.childSetIds.forEach((childId: string) => {
+          const child = allSets.find((s) => s.id === childId);
+          const childSet = child as any;
+          if (childSet && childSet.blueprints && childSet.blueprints.length > 0) {
+            loadedGroups.push({
+              sourceTitle: childSet.title,
+              blueprints: childSet.blueprints,
+            });
+          }
+        });
+      } else {
         loadedGroups.push({
           sourceTitle: currentSet.title,
           blueprints: currentSet.blueprints,
         });
       }
+      setGroups(loadedGroups);
+    } else {
+      setShowGrid(true);
     }
-    setGroups(loadedGroups);
   };
 
   React.useEffect(() => {
@@ -105,13 +106,31 @@ const BlueprintView: React.FC = () => {
     return () => window.removeEventListener('storage-update', handleStorageUpdate);
   }, []);
 
-  if (!activeSet) {
+  if (showGrid || !activeSet) {
     return (
-      <EmptyState
-        title="No Active Lesson"
-        message="Select a course from the library to view blueprints."
-        icon={Book}
-      />
+      <ImmersiveShell
+        topBar={
+          <>
+            <MobileTopBar
+              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+              title="Blueprints"
+              meta="Select a study protocol"
+            />
+            <PageHeader
+              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+              title="Blueprints"
+              meta="Select a study protocol"
+            />
+          </>
+        }
+      >
+        <ModuleEntryGrid
+          contentType="blueprints"
+          title="Immersion Blueprints"
+          subtitle="Select a scenario-based learning plan to begin your mission."
+          onSelect={loadData}
+        />
+      </ImmersiveShell>
     );
   }
 
@@ -126,12 +145,32 @@ const BlueprintView: React.FC = () => {
         !activeLesson ? (
           <>
             <MobileTopBar
-              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+              leading={
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowGrid(true)}
+                    className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
+                  >
+                    <Layers size={18} />
+                  </button>
+                  <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+                </div>
+              }
               title="Immersion Blueprints"
-              meta="Scenario-based learning plans."
+              meta="Scenario-based plans"
             />
             <PageHeader
-              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+              leading={
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setShowGrid(true)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-bg-elevated hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary rounded-lg transition-all border border-border-default text-xs font-bold"
+                  >
+                    <Layers size={16} /> All Protocols
+                  </button>
+                  <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
+                </div>
+              }
               title="Immersion Blueprints"
               meta="Scenario-based learning plans."
             />
@@ -265,6 +304,10 @@ const BlueprintView: React.FC = () => {
               targetLanguage={activeSet?.targetLanguage}
               onClose={() => setActiveLesson(null)}
               onLessonUpdate={setActiveLesson}
+              onExitGrid={() => {
+                setActiveLesson(null);
+                setShowGrid(true);
+              }}
             />
           </motion.div>
         )}
@@ -279,7 +322,8 @@ const LessonDetail: React.FC<{
   targetLanguage?: string;
   onClose: () => void;
   onLessonUpdate: (lesson: BlueprintLesson) => void;
-}> = ({ lesson, activeSet, targetLanguage, onClose, onLessonUpdate }) => {
+  onExitGrid: () => void;
+}> = ({ lesson, activeSet, targetLanguage, onClose, onLessonUpdate, onExitGrid }) => {
   const [activeTab, setActiveTab] = useState<
     'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'
   >('immersion');
@@ -422,12 +466,20 @@ const LessonDetail: React.FC<{
                 </div>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-elevated-hover border border-border-default text-xs font-bold transition-colors"
-            >
-              EXIT
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onExitGrid}
+                className="px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-elevated text-text-muted hover:text-text-primary border border-border-default text-[10px] font-bold transition-colors flex items-center gap-2"
+              >
+                <Layers size={12} /> PROTOCOLS
+              </button>
+              <button
+                onClick={onClose}
+                className="px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-elevated-hover border border-border-default text-xs font-bold transition-colors"
+              >
+                EXIT
+              </button>
+            </div>
           </div>
 
           {/* Tabs */}
