@@ -15,9 +15,6 @@ import {
   Swords,
   Share2,
   Layers,
-  Cloud,
-  CloudOff,
-  List,
 } from 'lucide-react';
 import { SocialDynamics } from './SocialDynamics';
 import { TacticalArsenal } from './TacticalArsenal';
