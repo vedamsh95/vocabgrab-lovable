@@ -86,22 +86,20 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-2xl mx-auto flex flex-col space-y-6"
       >
-        <div className="bg-slate-900/50 dark:bg-slate-800/50 rounded-2xl p-8 border border-cyan-500/20 shadow-lg relative overflow-hidden text-center">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+        <div className="bg-bg-surface rounded-2xl p-8 border border-border-default shadow-lg relative overflow-hidden text-center">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
           <div className="flex justify-center mb-6">
-            <div className="p-4 bg-cyan-500/20 rounded-2xl text-cyan-400">
+            <div className="p-4 bg-primary/20 rounded-2xl text-primary">
               <Scale className="w-10 h-10" />
             </div>
           </div>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-4">
+          <h2 className="text-2xl font-bold text-text-primary mb-4">
             Phase 2: Syntax Balance Scale
           </h2>
-          <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
-            {data.introduction}
-          </p>
+          <p className="text-lg text-text-secondary mb-8 leading-relaxed">{data.introduction}</p>
           <button
             onClick={() => setStage('exercises')}
-            className="inline-flex items-center gap-2 px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-bold transition-all hover:scale-105 active:scale-95"
+            className="btn-primary inline-flex items-center gap-2 px-8 py-3 rounded-xl font-bold transition-all hover:scale-105 active:scale-95"
           >
             <span>Start Assembly ({data.exercises?.length || 0} stages)</span>
             <ArrowRight className="w-5 h-5" />
@@ -142,29 +140,29 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
         position="top"
       >
         {/* Header / Intro */}
-        <div className="bg-slate-900/50 dark:bg-slate-800/50 rounded-2xl p-6 border border-cyan-500/20 shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+        <div className="bg-bg-surface rounded-2xl p-6 border border-border-default shadow-lg relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-cyan-500/20 rounded-lg text-cyan-400">
+              <div className="p-2 bg-primary/20 rounded-lg text-primary">
                 <Scale className="w-5 h-5" />
               </div>
-              <h3 className="text-sm font-bold tracking-widest text-cyan-400 uppercase">
+              <h3 className="text-sm font-bold tracking-widest text-primary uppercase">
                 Target Meaning
               </h3>
             </div>
-            <div className="text-xs font-mono px-2 py-1 bg-slate-800 rounded text-slate-300 border border-slate-700">
+            <div className="text-xs font-mono px-2 py-1 bg-bg-elevated rounded text-text-secondary border border-border-default">
               {currentExercise.pattern_name}
             </div>
           </div>
-          <p className="text-xl md:text-2xl font-medium text-slate-800 dark:text-slate-100 leading-snug">
+          <p className="text-xl md:text-2xl font-medium text-text-primary leading-snug font-serif">
             {currentSentence?.translation}
           </p>
           {status === 'SUCCESS' && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-sm text-emerald-400 mt-3 font-medium flex items-center gap-2"
+              className="text-sm text-success mt-3 font-medium flex items-center gap-2"
             >
               <CheckCircle className="w-4 h-4" /> Syntactic balance achieved: "
               {currentSentence?.target_sentence}"
@@ -173,11 +171,11 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
         </div>
 
         {/* The Timeline / Slots */}
-        <div className="relative w-full p-4 bg-slate-100 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex justify-between items-center">
+        <div className="relative w-full p-4 bg-bg-surface rounded-2xl border border-border-default">
+          <div className="text-xs font-bold text-text-muted uppercase tracking-wider mb-4 flex justify-between items-center">
             <span>Assembly Line</span>
             {status === 'SUCCESS' && (
-              <span className="text-emerald-500 flex items-center gap-1">
+              <span className="text-success flex items-center gap-1">
                 <CheckCircle className="w-4 h-4" /> Balanced
               </span>
             )}
@@ -202,16 +200,16 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
                     className={clsx(
                       'h-12 flex items-center justify-center rounded-lg px-4 text-sm md:text-base font-medium transition-all',
                       !slot
-                        ? 'border-2 border-dashed border-slate-300 dark:border-slate-700 bg-transparent flex-1 min-w-[80px]'
+                        ? 'border-2 border-dashed border-border-subtle bg-transparent flex-1 min-w-[80px]'
                         : 'cursor-pointer shadow-sm border',
                       slot && !isWrongPosition && status !== 'SUCCESS'
-                        ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-200'
+                        ? 'bg-bg-elevated border-border-default text-text-primary'
                         : '',
                       slot && isWrongPosition
-                        ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-400 text-rose-700 dark:text-rose-300 animate-pulse'
+                        ? 'bg-error/10 border-error/40 text-error animate-pulse'
                         : '',
                       status === 'SUCCESS' && slot
-                        ? 'bg-emerald-500 border-emerald-600 text-white shadow-emerald-500/20 shadow-lg'
+                        ? 'bg-success border-success text-white shadow-success/20 shadow-lg'
                         : '',
                     )}
                   >
@@ -248,12 +246,12 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
 
         {/* The Pool */}
         <div className="w-full">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex justify-between items-center">
+          <div className="text-xs font-bold text-text-muted uppercase tracking-wider mb-3 flex justify-between items-center">
             <span>Available Fragments</span>
             {status !== 'SUCCESS' && (
               <button
                 onClick={handleReveal}
-                className="text-cyan-500 hover:text-cyan-400 flex items-center gap-1 transition-colors"
+                className="text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
               >
                 <Zap className="w-4 h-4" /> Reveal Balance
               </button>
@@ -271,10 +269,10 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
                   onClick={() => handlePoolClick(chunk)}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-cyan-400/50 hover:shadow-cyan-500/10 text-slate-800 dark:text-slate-200 font-medium text-sm md:text-base flex flex-col items-center"
+                  className="px-5 py-3 rounded-xl bg-bg-surface border border-border-default shadow-sm hover:border-primary/50 hover:shadow-primary/10 text-text-primary font-medium text-sm md:text-base flex flex-col items-center"
                 >
                   <span>{chunk.text}</span>
-                  <span className="text-[10px] uppercase tracking-widest text-slate-400 mt-1">
+                  <span className="text-[10px] uppercase tracking-widest text-text-muted mt-1">
                     {chunk.grammatical_role}
                   </span>
                 </motion.button>
@@ -293,7 +291,7 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
               className="flex flex-col gap-4 pt-4"
             >
               {currentSentence?.explanation && (
-                <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4 text-cyan-700 dark:text-cyan-300 text-sm md:text-base">
+                <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 text-primary text-sm md:text-base">
                   <span className="font-bold block mb-1 uppercase tracking-wider text-xs">
                     Architect's Note
                   </span>
@@ -312,7 +310,7 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
                       onComplete();
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-cyan-500/20"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white dark:text-black rounded-xl font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20"
                 >
                   <span>
                     {currentSentenceIndex < (currentExercise.sentences?.length || 0) - 1

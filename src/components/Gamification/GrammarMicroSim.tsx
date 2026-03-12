@@ -48,9 +48,9 @@ interface SimPrompt {
 }
 
 const SCORE_CONFIG = {
-  perfect: { icon: CheckCircle2, color: 'emerald', label: 'Perfect' },
-  close: { icon: AlertTriangle, color: 'amber', label: 'Close' },
-  needs_work: { icon: XOctagon, color: 'rose', label: 'Needs Work' },
+  perfect: { icon: CheckCircle2, color: 'success', label: 'Perfect' },
+  close: { icon: AlertTriangle, color: 'warning', label: 'Close' },
+  needs_work: { icon: XOctagon, color: 'error', label: 'Needs Work' },
 } as const;
 
 /**
@@ -237,10 +237,10 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-2xl mx-auto flex flex-col space-y-6"
       >
-        <div className="bg-bg-surface rounded-2xl p-8 border border-violet-500/20 shadow-lg relative overflow-hidden text-center">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
+        <div className="bg-bg-surface rounded-2xl p-8 border border-border-default shadow-lg relative overflow-hidden text-center">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
           <div className="flex justify-center mb-6">
-            <div className="p-4 bg-violet-500/20 rounded-2xl text-violet-400">
+            <div className="p-4 bg-primary/20 rounded-2xl text-primary">
               <Mic className="w-10 h-10" />
             </div>
           </div>
@@ -276,13 +276,13 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
         position="top"
       >
         {/* Scenario Card */}
-        <AppCard title="Scenario" badge={current.grammarTool} className="border-violet-500/20">
+        <AppCard title="Scenario" badge={current.grammarTool} className="border-primary/20">
           <p className="text-text-secondary mb-4">{current.context}</p>
           <div className="p-3 bg-bg-base rounded-lg border border-border-subtle">
             <p className="text-lg font-medium text-text-primary">"{current.translation}"</p>
           </div>
           {current.formula && (
-            <div className="mt-3 font-mono text-xs bg-violet-500/10 border border-violet-500/20 p-2 rounded text-violet-700 dark:text-violet-300">
+            <div className="mt-3 font-mono text-xs bg-primary/10 border border-primary/20 p-2 rounded text-primary">
               📐 {current.formula}
             </div>
           )}
@@ -340,7 +340,7 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
             )}
           </div>
         ) : (
-          <AppCard className="border-amber-500/20 bg-amber-500/5">
+          <AppCard className="border-warning/20 bg-warning/5">
             <div className="flex items-center gap-3 mb-4">
               <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
               <p className="text-sm text-text-secondary">
@@ -358,14 +358,18 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
                     key={i}
                     className={clsx(
                       'p-3 rounded-lg border text-sm mb-2',
-                      `border-${cfg.color}-500/20 bg-${cfg.color}-500/5`,
+                      cfg.color === 'success'
+                        ? 'border-success/20 bg-success/5'
+                        : cfg.color === 'warning'
+                          ? 'border-warning/20 bg-warning/5'
+                          : 'border-error/20 bg-error/5',
                     )}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-text-primary text-xs uppercase tracking-wider">
                         Attempt {r.attempt_number || i + 1}
                       </span>
-                      <span className={`text-xs font-bold text-${cfg.color}-500`}>{cfg.label}</span>
+                      <span className={`text-xs font-bold text-warning`}>{cfg.label}</span>
                     </div>
                     <p className="text-text-secondary italic">"{r.user_attempt}"</p>
                     <p className="text-text-muted text-xs mt-1">{r.feedback}</p>
@@ -394,13 +398,23 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
             >
               <AppCard
                 className={clsx(
-                  `border-${scoreConfig.color}-500/30`,
-                  `bg-${scoreConfig.color}-500/5`,
+                  scoreConfig.color === 'success'
+                    ? 'border-success/30 bg-success/5'
+                    : scoreConfig.color === 'warning'
+                      ? 'border-warning/30 bg-warning/5'
+                      : 'border-error/30 bg-error/5',
                 )}
               >
                 <div className="flex items-start gap-3">
                   <scoreConfig.icon
-                    className={`w-6 h-6 text-${scoreConfig.color}-500 shrink-0 mt-0.5`}
+                    className={clsx(
+                      'w-6 h-6 shrink-0 mt-0.5',
+                      scoreConfig.color === 'success'
+                        ? 'text-success'
+                        : scoreConfig.color === 'warning'
+                          ? 'text-warning'
+                          : 'text-error',
+                    )}
                   />
                   <div className="space-y-2 flex-1">
                     <p className="font-bold text-text-primary">{scoreConfig.label}</p>
@@ -441,7 +455,7 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
                       setUserInput('');
                       setGradingResult(null);
                     }}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold border-2 border-primary text-primary hover:bg-primary/10 transition-all active:scale-95"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold border-2 border-primary text-primary hover:bg-primary/5 transition-all active:scale-95"
                   >
                     <span>Try Again</span>
                     <ArrowRight className="w-4 h-4" />
@@ -490,14 +504,27 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
                       key={i}
                       className={clsx(
                         'p-3 rounded-lg border text-sm',
-                        `border-${cfg.color}-500/20 bg-${cfg.color}-500/5`,
+                        cfg.color === 'success'
+                          ? 'border-success/20 bg-success/5'
+                          : cfg.color === 'warning'
+                            ? 'border-warning/20 bg-warning/5'
+                            : 'border-error/20 bg-error/5',
                       )}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-text-primary text-xs uppercase tracking-wider">
                           {r.grammar_tool}
                         </span>
-                        <span className={`text-xs font-bold text-${cfg.color}-500`}>
+                        <span
+                          className={clsx(
+                            'text-xs font-bold',
+                            cfg.color === 'success'
+                              ? 'text-success'
+                              : cfg.color === 'warning'
+                                ? 'text-warning'
+                                : 'text-error',
+                          )}
+                        >
                           {cfg.label}
                         </span>
                       </div>

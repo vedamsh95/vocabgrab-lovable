@@ -97,22 +97,20 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-2xl mx-auto flex flex-col space-y-6"
       >
-        <div className="bg-slate-900/50 dark:bg-slate-800/50 rounded-2xl p-8 border border-emerald-500/20 shadow-lg relative overflow-hidden text-center">
+        <div className="bg-bg-surface rounded-2xl p-8 border border-border-default shadow-lg relative overflow-hidden text-center">
           <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
           <div className="flex justify-center mb-6">
-            <div className="p-4 bg-emerald-500/20 rounded-2xl text-emerald-400">
+            <div className="p-4 bg-primary/20 rounded-2xl text-primary">
               <Compass className="w-10 h-10" />
             </div>
           </div>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-2">
+          <h2 className="text-2xl font-bold text-text-primary mb-2">
             Phase 5: Real World Practice
           </h2>
-          <div className="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-500 text-sm font-bold uppercase tracking-widest rounded-full mb-6 relative z-10">
+          <div className="inline-block px-3 py-1 bg-primary/20 text-primary text-sm font-bold uppercase tracking-widest rounded-full mb-6 relative z-10">
             {data.scenario_context}
           </div>
-          <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
-            {data.introduction}
-          </p>
+          <p className="text-lg text-text-secondary mb-8 leading-relaxed">{data.introduction}</p>
           <button
             onClick={() => setStage('exercises')}
             className="inline-flex items-center gap-2 px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-all hover:scale-105 active:scale-95"
@@ -138,7 +136,7 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
       </div>
 
       {/* Context Header */}
-      <div className="bg-slate-900/50 dark:bg-slate-800/50 rounded-2xl p-6 border border-emerald-500/20 shadow-lg relative overflow-hidden">
+      <div className="bg-bg-surface rounded-2xl p-6 border border-border-default shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
         <div className="flex items-center gap-3 mb-3">
           <div className="p-2 bg-emerald-500/20 rounded-lg text-emerald-400">
@@ -152,26 +150,26 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
           </div>
         </div>
 
-        <div className="relative z-10 mt-4 p-4 bg-white/5 dark:bg-black/20 rounded-xl border border-white/10">
-          <p className="text-xl md:text-2xl font-medium text-slate-800 dark:text-slate-100 leading-snug">
+        <div className="relative z-10 mt-4 p-4 bg-bg-surface/80 rounded-xl border border-border-default">
+          <p className="text-xl md:text-2xl font-medium text-text-primary leading-snug font-serif">
             "{currentSituation.translation}"
           </p>
         </div>
 
         {/* Info pill about tool used */}
         <div className="mt-4 flex items-center gap-2">
-          <Wrench className="w-4 h-4 text-slate-500" />
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+          <Wrench className="w-4 h-4 text-text-muted" />
+          <span className="text-xs font-bold text-text-muted uppercase tracking-widest">
             Applying Tool:
           </span>
-          <span className="text-xs font-bold text-slate-400 bg-slate-800 px-2 py-1 rounded">
+          <span className="text-xs font-bold text-text-secondary bg-bg-elevated px-2 py-1 rounded border border-border-default">
             {currentSituation.grammar_tool_used}
           </span>
         </div>
       </div>
 
       {/* Sentence Assembly Area */}
-      <div className="relative w-full p-4 bg-slate-100 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+      <div className="relative w-full p-4 bg-bg-elevated rounded-2xl border border-border-default">
         <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex justify-between items-center">
           <span>Compose Response</span>
           {status === 'SUCCESS' && (
@@ -195,16 +193,16 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
                   className={clsx(
                     'h-12 flex items-center justify-center rounded-lg px-4 text-sm md:text-base font-medium transition-all',
                     !slot
-                      ? 'border-2 border-dashed border-slate-300 dark:border-slate-700 bg-transparent flex-1 min-w-[60px]'
+                      ? 'border-2 border-dashed border-border-default bg-transparent flex-1 min-w-[60px]'
                       : 'cursor-pointer shadow-sm border',
                     slot && !isWrongPosition && status !== 'SUCCESS'
-                      ? 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-800 dark:text-slate-200'
+                      ? 'bg-bg-surface border-border-default text-text-primary'
                       : '',
                     slot && isWrongPosition
                       ? 'bg-rose-50 dark:bg-rose-900/30 border-rose-400 text-rose-700 dark:text-rose-300 animate-pulse'
                       : '',
                     status === 'SUCCESS' && slot
-                      ? 'bg-emerald-500 border-emerald-600 text-white shadow-emerald-500/20 shadow-lg'
+                      ? 'bg-success border-success text-white shadow-success/20 shadow-lg'
                       : '',
                   )}
                 >
@@ -218,12 +216,12 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
 
       {/* The Pool */}
       <div className="w-full">
-        <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex justify-between items-center">
+        <div className="text-xs font-bold text-text-muted uppercase tracking-wider mb-3 flex justify-between items-center">
           <span>Vocabulary Pool</span>
           {status !== 'SUCCESS' && (
             <button
               onClick={handleReveal}
-              className="text-emerald-500 hover:text-emerald-400 flex items-center gap-1 transition-colors"
+              className="text-success hover:text-success/80 flex items-center gap-1 transition-colors"
             >
               <Zap className="w-4 h-4" /> Reveal Solution
             </button>
@@ -241,7 +239,7 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
                 onClick={() => handlePoolClick(chunk)}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-5 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:border-emerald-400/50 hover:shadow-emerald-500/10 text-slate-800 dark:text-slate-200 font-medium text-sm md:text-base flex flex-col items-center"
+                className="px-5 py-3 rounded-xl bg-bg-surface border border-border-default shadow-sm hover:border-primary/50 hover:shadow-primary/10 text-text-primary font-medium text-sm md:text-base flex flex-col items-center"
               >
                 <span>{chunk.text}</span>
               </motion.button>
@@ -257,7 +255,7 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="text-sm text-rose-500 font-medium text-center"
+            className="text-sm text-error font-medium text-center"
           >
             Context mismatch. Recalibrating logic flow...
           </motion.div>
@@ -274,7 +272,7 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
             className="flex flex-col gap-4 pt-4"
           >
             {currentSituation.explanation && (
-              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 text-emerald-700 dark:text-emerald-300 text-sm md:text-base">
+              <div className="bg-success/10 border border-success/20 rounded-xl p-4 text-success text-sm md:text-base">
                 <span className="font-bold block mb-1 uppercase tracking-wider text-xs">
                   Architect's Note
                 </span>
@@ -290,7 +288,7 @@ export const RealWorldPractice: React.FC<RealWorldPracticeProps> = ({ data, onCo
                     onComplete();
                   }
                 }}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-emerald-500/20"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-success text-white dark:text-black rounded-xl font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-success/20"
               >
                 <span>
                   {currentSituationIndex < (data.situations?.length || 0) - 1

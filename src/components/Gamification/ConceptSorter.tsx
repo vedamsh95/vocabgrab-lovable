@@ -270,7 +270,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
             className={clsx(
               'p-6 sm:p-8 text-center shadow-xl border-2 transition-colors duration-500 relative overflow-hidden min-h-[140px] flex flex-col justify-center',
               feedback?.isCorrect === true
-                ? 'border-emerald-500/50 bg-emerald-500/5'
+                ? 'border-success/50 bg-success/5'
                 : 'border-border-default bg-bg-surface',
             )}
           >
@@ -336,17 +336,15 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
               className={clsx(
                 'p-5 shadow-2xl border-2 max-w-xs w-full',
                 feedback.isCorrect
-                  ? 'bg-emerald-950/90 border-emerald-500/40'
-                  : 'bg-rose-950/90 border-rose-500/40',
+                  ? 'bg-bg-surface/95 dark:bg-success-muted/90 border-success/40'
+                  : 'bg-bg-surface/95 dark:bg-error-muted/90 border-error/40',
               )}
             >
               <div className="flex items-start gap-3 mb-4">
                 <div
                   className={clsx(
                     'p-2 rounded-lg shrink-0',
-                    feedback.isCorrect
-                      ? 'bg-emerald-500/20 text-emerald-400'
-                      : 'bg-rose-500/20 text-rose-400',
+                    feedback.isCorrect ? 'bg-success/20 text-success' : 'bg-error/20 text-error',
                   )}
                 >
                   {feedback.isCorrect ? <CheckCircle2 size={24} /> : <XCircle size={24} />}
@@ -355,7 +353,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
                   <h4
                     className={clsx(
                       'font-bold text-sm mb-1',
-                      feedback.isCorrect ? 'text-emerald-400' : 'text-rose-400',
+                      feedback.isCorrect ? 'text-success' : 'text-error',
                     )}
                   >
                     {feedback.isCorrect ? 'Logic Master!' : 'Incorrect Trace'}
@@ -383,7 +381,7 @@ export default function ConceptSorter({ data, onComplete }: ConceptSorterProps) 
                   className={clsx(
                     'flex-1 py-2.5 rounded-lg font-bold text-[10px] flex items-center justify-center gap-1.5 transition-colors',
                     feedback.isCorrect
-                      ? 'bg-emerald-500 text-black hover:bg-emerald-400'
+                      ? 'bg-success text-white dark:text-black hover:opacity-90'
                       : 'bg-bg-elevated text-text-primary border border-border-default hover:bg-bg-surface',
                   )}
                 >

@@ -259,13 +259,15 @@ const CheatCodeView: React.FC<{
                       {lesson.title || 'UNKNOWN_PROTOCOL'}
                     </h1>
                   </div>
-                  <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
-                    <span>ID: {lesson.topic_id || 'NULL'}</span>
-                    <span>LANG: {lesson.target_language.toUpperCase()}</span>
-                    <span>SEC_LEVEL: {lesson.difficulty.toUpperCase()}</span>
-                  </div>
                 </div>
               </div>
+
+              <button
+                onClick={onClose}
+                className="px-3 py-1.5 rounded-lg bg-bg-surface hover:bg-bg-elevated-hover border border-border-default text-xs font-bold transition-colors"
+              >
+                EXIT
+              </button>
             </div>
 
             {/* Desktop Navigation (Sticky Tabs - Integrated) */}
@@ -326,7 +328,7 @@ const CheatCodeView: React.FC<{
       }
       className="bg-bg-surface text-text-secondary font-sans"
     >
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex flex-col">
         <div className="md:hidden w-full bg-transparent">
           <div className="max-w-7xl mx-auto border-b border-border-default overflow-x-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center py-2 gap-2 no-scrollbar shrink-0">
@@ -396,23 +398,11 @@ const CheatCodeView: React.FC<{
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+        <div className="p-4 md:p-8 relative">
           <div className="max-w-7xl mx-auto pb-20">
-            <button
-              onClick={onClose}
-              className="mb-6 flex items-center gap-2 px-3 py-2 rounded-lg bg-bg-elevated border border-border-default text-text-muted hover:text-text-primary hover:bg-bg-elevated-hover transition-colors text-sm font-bold"
-            >
-              ← Exit Protocol
-            </button>
             <AnimatePresence mode="wait">
               {activeSection === 'hook' && (
                 <motion.div key="hook" {...fadeIn} className="space-y-8">
-                  <SectionHeader
-                    title={isMasterFlow ? 'BLUEPRINT CONSTRUCTOR' : 'THE PAIN POINT'}
-                    subtitle={isMasterFlow ? 'Phase 1: Structural Foundation' : 'Scenario Analysis'}
-                    icon={<PlayCircle />}
-                  />
-
                   {isMasterFlow && lesson.pedagogy?.grammar_constructor ? (
                     <BlueprintConstructor
                       data={lesson.pedagogy.grammar_constructor}
@@ -484,14 +474,6 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'inductive' && (
                 <motion.div key="inductive" {...fadeIn} className="space-y-8">
-                  <SectionHeader
-                    title={isMasterFlow ? 'SYNTAX BALANCE SCALE' : 'PATTERN RECOGNITION'}
-                    subtitle={
-                      isMasterFlow ? 'Phase 4: Word Order & Dependencies' : 'Inductive Discovery'
-                    }
-                    icon={<Database />}
-                  />
-
                   {isMasterFlow && lesson.pedagogy?.syntax_balance_scale ? (
                     <SyntaxBalanceScale
                       data={lesson.pedagogy.syntax_balance_scale}
@@ -644,20 +626,6 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'toolbox' && (
                 <motion.div key="tools" {...fadeIn} className="space-y-8">
-                  <SectionHeader
-                    title="THE TOOLBOX"
-                    subtitle={isMasterFlow ? 'Phase 2: Logic Switchboard' : 'Mental Algorithms'}
-                    icon={<Cpu />}
-                    actions={
-                      <button
-                        onClick={() => setShowShareModal(true)}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30"
-                      >
-                        <Share2 size={14} /> Share Tools
-                      </button>
-                    }
-                  />
-
                   {lesson.pedagogy?.concept_breakdown ? (
                     <LogicSwitchboard
                       conceptData={lesson.pedagogy.concept_breakdown}
@@ -889,12 +857,6 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'sorter' && (
                 <motion.div key="sorter" {...fadeIn} className="space-y-8">
-                  <SectionHeader
-                    title="THE CONCEPT SORTER"
-                    subtitle={isMasterFlow ? 'Phase 3: Rule Mapping' : 'Rule Mapping'}
-                    icon={<AlertTriangle />}
-                  />
-
                   {lesson.pedagogy?.concept_sorter ? (
                     <ErrorBoundary label="Concept Sorter Minigame" showRetry>
                       <ConceptSorter
@@ -914,12 +876,6 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'practice' && (
                 <motion.div key="practice" {...fadeIn} className="space-y-8">
-                  <SectionHeader
-                    title={isMasterFlow ? 'CONFIDENCE CHECK' : 'SYSTEM TEST'}
-                    subtitle={isMasterFlow ? 'Phase 4: Combined Practice' : 'Real World Practice'}
-                    icon={isMasterFlow ? <Target /> : <Zap />}
-                  />
-
                   {isMasterFlow ? (
                     <ErrorBoundary label="Confidence Check" showRetry>
                       <ConfidenceCheck
@@ -1007,12 +963,6 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'microsim' && isMasterFlow && (
                 <motion.div key="microsim" {...fadeIn} className="space-y-8">
-                  <SectionHeader
-                    title="MICRO-SIMULATIONS"
-                    subtitle={isMasterFlow ? 'Phase 5: Free Production' : 'Free Production'}
-                    icon={<Mic />}
-                  />
-
                   <ErrorBoundary label="Micro-Simulations" showRetry>
                     <GrammarMicroSim
                       realWorldData={lesson.pedagogy?.real_world_practice}

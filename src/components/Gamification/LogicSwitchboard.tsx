@@ -221,11 +221,11 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
       <AppCard
         title="Grammar Toolbox"
         subtitle={intro}
-        className="border-amber-500/20"
-        headerClassName="border-amber-500/10"
+        className="border-primary/20"
+        headerClassName="border-primary/10"
       >
         <div className="flex items-center gap-3 -mt-2">
-          <Wrench className="w-4 h-4 text-amber-500" />
+          <Wrench className="w-4 h-4 text-primary" />
           <span className="text-xs font-bold text-text-muted uppercase tracking-widest">
             Predict → Verify → Learn
           </span>
@@ -262,8 +262,8 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
         >
           {/* Mental Blueprint + Scenario Counter */}
           <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 bg-amber-500/5 rounded-xl p-4 border border-amber-500/20 flex gap-3">
-              <Lightbulb className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+            <div className="flex-1 bg-primary/5 rounded-xl p-4 border border-primary/20 flex gap-3">
+              <Lightbulb className="w-5 h-5 text-primary shrink-0 mt-0.5" />
               <div>
                 <span className="text-sm font-bold text-text-primary block mb-1">
                   Mental Blueprint
@@ -301,7 +301,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                 showTransformed
                   ? 'bg-primary/10 text-primary border-primary/20'
                   : activePrediction?.stage === 'predicting'
-                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse'
+                    ? 'bg-primary/10 text-primary border-primary/20 animate-pulse'
                     : 'bg-bg-elevated text-text-muted border-border-subtle',
               )}
             >
@@ -349,8 +349,8 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
-                <div className="bg-amber-500/5 rounded-xl p-4 border border-amber-500/20 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-widest">
+                <div className="bg-primary/5 rounded-xl p-4 border border-primary/20 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest">
                     <EyeOff className="w-4 h-4" />
                     <span>
                       Predict: Apply "{activeSwitchData?.transformation_type}" to the sentence
@@ -375,7 +375,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                       }
                       placeholder="Type what you think the transformed sentence would be..."
                       rows={2}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-amber-500/30 bg-bg-surface text-text-primary placeholder-text-muted/50 resize-none transition-all focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-base"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-primary/30 bg-bg-surface text-text-primary placeholder-text-muted/50 resize-none transition-all focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-base"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
                           e.preventDefault();
@@ -404,7 +404,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                               selectedChipIndices: [],
                             })
                           }
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-all border border-amber-500/20"
+                          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-primary hover:bg-primary/10 transition-all border border-primary/20"
                         >
                           <HelpCircle className="w-4 h-4" />
                           <span>Need a Hint?</span>
@@ -419,7 +419,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                         className={clsx(
                           'flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95',
                           activePrediction.userPrediction.trim()
-                            ? 'bg-amber-500 text-white hover:bg-amber-600 shadow-lg shadow-amber-500/20'
+                            ? 'bg-primary text-white hover:opacity-90 shadow-lg shadow-primary/20'
                             : 'bg-bg-elevated text-text-muted cursor-not-allowed',
                         )}
                       >
@@ -448,14 +448,14 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                     className={clsx(
                       'rounded-xl p-4 border flex items-start gap-3',
                       activePrediction.isCorrect
-                        ? 'bg-emerald-500/5 border-emerald-500/20'
-                        : 'bg-rose-500/5 border-rose-500/20',
+                        ? 'bg-success/5 border-success/20'
+                        : 'bg-error/5 border-error/20',
                     )}
                   >
                     {activePrediction.isCorrect ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
                     ) : (
-                      <XOctagon className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                      <XOctagon className="w-5 h-5 text-error shrink-0 mt-0.5" />
                     )}
                     <div className="space-y-1">
                       <p className="text-sm font-bold text-text-primary">
@@ -498,8 +498,8 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="bg-indigo-500/5 rounded-xl p-4 border border-indigo-500/20 flex gap-3">
-                    <BookOpen className="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" />
+                  <div className="bg-primary/5 rounded-xl p-4 border border-primary/20 flex gap-3">
+                    <BookOpen className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                     <div>
                       <span className="text-sm font-bold text-text-primary block mb-1">
                         Structural Change
@@ -529,11 +529,11 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                     className={clsx(
                       'relative flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all duration-300 group overflow-hidden active:scale-[0.97]',
                       isActive && isPredicting
-                        ? 'bg-amber-500 border-amber-500 shadow-md text-white'
+                        ? 'bg-primary border-primary shadow-md text-white'
                         : isRevealed && pred.isCorrect
-                          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                          ? 'bg-success/10 border-success/40 text-success'
                           : isRevealed && pred.isCorrect === false
-                            ? 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-300'
+                            ? 'bg-error/10 border-error/40 text-error'
                             : isRevealed
                               ? 'bg-bg-elevated border-primary/30 text-text-primary'
                               : isActive
@@ -546,11 +546,11 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
                       className={clsx(
                         'absolute top-3 right-3 w-2 h-2 rounded-full transition-colors',
                         isRevealed && pred.isCorrect
-                          ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]'
+                          ? 'bg-success shadow-[0_0_8px_rgba(var(--color-success),0.6)]'
                           : isRevealed
-                            ? 'bg-primary shadow-[0_0_8px_rgba(var(--primary),0.4)]'
+                            ? 'bg-primary shadow-[0_0_8px_rgba(var(--color-primary),0.4)]'
                             : isPredicting
-                              ? 'bg-amber-400 animate-pulse'
+                              ? 'bg-primary animate-pulse'
                               : 'bg-border-default',
                       )}
                     />
@@ -666,7 +666,7 @@ const HintChips: React.FC<{
   return (
     <div className="space-y-3">
       {/* Built Sentence Preview */}
-      <div className="min-h-[48px] px-4 py-3 rounded-xl border-2 border-dashed border-amber-500/30 bg-bg-surface flex flex-wrap items-center gap-1.5">
+      <div className="min-h-[48px] px-4 py-3 rounded-xl border-2 border-dashed border-primary/30 bg-bg-surface flex flex-wrap items-center gap-1.5">
         {selectedIndices.length === 0 ? (
           <span className="text-text-muted/50 text-sm italic">Tap words in order...</span>
         ) : (
@@ -675,7 +675,7 @@ const HintChips: React.FC<{
               key={`built-${pos}`}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="inline-block px-2.5 py-1 bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded-lg text-sm font-medium border border-amber-500/30"
+              className="inline-block px-2.5 py-1 bg-primary/20 text-primary rounded-lg text-sm font-medium border border-primary/30"
             >
               {shuffledWords[chipIdx]}
             </motion.span>
@@ -722,7 +722,7 @@ const HintChips: React.FC<{
         <div className="flex justify-end">
           <button
             onClick={onSubmit}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-500 text-white hover:bg-amber-600 shadow-lg shadow-amber-500/20 transition-all active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-primary text-white dark:text-black hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-95"
           >
             Check Now
             <ArrowRight className="w-4 h-4" />

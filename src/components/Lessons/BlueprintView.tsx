@@ -259,7 +259,7 @@ const BlueprintView: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className="fixed inset-0 z-50 bg-bg-surface flex flex-col overflow-hidden"
+            className="fixed inset-0 z-50 bg-bg-surface flex flex-col overflow-y-auto"
           >
             <LessonDetail
               lesson={activeLesson}
@@ -409,7 +409,7 @@ const LessonDetail: React.FC<{
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden font-sans text-text-secondary bg-bg-surface">
+    <div className="flex flex-col font-sans text-text-secondary bg-bg-surface">
       {/* Header */}
       <div className="border-b border-border-default bg-transparent backdrop-blur-md sticky top-0 z-10 w-full pt-safe">
         <div className="max-w-7xl mx-auto w-full">
@@ -423,11 +423,6 @@ const LessonDetail: React.FC<{
                       BLUEPRINT // {lesson.title.substring(0, 25)}...
                     </h1>
                   </div>
-                </div>
-                <div className="flex gap-4 text-[10px] text-text-muted font-mono mt-1">
-                  <span>ID: {index + 1}</span>
-                  <span>LANG: {(targetLanguage || 'EN').toUpperCase()}</span>
-                  <span>OBJ: {lesson.objectives?.length || 0}</span>
                 </div>
               </div>
             </div>
@@ -472,9 +467,9 @@ const LessonDetail: React.FC<{
           </div>
         </div>
       </div>
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex flex-col">
         {/* 4. Main Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+        <div className="p-4 md:p-8 relative">
           <div className="max-w-7xl mx-auto pb-32 md:pb-20">
             <button
               onClick={onClose}
