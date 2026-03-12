@@ -35,8 +35,8 @@
   /* Headings, important text */
   --color-text-secondary: #cbd5e1;
   /* Body text (slate-300) */
-  --color-text-muted: #64748b;
-  /* Placeholders, hints (slate-500) */
+  --color-text-muted: #ffffff;
+  /* High contrast white (was slate-500) */
   --color-text-disabled: #475569;
   /* Disabled text (slate-600) */
 
@@ -327,8 +327,8 @@
     /* Deep Charcoal (warmer than black) */
     --color-text-secondary: #4a4d55;
     /* Soft Slate for body text */
-    --color-text-muted: #8e9196;
-    /* Hints and placeholders */
+    --color-text-muted: #000000;
+    /* High contrast black (was #8e9196) */
     --color-text-disabled: #a1a1aa;
     /* Zinc-400 */
 
