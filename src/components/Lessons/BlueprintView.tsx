@@ -55,7 +55,6 @@ const BlueprintView: React.FC = () => {
   // const navigate = useNavigate();
   const [groups, setGroups] = useState<LessonGroup[]>([]);
   const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
-  const [activeLessonIndex, setActiveLessonIndex] = useState(0);
   const [activeSet, setActiveSet] = useState<any | null>(null);
 
   const loadData = async () => {
@@ -201,7 +200,6 @@ const BlueprintView: React.FC = () => {
                             key={idx}
                             onClick={() => {
                               setActiveLesson(lesson);
-                              setActiveLessonIndex(idx);
                             }}
                             className="group relative h-auto md:h-72 aspect-[4/3] md:aspect-auto rounded-3xl overflow-hidden border border-border-subtle hover:border-primary/50 transition-all hover:shadow-2xl hover:shadow-primary/20 text-left flex flex-col bg-bg-elevated"
                           >
@@ -263,7 +261,6 @@ const BlueprintView: React.FC = () => {
           >
             <LessonDetail
               lesson={activeLesson}
-              index={activeLessonIndex}
               activeSet={activeSet}
               targetLanguage={activeSet?.targetLanguage}
               onClose={() => setActiveLesson(null)}
@@ -278,12 +275,11 @@ const BlueprintView: React.FC = () => {
 
 const LessonDetail: React.FC<{
   lesson: BlueprintLesson;
-  index: number;
   activeSet?: any;
   targetLanguage?: string;
   onClose: () => void;
   onLessonUpdate: (lesson: BlueprintLesson) => void;
-}> = ({ lesson, index, activeSet, targetLanguage, onClose, onLessonUpdate }) => {
+}> = ({ lesson, activeSet, targetLanguage, onClose, onLessonUpdate }) => {
   const [activeTab, setActiveTab] = useState<
     'immersion' | 'deconstruction' | 'stress_mode' | 'mission_brief'
   >('immersion');

@@ -16,7 +16,6 @@ import {
   FileX,
   CheckCircle,
   Search,
-  Share2,
   Activity,
   BrainCircuit,
   Compass,
@@ -118,31 +117,6 @@ const SmartList = ({
     </ul>
   );
 };
-
-const SectionHeader = ({
-  title,
-  subtitle,
-  icon,
-  actions,
-}: {
-  title: string;
-  subtitle: string;
-  icon: React.ReactNode;
-  actions?: React.ReactNode;
-}) => (
-  <div className="flex items-center justify-between mb-8 border-b border-border-subtle pb-6">
-    <div className="flex items-center gap-4">
-      <div className="w-12 h-12 rounded-xl bg-bg-elevated flex items-center justify-center text-primary border border-border-subtle">
-        {icon}
-      </div>
-      <div>
-        <h2 className="text-2xl font-bold text-text-primary tracking-tight">{title}</h2>
-        <p className="text-text-muted text-sm font-mono uppercase tracking-wider">{subtitle}</p>
-      </div>
-    </div>
-    {actions}
-  </div>
-);
 
 const CheatCodeView: React.FC<{
   lesson: CheatCodeLesson;
