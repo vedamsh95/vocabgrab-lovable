@@ -1,26 +1,24 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import type {
   CheatCodeLesson,
-  CheatCodeTransformationResult,
   CheatCodeMicroSimResult,
+  CheatCodePedagogy,
 } from '../../types/schema';
-import { updateCheatCodeProgress, saveCheatCodePhaseResults, addCheatCodePhaseData } from '../../lib/storage';
+import { updateCheatCodeProgress, saveCheatCodePhaseResults, addCheatCodePhaseData, getActiveSet } from '../../lib/storage';
+import { studySetService } from '../../lib/studySetService';
 import { aiService } from '../../lib/aiService';
 import {
-  Terminal,
-  Cpu,
-  Zap,
   AlertTriangle,
   PlayCircle,
-  Database,
   FileX,
   CheckCircle,
-  Search,
   Activity,
-  BrainCircuit,
   Compass,
   Mic,
   Target,
+  Terminal,
+  Cpu,
+  Zap,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -30,15 +28,12 @@ import TTSButton from '../Common/TTSButton';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import ImmersiveShell from '../Layout/ImmersiveShell';
 import SyntaxLab from '../Gamification/SyntaxLab';
-import ClickableSentence from '../Gamification/ClickableSentence';
 import DecryptionSprint from '../Gamification/DecryptionSprint';
 import BlueprintConstructor from '../Gamification/BlueprintConstructor';
 import LogicSwitchboard from '../Gamification/LogicSwitchboard';
 import RealWorldPractice from '../Gamification/RealWorldPractice';
 import ConfidenceCheck from '../Gamification/ConfidenceCheck';
 import GrammarMicroSim from '../Gamification/GrammarMicroSim';
-import SyntaxBalanceScale from '../Gamification/SyntaxBalanceScale';
-import ConceptSorter from '../Gamification/ConceptSorter';
 
 // Enhanced View Component for "Cheat Code" Grammar Modules
 const MobileNavTab = ({
@@ -125,7 +120,7 @@ const CheatCodeView: React.FC<{
 }> = ({ lesson, onClose, userId }) => {
   const isMasterFlow = !!lesson.pedagogy?.grammar_constructor;
   const [activeSection, setActiveSection] = useState<
-    'hook' | 'inductive' | 'toolbox' | 'sorter' | 'syntax' | 'practice' | 'microsim'
+    'hook' | 'toolbox' | 'practice' | 'microsim'
   >('hook');
 
   // Animation variants
@@ -142,162 +137,225 @@ const CheatCodeView: React.FC<{
     }
   }, [lesson.topic_id, userId]);
 
-  // Phase Generation States
+  const [localPedagogy, setLocalPedagogy] = useState<CheatCodePedagogy | undefined>(lesson.pedagogy);
+
+  // Sync with lesson if lesson changes
+  useEffect(() => {
+    setLocalPedagogy(lesson.pedagogy);
+  }, [lesson.topic_id, lesson.pedagogy]);
+
+  // Phase Generation — use REFS to prevent re-trigger loops
+  // State is still used for UI loading indicators only
   const [isGeneratingPhase2, setIsGeneratingPhase2] = useState(false);
   const [isGeneratingPhase4, setIsGeneratingPhase4] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
+  const phase23AttemptedRef = useRef(false);
+  const phase45AttemptedRef = useRef(false);
+  const phase23InFlightRef = useRef(false);
+  const phase45InFlightRef = useRef(false);
 
   // Compute flattened blueprints for relational lookup in sub-components
   const allBlueprints = useMemo(() => {
-    if (!lesson.pedagogy?.grammar_constructor?.exercises) return [];
-    return lesson.pedagogy.grammar_constructor.exercises.flatMap((ex) => ex.blueprints || []);
-  }, [lesson.pedagogy?.grammar_constructor]);
+    if (!localPedagogy?.grammar_constructor?.exercises) return [];
+    return localPedagogy.grammar_constructor.exercises.flatMap((ex: any) => ex.blueprints || []);
+  }, [localPedagogy?.grammar_constructor]);
 
-  // Trigger Phase 2 + Phase 3 Generation in PARALLEL on Demand
+  // Trigger Phase 2 + Phase 3 Generation — fires EXACTLY ONCE
   useEffect(() => {
-    const generatePhase2And3 = async () => {
-      if (
-        activeSection === 'toolbox' &&
-        isMasterFlow &&
-        !lesson.pedagogy?.concept_breakdown &&
-        !isGeneratingPhase2 &&
-        userId
-      ) {
-        setIsGeneratingPhase2(true);
-        setGenerationError(null);
-        try {
-          const params = {
-            targetLanguage: lesson.target_language,
-            difficulty: lesson.difficulty,
-            topic: lesson.title,
-            blueprints: allBlueprints,
-          };
-          // Fire Phase 2 and Phase 3 in parallel for minimum latency
-          const [phase2Result, phase3Result] = await Promise.allSettled([
-            aiService.generateCheatCodesPhase2(params),
-            aiService.generateCheatCodesPhase3(params),
-          ]);
+    if (
+      activeSection !== 'toolbox' ||
+      !isMasterFlow ||
+      !userId ||
+      (localPedagogy?.concept_breakdown?.mechanics && localPedagogy.concept_breakdown.mechanics.length > 0 && localPedagogy.concept_breakdown.mechanics[0].practice_examples) ||
+      phase23AttemptedRef.current ||
+      phase23InFlightRef.current
+    ) {
+      if (activeSection === 'toolbox' && isMasterFlow && !phase23AttemptedRef.current && (localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples)) {
+        console.log('⏭️ Phase 2/3 generation skipped: Data already exists or already attempted.');
+        phase23AttemptedRef.current = true;
+      }
+      return;
+    }
 
-          // Merge results into pedagogy
-          const mergedPedagogy: any = {};
-          if (phase2Result.status === 'fulfilled') {
-            const p2 = phase2Result.value;
-            if (p2?.concept_breakdown) Object.assign(mergedPedagogy, { concept_breakdown: p2.concept_breakdown });
-            if (p2?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p2.cheat_code_module.pedagogy);
-            if (p2?.topic_introduction && !mergedPedagogy.concept_breakdown) {
-              mergedPedagogy.concept_breakdown = { topic_introduction: p2.topic_introduction, mechanics: p2.mechanics || [] };
+    phase23InFlightRef.current = true;
+    phase23AttemptedRef.current = true;
+    setIsGeneratingPhase2(true);
+    setGenerationError(null);
+
+    const params = {
+      targetLanguage: lesson.target_language,
+      difficulty: lesson.difficulty,
+      cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
+      topic: lesson.title,
+      blueprints: allBlueprints,
+    };
+
+    Promise.allSettled([
+      aiService.generateCheatCodesPhase2(params),
+      aiService.generateCheatCodesPhase3(params),
+    ]).then(([phase2Result, phase3Result]) => {
+      const mergedPedagogy: any = {};
+
+      if (phase2Result.status === 'fulfilled') {
+        const p2 = phase2Result.value;
+        // P2 has mechanics (models) and categories
+        if (p2?.topic_introduction) mergedPedagogy.concept_breakdown = { topic_introduction: p2.topic_introduction, mechanics: p2.mechanics || [] };
+        if (p2?.categories) mergedPedagogy.concept_sorter = { introduction: '', categories: p2.categories, categorized_scenarios: [] };
+      }
+
+      if (phase3Result.status === 'fulfilled') {
+        const p3 = phase3Result.value;
+        // P3 has drills. We need to zip them into the mechanics array in mergedPedagogy.concept_breakdown
+        if (p3?.mechanics_drills && Array.isArray(p3.mechanics_drills)) {
+          if (!mergedPedagogy.concept_breakdown) mergedPedagogy.concept_breakdown = { topic_introduction: '', mechanics: [] };
+          
+          p3.mechanics_drills.forEach((drill: any) => {
+            const existingMechanic = mergedPedagogy.concept_breakdown.mechanics.find(
+              (m: any) => m.target_blueprint_id === drill.target_blueprint_id
+            );
+            if (existingMechanic) {
+              existingMechanic.practice_examples = drill.practice_examples;
+            } else {
+              // Fallback: if P2 didn't return this ID for some reason, just add it
+              mergedPedagogy.concept_breakdown.mechanics.push(drill);
             }
-          } else {
-            console.error('Phase 2 failed:', phase2Result.reason);
-          }
-
-          if (phase3Result.status === 'fulfilled') {
-            const p3 = phase3Result.value;
-            if (p3?.concept_sorter) Object.assign(mergedPedagogy, { concept_sorter: p3.concept_sorter });
-            if (p3?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p3.cheat_code_module.pedagogy);
-            if (p3?.categories && !mergedPedagogy.concept_sorter) {
-              mergedPedagogy.concept_sorter = { introduction: '', categories: p3.categories, categorized_scenarios: p3.categorized_scenarios || [] };
-            }
-          } else {
-            console.error('Phase 3 failed:', phase3Result.reason);
-          }
-
-          if (Object.keys(mergedPedagogy).length > 0) {
-            addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
-          }
-
-          if (phase2Result.status === 'rejected' && phase3Result.status === 'rejected') {
-            throw new Error('Both Phase 2 and Phase 3 failed.');
-          }
-        } catch (err: any) {
-          setGenerationError(err.message || 'Failed to generate Phase 2/3.');
-          console.error('Phase 2/3 Generation Error:', err);
-        } finally {
-          setIsGeneratingPhase2(false);
+          });
         }
       }
-    };
-    generatePhase2And3();
-  }, [activeSection, isMasterFlow, lesson.pedagogy?.concept_breakdown, isGeneratingPhase2, userId, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
 
-  // Trigger Phase 4 + Phase 5 Generation in PARALLEL on Demand
-  useEffect(() => {
-    const generatePhase4And5 = async () => {
-      if (
-        (activeSection === 'syntax' || activeSection === 'practice') &&
-        isMasterFlow &&
-        !lesson.pedagogy?.syntax_balance_scale &&
-        !isGeneratingPhase4 &&
-        userId
-      ) {
-        setIsGeneratingPhase4(true);
-        setGenerationError(null);
-        try {
-          const params = {
-            targetLanguage: lesson.target_language,
-            difficulty: lesson.difficulty,
-            topic: lesson.title,
-            blueprints: allBlueprints,
-          };
-          // Fire Phase 4 and Phase 5 in parallel for minimum latency
-          const [phase4Result, phase5Result] = await Promise.allSettled([
-            aiService.generateCheatCodesPhase4(params),
-            aiService.generateCheatCodesPhase5(params),
-          ]);
+      if (Object.keys(mergedPedagogy).length > 0) {
+        addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
 
-          const mergedPedagogy: any = {};
-          if (phase4Result.status === 'fulfilled') {
-            const p4 = phase4Result.value;
-            if (p4?.syntax_balance_scale) Object.assign(mergedPedagogy, { syntax_balance_scale: p4.syntax_balance_scale });
-            if (p4?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p4.cheat_code_module.pedagogy);
-          } else {
-            console.error('Phase 4 failed:', phase4Result.reason);
-          }
-
-          if (phase5Result.status === 'fulfilled') {
-            const p5 = phase5Result.value;
-            if (p5?.real_world_practice) Object.assign(mergedPedagogy, { real_world_practice: p5.real_world_practice });
-            if (p5?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p5.cheat_code_module.pedagogy);
-          } else {
-            console.error('Phase 5 failed:', phase5Result.reason);
-          }
-
-          if (Object.keys(mergedPedagogy).length > 0) {
-            addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
-          }
-
-          if (phase4Result.status === 'rejected' && phase5Result.status === 'rejected') {
-            throw new Error('Both Phase 4 and Phase 5 failed.');
-          }
-        } catch (err: any) {
-          setGenerationError(err.message || 'Failed to generate Phase 4/5.');
-          console.error('Phase 4/5 Generation Error:', err);
-        } finally {
-          setIsGeneratingPhase4(false);
+        // Sync to Cloud
+        const activeSet = getActiveSet(userId);
+        if (activeSet && activeSet.isSynced) {
+          studySetService.createSet(activeSet, userId).catch(err => {
+            console.error('Failed to sync cheat code phase data to cloud:', err);
+          });
         }
-      }
-    };
-    generatePhase4And5();
-  }, [activeSection, isMasterFlow, lesson.pedagogy?.syntax_balance_scale, isGeneratingPhase4, userId, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
 
-  // Interrogate / Analyze State
-  const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
-  // If set, we show the modal for this example index
-  const [interrogationTarget, setInterrogationTarget] = useState<any>(null); // Using any for SOTA object structure
-  const [showDirectorModal, setShowDirectorModal] = useState(false);
+        // Update local state for immediate UI feedback
+        setLocalPedagogy((prev) => {
+          const updated = { ...(prev || {}) } as any;
+          if (mergedPedagogy.concept_breakdown) {
+            updated.concept_breakdown = {
+              ...(updated.concept_breakdown || {}),
+              ...mergedPedagogy.concept_breakdown
+            };
+          }
+          if (mergedPedagogy.concept_sorter) {
+            updated.concept_sorter = {
+              ...(updated.concept_sorter || {}),
+              ...mergedPedagogy.concept_sorter
+            };
+          }
+          return updated;
+        });
+      }
+
+      if (phase2Result.status === 'rejected' && phase3Result.status === 'rejected') {
+        setGenerationError('Both Phase 2 and Phase 3 failed.');
+      }
+    }).catch((err) => {
+      setGenerationError(err.message || 'Failed to generate Phase 2/3.');
+      console.error('Phase 2/3 Generation Error:', err);
+    }).finally(() => {
+      phase23InFlightRef.current = false;
+      setIsGeneratingPhase2(false);
+    });
+  }, [activeSection, isMasterFlow, userId, localPedagogy?.concept_breakdown, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
+
+  // Trigger Phase 4 + Phase 5 Generation — fires EXACTLY ONCE
+  useEffect(() => {
+    const hasData = !!(localPedagogy?.syntax_balance_scale?.exercises?.length || localPedagogy?.real_world_practice?.situations?.length);
+
+    if (
+      activeSection !== 'practice' ||
+      !isMasterFlow ||
+      !userId ||
+      hasData ||
+      phase45AttemptedRef.current ||
+      phase45InFlightRef.current
+    ) {
+      if (activeSection === 'practice' && isMasterFlow && !phase45AttemptedRef.current && hasData) {
+        console.log('⏭️ Phase 4/5 generation skipped: Data already exists or already attempted.');
+        phase45AttemptedRef.current = true;
+      }
+      return;
+    }
+
+    console.log('🚀 Triggering Phase 4/5 Generation...');
+    phase45InFlightRef.current = true;
+    phase45AttemptedRef.current = true;
+    setIsGeneratingPhase4(true);
+    setGenerationError(null);
+
+    const params = {
+      targetLanguage: lesson.target_language,
+      difficulty: lesson.difficulty,
+      cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
+      topic: lesson.title,
+      blueprints: allBlueprints,
+    };
+
+    Promise.allSettled([
+      aiService.generateCheatCodesPhase4(params),
+      aiService.generateCheatCodesPhase5(params),
+    ]).then(([phase4Result, phase5Result]) => {
+      const mergedPedagogy: any = {};
+
+      if (phase4Result.status === 'fulfilled') {
+        const p4 = phase4Result.value;
+        if (p4?.syntax_balance_scale) mergedPedagogy.syntax_balance_scale = p4.syntax_balance_scale;
+      }
+
+      if (phase5Result.status === 'fulfilled') {
+        const p5 = phase5Result.value;
+        if (p5?.real_world_practice) mergedPedagogy.real_world_practice = p5.real_world_practice;
+      }
+
+      if (Object.keys(mergedPedagogy).length > 0) {
+        addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
+        
+        // Sync to Cloud
+        const activeSet = getActiveSet(userId);
+        if (activeSet && activeSet.isSynced) {
+          studySetService.createSet(activeSet, userId).catch(err => {
+            console.error('Failed to sync cheat code phase data to cloud:', err);
+          });
+        }
+        
+        // Update local state for immediate UI feedback
+        setLocalPedagogy((prev) => {
+          const updated = { ...(prev || {}) } as any;
+          if (mergedPedagogy.syntax_balance_scale) {
+            updated.syntax_balance_scale = mergedPedagogy.syntax_balance_scale;
+          }
+          if (mergedPedagogy.real_world_practice) {
+            updated.real_world_practice = mergedPedagogy.real_world_practice;
+          }
+          return updated;
+        });
+      }
+
+      if (phase4Result.status === 'rejected' && phase5Result.status === 'rejected') {
+        setGenerationError('Both Phase 4 and Phase 5 failed.');
+      }
+    }).catch((err) => {
+      setGenerationError(err.message || 'Failed to generate Phase 4/5.');
+      console.error('Phase 4/5 Generation Error:', err);
+    }).finally(() => {
+      phase45InFlightRef.current = false;
+      setIsGeneratingPhase4(false);
+    });
+  }, [activeSection, isMasterFlow, userId, localPedagogy?.syntax_balance_scale, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
+
   const [localMicroSimResults, setLocalMicroSimResults] = useState<CheatCodeMicroSimResult[]>(
     lesson.progress?.micro_sim_results || [],
   );
 
-  const confirmVerification = (index: number) => {
-    setVerifiedExamples((prev) => [...prev, index]);
-    setInterrogationTarget(null);
-    setShowDirectorModal(false);
-  };
-
   // Reset verification when lesson changes
   useEffect(() => {
-    setVerifiedExamples([]);
     setActiveToolIndex(0); // Reset tab to first tool
     setLocalMicroSimResults(lesson.progress?.micro_sim_results || []);
   }, [lesson.topic_id]);
@@ -305,19 +363,11 @@ const CheatCodeView: React.FC<{
   // Toolbox State
   const [activeToolIndex, setActiveToolIndex] = useState(0);
 
-  const hasPatternData = lesson.pedagogy?.inductive_discovery?.examples?.some(
-    (e: any) => e.pattern_indices?.length > 0,
-  );
-  const totalInteractive = lesson.pedagogy?.inductive_discovery?.examples?.length || 0;
-  // Decrypted if: NO pattern data (legacy) OR all examples verified
-  const isFullyDecrypted =
-    !hasPatternData ||
-    (verifiedExamples.length > 0 && verifiedExamples.length === totalInteractive);
 
   const [showShareModal, setShowShareModal] = useState(false);
 
   const getShareableContent = (): ShareableContent => {
-    const breakdown = lesson.pedagogy?.concept_breakdown;
+    const breakdown = localPedagogy?.concept_breakdown;
     if (breakdown) {
       return {
         type: 'cheatcode',
@@ -331,7 +381,7 @@ const CheatCodeView: React.FC<{
       };
     }
 
-    const toolbox = lesson.pedagogy?.the_toolbox;
+    const toolbox = localPedagogy?.the_toolbox;
     if (!toolbox) return { type: 'cheatcode', title: lesson.title, items: [] };
 
     const tools = [toolbox.tool_1, toolbox.tool_2, toolbox.tool_3, toolbox.tool_4, toolbox.tool_5]
@@ -383,60 +433,34 @@ const CheatCodeView: React.FC<{
                 active={activeSection === 'hook'}
                 onClick={() => setActiveSection('hook')}
                 icon={<PlayCircle size={18} />}
-                label={isMasterFlow ? '01. Structural' : '01. The Pain Point'}
-                subtitle={isMasterFlow ? 'Blueprint Hook' : 'Scenario Analysis'}
+                label="01. Structural"
+                subtitle="Blueprint Hook"
                 color="blue"
               />
               <TabButton
                 active={activeSection === 'toolbox'}
                 onClick={() => setActiveSection('toolbox')}
                 icon={<Cpu size={18} />}
-                label={isMasterFlow ? '02. Concepts' : '02. Pattern Rec.'}
-                subtitle={isMasterFlow ? 'Logic Switchboard' : 'Inductive Discovery'}
+                label="02. Logic Hub"
+                subtitle="Mental Models"
                 color="emerald"
-              />
-              <TabButton
-                active={activeSection === 'sorter'}
-                onClick={() => setActiveSection('sorter')}
-                icon={<AlertTriangle size={18} />}
-                label={isMasterFlow ? '03. Mapping' : '03. Concept Sorter'}
-                subtitle={isMasterFlow ? 'Concept Sorter' : 'Rule Mapping'}
-                color="orange"
-              />
-              <TabButton
-                active={activeSection === 'syntax'}
-                onClick={() => setActiveSection('syntax')}
-                icon={<Target size={18} />}
-                label={isMasterFlow ? '04. Assembly' : '04. Syntax Lab'}
-                subtitle={isMasterFlow ? 'Balance Scale' : 'Syntax Assembly'}
-                color="purple"
               />
               <TabButton
                 active={activeSection === 'practice'}
                 onClick={() => setActiveSection('practice')}
-                icon={<CheckCircle size={18} />}
-                label={isMasterFlow ? '05. Practice' : '05. Test'}
-                subtitle={isMasterFlow ? 'Confidence Check' : 'Final Review'}
-                color="emerald"
+                icon={<Target size={18} />}
+                label="03. Active Lab"
+                subtitle="Practice Drills"
+                color="purple"
               />
               <TabButton
                 active={activeSection === 'microsim'}
                 onClick={() => setActiveSection('microsim')}
                 icon={<Mic size={18} />}
-                label={isMasterFlow ? '06. Production' : '06. Micro-Sim'}
-                subtitle={isMasterFlow ? 'Micro-Simulations' : 'Free Speech'}
+                label="04. Production"
+                subtitle="Micro-Simulations"
                 color="blue"
               />
-              {!isMasterFlow && (
-                <TabButton
-                  active={activeSection === 'inductive'}
-                  onClick={() => setActiveSection('inductive')}
-                  icon={<Database size={18} />}
-                  label="Pattern Rec."
-                  subtitle="Inductive Discovery"
-                  color="purple"
-                />
-              )}
             </div>
           </div>
         </div>
@@ -451,69 +475,26 @@ const CheatCodeView: React.FC<{
                 active={activeSection === 'hook'}
                 onClick={() => setActiveSection('hook')}
                 icon={<PlayCircle size={14} />}
-                label={isMasterFlow ? 'Blueprint' : 'Pain Point'}
+                label="Structural"
               />
-              {isMasterFlow ? (
-                <>
-                  <MobileNavTab
-                    active={activeSection === 'toolbox'}
-                    onClick={() => setActiveSection('toolbox')}
-                    icon={<Cpu size={14} />}
-                    label="Concepts"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'sorter'}
-                    onClick={() => setActiveSection('sorter')}
-                    icon={<AlertTriangle size={14} />}
-                    label="Sorter"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'syntax'}
-                    onClick={() => setActiveSection('syntax')}
-                    icon={<Target size={14} />}
-                    label="Syntax"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'practice'}
-                    onClick={() => setActiveSection('practice')}
-                    icon={<CheckCircle size={14} />}
-                    label="Practice"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'microsim'}
-                    onClick={() => setActiveSection('microsim')}
-                    icon={<Mic size={14} />}
-                    label="Sim"
-                  />
-                </>
-              ) : (
-                <>
-                  <MobileNavTab
-                    active={activeSection === 'inductive'}
-                    onClick={() => setActiveSection('inductive')}
-                    icon={<Database size={14} />}
-                    label="Patterns"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'toolbox'}
-                    onClick={() => setActiveSection('toolbox')}
-                    icon={<Cpu size={14} />}
-                    label="Syntax Lab"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'sorter'}
-                    onClick={() => setActiveSection('sorter')}
-                    icon={<AlertTriangle size={14} />}
-                    label="Sorter"
-                  />
-                  <MobileNavTab
-                    active={activeSection === 'practice'}
-                    onClick={() => setActiveSection('practice')}
-                    icon={<Zap size={14} />}
-                    label="Test"
-                  />
-                </>
-              )}
+              <MobileNavTab
+                active={activeSection === 'toolbox'}
+                onClick={() => setActiveSection('toolbox')}
+                icon={<Cpu size={14} />}
+                label="Logic Hub"
+              />
+              <MobileNavTab
+                active={activeSection === 'practice'}
+                onClick={() => setActiveSection('practice')}
+                icon={<Target size={14} />}
+                label="Active Lab"
+              />
+              <MobileNavTab
+                active={activeSection === 'microsim'}
+                onClick={() => setActiveSection('microsim')}
+                icon={<Mic size={14} />}
+                label="Production"
+              />
             </div>
           </div>
         </div>
@@ -524,19 +505,18 @@ const CheatCodeView: React.FC<{
             <AnimatePresence mode="wait">
               {activeSection === 'hook' && (
                 <motion.div key="hook" {...fadeIn} className="space-y-8">
-                  {isMasterFlow && lesson.pedagogy?.grammar_constructor ? (
+                  {isMasterFlow && localPedagogy?.grammar_constructor ? (
                     <BlueprintConstructor
-                      data={lesson.pedagogy.grammar_constructor}
+                      data={localPedagogy.grammar_constructor}
                       onComplete={() => setActiveSection('toolbox')}
                     />
-                  ) : lesson.pedagogy?.hook ? (
+                  ) : localPedagogy?.hook ? (
                     <div className="bg-bg-elevated border border-border-subtle rounded-xl p-6 relative overflow-hidden">
                       <div className="absolute top-0 left-0 w-1 h-full bg-error/50" />
                       <p className="text-lg text-text-muted mb-8 font-light italic leading-relaxed">
-                        "{lesson.pedagogy.hook.description}"
+                        "{localPedagogy.hook.description}"
                       </p>
-
-                      {lesson.pedagogy.hook.emotional_stakes && (
+                      {localPedagogy.hook.emotional_stakes && (
                         <div className="mb-6 flex items-center justify-between bg-error/10 border border-error/20 p-4 rounded-xl">
                           <div className="flex items-center gap-3">
                             <Activity className="text-error" size={20} />
@@ -545,13 +525,13 @@ const CheatCodeView: React.FC<{
                             </span>
                           </div>
                           <span className="text-error font-mono font-bold">
-                            {lesson.pedagogy.hook.emotional_stakes}
+                            {localPedagogy.hook.emotional_stakes}
                           </span>
                         </div>
                       )}
 
                       <div className="space-y-6">
-                        {(lesson.pedagogy.hook.scenarios || []).map((scene: any, idx: number) => (
+                        {(localPedagogy.hook.scenarios || []).map((scene: any, idx: number) => (
                           <div key={idx} className="relative pl-6 border-l-2 border-border-subtle">
                             <div className="flex items-center gap-2 mb-1">
                               <span
@@ -593,158 +573,6 @@ const CheatCodeView: React.FC<{
                 </motion.div>
               )}
 
-              {activeSection === 'inductive' && (
-                <motion.div key="inductive" {...fadeIn} className="space-y-8">
-                  {isMasterFlow && lesson.pedagogy?.syntax_balance_scale ? (
-                    <SyntaxBalanceScale
-                      data={lesson.pedagogy.syntax_balance_scale}
-                      onComplete={() => setActiveSection('toolbox')}
-                    />
-                  ) : lesson.pedagogy?.inductive_discovery ? (
-                    <div className="grid gap-6">
-                      {/* Description - Blurred until Decrypted */}
-                      <div className="relative">
-                        <div
-                          className={clsx(
-                            'transition-all duration-1000',
-                            !isFullyDecrypted
-                              ? 'blur-md opacity-50 select-none grayscale'
-                              : 'blur-0 opacity-100',
-                          )}
-                        >
-                          <p className="text-text-muted text-lg leading-relaxed">
-                            {lesson.pedagogy.inductive_discovery.description}
-                          </p>
-                        </div>
-
-                        {/* Classified Overlay */}
-                        {!isFullyDecrypted && hasPatternData && (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
-                            <div className="border-[3px] border-error/50 text-error/50 font-black text-4xl uppercase tracking-widest px-8 py-2 -rotate-12 select-none backdrop-blur-sm">
-                              Classified
-                            </div>
-                            <div className="mt-4 bg-bg-elevated px-4 py-2 rounded-full border border-primary/50 text-primary text-sm font-mono flex items-center gap-2 animate-pulse">
-                              <Search size={14} />
-                              <span>
-                                Mission:{' '}
-                                {lesson.pedagogy.inductive_discovery.pattern_hint ||
-                                  'Identify the Pattern to Decrypt'}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Examples - Interactive Evidence */}
-                      <div className="space-y-4">
-                        {(lesson.pedagogy.inductive_discovery.examples || []).map(
-                          (ex: any, i: number) => (
-                            <div key={i} className="group">
-                              {hasPatternData && ex.pattern_indices ? (
-                                /* Interactive Component */
-                                <React.Fragment>
-                                  <div className="mb-2 flex justify-between items-end">
-                                    <span className="text-xs text-text-muted font-mono uppercase">
-                                      {ex.context}
-                                    </span>
-                                    {verifiedExamples.includes(i) && (
-                                      <span className="text-xs text-primary font-mono animate-in fade-in slide-in-from-bottom-2">
-                                        VERIFIED
-                                      </span>
-                                    )}
-                                  </div>
-                                  <ErrorBoundary label="Pattern Exercise" compact>
-                                    <ClickableSentence
-                                      sentence={ex.sentence}
-                                      patternIndices={ex.pattern_indices}
-                                      isVerified={verifiedExamples.includes(i)}
-                                      onVerify={(success) => {
-                                        if (success) {
-                                          // MANDATORY MODAL: Always show interrogation
-                                          const currentInterrogation =
-                                            lesson.pedagogy?.inductive_discovery?.examples?.[i]
-                                              ?.interrogation;
-                                          // Use data or fallback
-                                          const interrogationData = currentInterrogation || {
-                                            question: 'Why does this pattern work in this context?',
-                                            options: [
-                                              "It follows the grammatical rule we're learning",
-                                              "It's a common exception to the rule",
-                                              'It only works in informal speech',
-                                            ],
-                                            correctIndex: 0,
-                                            explanation:
-                                              'This example demonstrates the core pattern.',
-                                          };
-                                          setInterrogationTarget({
-                                            ...interrogationData,
-                                            context_sentence: ex.sentence,
-                                            index: i,
-                                          });
-                                          setShowDirectorModal(true);
-                                        }
-                                      }}
-                                    />
-                                  </ErrorBoundary>
-                                </React.Fragment>
-                              ) : (
-                                /* Legacy Static Component */
-                                <div className="bg-bg-elevated border border-border-subtle rounded-xl p-6 hover:border-primary/50 transition-colors">
-                                  <div className="flex justify-between items-start mb-4">
-                                    <span className="text-xs text-text-muted font-mono uppercase">
-                                      {ex.context}
-                                    </span>
-                                    <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 font-mono">
-                                      {ex.logic_tag}
-                                    </span>
-                                  </div>
-                                  <div className="text-2xl text-text-primary mb-2 font-light flex items-center gap-2">
-                                    {ex.sentence}
-                                    <TTSButton
-                                      text={ex.sentence}
-                                      language={lesson.target_language}
-                                      size="sm"
-                                    />
-                                  </div>
-                                  <div className="text-text-muted group-hover:text-text-secondary transition-colors">
-                                    {ex.translation}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          ),
-                        )}
-                      </div>
-
-                      {/* SOTA: Cognitive Bridge Reveal */}
-                      {isFullyDecrypted && lesson.pedagogy.inductive_discovery.cognitive_bridge && (
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className="mt-8 bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/20 p-6 rounded-2xl shadow-lg"
-                        >
-                          <div className="flex items-center gap-3 mb-3">
-                            <BrainCircuit className="text-primary" size={24} />
-                            <h4 className="text-sm font-black text-primary uppercase tracking-widest">
-                              Cognitive Bridge Established
-                            </h4>
-                          </div>
-                          <p className="text-text-primary leading-relaxed text-lg">
-                            {lesson.pedagogy.inductive_discovery.cognitive_bridge}
-                          </p>
-                        </motion.div>
-                      )}
-                    </div>
-                  ) : (
-                    <EmptyState
-                      title="No Data Found"
-                      message="Syntax or pattern data is missing."
-                      icon={FileX}
-                    />
-                  )}
-                </motion.div>
-              )}
-
               {activeSection === 'toolbox' && (
                 <motion.div key="tools" {...fadeIn} className="space-y-8">
                   {isGeneratingPhase2 ? (
@@ -757,39 +585,32 @@ const CheatCodeView: React.FC<{
                         Extracting core mechanics and cognitive models.
                       </div>
                     </div>
-                  ) : generationError && !lesson.pedagogy?.concept_breakdown && isMasterFlow ? (
+                  ) : generationError && !localPedagogy?.concept_breakdown && isMasterFlow ? (
                     <EmptyState
                       title="Compilation Failed"
                       message={generationError}
                       icon={AlertTriangle}
                     />
-                  ) : lesson.pedagogy?.concept_breakdown ? (
+                  ) : localPedagogy?.concept_breakdown ? (
                     <LogicSwitchboard
-                      conceptData={lesson.pedagogy.concept_breakdown}
+                      conceptData={localPedagogy.concept_breakdown}
                       blueprints={allBlueprints}
-                      onComplete={() => setActiveSection('sorter')}
+                      onComplete={() => setActiveSection('practice')}
                     />
-                  ) : isMasterFlow &&
-                    lesson.pedagogy?.the_toolbox &&
-                    'practice_sentences' in ((lesson.pedagogy.the_toolbox.tool_1 as any) || {}) ? (
-                    <LogicSwitchboard
-                      legacyData={lesson.pedagogy.the_toolbox as any}
-                      onComplete={() => setActiveSection('sorter')}
-                    />
-                  ) : lesson.pedagogy?.the_toolbox ? (
+                  ) : localPedagogy?.the_toolbox ? (
                     <div className="flex flex-col space-y-6">
                       <p className="text-text-muted">
-                        {(lesson.pedagogy.the_toolbox as any).description}
+                        {(localPedagogy.the_toolbox as any).description}
                       </p>
 
                       {/* --- TAB NAVIGATION --- */}
                       <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar border-b border-border-default">
                         {[
-                          lesson.pedagogy.the_toolbox.tool_1,
-                          lesson.pedagogy.the_toolbox.tool_2,
-                          lesson.pedagogy.the_toolbox.tool_3,
-                          lesson.pedagogy.the_toolbox.tool_4,
-                          lesson.pedagogy.the_toolbox.tool_5,
+                          localPedagogy.the_toolbox.tool_1,
+                          localPedagogy.the_toolbox.tool_2,
+                          localPedagogy.the_toolbox.tool_3,
+                          localPedagogy.the_toolbox.tool_4,
+                          localPedagogy.the_toolbox.tool_5,
                         ].map(
                           (tool, index) =>
                             tool && (
@@ -833,11 +654,11 @@ const CheatCodeView: React.FC<{
                       {/* --- ACTIVE TOOL CONTENT --- */}
                       <div className="min-h-[500px]">
                         {[
-                          lesson.pedagogy.the_toolbox.tool_1,
-                          lesson.pedagogy.the_toolbox.tool_2,
-                          lesson.pedagogy.the_toolbox.tool_3,
-                          lesson.pedagogy.the_toolbox.tool_4,
-                          lesson.pedagogy.the_toolbox.tool_5,
+                          localPedagogy.the_toolbox.tool_1,
+                          localPedagogy.the_toolbox.tool_2,
+                          localPedagogy.the_toolbox.tool_3,
+                          localPedagogy.the_toolbox.tool_4,
+                          localPedagogy.the_toolbox.tool_5,
                         ].map(
                           (tool: any, i: number) =>
                             tool &&
@@ -884,8 +705,8 @@ const CheatCodeView: React.FC<{
                                     <button
                                       disabled={
                                         i === 4 ||
-                                        !(lesson.pedagogy?.the_toolbox as any)?.[
-                                          `tool_${i + 2}` as keyof typeof lesson.pedagogy.the_toolbox
+                                        !(localPedagogy?.the_toolbox as any)?.[
+                                          `tool_${i + 2}` as keyof typeof localPedagogy.the_toolbox
                                         ]
                                       }
                                       onClick={(e) => {
@@ -990,77 +811,19 @@ const CheatCodeView: React.FC<{
                 </motion.div>
               )}
 
-              {/* SOTA: ARCHITECTURE REMOVED AS PER USER REQUEST (Simplification) */}
-              {/* {activeSection === 'syntax' && ( ... )} */}
-
-              {activeSection === 'sorter' && (
-                <motion.div key="sorter" {...fadeIn} className="space-y-8">
-                  {lesson.pedagogy?.concept_sorter ? (
-                    <ErrorBoundary label="Concept Sorter Minigame" showRetry>
-                      <ConceptSorter
-                        data={lesson.pedagogy.concept_sorter}
-                        onComplete={() => setActiveSection(isMasterFlow ? 'syntax' : 'practice')}
-                      />
-                    </ErrorBoundary>
-                  ) : (
-                    <EmptyState
-                      title="No Sorter Data"
-                      message="The concept sorter module is missing for this lesson."
-                      icon={CheckCircle}
-                    />
-                  )}
-                </motion.div>
-              )}
-
-              {activeSection === 'syntax' && (
-                <motion.div key="syntax" {...fadeIn} className="space-y-8">
-                  {isGeneratingPhase4 ? (
-                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
-                      <Target className="text-primary animate-pulse" size={48} />
-                      <div className="text-primary font-mono text-xl animate-pulse tracking-widest uppercase">
-                        Compiling Syntax Assembly...
-                      </div>
-                      <div className="text-text-muted text-sm font-mono mt-2 text-center max-w-md">
-                        Building syntax exercises based on blueprints.
-                      </div>
-                    </div>
-                  ) : generationError && !lesson.pedagogy?.syntax_balance_scale && isMasterFlow ? (
-                    <EmptyState
-                      title="Compilation Failed"
-                      message={generationError}
-                      icon={AlertTriangle}
-                    />
-                  ) : lesson.pedagogy?.syntax_balance_scale ? (
-                    <ErrorBoundary label="Syntax Assembly Scale" showRetry>
-                      <SyntaxBalanceScale
-                        data={lesson.pedagogy.syntax_balance_scale}
-                        blueprints={allBlueprints}
-                        onComplete={() => setActiveSection('practice')}
-                      />
-                    </ErrorBoundary>
-                  ) : (
-                    <EmptyState
-                      title="No Syntax Assembly Data"
-                      message="The syntax lab assembly module is missing for this lesson."
-                      icon={Cpu}
-                    />
-                  )}
-                </motion.div>
-              )}
-
               {activeSection === 'practice' && (
                 <motion.div key="practice" {...fadeIn} className="space-y-8">
                   {isGeneratingPhase4 ? (
                     <div className="flex flex-col items-center justify-center py-20 space-y-4">
                       <CheckCircle className="text-primary animate-pulse" size={48} />
                       <div className="text-primary font-mono text-xl animate-pulse tracking-widest uppercase">
-                        Compiling Field Test...
+                        Compiling Active Lab...
                       </div>
                       <div className="text-text-muted text-sm font-mono mt-2 text-center max-w-md">
-                        Preparing real-world simulations.
+                        Calibrating syntax and transformation drills.
                       </div>
                     </div>
-                  ) : generationError && !lesson.pedagogy?.real_world_practice && isMasterFlow ? (
+                  ) : generationError && !localPedagogy?.syntax_balance_scale && isMasterFlow ? (
                     <EmptyState
                       title="Compilation Failed"
                       message={generationError}
@@ -1069,34 +832,26 @@ const CheatCodeView: React.FC<{
                   ) : isMasterFlow ? (
                     <ErrorBoundary label="Confidence Check" showRetry>
                       <ConfidenceCheck
-                        syntaxData={lesson.pedagogy?.syntax_balance_scale}
-                        conceptData={lesson.pedagogy?.concept_breakdown}
-                        realWorldData={lesson.pedagogy?.real_world_practice}
-                        progress={lesson.progress}
-                        onTransformResult={(result: CheatCodeTransformationResult) => {
-                          if (userId && lesson.topic_id) {
-                            saveCheatCodePhaseResults(lesson.topic_id, userId, {
-                              transformation_results: [result],
-                            });
-                          }
-                        }}
+                        syntaxData={localPedagogy?.syntax_balance_scale}
+                        conceptData={localPedagogy?.concept_breakdown}
+                        realWorldData={localPedagogy?.real_world_practice}
                         onComplete={() => setActiveSection('microsim')}
                       />
                     </ErrorBoundary>
-                  ) : lesson.pedagogy?.real_world_practice ? (
+                  ) : localPedagogy?.real_world_practice ? (
                     <RealWorldPractice
-                      data={lesson.pedagogy.real_world_practice}
+                      data={localPedagogy.real_world_practice}
                       onComplete={() => onClose()}
                     />
-                  ) : lesson.pedagogy?.interactive_practice ? (
-                    lesson.pedagogy.interactive_practice.sprint_mode ? (
+                  ) : localPedagogy?.interactive_practice ? (
+                    localPedagogy.interactive_practice.sprint_mode ? (
                       <ErrorBoundary label="Decryption Sprint" showRetry>
                         <DecryptionSprint
-                          items={lesson.pedagogy.interactive_practice.items}
+                          items={localPedagogy.interactive_practice.items}
                           onComplete={(_score: number) => {
                             // console.log("Sprint Complete", _score);
                           }}
-                          timeLimit={lesson.pedagogy.interactive_practice.time_limit || 30}
+                          timeLimit={localPedagogy.interactive_practice.time_limit || 30}
                         />
                       </ErrorBoundary>
                     ) : (
@@ -1107,15 +862,15 @@ const CheatCodeView: React.FC<{
                             <PlayCircle size={32} />
                           </div>
                           <h3 className="text-xl font-bold text-text-primary">
-                            {lesson.pedagogy.interactive_practice.instruction}
+                            {localPedagogy.interactive_practice.instruction}
                           </h3>
                           <p className="text-text-muted text-sm mt-2 font-mono">
-                            TYPE: {lesson.pedagogy.interactive_practice.type}
+                            TYPE: {localPedagogy.interactive_practice.type}
                           </p>
                         </div>
 
                         <div className="space-y-4">
-                          {(lesson.pedagogy.interactive_practice.items || []).map(
+                          {(localPedagogy.interactive_practice.items || []).map(
                             (item: any, i: number) => (
                               <div
                                 key={i}
@@ -1155,13 +910,14 @@ const CheatCodeView: React.FC<{
                 <motion.div key="microsim" {...fadeIn} className="space-y-8">
                   <ErrorBoundary label="Micro-Simulations" showRetry>
                     <GrammarMicroSim
-                      realWorldData={lesson.pedagogy?.real_world_practice}
-                      conceptData={lesson.pedagogy?.concept_breakdown}
+                      realWorldData={localPedagogy?.real_world_practice}
+                      conceptData={localPedagogy?.concept_breakdown}
                       previousResults={localMicroSimResults}
                       onGrade={async (input) => {
                         return (await aiService.gradeCheatCodeMicroSim({
                           targetLanguage: lesson.target_language,
                           nativeLanguage: 'English',
+                          cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
                           context: input.context,
                           grammarTool: input.grammarTool,
                           expectedPhrase: input.expected,
@@ -1197,85 +953,6 @@ const CheatCodeView: React.FC<{
         </div>
       </div>
 
-      {/* SOTA: Director's Query Modal */}
-      <AnimatePresence>
-        {showDirectorModal && interrogationTarget && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-bg-base/80 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-bg-surface border border-primary/30 rounded-2xl w-full max-w-xl shadow-2xl relative overflow-hidden"
-            >
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-primary" />
-
-              <div className="p-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 bg-primary/10 rounded-xl text-primary border border-primary/20">
-                    <Search size={24} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-white uppercase tracking-wider">
-                      Director's Query
-                    </h3>
-                    <p className="text-text-muted text-sm">Analyze the pattern structure.</p>
-                  </div>
-                </div>
-
-                <div className="mb-8 p-4 bg-white/5 rounded-xl border border-white/10">
-                  <p className="text-lg font-serif italic text-text-secondary text-center">
-                    "{interrogationTarget.context_sentence}"
-                  </p>
-                </div>
-
-                <h4 className="text-primary font-mono text-sm mb-4 uppercase tracking-widest text-center">
-                  {interrogationTarget.question}
-                </h4>
-
-                <div className="grid gap-3">
-                  {interrogationTarget.options?.map((opt: string, idx: number) => (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        if (idx === interrogationTarget.correctIndex) {
-                          // Success!
-                          confirmVerification(interrogationTarget.index || 0); // Need index, or just close?
-                          // We need the original index to update verifiedExamples.
-                          // We'll trust the caller setInterrogationTarget with 'index' property if needed,
-                          // or we finding it from context.
-                          // Actually, confirmVerification uses the index.
-                          // The interrogationTarget state needs to strictly store the index too.
-                          // For now, let's assume we pass index in setInterrogationTarget.
-                          // If not, we might have a bug. Let's fix state first if needed.
-                          // Re-reading code: setInterrogationTarget({...current, context_sentence})
-                          // It doesn't include index! I need to fix that in the verify handler.
-                          // For now, assume confirmVerification will handle it if I pass a stored index.
-                        } else {
-                          // Shake or error (Simple alert for V1)
-                          alert('Incorrect analysis. Try again.');
-                        }
-                      }}
-                      className="p-4 rounded-xl border border-white/10 hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
-                    >
-                      <span className="inline-block w-6 h-6 rounded-full border border-white/20 text-xs flex items-center justify-center mr-3 group-hover:border-primary group-hover:text-primary text-text-muted">
-                        {String.fromCharCode(65 + idx)}
-                      </span>
-                      <span className="text-text-secondary group-hover:text-text-primary">
-                        {opt}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {showShareModal && (
         <InfographicModal

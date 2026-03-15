@@ -314,7 +314,22 @@ export const addCheatCodePhaseData = (topicId: string, userId: string, phaseData
     const lesson = set.grammarLessons?.find((l) => l.topic_id === topicId);
     if (lesson) {
       if (!lesson.pedagogy) lesson.pedagogy = {} as any;
-      Object.assign(lesson.pedagogy, phaseData);
+      // Deep merge for key pedagogical blocks to prevent parallel overwrites
+      const blocks = ['concept_breakdown', 'concept_sorter', 'syntax_balance_scale', 'real_world_practice'];
+      blocks.forEach(block => {
+        if (phaseData[block as keyof typeof phaseData]) {
+          lesson.pedagogy![block as keyof typeof lesson.pedagogy] = {
+            ...(lesson.pedagogy![block as keyof typeof lesson.pedagogy] || {}),
+            ...(phaseData[block as keyof typeof phaseData] as any)
+          };
+        }
+      });
+      // Assign any other top-level keys
+      Object.keys(phaseData).forEach(key => {
+        if (!blocks.includes(key)) {
+          (lesson.pedagogy as any)[key] = (phaseData as any)[key];
+        }
+      });
       set.lastModified = new Date().toISOString();
       updated = true;
     }

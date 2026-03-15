@@ -5,6 +5,7 @@ interface BaseGenerationParams {
   targetLanguage: string;
   nativeLanguage?: string;
   difficulty?: string;
+  cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
   topic?: string;
   theme?: string;
 }

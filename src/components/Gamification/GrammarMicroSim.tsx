@@ -71,19 +71,21 @@ export const GrammarMicroSim: React.FC<GrammarMicroSimProps> = ({
 
     // Find matching formula for a grammar tool name
     const findFormula = (toolName: string): string => {
-      const mechanic = conceptData?.mechanics?.find(
-        (m) => m.pattern_name.toLowerCase() === toolName.toLowerCase(),
+      if (!toolName || !conceptData?.mechanics) return '';
+      const mechanic = conceptData.mechanics.find(
+        (m) => m?.pattern_name?.toLowerCase() === toolName.toLowerCase(),
       );
       return mechanic?.structure_formula || '';
     };
 
     (realWorldData?.situations || []).forEach((sit) => {
+      if (!sit) return;
       items.push({
-        context: sit.context,
-        translation: sit.translation,
-        grammarTool: sit.grammar_tool_used,
-        formula: findFormula(sit.grammar_tool_used),
-        expectedAnswer: sit.target_sentence,
+        context: sit.context || 'Untitled Scenario',
+        translation: sit.translation || '',
+        grammarTool: sit.grammar_tool_used || '',
+        formula: sit.grammar_tool_used ? findFormula(sit.grammar_tool_used) : '',
+        expectedAnswer: sit.target_sentence || '',
       });
     });
 

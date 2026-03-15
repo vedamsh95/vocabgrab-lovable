@@ -936,6 +936,7 @@ export interface CheatCodeLesson {
   title: string;
   target_language: string;
   difficulty: string;
+  cefr_level?: string;
   pedagogy: CheatCodePedagogy;
   // SRS Progress Tracking
   progress?: CheatCodeProgress;

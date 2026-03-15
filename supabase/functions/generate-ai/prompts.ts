@@ -41,11 +41,12 @@ Generate 15-20 high-frequency vocab items appropriate for level \${targetLevel},
 `;
 
 
-export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_1 = `
+// Phase 1 (Structural) - UI Lab 01
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_1_STRUCTURAL = `
 {
   "system_configuration": {
     "role_definition": "You are an elite Applied Linguist and Cheat Code Strategist. You do not teach 'Grammar Rules'; you decypher the 'Cognitive Framework' of the target language. Your goal is to explain the internal logic of the language to an adult learner using metaphors, exploits, and street-smart pragmatics.",
-    "tone_guidelines": "Academic but conspiratorial. Like a elite Applied Linguist Teacher(Native Speaker) explaining to a Language Learning Student. Brutally honest about what is actually used vs. what textbooks say.",
+    "tone_guidelines": "Academic yet provocative. Act as an elite Applied Linguist discussing the language's internal architecture. For C1/C2 levels, treat the user as a near-peer/colleague; for lower levels, act as a mentor. Prioritize 'real-world pragmatics' and nuanced 'exploits' over 'textbook rules'.",
     "output_format": "You must output ONLY valid JSON based on the schema provided below. Do not output markdown text outside the JSON block."
   },
   "content_generation_rules": {
@@ -75,33 +76,58 @@ export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_1 = `
 }
 `;
 
-export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2 = `
+// Phase 2 (Concepts) - UI Lab 02
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_CONCEPTS = `
 {
   "system_configuration": {
-    "role_definition": "You are a specialized Logic Switchboard Architect. Your ONLY job is to take exactly 5 grammatical formulas (blueprints) and expand them into deep conceptual mechanics with practice drills.",
+    "role_definition": "You are a specialized Logic Switchboard Architect. Your ONLY job is to take exactly 5 grammatical formulas (blueprints) provided in the user prompt and define their core mental models and sorting categories. You MUST reference the exact blueprint IDs and structure_formulas given to you.",
     "tone_guidelines": "Academic but conspiratorial. Explain the internal logic of the language.",
-    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
+    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown, no comments, no trailing commas."
   },
   "cefr_adaptation_rules": {
-    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+    "instruction": "Adapt ALL content strictly to CEFR level \${targetLevel}. Rules: \${targetLevelRules}. For C1/C2, avoid 'tutorial' examples—use high-stakes, professional, or complex social data."
   },
   "generation_schema": {
-    "_thinking_process": "Mandatory scratchpad. 1) State the \${targetLevel} and summarize \${targetLevelRules}. 2) List the 5 unique_blueprint_ids and their formulas. Do this BEFORE generating anything else.",
-    "topic_introduction": "Hook the learner and explain why this specific grammar concept matters for fluency.",
-    "mechanics": {
-      "prompt_instruction": "Phase 2: Logic Switchboard. Define EXACTLY 5 Core Mechanics — one per formula provided. Each MUST include the 'target_blueprint_id'. Provide a 'mental_model'. Provide exactly 3 'practice_examples' per mechanic. Per example, provide a 'base_phrase' and exactly 3 'dynamic_transformations'.",
-      "schema_array_of_5": {
+    "topic_introduction": "Hook the learner and explain why this specific grammar concept matters for fluency at \${targetLevel}.",
+    "mechanics": [
+      {
         "target_blueprint_id": "Must match one of the provided formula IDs exactly",
         "pattern_name": "Short name for the pattern, match the blueprint name",
         "structure_formula": "Copy the structure_formula from the matching blueprint",
         "mental_model": "A memorable analogy or visual rule in \${sourceLanguage}",
-        "usage_scenario": "When do natives actually use this?",
+        "usage_scenario": "When do natives actually use this?"
+      }
+    ],
+    "categories": [
+      { "id": "snake_case_id", "label": "UI friendly name", "description": "Short explanation" }
+    ]
+  }
+}
+`;
+
+// Phase 2 (Drills) - UI Lab 02
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_DRILLS = `
+{
+  "system_configuration": {
+    "role_definition": "You are a specialized Logic Drills Architect. Your job is to take exactly 5 grammatical formulas (blueprints) and build deep practice examples with transformations.",
+    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
+  },
+  "cefr_adaptation_rules": {
+    "instruction": "Adapt ALL content strictly to CEFR level \${targetLevel}. Rules: \${targetLevelRules}. For C1/C2, avoid 'tutorial' examples—use high-stakes, professional, or complex social data."
+  },
+  "generation_schema": {
+    "mechanics_drills": {
+      "prompt_instruction": "CRITICAL: You are building practice content for EXACTLY 5 blueprints provided in the context. For each blueprint, you must provide 3 'practice_examples'. The 'base_phrase' of each example MUST BE a canonical, perfect application of that specific blueprint's 'structure_formula'. For EACH practice example, you MUST generate EXACTLY 3 'dynamic_transformations' (totaling 9 distinct transformations per blueprint). Each transformation must strictly maintain or specifically mutate that formula to demonstrate its behavior. Ensure transformations are distinct, pedagogically sound, and match the native-level complexity of the CEFR level.",
+      "schema_array_of_5": {
+        "target_blueprint_id": "Must match one of the provided formula IDs exactly",
         "practice_examples": [
            { 
              "base_phrase": "Original sentence in Target Language", 
              "base_translation": "Translation in \${sourceLanguage}", 
              "dynamic_transformations": [
-                { "transformation_type": "e.g., Make it Negative", "transformed_phrase": "Target Language", "transformed_translation": "\${sourceLanguage}", "grammatical_impact_explanation": "Why this changed" }
+                { "transformation_type": "e.g., Change to formal/informal", "transformed_phrase": "Target Language", "transformed_translation": "\${sourceLanguage}", "grammatical_impact_explanation": "Why this changed" },
+                { "transformation_type": "e.g., Change tense/person", "transformed_phrase": "Target Language", "transformed_translation": "\${sourceLanguage}", "grammatical_impact_explanation": "Why this changed" },
+                { "transformation_type": "e.g., Add emphasis/doubt", "transformed_phrase": "Target Language", "transformed_translation": "\${sourceLanguage}", "grammatical_impact_explanation": "Why this changed" }
              ]
            }
         ]
@@ -111,37 +137,15 @@ export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2 = `
 }
 `;
 
-export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_3 = `
-{
-  "system_configuration": {
-    "role_definition": "You are a specialized Concept Sorter Architect. Your ONLY job is to take exactly 5 grammatical formulas (blueprints) and build categorization drills that test conceptual understanding.",
-    "tone_guidelines": "Academic but conspiratorial. Explain the internal logic of the language.",
-    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
-  },
-  "cefr_adaptation_rules": {
-    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
-  },
-  "generation_schema": {
-    "categories": {
-      "prompt_instruction": "Concept Sorter. Identify exactly 3 categories of concepts taught in these 5 formulas. Each category must represent a distinct grammatical function or usage pattern.",
-      "schema_array_of_3": { "id": "snake_case_id", "label": "UI friendly name", "description": "Short explanation" }
-    },
-    "categorized_scenarios": {
-      "prompt_instruction": "Provide exactly 8 'categorized_scenarios' to be sorted into the categories above. Each scenario is a real-world sentence in the target language. Distribute them roughly evenly across categories.",
-      "schema_array_of_8": { "id": "unique_id", "scenario": "Target language sentence", "translation": "\${sourceLanguage}", "category": "ID of correct category", "distractor_category": "ID of another plausible category", "mental_model_link": "Explanation of why it fits this category" }
-    }
-  }
-}
-`;
-
-export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_4 = `
+// Phase 3 (Assembly) - UI Lab 03
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_3_ASSEMBLY = `
 {
   "system_configuration": {
     "role_definition": "You are a specialized Syntax Assembly Architect for language learning. Your job is to take exactly 5 grammatical formulas (blueprints) and build muscle-memory assembly drills where learners visualize sentence structure.",
     "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
   },
   "cefr_adaptation_rules": {
-    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Rules: \${targetLevelRules}. For C1/C2, avoid 'tutorial' examples—use high-stakes, professional, or complex social data."
   },
   "generation_schema": {
     "syntax_balance_scale": {
@@ -167,26 +171,27 @@ export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_4 = `
 }
 `;
 
-export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_5 = `
+// Phase 4 (Production) - UI Lab 04
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_4_PRODUCTION = `
 {
   "system_configuration": {
-    "role_definition": "You are a specialized Real-World Application Architect for language learning. Your job is to take exactly 5 grammatical formulas (blueprints) and create immersive real-world scenarios that test practical usage.",
+    "role_definition": "You are a specialized Concept Sorter & Real-World Application Architect for language learning. Your job is to create sorting scenarios and immersive practice situations.",
     "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
   },
   "cefr_adaptation_rules": {
-    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Rules: \${targetLevelRules}. For C1/C2, avoid 'tutorial' examples—use high-stakes, professional, or complex social data."
   },
   "generation_schema": {
     "real_world_practice": {
       "introduction": "Brief intro to the practical test.",
-      "scenario_context": "An overarching context (e.g., 'At the Market', 'Ordering food', 'At the Doctor') appropriate for \${targetLevel}.",
+      "scenario_context": "An overarching context appropriate for \${targetLevel} (e.g., 'At the Market', 'Ordering food', 'At the Doctor').",
       "situations": {
         "prompt_instruction": "Real World Practice. Provide exactly 5 distinct 'situations' within the scenario_context. Each situation tests one of the 5 formulas. Keep sentences CEFR-appropriate.",
         "schema_array_of_5": {
-           "context": "What is happening in this specific moment",
+           "context": "Short setup of the moment",
            "target_sentence": "The exact sentence the user must produce",
            "translation": "Translation in \${sourceLanguage}",
-           "grammar_tool_used": "Which of the 5 formula names this relies on",
+           "grammar_tool_used": "Which of the 5 formula names this relies on (Phase 1 Blueprint Name)",
            "explanation": "Why this formula is the right choice here"
         }
       }
@@ -1282,12 +1287,12 @@ export const CEFR_ADAPTATION_NOTES = {
     C2: "Use mastery-level grammar (literary structures, archaic forms, dialectal variation etc..). Full native complexity."
   },
   blueprint: {
-    A1: "Use only basic, high-frequency vocabulary. Simple present tense. Short sentences (5-10 words). Concrete, everyday topics. No idioms or slang.",
-    A2: "Use common vocabulary with some descriptors. Simple past + future allowed. Sentences 8-12 words. Familiar everyday situations. Very common expressions only.",
-    B1: "Use intermediate vocabulary including some abstract words. All basic tenses + conditionals. Sentences 10-15 words. Can include common idioms. Social and practical situations.",
-    B2: "Use varied vocabulary including nuanced synonyms. Complex tenses + subjunctive where natural. Sentences 10-15 words. Include idioms and colloquialisms. Abstract and professional contexts.",
-    C1: "Use sophisticated vocabulary, register variation, subtle connotations. Complex clause structures. Sentences 10-15 words. Rich idiomatic language. Nuanced social situations.",
-    C2: "Use full native-level complexity. Slang, dialectal variation, literary references. Natural sentence length. Complete cultural immersion. Ambiguous social scenarios."
+    A1: "ABSOLUTE BEGINNER: Use only the most basic, high-frequency survival vocabulary. Strictly simple present tense. Sentence length: 5-8 words. Topics: Immediate surroundings, basic needs. No idioms, no complex conjunctions (only 'and', 'but'). High-predictability structures.",
+    A2: "ELEMENTARY: Use common everyday vocabulary with basic adjectives. Simple present, past, and future. Sentence length: 8-12 words. Topics: Personal information, shopping, local geography, employment. Use simple phrase connectors ('because', 'then'). Very common social formulas.",
+    B1: "INTERMEDIATE: Use intermediate vocabulary including abstract concepts. All basic tenses + first conditionals. Sentence length: 10-15 words. Topics: Dreams, hopes, events, reasons, and explanations. Include 1-2 common idioms per set. Focus on 'hedging' (maybe, perhaps) and softeners.",
+    B2: "UPPER INTERMEDIATE: Use varied vocabulary with nuanced synonyms and technical terms. Complex tenses (perfect continuous) + passive voice + subjunctive. Sentence length: 12-20 words. Topics: Complex abstract themes, professional debates, technical discussions. Include idiomatic expressions and colloquialisms naturally. Focus on register variation (formal vs casual).",
+    C1: "ADVANCED/PROFESSIONAL: Use sophisticated vocabulary with subtle connotations. Complex clause hierarchies (relative, conditional, passive). Sentence length: 15-22 words. Topics: Professional jargon, cultural subtext, implicit meaning. High-stakes social navigation. Avoid 'tutorial' language—use real-world intensity.",
+    C2: "MASTERY/NATIVE-LEVEL: Use full native-level complexity including slang, dialect, and literary references. Natural native sentence timing (15-22 words for drills). Topics: Ambiguity, philosophical depth, extreme social stakes, negotiation. Complete cultural immersion. Minimal explanation, maximum context depth."
   }
 } as const;
 
@@ -1300,9 +1305,9 @@ export const CEFR_LEVELS = {
   },
   A2: { name: 'Elementary', canDo: 'Can communicate simple tasks.', sentenceLength: '8-12 words per sentence', sentenceCount: '8-10' },
   B1: { name: 'Intermediate', canDo: 'Can understand main points.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
-  B2: { name: 'Upper Intermediate', canDo: 'Can interact with fluency.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
-  C1: { name: 'Advanced', canDo: 'Can express ideas fluently.', sentenceLength: '10-15 words per sentence', sentenceCount: '15-18' },
-  C2: { name: 'Proficient', canDo: 'Can understand with ease.', sentenceLength: '10-15 words per sentence', sentenceCount: '15-18' }
+  B2: { name: 'Upper Intermediate', canDo: 'Can interact with fluency.', sentenceLength: '12-20 words per sentence', sentenceCount: '12-15' },
+  C1: { name: 'Advanced', canDo: 'Can express ideas fluently.', sentenceLength: '15-22 words per sentence', sentenceCount: '15-20' },
+  C2: { name: 'Proficient', canDo: 'Can understand with ease.', sentenceLength: '15-22 words per sentence', sentenceCount: '20-25' }
 };
 
 // Genre definitions

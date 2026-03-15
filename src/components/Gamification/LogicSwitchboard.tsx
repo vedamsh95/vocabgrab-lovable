@@ -57,7 +57,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
 }) => {
   const intro = conceptData?.topic_introduction || legacyData?.introduction;
   const tools: ConceptMechanic[] = useMemo(() => {
-    if (conceptData?.mechanics) {
+    if (conceptData?.mechanics && Array.isArray(conceptData.mechanics)) {
       return conceptData.mechanics.map((m) => {
         // Resolve from blueprints if ID is present
         const resolvedBlueprint = blueprints?.find((b) => b.id === m.target_blueprint_id);

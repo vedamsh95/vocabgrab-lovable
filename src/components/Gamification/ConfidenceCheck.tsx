@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Target, Scale, Shuffle, Compass, ArrowRight } from 'lucide-react';
+import { Target, Shuffle, ArrowRight } from 'lucide-react';
 import type {
   SyntaxBalanceScalePhase,
   ConceptBreakdownPhase,
@@ -27,7 +27,6 @@ interface ConfidenceCheckProps {
 const SUB_STAGE_OPTIONS: { value: SubStage; label: string }[] = [
   { value: 'assembly', label: '🔧 Assembly' },
   { value: 'transform', label: '🔀 Transform' },
-  { value: 'realworld', label: '🌍 Real World' },
 ];
 
 /**
@@ -80,7 +79,7 @@ export const ConfidenceCheck: React.FC<ConfidenceCheckProps> = ({
           </p>
           <div className="flex flex-col gap-3 text-left max-w-md mx-auto my-6">
             <div className="flex items-center gap-3 text-sm text-text-secondary">
-              <Scale className="w-5 h-5 text-cyan-500 shrink-0" />
+              <div className="w-5 h-5 flex items-center justify-center text-cyan-500 shrink-0">🔧</div>
               <span>
                 <strong>Assembly</strong> — Build sentences from fragments
               </span>
@@ -89,12 +88,6 @@ export const ConfidenceCheck: React.FC<ConfidenceCheckProps> = ({
               <Shuffle className="w-5 h-5 text-amber-500 shrink-0" />
               <span>
                 <strong>Transform</strong> — Apply grammar transformations
-              </span>
-            </div>
-            <div className="flex items-center gap-3 text-sm text-text-secondary">
-              <Compass className="w-5 h-5 text-emerald-500 shrink-0" />
-              <span>
-                <strong>Real World</strong> — Construct responses in context
               </span>
             </div>
           </div>

@@ -42,7 +42,7 @@ const GROQ_MODELS = [
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
-  SYSTEM_PROMPT_CHEAT_CODES_PHASE_1,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_1_STRUCTURAL,
   SYSTEM_PROMPT_BLUEPRINT_INIT,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
   CEFR_LEVELS,
@@ -254,7 +254,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
               ? SYSTEM_PROMPT_READING_V2
               : mode === 'blueprints'
                 ? SYSTEM_PROMPT_BLUEPRINT_INIT
-                : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1;
+                : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1_STRUCTURAL;
 
         // Universal Language Injection
         systemPrompt = systemPrompt

@@ -52,6 +52,26 @@ const CheatCodePage: React.FC = () => {
   };
 
   useEffect(() => {
+    const handleStorageUpdate = () => {
+      if (!userId) return;
+      const activeSet = getActiveSet(userId);
+      setActiveSet(activeSet);
+      if (activeSet) {
+        loadLessons(activeSet, userId);
+        
+        // If there's an active lesson, refresh it too
+        if (activeLesson) {
+          const allSets = getAllSets(userId);
+          let foundLesson: CheatCodeLesson | null = null;
+          allSets.forEach(s => {
+            const l = s.grammarLessons?.find(gl => gl.topic_id === activeLesson.topic_id);
+            if (l) foundLesson = l;
+          });
+          if (foundLesson) setActiveLesson(foundLesson);
+        }
+      }
+    };
+
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (!uid) return;
@@ -65,7 +85,10 @@ const CheatCodePage: React.FC = () => {
         setShowGrid(true);
       }
     });
-  }, []);
+
+    window.addEventListener('storage-update', handleStorageUpdate);
+    return () => window.removeEventListener('storage-update', handleStorageUpdate);
+  }, [userId, activeLesson?.topic_id]);
 
   if (activeLesson) {
     return (

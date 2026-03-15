@@ -27,7 +27,7 @@ import StandardAppShell from '../Layout/StandardAppShell';
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
-  SYSTEM_PROMPT_CHEAT_CODES_PHASE_1,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_1_STRUCTURAL,
 } from '../../lib/prompts';
 
 const JsonImporter: React.FC = () => {
@@ -125,7 +125,7 @@ const JsonImporter: React.FC = () => {
         ? SYSTEM_PROMPT_VOCAB
         : activeTab === 'reading'
           ? SYSTEM_PROMPT_READING_V2
-          : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1;
+          : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1_STRUCTURAL;
     navigator.clipboard.writeText(prompt);
   };
   // Returning JSX
@@ -364,7 +364,7 @@ const JsonImporter: React.FC = () => {
                         ? SYSTEM_PROMPT_VOCAB
                         : activeTab === 'reading'
                           ? SYSTEM_PROMPT_READING_V2
-                          : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1}
+                          : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1_STRUCTURAL}
                     </pre>
                   </div>
                 </div>
