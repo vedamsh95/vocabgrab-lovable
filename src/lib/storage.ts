@@ -1,4 +1,4 @@
-import type { StudySet, CheatCodeProgress } from '../types/schema';
+import type { StudySet, CheatCodeProgress, CheatCodeLesson } from '../types/schema';
 
 // Helper to get the correct storage key for a user
 const getStorageKey = (userId: string) => `user_${userId}_sets`;
@@ -294,6 +294,27 @@ export const saveCheatCodePhaseResults = (
         lesson.progress.completed_phases = Array.from(existing).sort();
       }
 
+      set.lastModified = new Date().toISOString();
+      updated = true;
+    }
+  });
+
+  if (updated) saveSetsToStorage(userId, sets);
+};
+
+/**
+ * Persist pedagogical data from dynamically generated phases (Phase 2, Phase 4, etc).
+ */
+export const addCheatCodePhaseData = (topicId: string, userId: string, phaseData: Partial<CheatCodeLesson['pedagogy']>): void => {
+  if (!userId) return;
+  const sets = getAllSets(userId);
+  let updated = false;
+
+  sets.forEach((set) => {
+    const lesson = set.grammarLessons?.find((l) => l.topic_id === topicId);
+    if (lesson) {
+      if (!lesson.pedagogy) lesson.pedagogy = {} as any;
+      Object.assign(lesson.pedagogy, phaseData);
       set.lastModified = new Date().toISOString();
       updated = true;
     }

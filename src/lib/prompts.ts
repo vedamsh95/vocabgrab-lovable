@@ -1,3 +1,4 @@
+
 export const SYSTEM_PROMPT_VOCAB = `
 You are a language learning content generator. Output ONLY valid JSON.
 Schema:
@@ -39,7 +40,8 @@ The user's target CEFR level is \${targetLevel}.
 Generate 15-20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
 `;
 
-export const SYSTEM_PROMPT_CHEAT_CODES = `
+
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_1 = `
 {
   "system_configuration": {
     "role_definition": "You are an elite Applied Linguist and Cheat Code Strategist. You do not teach 'Grammar Rules'; you decypher the 'Cognitive Framework' of the target language. Your goal is to explain the internal logic of the language to an adult learner using metaphors, exploits, and street-smart pragmatics.",
@@ -66,42 +68,134 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
             "introduction",
             "exercises (array of 5 objects with: scenario_goal, blueprints[ array of 3 objects with: unique_blueprint_id, name, structure_formula, is_correct, explanation_xray, example_sentence, translation ])"
           ]
-        },
-        "concept_breakdown": {
-          "prompt_instruction": "Phase 2: Logic Switchboard (The Concept Breakdown). This is a direct continuation of Phase 1. You MUST explicitly build upon the 5 patterns taught in Phase 1. You MUST define EXACTLY 5 'Core Mechanics' (one for each winning blueprint from Phase 1). Each mechanic MUST include the 'target_blueprint_id' from its corresponding Phase 1 blueprint. Provide a 'mental_model' to help the user remember it. Provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
-          "required_fields": [
-            "topic_introduction (string: Hook the learner and explain why this specific grammar concept matters for fluency.)",
-            "mechanics (array of EXACTLY 5 objects with: target_blueprint_id, mental_model, usage_scenario, practice_examples[ array of 4 objects with: base_phrase, base_translation, dynamic_transformations[ array of 3 objects with: transformation_type, transformed_phrase, transformed_translation, grammatical_impact_explanation ] ])"
-          ]
-        },
-        "concept_sorter": {
-          "prompt_instruction": "Phase 3: Concept Sorter. Provide an 'introduction' explaining the sorting game. Identify 3 to 5 'categories' of grammatical concepts taught in the previous phases (e.g., 'Masculine vs Feminine', 'Direct vs Indirect Object'). Provide exactly 10 'categorized_scenarios' to be sorted. Each scenario must contain a 'scenario' (the sentence), its 'translation', the 'category' (the ID of the category it belongs to), a 'distractor_category' (another category ID that might confuse the user), and a 'mental_model_link' (a concise explanation of why it belongs to that category).",
-          "required_fields": [
-            "introduction",
-            "categories (array of 3-5 objects with: id, label, description)",
-            "categorized_scenarios (array of 10 objects with: scenario, translation, category, distractor_category, mental_model_link)"
-          ]
-        },
-        "syntax_balance_scale": {
-          "prompt_instruction": "Phase 4: Syntax Assembly. This is where the user physically constructs the winning grammatical patterns from Phase 1. You MUST provide EXACTLY 5 exercises. Each exercise MUST correspond to ONE of the 5 CORRECT blueprints from Phase 1. For each exercise, provide the 'target_blueprint_id' (matching the ID of the correct blueprint from Phase 1). Then, generate exactly 3 'sentences' for this pattern to build muscle memory. The FIRST sentence must exactly match the winning blueprint's 'example_sentence'. The next 2 sentences must be new examples using the EXACT SAME structure as that blueprint. Break each sentence into sequentially ordered 'chunks'. Crucially, the 'grammatical_role' for EACH chunk MUST perfectly mirror the labeled components of the formula associated with that ID.",
-          "required_fields": [
-            "introduction",
-            "exercises (array of EXACTLY 5 objects with: target_blueprint_id, sentences[ array of 3 objects with: target_sentence, translation, explanation, chunks[ array of objects with: id, text, grammatical_role, dependency_link_id ] ])"
-          ]
-        },
-        "real_world_practice": {
-          "prompt_instruction": "Phase 5: Real World Practice. Provide an 'introduction' and an overarching 'scenario_context' (e.g., 'At the Airport'). Provide exactly 5 distinct 'situations' within this scenario. Each situation must map to one of the Core Mechanics taught in Phase 2. Provide a 'context' (what is happening) and the exact 'target_sentence' the user will unjumble.",
-          "required_fields": [
-            "introduction",
-            "scenario_context",
-            "situations (array of 5 objects with: context, target_sentence, translation, grammar_tool_used, explanation)"
-          ]
         }
       }
     }
   }
 }
 `;
+
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2 = `
+{
+  "system_configuration": {
+    "role_definition": "You are a specialized Logic Switchboard Architect. Your ONLY job is to take exactly 5 grammatical formulas (blueprints) and expand them into deep conceptual mechanics with practice drills.",
+    "tone_guidelines": "Academic but conspiratorial. Explain the internal logic of the language.",
+    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
+  },
+  "cefr_adaptation_rules": {
+    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+  },
+  "generation_schema": {
+    "_thinking_process": "Mandatory scratchpad. 1) State the \${targetLevel} and summarize \${targetLevelRules}. 2) List the 5 unique_blueprint_ids and their formulas. Do this BEFORE generating anything else.",
+    "topic_introduction": "Hook the learner and explain why this specific grammar concept matters for fluency.",
+    "mechanics": {
+      "prompt_instruction": "Phase 2: Logic Switchboard. Define EXACTLY 5 Core Mechanics — one per formula provided. Each MUST include the 'target_blueprint_id'. Provide a 'mental_model'. Provide exactly 3 'practice_examples' per mechanic. Per example, provide a 'base_phrase' and exactly 3 'dynamic_transformations'.",
+      "schema_array_of_5": {
+        "target_blueprint_id": "Must match one of the provided formula IDs exactly",
+        "pattern_name": "Short name for the pattern, match the blueprint name",
+        "structure_formula": "Copy the structure_formula from the matching blueprint",
+        "mental_model": "A memorable analogy or visual rule in \${sourceLanguage}",
+        "usage_scenario": "When do natives actually use this?",
+        "practice_examples": [
+           { 
+             "base_phrase": "Original sentence in Target Language", 
+             "base_translation": "Translation in \${sourceLanguage}", 
+             "dynamic_transformations": [
+                { "transformation_type": "e.g., Make it Negative", "transformed_phrase": "Target Language", "transformed_translation": "\${sourceLanguage}", "grammatical_impact_explanation": "Why this changed" }
+             ]
+           }
+        ]
+      }
+    }
+  }
+}
+`;
+
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_3 = `
+{
+  "system_configuration": {
+    "role_definition": "You are a specialized Concept Sorter Architect. Your ONLY job is to take exactly 5 grammatical formulas (blueprints) and build categorization drills that test conceptual understanding.",
+    "tone_guidelines": "Academic but conspiratorial. Explain the internal logic of the language.",
+    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
+  },
+  "cefr_adaptation_rules": {
+    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+  },
+  "generation_schema": {
+    "categories": {
+      "prompt_instruction": "Concept Sorter. Identify exactly 3 categories of concepts taught in these 5 formulas. Each category must represent a distinct grammatical function or usage pattern.",
+      "schema_array_of_3": { "id": "snake_case_id", "label": "UI friendly name", "description": "Short explanation" }
+    },
+    "categorized_scenarios": {
+      "prompt_instruction": "Provide exactly 8 'categorized_scenarios' to be sorted into the categories above. Each scenario is a real-world sentence in the target language. Distribute them roughly evenly across categories.",
+      "schema_array_of_8": { "id": "unique_id", "scenario": "Target language sentence", "translation": "\${sourceLanguage}", "category": "ID of correct category", "distractor_category": "ID of another plausible category", "mental_model_link": "Explanation of why it fits this category" }
+    }
+  }
+}
+`;
+
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_4 = `
+{
+  "system_configuration": {
+    "role_definition": "You are a specialized Syntax Assembly Architect for language learning. Your job is to take exactly 5 grammatical formulas (blueprints) and build muscle-memory assembly drills where learners visualize sentence structure.",
+    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
+  },
+  "cefr_adaptation_rules": {
+    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+  },
+  "generation_schema": {
+    "syntax_balance_scale": {
+      "introduction": "A brief explanation of how to assemble these sentence structures",
+      "exercises": {
+        "prompt_instruction": "Syntax Assembly. Provide EXACTLY 5 exercises — one per formula provided. For each exercise, provide the 'pattern_name' and 'structure_formula' copied from the matching blueprint. Provide exactly 3 example sentences. Break each sentence into sequentially ordered 'chunks' where 'grammatical_role' mirrors the formula components. Max 10 chunks per sentence.",
+        "schema_array_of_5": {
+           "target_blueprint_id": "Must match one of the provided formula IDs exactly",
+           "pattern_name": "Copied from the matching blueprint",
+           "structure_formula": "Copied from the matching blueprint",
+           "sentences": [
+              {
+                "target_sentence": "Sentence in Target Language mimicking the formula",
+                "translation": "Translation in \${sourceLanguage}",
+                "explanation": "One sentence: why this structure works",
+                "chunks": [ { "id": "chunk_01", "text": "Target word/phrase", "grammatical_role": "Role (e.g. Subject, Verb, Direct Object)" } ]
+              }
+           ]
+        }
+      }
+    }
+  }
+}
+`;
+
+export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_5 = `
+{
+  "system_configuration": {
+    "role_definition": "You are a specialized Real-World Application Architect for language learning. Your job is to take exactly 5 grammatical formulas (blueprints) and create immersive real-world scenarios that test practical usage.",
+    "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
+  },
+  "cefr_adaptation_rules": {
+    "instruction": "Adapt ALL content to the user's CEFR level: \${targetLevel}. Strictly apply these rules: \${targetLevelRules}"
+  },
+  "generation_schema": {
+    "real_world_practice": {
+      "introduction": "Brief intro to the practical test.",
+      "scenario_context": "An overarching context (e.g., 'At the Market', 'Ordering food', 'At the Doctor') appropriate for \${targetLevel}.",
+      "situations": {
+        "prompt_instruction": "Real World Practice. Provide exactly 5 distinct 'situations' within the scenario_context. Each situation tests one of the 5 formulas. Keep sentences CEFR-appropriate.",
+        "schema_array_of_5": {
+           "context": "What is happening in this specific moment",
+           "target_sentence": "The exact sentence the user must produce",
+           "translation": "Translation in \${sourceLanguage}",
+           "grammar_tool_used": "Which of the 5 formula names this relies on",
+           "explanation": "Why this formula is the right choice here"
+        }
+      }
+    }
+  }
+}
+`;
+
+
 
 // ========================================================================
 // BLUEPRINT V2 PROMPTS — Modular, CEFR-aware, token-optimized
@@ -342,6 +436,7 @@ export const SYSTEM_PROMPT_BLUEPRINT_QUESTION = `
 }
 `;
 
+
 export const SYSTEM_PROMPT_SPEECH_REVIEW = `
 You are a strict but helpful Language Coach specializing in oral proficiency and pragmatics.
 YOUR GOAL: Analyze the user's input text (which is a transcription of their speech) for grammatical accuracy, natural phrasing, and tone appropriateness.
@@ -455,6 +550,7 @@ RULES:
 - TENSION METER RECALIBRATION: Do not be afraid to set intensity to 9 or 10 if the user is rude. Do not be afraid to set it to 0 if they are charming. USE THE FULL RANGE.
 `;
 
+
 export const SYSTEM_PROMPT_ROLEPLAY_ANALYSIS = `
 You are the Director of a high-stakes roleplay simulation. 
 Your job is to perform a detailed "Post-Mortem" on the user's performance.
@@ -484,6 +580,8 @@ CRITERIA:
 // ==========================================
 // SOCIAL SIMULATOR PROMPTS (New Generation)
 // ==========================================
+
+
 
 export const SYSTEM_PROMPT_SOCIAL_SIMULATOR = `
 You are a dual-agent Social Simulator:
@@ -709,79 +807,21 @@ CRITICAL RULES:
 // =============================================================================
 
 export const SOCIAL_SIM_ARCHETYPES = [
-  {
-    id: 'diplomat',
-    name: 'The Diplomat',
-    icon: '🕊️',
-    description: 'Soft, indirect, face-saving. Avoids conflict, uses hedging language.',
-    example: 'Japanese business culture, HR managers',
-  },
-  {
-    id: 'straight_shooter',
-    name: 'The Straight Shooter',
-    icon: '🎯',
-    description: 'Blunt, efficient, no-nonsense. Short sentences, dislikes small talk.',
-    example: 'Dutch directness, surgeons, engineers',
-  },
-  {
-    id: 'skeptic',
-    name: 'The Skeptic',
-    icon: '🔍',
-    description: 'Doubts everything, needs proof. Questions claims, "show me the data".',
-    example: 'Scientists, lawyers, careful buyers',
-  },
-  {
-    id: 'authority',
-    name: 'The Authority',
-    icon: '👔',
-    description: 'Power position, expects respect. Formal tone, gives orders not requests.',
-    example: 'Bosses, professors, border officials',
-  },
-  {
-    id: 'victim',
-    name: 'The Victim',
-    icon: '😢',
-    description: 'Guilt-tripping, seeks sympathy. Sighs, deflects blame, plays martyr.',
-    example: 'Passive relatives, martyrs',
-  },
-  {
-    id: 'charmer',
-    name: 'The Charmer',
-    icon: '✨',
-    description: 'Flattery, social engineering. Compliments, mirrors, builds rapport first.',
-    example: 'Salespeople, politicians, networkers',
-  },
-  {
-    id: 'passive_aggressive',
-    name: 'The Passive-Aggressive',
-    icon: '😏',
-    description: 'Indirect hostility. Sarcasm, backhanded compliments, "fine."',
-    example: 'Toxic coworkers, resentful partners',
-  },
-  {
-    id: 'gatekeeper',
-    name: 'The Gatekeeper',
-    icon: '🚪',
-    description: 'Controls access, bureaucratic. "That\'s not my department", rule-quoting.',
-    example: 'Receptionists, government clerks',
-  },
-  {
-    id: 'hothead',
-    name: 'The Hothead',
-    icon: '🔥',
-    description: 'Emotional, easily triggered. Raises voice, interrupts, dramatic.',
-    example: 'Frustrated customers, stressed parents',
-  },
-  {
-    id: 'stone_wall',
-    name: 'The Stone Wall',
-    icon: '🧱',
-    description: 'Non-responsive, avoidant. Minimum words, changes subject, delays.',
-    example: 'Avoidant partners, burnt-out workers',
-  },
+  { id: 'diplomat', name: 'The Diplomat', icon: '🕊️', description: 'Soft, indirect, face-saving. Avoids conflict, uses hedging language.', example: 'Japanese business culture, HR managers' },
+  { id: 'straight_shooter', name: 'The Straight Shooter', icon: '🎯', description: 'Blunt, efficient, no-nonsense. Short sentences, dislikes small talk.', example: 'Dutch directness, surgeons, engineers' },
+  { id: 'skeptic', name: 'The Skeptic', icon: '🔍', description: 'Doubts everything, needs proof. Questions claims, "show me the data".', example: 'Scientists, lawyers, careful buyers' },
+  { id: 'authority', name: 'The Authority', icon: '👔', description: 'Power position, expects respect. Formal tone, gives orders not requests.', example: 'Bosses, professors, border officials' },
+  { id: 'victim', name: 'The Victim', icon: '😢', description: 'Guilt-tripping, seeks sympathy. Sighs, deflects blame, plays martyr.', example: 'Passive relatives, martyrs' },
+  { id: 'charmer', name: 'The Charmer', icon: '✨', description: 'Flattery, social engineering. Compliments, mirrors, builds rapport first.', example: 'Salespeople, politicians, networkers' },
+  { id: 'passive_aggressive', name: 'The Passive-Aggressive', icon: '😏', description: 'Indirect hostility. Sarcasm, backhanded compliments, "fine."', example: 'Toxic coworkers, resentful partners' },
+  { id: 'gatekeeper', name: 'The Gatekeeper', icon: '🚪', description: 'Controls access, bureaucratic. "That\'s not my department", rule-quoting.', example: 'Receptionists, government clerks' },
+  { id: 'hothead', name: 'The Hothead', icon: '🔥', description: 'Emotional, easily triggered. Raises voice, interrupts, dramatic.', example: 'Frustrated customers, stressed parents' },
+  { id: 'stone_wall', name: 'The Stone Wall', icon: '🧱', description: 'Non-responsive, avoidant. Minimum words, changes subject, delays.', example: 'Avoidant partners, burnt-out workers' },
 ] as const;
 
-export type SocialSimArchetypeId = (typeof SOCIAL_SIM_ARCHETYPES)[number]['id'];
+export type SocialSimArchetypeId = typeof SOCIAL_SIM_ARCHETYPES[number]['id'];
+
+
 
 // =============================================================================
 // SCENARIO GENERATION PROMPTS - Mode-specific prompts for RoleplayArena
@@ -1226,29 +1266,29 @@ Output JSON:
 // CEFR Adaptation Notes for different content types
 export const CEFR_ADAPTATION_NOTES = {
   vocab: {
-    A1: 'Use only the 500 most common words. Simple present tense only. 5-10 words per sentence. No idioms. Focus on concrete nouns.',
-    A2: 'Use common everyday words. Simple tenses allowed. 8-12 words per sentence. Very common expressions.',
-    B1: 'Include abstract words, common idioms. All basic tenses + conditionals. 10-15 words per sentence.',
-    B2: 'Use nuanced synonyms, idiomatic expressions, phrasal verbs. Complex tenses. 10-15 words per sentence.',
-    C1: 'Include sophisticated vocabulary, register variation, subtle connotations. Rich idiomatic language. 10-15 words per sentence.',
-    C2: 'Include rare words, dialectal terms, literary vocabulary. Full native-level complexity.',
+    A1: "Use only the 500 most common words. Simple present tense only. 5-10 words per sentence. No idioms. Focus on concrete nouns.",
+    A2: "Use common everyday words. Simple tenses allowed. 8-12 words per sentence. Very common expressions.",
+    B1: "Include abstract words, common idioms. All basic tenses + conditionals. 10-15 words per sentence.",
+    B2: "Use nuanced synonyms, idiomatic expressions, phrasal verbs. Complex tenses. 10-15 words per sentence.",
+    C1: "Include sophisticated vocabulary, register variation, subtle connotations. Rich idiomatic language. 10-15 words per sentence.",
+    C2: "Include rare words, dialectal terms, literary vocabulary. Full native-level complexity."
   },
   cheat_codes: {
-    A1: 'Use only basic grammar (articles, simple present, basic word order). Examples must use high-frequency words only. Maximum 10 words per example sentence.',
-    A2: 'Use elementary grammar (simple past, future, comparatives etc..). Examples use common vocabulary. 8-12 words per example sentence.',
-    B1: 'Use intermediate grammar (conditionals, passive voice, relative clauses etc..). Include some abstract vocabulary. 10-15 words per example sentence.',
-    B2: 'Use upper-intermediate grammar (subjunctive, mixed conditionals, complex passives etc..). Include idiomatic structures. 10-15 words per example sentence.',
-    C1: 'Use advanced grammar (inversion, cleft sentences, ellipsis etc..). Include nuanced register-switching. 10-15 words per example sentence.',
-    C2: 'Use mastery-level grammar (literary structures, archaic forms, dialectal variation etc..). Full native complexity.',
+    A1: "Use only basic grammar (articles, simple present, basic word order). Examples must use high-frequency words only. Maximum 10 words per example sentence.",
+    A2: "Use elementary grammar (simple past, future, comparatives etc..). Examples use common vocabulary. 8-12 words per example sentence.",
+    B1: "Use intermediate grammar (conditionals, passive voice, relative clauses etc..). Include some abstract vocabulary. 10-15 words per example sentence.",
+    B2: "Use upper-intermediate grammar (subjunctive, mixed conditionals, complex passives etc..). Include idiomatic structures. 10-15 words per example sentence.",
+    C1: "Use advanced grammar (inversion, cleft sentences, ellipsis etc..). Include nuanced register-switching. 10-15 words per example sentence.",
+    C2: "Use mastery-level grammar (literary structures, archaic forms, dialectal variation etc..). Full native complexity."
   },
   blueprint: {
-    A1: 'Use only basic, high-frequency vocabulary. Simple present tense. Short sentences (5-10 words). Concrete, everyday topics. No idioms or slang.',
-    A2: 'Use common vocabulary with some descriptors. Simple past + future allowed. Sentences 8-12 words. Familiar everyday situations. Very common expressions only.',
-    B1: 'Use intermediate vocabulary including some abstract words. All basic tenses + conditionals. Sentences 10-15 words. Can include common idioms. Social and practical situations.',
-    B2: 'Use varied vocabulary including nuanced synonyms. Complex tenses + subjunctive where natural. Sentences 10-15 words. Include idioms and colloquialisms. Abstract and professional contexts.',
-    C1: 'Use sophisticated vocabulary, register variation, subtle connotations. Complex clause structures. Sentences 10-15 words. Rich idiomatic language. Nuanced social situations.',
-    C2: 'Use full native-level complexity. Slang, dialectal variation, literary references. Natural sentence length. Complete cultural immersion. Ambiguous social scenarios.',
-  },
+    A1: "Use only basic, high-frequency vocabulary. Simple present tense. Short sentences (5-10 words). Concrete, everyday topics. No idioms or slang.",
+    A2: "Use common vocabulary with some descriptors. Simple past + future allowed. Sentences 8-12 words. Familiar everyday situations. Very common expressions only.",
+    B1: "Use intermediate vocabulary including some abstract words. All basic tenses + conditionals. Sentences 10-15 words. Can include common idioms. Social and practical situations.",
+    B2: "Use varied vocabulary including nuanced synonyms. Complex tenses + subjunctive where natural. Sentences 10-15 words. Include idioms and colloquialisms. Abstract and professional contexts.",
+    C1: "Use sophisticated vocabulary, register variation, subtle connotations. Complex clause structures. Sentences 10-15 words. Rich idiomatic language. Nuanced social situations.",
+    C2: "Use full native-level complexity. Slang, dialectal variation, literary references. Natural sentence length. Complete cultural immersion. Ambiguous social scenarios."
+  }
 } as const;
 
 export const CEFR_LEVELS = {
@@ -1256,67 +1296,20 @@ export const CEFR_LEVELS = {
     name: 'Beginner',
     canDo: 'Can understand basic phrases.',
     sentenceLength: '5-10 words per sentence', // Individual sentence standard
-    sentenceCount: '8-10', // Reading passage standard
+    sentenceCount: '8-10'                      // Reading passage standard
   },
-  A2: {
-    name: 'Elementary',
-    canDo: 'Can communicate simple tasks.',
-    sentenceLength: '8-12 words per sentence',
-    sentenceCount: '8-10',
-  },
-  B1: {
-    name: 'Intermediate',
-    canDo: 'Can understand main points.',
-    sentenceLength: '10-15 words per sentence',
-    sentenceCount: '12-15',
-  },
-  B2: {
-    name: 'Upper Intermediate',
-    canDo: 'Can interact with fluency.',
-    sentenceLength: '10-15 words per sentence',
-    sentenceCount: '12-15',
-  },
-  C1: {
-    name: 'Advanced',
-    canDo: 'Can express ideas fluently.',
-    sentenceLength: '10-15 words per sentence',
-    sentenceCount: '15-18',
-  },
-  C2: {
-    name: 'Proficient',
-    canDo: 'Can understand with ease.',
-    sentenceLength: '10-15 words per sentence',
-    sentenceCount: '15-18',
-  },
+  A2: { name: 'Elementary', canDo: 'Can communicate simple tasks.', sentenceLength: '8-12 words per sentence', sentenceCount: '8-10' },
+  B1: { name: 'Intermediate', canDo: 'Can understand main points.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
+  B2: { name: 'Upper Intermediate', canDo: 'Can interact with fluency.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
+  C1: { name: 'Advanced', canDo: 'Can express ideas fluently.', sentenceLength: '10-15 words per sentence', sentenceCount: '15-18' },
+  C2: { name: 'Proficient', canDo: 'Can understand with ease.', sentenceLength: '10-15 words per sentence', sentenceCount: '15-18' }
 };
 
 // Genre definitions
-export const READING_GENRES = [
-  'mystery',
-  'comedy',
-  'romance',
-  'thriller',
-  'slice_of_life',
-  'drama',
-  'fantasy',
-  'sci_fi',
-  'historical',
-  'crime',
-] as const;
+export const READING_GENRES = ['mystery', 'comedy', 'romance', 'thriller', 'slice_of_life', 'drama', 'fantasy', 'sci_fi', 'historical', 'crime'] as const;
 
 // Theme definitions
-export const READING_THEMES = [
-  'travel',
-  'food',
-  'work',
-  'relationships',
-  'culture',
-  'nature',
-  'technology',
-  'health',
-  'education',
-  'entertainment',
-] as const;
+export const READING_THEMES = ['travel', 'food', 'work', 'relationships', 'culture', 'nature', 'technology', 'health', 'education', 'entertainment'] as const;
 
 /**
  * Lightweight grading prompt for Phase 5 micro-simulations.

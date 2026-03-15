@@ -4,7 +4,7 @@ import type {
   CheatCodeTransformationResult,
   CheatCodeMicroSimResult,
 } from '../../types/schema';
-import { updateCheatCodeProgress, saveCheatCodePhaseResults } from '../../lib/storage';
+import { updateCheatCodeProgress, saveCheatCodePhaseResults, addCheatCodePhaseData } from '../../lib/storage';
 import { aiService } from '../../lib/aiService';
 import {
   Terminal,
@@ -142,14 +142,146 @@ const CheatCodeView: React.FC<{
     }
   }, [lesson.topic_id, userId]);
 
-  // Interrogate / Analyze State
-  const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
+  // Phase Generation States
+  const [isGeneratingPhase2, setIsGeneratingPhase2] = useState(false);
+  const [isGeneratingPhase4, setIsGeneratingPhase4] = useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
 
   // Compute flattened blueprints for relational lookup in sub-components
   const allBlueprints = useMemo(() => {
     if (!lesson.pedagogy?.grammar_constructor?.exercises) return [];
     return lesson.pedagogy.grammar_constructor.exercises.flatMap((ex) => ex.blueprints || []);
   }, [lesson.pedagogy?.grammar_constructor]);
+
+  // Trigger Phase 2 + Phase 3 Generation in PARALLEL on Demand
+  useEffect(() => {
+    const generatePhase2And3 = async () => {
+      if (
+        activeSection === 'toolbox' &&
+        isMasterFlow &&
+        !lesson.pedagogy?.concept_breakdown &&
+        !isGeneratingPhase2 &&
+        userId
+      ) {
+        setIsGeneratingPhase2(true);
+        setGenerationError(null);
+        try {
+          const params = {
+            targetLanguage: lesson.target_language,
+            difficulty: lesson.difficulty,
+            topic: lesson.title,
+            blueprints: allBlueprints,
+          };
+          // Fire Phase 2 and Phase 3 in parallel for minimum latency
+          const [phase2Result, phase3Result] = await Promise.allSettled([
+            aiService.generateCheatCodesPhase2(params),
+            aiService.generateCheatCodesPhase3(params),
+          ]);
+
+          // Merge results into pedagogy
+          const mergedPedagogy: any = {};
+          if (phase2Result.status === 'fulfilled') {
+            const p2 = phase2Result.value;
+            if (p2?.concept_breakdown) Object.assign(mergedPedagogy, { concept_breakdown: p2.concept_breakdown });
+            if (p2?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p2.cheat_code_module.pedagogy);
+            if (p2?.topic_introduction && !mergedPedagogy.concept_breakdown) {
+              mergedPedagogy.concept_breakdown = { topic_introduction: p2.topic_introduction, mechanics: p2.mechanics || [] };
+            }
+          } else {
+            console.error('Phase 2 failed:', phase2Result.reason);
+          }
+
+          if (phase3Result.status === 'fulfilled') {
+            const p3 = phase3Result.value;
+            if (p3?.concept_sorter) Object.assign(mergedPedagogy, { concept_sorter: p3.concept_sorter });
+            if (p3?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p3.cheat_code_module.pedagogy);
+            if (p3?.categories && !mergedPedagogy.concept_sorter) {
+              mergedPedagogy.concept_sorter = { introduction: '', categories: p3.categories, categorized_scenarios: p3.categorized_scenarios || [] };
+            }
+          } else {
+            console.error('Phase 3 failed:', phase3Result.reason);
+          }
+
+          if (Object.keys(mergedPedagogy).length > 0) {
+            addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
+          }
+
+          if (phase2Result.status === 'rejected' && phase3Result.status === 'rejected') {
+            throw new Error('Both Phase 2 and Phase 3 failed.');
+          }
+        } catch (err: any) {
+          setGenerationError(err.message || 'Failed to generate Phase 2/3.');
+          console.error('Phase 2/3 Generation Error:', err);
+        } finally {
+          setIsGeneratingPhase2(false);
+        }
+      }
+    };
+    generatePhase2And3();
+  }, [activeSection, isMasterFlow, lesson.pedagogy?.concept_breakdown, isGeneratingPhase2, userId, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
+
+  // Trigger Phase 4 + Phase 5 Generation in PARALLEL on Demand
+  useEffect(() => {
+    const generatePhase4And5 = async () => {
+      if (
+        (activeSection === 'syntax' || activeSection === 'practice') &&
+        isMasterFlow &&
+        !lesson.pedagogy?.syntax_balance_scale &&
+        !isGeneratingPhase4 &&
+        userId
+      ) {
+        setIsGeneratingPhase4(true);
+        setGenerationError(null);
+        try {
+          const params = {
+            targetLanguage: lesson.target_language,
+            difficulty: lesson.difficulty,
+            topic: lesson.title,
+            blueprints: allBlueprints,
+          };
+          // Fire Phase 4 and Phase 5 in parallel for minimum latency
+          const [phase4Result, phase5Result] = await Promise.allSettled([
+            aiService.generateCheatCodesPhase4(params),
+            aiService.generateCheatCodesPhase5(params),
+          ]);
+
+          const mergedPedagogy: any = {};
+          if (phase4Result.status === 'fulfilled') {
+            const p4 = phase4Result.value;
+            if (p4?.syntax_balance_scale) Object.assign(mergedPedagogy, { syntax_balance_scale: p4.syntax_balance_scale });
+            if (p4?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p4.cheat_code_module.pedagogy);
+          } else {
+            console.error('Phase 4 failed:', phase4Result.reason);
+          }
+
+          if (phase5Result.status === 'fulfilled') {
+            const p5 = phase5Result.value;
+            if (p5?.real_world_practice) Object.assign(mergedPedagogy, { real_world_practice: p5.real_world_practice });
+            if (p5?.cheat_code_module?.pedagogy) Object.assign(mergedPedagogy, p5.cheat_code_module.pedagogy);
+          } else {
+            console.error('Phase 5 failed:', phase5Result.reason);
+          }
+
+          if (Object.keys(mergedPedagogy).length > 0) {
+            addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
+          }
+
+          if (phase4Result.status === 'rejected' && phase5Result.status === 'rejected') {
+            throw new Error('Both Phase 4 and Phase 5 failed.');
+          }
+        } catch (err: any) {
+          setGenerationError(err.message || 'Failed to generate Phase 4/5.');
+          console.error('Phase 4/5 Generation Error:', err);
+        } finally {
+          setIsGeneratingPhase4(false);
+        }
+      }
+    };
+    generatePhase4And5();
+  }, [activeSection, isMasterFlow, lesson.pedagogy?.syntax_balance_scale, isGeneratingPhase4, userId, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
+
+  // Interrogate / Analyze State
+  const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
   // If set, we show the modal for this example index
   const [interrogationTarget, setInterrogationTarget] = useState<any>(null); // Using any for SOTA object structure
   const [showDirectorModal, setShowDirectorModal] = useState(false);
@@ -615,7 +747,23 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'toolbox' && (
                 <motion.div key="tools" {...fadeIn} className="space-y-8">
-                  {lesson.pedagogy?.concept_breakdown ? (
+                  {isGeneratingPhase2 ? (
+                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                      <Cpu className="text-primary animate-pulse" size={48} />
+                      <div className="text-primary font-mono text-xl animate-pulse tracking-widest uppercase">
+                        Compiling Logic Switchboard...
+                      </div>
+                      <div className="text-text-muted text-sm font-mono mt-2 text-center max-w-md">
+                        Extracting core mechanics and cognitive models.
+                      </div>
+                    </div>
+                  ) : generationError && !lesson.pedagogy?.concept_breakdown && isMasterFlow ? (
+                    <EmptyState
+                      title="Compilation Failed"
+                      message={generationError}
+                      icon={AlertTriangle}
+                    />
+                  ) : lesson.pedagogy?.concept_breakdown ? (
                     <LogicSwitchboard
                       conceptData={lesson.pedagogy.concept_breakdown}
                       blueprints={allBlueprints}
@@ -866,7 +1014,23 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'syntax' && (
                 <motion.div key="syntax" {...fadeIn} className="space-y-8">
-                  {lesson.pedagogy?.syntax_balance_scale ? (
+                  {isGeneratingPhase4 ? (
+                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                      <Target className="text-primary animate-pulse" size={48} />
+                      <div className="text-primary font-mono text-xl animate-pulse tracking-widest uppercase">
+                        Compiling Syntax Assembly...
+                      </div>
+                      <div className="text-text-muted text-sm font-mono mt-2 text-center max-w-md">
+                        Building syntax exercises based on blueprints.
+                      </div>
+                    </div>
+                  ) : generationError && !lesson.pedagogy?.syntax_balance_scale && isMasterFlow ? (
+                    <EmptyState
+                      title="Compilation Failed"
+                      message={generationError}
+                      icon={AlertTriangle}
+                    />
+                  ) : lesson.pedagogy?.syntax_balance_scale ? (
                     <ErrorBoundary label="Syntax Assembly Scale" showRetry>
                       <SyntaxBalanceScale
                         data={lesson.pedagogy.syntax_balance_scale}
@@ -886,7 +1050,23 @@ const CheatCodeView: React.FC<{
 
               {activeSection === 'practice' && (
                 <motion.div key="practice" {...fadeIn} className="space-y-8">
-                  {isMasterFlow ? (
+                  {isGeneratingPhase4 ? (
+                    <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                      <CheckCircle className="text-primary animate-pulse" size={48} />
+                      <div className="text-primary font-mono text-xl animate-pulse tracking-widest uppercase">
+                        Compiling Field Test...
+                      </div>
+                      <div className="text-text-muted text-sm font-mono mt-2 text-center max-w-md">
+                        Preparing real-world simulations.
+                      </div>
+                    </div>
+                  ) : generationError && !lesson.pedagogy?.real_world_practice && isMasterFlow ? (
+                    <EmptyState
+                      title="Compilation Failed"
+                      message={generationError}
+                      icon={AlertTriangle}
+                    />
+                  ) : isMasterFlow ? (
                     <ErrorBoundary label="Confidence Check" showRetry>
                       <ConfidenceCheck
                         syntaxData={lesson.pedagogy?.syntax_balance_scale}

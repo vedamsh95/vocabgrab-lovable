@@ -42,6 +42,11 @@ type ContentType =
   | 'vocab'
   | 'reading'
   | 'cheat_codes'
+  | 'cheat_codes_phase1'
+  | 'cheat_codes_phase2'
+  | 'cheat_codes_phase3'
+  | 'cheat_codes_phase4'
+  | 'cheat_codes_phase5'
   | 'cheatcode_grade'
   | 'blueprints'
   | 'blueprint_init'
@@ -144,6 +149,26 @@ export const aiService = {
    */
   generateCheatCodes: async (params: ContentParams) => {
     return callGenerateAI('cheat_codes', params);
+  },
+
+  generateCheatCodesPhase1: async (params: ContentParams) => {
+    return callGenerateAI('cheat_codes_phase1', params);
+  },
+
+  generateCheatCodesPhase2: async (params: ContentParams & { blueprints: any[] }) => {
+    return callGenerateAI('cheat_codes_phase2', params);
+  },
+
+  generateCheatCodesPhase3: async (params: ContentParams & { blueprints: any[] }) => {
+    return callGenerateAI('cheat_codes_phase3', params);
+  },
+
+  generateCheatCodesPhase4: async (params: ContentParams & { blueprints: any[] }) => {
+    return callGenerateAI('cheat_codes_phase4', params);
+  },
+
+  generateCheatCodesPhase5: async (params: ContentParams & { blueprints: any[] }) => {
+    return callGenerateAI('cheat_codes_phase5', params);
   },
 
   /**

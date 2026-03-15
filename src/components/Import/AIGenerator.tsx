@@ -42,7 +42,7 @@ const GROQ_MODELS = [
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
-  SYSTEM_PROMPT_CHEAT_CODES,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_1,
   SYSTEM_PROMPT_BLUEPRINT_INIT,
   SYSTEM_PROMPT_MULTIMODAL_CONTEXT,
   CEFR_LEVELS,
@@ -238,7 +238,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             });
             break;
           case 'cheat_codes':
-            parsed = await aiService.generateCheatCodes(baseParams);
+            parsed = await aiService.generateCheatCodesPhase1(baseParams);
             break;
           case 'blueprints':
             parsed = await aiService.generateBlueprintInit(baseParams);
@@ -254,7 +254,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
               ? SYSTEM_PROMPT_READING_V2
               : mode === 'blueprints'
                 ? SYSTEM_PROMPT_BLUEPRINT_INIT
-                : SYSTEM_PROMPT_CHEAT_CODES;
+                : SYSTEM_PROMPT_CHEAT_CODES_PHASE_1;
 
         // Universal Language Injection
         systemPrompt = systemPrompt

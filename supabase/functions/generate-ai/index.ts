@@ -6,7 +6,11 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
-  SYSTEM_PROMPT_CHEAT_CODES,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_1,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_2,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_3,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_4,
+  SYSTEM_PROMPT_CHEAT_CODES_PHASE_5,
   SYSTEM_PROMPT_BLUEPRINT_INIT,
   SYSTEM_PROMPT_BLUEPRINT_SWAP,
   SYSTEM_PROMPT_BLUEPRINT_PHASES,
@@ -62,6 +66,7 @@ Deno.serve(async (req: Request) => {
       case 'vocab':
       case 'reading':
       case 'cheat_codes':
+      case 'cheat_codes_phase1':
       case 'blueprint_init':
       case 'infographic':
       case 'question_evaluator':
@@ -71,6 +76,11 @@ Deno.serve(async (req: Request) => {
       case 'blueprint_swap':
       case 'blueprint_question':
       case 'tactical_gauntlet':
+      case 'cheat_codes_phase2':
+      case 'cheat_codes_phase3':
+      case 'cheat_codes_phase4':
+      case 'cheat_codes_phase5':
+      case 'cheatcode_grade':
         skipUsageCheck = true;
         break;
       case 'scenario':
@@ -254,17 +264,77 @@ IMPORTANT: Average sentence length should be ${wordsPerSentence}.`;
         }
         break;
 
-      case 'cheat_codes':
+      case 'cheat_codes_phase1':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
-          userPrompt = `Generate a Cheat Code module. \r
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_1.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate a Cheat Code Phase 1 module (Blueprints & Structural Context). \r
 Target Language: ${targetLanguage}, \r
 Native Language: ${nativeLanguage}, \r
 Topic: ${topic || theme || 'Common grammar patterns'}, \r
 CEFR Level: ${cefrLabel} (${levelMeta.name}) — ${levelMeta.canDo}, \r
 Difficulty: ${difficultyLabel}\r
 IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceLength}. Adapt grammar concept difficulty to ${cefrLabel} level.`;
+        }
+        break;
+
+      case 'cheat_codes_phase2':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_2.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate Cheat Code Phase 2 (Concept Breakdown / Logic Switchboard). \r
+Target Language: ${targetLanguage}, \r
+Native Language: ${nativeLanguage}, \r
+CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
+Difficulty: ${difficultyLabel}\r
+\r
+REQUIRED INPUT BLUEPRINTS (You MUST build exactly 1 mechanic per blueprint):\r
+${JSON.stringify(body.blueprints || [], null, 2)}`;
+        }
+        break;
+
+      case 'cheat_codes_phase3':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_3.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate Cheat Code Phase 3 (Concept Sorter / Categorization). \r
+Target Language: ${targetLanguage}, \r
+Native Language: ${nativeLanguage}, \r
+CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
+Difficulty: ${difficultyLabel}\r
+\r
+REQUIRED INPUT BLUEPRINTS (Build categories based on these formulas):\r
+${JSON.stringify(body.blueprints || [], null, 2)}`;
+        }
+        break;
+
+      case 'cheat_codes_phase4':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_4.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate Cheat Code Phase 4 (Syntax Assembly). \r
+Target Language: ${targetLanguage}, \r
+Native Language: ${nativeLanguage}, \r
+CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
+Difficulty: ${difficultyLabel}\r
+\r
+REQUIRED INPUT BLUEPRINTS (Build syntax exercises mapping to these formulas):\r
+${JSON.stringify(body.blueprints || [], null, 2)}`;
+        }
+        break;
+
+      case 'cheat_codes_phase5':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_5.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate Cheat Code Phase 5 (Real World Practice). \r
+Target Language: ${targetLanguage}, \r
+Native Language: ${nativeLanguage}, \r
+CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
+Difficulty: ${difficultyLabel}\r
+\r
+REQUIRED INPUT BLUEPRINTS (Build real-world situations testing these formulas):\r
+${JSON.stringify(body.blueprints || [], null, 2)}`;
         }
         break;
 
@@ -686,7 +756,7 @@ Output ONLY this JSON:
       let rules = "";
       const level = (cefrLabel as keyof typeof CEFR_ADAPTATION_NOTES.vocab) || 'B1';
       if (type === 'vocab') rules = CEFR_ADAPTATION_NOTES.vocab[level];
-      else if (type === 'cheat_codes') rules = CEFR_ADAPTATION_NOTES.cheat_codes[level];
+      else if (type.startsWith('cheat_codes')) rules = CEFR_ADAPTATION_NOTES.cheat_codes[level];
       else if (type.startsWith('blueprint')) rules = CEFR_ADAPTATION_NOTES.blueprint[level];
 
       if (rules) {

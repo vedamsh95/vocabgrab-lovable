@@ -22,9 +22,9 @@ export const BlueprintConstructor: React.FC<BlueprintConstructorProps> = ({ data
     return [...currentExercise.blueprints].sort(() => Math.random() - 0.5);
   }, [currentExerciseIndex, currentExercise]);
 
-  const handleSelect = (blueprint: BlueprintConstructorBlueprint) => {
-    if (revealedIds.includes(blueprint.id)) return;
-    setRevealedIds((prev) => [...prev, blueprint.id]);
+  const handleSelect = (_blueprint: BlueprintConstructorBlueprint, blueprintKey: string) => {
+    if (revealedIds.includes(blueprintKey)) return;
+    setRevealedIds((prev) => [...prev, blueprintKey]);
   };
 
   const handlePrev = () => {
@@ -104,16 +104,17 @@ export const BlueprintConstructor: React.FC<BlueprintConstructorProps> = ({ data
 
         {/* Blueprints Selection */}
         <div className="flex flex-col space-y-3">
-          {shuffledBlueprints.map((blueprint) => {
-            const isRevealed = revealedIds.includes(blueprint.id);
+          {shuffledBlueprints.map((blueprint, index) => {
+            const blueprintKey = blueprint.id || `blueprint-${index}`;
+            const isRevealed = revealedIds.includes(blueprintKey);
             const showFeedback = isRevealed;
 
             return (
               <motion.button
-                key={blueprint.id}
+                key={blueprintKey}
                 whileHover={!isRevealed ? { scale: 1.01 } : {}}
                 whileTap={!isRevealed ? { scale: 0.98 } : {}}
-                onClick={() => handleSelect(blueprint)}
+                onClick={() => handleSelect(blueprint, blueprintKey)}
                 className={clsx(
                   'relative w-full text-left p-5 rounded-xl border transition-all duration-300 flex flex-col gap-3',
                   isRevealed
@@ -185,6 +186,7 @@ export const BlueprintConstructor: React.FC<BlueprintConstructorProps> = ({ data
                 <AnimatePresence>
                   {showFeedback && (
                     <motion.div
+                      key="feedback-expansion"
                       initial={{ height: 0, opacity: 0, marginTop: 0 }}
                       animate={{ height: 'auto', opacity: 1, marginTop: 12 }}
                       exit={{ height: 0, opacity: 0, marginTop: 0 }}
@@ -225,8 +227,9 @@ export const BlueprintConstructor: React.FC<BlueprintConstructorProps> = ({ data
 
         {/* Next Button */}
         <AnimatePresence>
-          {revealedIds.some((id) => shuffledBlueprints.find((b) => b.id === id)?.is_correct) && (
+          {revealedIds.some((id) => shuffledBlueprints.find((b) => (b.id || '') === id)?.is_correct) && (
             <motion.div
+              key="next-action"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
