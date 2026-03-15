@@ -125,12 +125,11 @@ const CheatCodeView: React.FC<{
 }> = ({ lesson, onClose, userId }) => {
   const isMasterFlow = !!lesson.pedagogy?.grammar_constructor;
   const [activeSection, setActiveSection] = useState<
-    'hook' | 'inductive' | 'toolbox' | 'syntax' | 'sorter' | 'practice' | 'microsim'
+    'hook' | 'inductive' | 'toolbox' | 'sorter' | 'syntax' | 'practice' | 'microsim'
   >('hook');
 
   // Animation variants
   const fadeIn = {
-    initial: { opacity: 0, y: 10 },
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0 },
   };
@@ -250,15 +249,15 @@ const CheatCodeView: React.FC<{
                 active={activeSection === 'hook'}
                 onClick={() => setActiveSection('hook')}
                 icon={<PlayCircle size={18} />}
-                label={isMasterFlow ? '01. The Blueprint' : '01. The Pain Point'}
-                subtitle={isMasterFlow ? 'Structural Foundation' : 'Scenario Analysis'}
+                label={isMasterFlow ? '01. Structural' : '01. The Pain Point'}
+                subtitle={isMasterFlow ? 'Blueprint Hook' : 'Scenario Analysis'}
                 color="blue"
               />
               <TabButton
                 active={activeSection === 'toolbox'}
                 onClick={() => setActiveSection('toolbox')}
                 icon={<Cpu size={18} />}
-                label={isMasterFlow ? '02. Concept Breakdown' : '02. Pattern Rec.'}
+                label={isMasterFlow ? '02. Concepts' : '02. Pattern Rec.'}
                 subtitle={isMasterFlow ? 'Logic Switchboard' : 'Inductive Discovery'}
                 color="emerald"
               />
@@ -266,24 +265,32 @@ const CheatCodeView: React.FC<{
                 active={activeSection === 'sorter'}
                 onClick={() => setActiveSection('sorter')}
                 icon={<AlertTriangle size={18} />}
-                label="03. Concept Sorter"
-                subtitle="Rule Mapping"
+                label={isMasterFlow ? '03. Mapping' : '03. Concept Sorter'}
+                subtitle={isMasterFlow ? 'Concept Sorter' : 'Rule Mapping'}
                 color="orange"
+              />
+              <TabButton
+                active={activeSection === 'syntax'}
+                onClick={() => setActiveSection('syntax')}
+                icon={<Target size={18} />}
+                label={isMasterFlow ? '04. Assembly' : '04. Syntax Lab'}
+                subtitle={isMasterFlow ? 'Balance Scale' : 'Syntax Assembly'}
+                color="purple"
               />
               <TabButton
                 active={activeSection === 'practice'}
                 onClick={() => setActiveSection('practice')}
-                icon={<Target size={18} />}
-                label="04. Confidence Check"
-                subtitle="Combined Practice"
-                color="purple"
+                icon={<CheckCircle size={18} />}
+                label={isMasterFlow ? '05. Practice' : '05. Test'}
+                subtitle={isMasterFlow ? 'Confidence Check' : 'Final Review'}
+                color="emerald"
               />
               <TabButton
                 active={activeSection === 'microsim'}
                 onClick={() => setActiveSection('microsim')}
                 icon={<Mic size={18} />}
-                label="05. Micro-Sim"
-                subtitle="Free Production"
+                label={isMasterFlow ? '06. Production' : '06. Micro-Sim'}
+                subtitle={isMasterFlow ? 'Micro-Simulations' : 'Free Speech'}
                 color="blue"
               />
               {!isMasterFlow && (
@@ -327,16 +334,22 @@ const CheatCodeView: React.FC<{
                     label="Sorter"
                   />
                   <MobileNavTab
+                    active={activeSection === 'syntax'}
+                    onClick={() => setActiveSection('syntax')}
+                    icon={<Target size={14} />}
+                    label="Syntax"
+                  />
+                  <MobileNavTab
                     active={activeSection === 'practice'}
                     onClick={() => setActiveSection('practice')}
-                    icon={<Target size={14} />}
+                    icon={<CheckCircle size={14} />}
                     label="Practice"
                   />
                   <MobileNavTab
                     active={activeSection === 'microsim'}
                     onClick={() => setActiveSection('microsim')}
                     icon={<Mic size={14} />}
-                    label="Micro-Sim"
+                    label="Sim"
                   />
                 </>
               ) : (
@@ -603,6 +616,7 @@ const CheatCodeView: React.FC<{
                   {lesson.pedagogy?.concept_breakdown ? (
                     <LogicSwitchboard
                       conceptData={lesson.pedagogy.concept_breakdown}
+                      blueprints={lesson.pedagogy?.grammar_constructor?.blueprints}
                       onComplete={() => setActiveSection('sorter')}
                     />
                   ) : isMasterFlow &&
@@ -710,7 +724,7 @@ const CheatCodeView: React.FC<{
                                     <button
                                       disabled={i === 0}
                                       onClick={(e) => {
-                                        e.stopPropagation();
+                                        e?.stopPropagation?.();
                                         setActiveToolIndex((prev) => prev - 1);
                                       }}
                                       className="px-4 py-2 rounded-lg bg-bg-surface text-text-muted hover:text-text-primary disabled:opacity-30 disabled:cursor-not-allowed border border-border-default hover:bg-bg-elevated text-xs font-bold uppercase transition-all flex items-center gap-2"
@@ -725,7 +739,7 @@ const CheatCodeView: React.FC<{
                                         ]
                                       }
                                       onClick={(e) => {
-                                        e.stopPropagation();
+                                        e?.stopPropagation?.();
                                         setActiveToolIndex((prev) => prev + 1);
                                       }}
                                       className="px-4 py-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 disabled:opacity-30 disabled:cursor-not-allowed border border-primary/30 text-xs font-bold uppercase transition-all flex items-center gap-2"
@@ -835,7 +849,7 @@ const CheatCodeView: React.FC<{
                     <ErrorBoundary label="Concept Sorter Minigame" showRetry>
                       <ConceptSorter
                         data={lesson.pedagogy.concept_sorter}
-                        onComplete={() => setActiveSection('practice')}
+                        onComplete={() => setActiveSection(isMasterFlow ? 'syntax' : 'practice')}
                       />
                     </ErrorBoundary>
                   ) : (
@@ -843,6 +857,26 @@ const CheatCodeView: React.FC<{
                       title="No Sorter Data"
                       message="The concept sorter module is missing for this lesson."
                       icon={CheckCircle}
+                    />
+                  )}
+                </motion.div>
+              )}
+
+              {activeSection === 'syntax' && (
+                <motion.div key="syntax" {...fadeIn} className="space-y-8">
+                  {lesson.pedagogy?.syntax_balance_scale ? (
+                    <ErrorBoundary label="Syntax Assembly Scale" showRetry>
+                      <SyntaxBalanceScale
+                        data={lesson.pedagogy.syntax_balance_scale}
+                        blueprints={lesson.pedagogy?.grammar_constructor?.blueprints}
+                        onComplete={() => setActiveSection('practice')}
+                      />
+                    </ErrorBoundary>
+                  ) : (
+                    <EmptyState
+                      title="No Syntax Assembly Data"
+                      message="The syntax lab assembly module is missing for this lesson."
+                      icon={Cpu}
                     />
                   )}
                 </motion.div>

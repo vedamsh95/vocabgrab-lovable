@@ -703,6 +703,7 @@ export interface CheatCodeToolbox {
 }
 
 export interface ConceptMechanic {
+  target_blueprint_id?: string; // New relational link
   pattern_name: string; // Matches prompt 'pattern_name'
   structure_formula: string; // Renamed from rule_formula to match prompt mapping
   mental_model: string;
@@ -839,6 +840,7 @@ export interface SyntaxBalanceSentence {
 }
 
 export interface SyntaxBalanceExercise {
+  target_blueprint_id?: string; // New relational link
   pattern_name: string;
   structure_formula: string;
   sentences: SyntaxBalanceSentence[];

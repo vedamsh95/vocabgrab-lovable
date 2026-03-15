@@ -14,12 +14,17 @@ import {
   Undo2,
 } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { ConceptBreakdownPhase, ConceptMechanic } from '../../types/schema';
+import type {
+  ConceptBreakdownPhase,
+  ConceptMechanic,
+  BlueprintConstructorBlueprint,
+} from '../../types/schema';
 import { SwipeNavigator } from '../Common/SwipeNavigator';
 import { AppCard } from '../Common/AppCard';
 
 interface LogicSwitchboardProps {
   conceptData?: ConceptBreakdownPhase;
+  blueprints?: BlueprintConstructorBlueprint[];
   legacyData?: any;
   onComplete?: () => void;
 }
@@ -48,11 +53,24 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
   conceptData,
   legacyData,
   onComplete,
+  blueprints,
 }) => {
   const intro = conceptData?.topic_introduction || legacyData?.introduction;
-  const tools: ConceptMechanic[] =
-    conceptData?.mechanics ||
-    [
+  const tools: ConceptMechanic[] = useMemo(() => {
+    if (conceptData?.mechanics) {
+      return conceptData.mechanics.map((m) => {
+        // Resolve from blueprints if ID is present
+        const resolvedBlueprint = blueprints?.find((b) => b.id === m.target_blueprint_id);
+        return {
+          ...m,
+          pattern_name: m.pattern_name || resolvedBlueprint?.name || 'Unknown Pattern',
+          structure_formula:
+            m.structure_formula || resolvedBlueprint?.structure_formula || 'Unknown Formula',
+        };
+      });
+    }
+
+    return [
       legacyData?.tool_1,
       legacyData?.tool_2,
       legacyData?.tool_3,
@@ -78,6 +96,7 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
           })),
         })),
       }));
+  }, [conceptData, legacyData, blueprints]);
 
   const [activeToolIndex, setActiveToolIndex] = useState(0);
   const [currentSentenceIndex, setCurrentSentenceIndex] = useState(0);

@@ -2,15 +2,20 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link2Off, Scale, CheckCircle, ArrowRight, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { SyntaxBalanceScalePhase } from '../../types/schema';
+import type { SyntaxBalanceScalePhase, BlueprintConstructorBlueprint } from '../../types/schema';
 import { SwipeNavigator } from '../Common/SwipeNavigator';
 
 interface SyntaxBalanceScaleProps {
   data: SyntaxBalanceScalePhase;
+  blueprints?: BlueprintConstructorBlueprint[];
   onComplete?: () => void;
 }
 
-export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, onComplete }) => {
+export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({
+  data,
+  blueprints,
+  onComplete,
+}) => {
   const [stage, setStage] = useState<'intro' | 'exercises'>('intro');
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [currentSentenceIndex, setCurrentSentenceIndex] = useState(0);
@@ -93,9 +98,7 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
               <Scale className="w-10 h-10" />
             </div>
           </div>
-          <h2 className="text-2xl font-bold text-text-primary mb-4">
-            Phase 2: Syntax Balance Scale
-          </h2>
+          <h2 className="text-2xl font-bold text-text-primary mb-4">Phase 4: Syntax Assembly</h2>
           <p className="text-lg text-text-secondary mb-8 leading-relaxed">{data.introduction}</p>
           <button
             onClick={() => setStage('exercises')}
@@ -109,14 +112,27 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
     );
   }
 
-  if (!currentExercise) return null;
+  const currentExerciseResolved = {
+    ...currentExercise,
+    pattern_name:
+      currentExercise?.pattern_name ||
+      blueprints?.find((b) => b.id === currentExercise?.target_blueprint_id)?.name ||
+      'Unknown Pattern',
+    structure_formula:
+      currentExercise?.structure_formula ||
+      blueprints?.find((b) => b.id === currentExercise?.target_blueprint_id)?.structure_formula ||
+      'Unknown Formula',
+  };
+
+  if (!currentExerciseResolved) return null;
 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col space-y-6">
       {/* Navigation */}
       <SwipeNavigator
         currentIndex={
-          currentSentenceIndex + currentExerciseIndex * (currentExercise?.sentences?.length || 1)
+          currentSentenceIndex +
+          currentExerciseIndex * (currentExerciseResolved?.sentences?.length || 1)
         }
         total={data.exercises?.reduce((sum, ex) => sum + (ex.sentences?.length || 0), 0) || 0}
         onPrev={() => {
@@ -129,7 +145,7 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
           }
         }}
         onNext={() => {
-          if (currentSentenceIndex < (currentExercise?.sentences?.length || 0) - 1) {
+          if (currentSentenceIndex < (currentExerciseResolved?.sentences?.length || 0) - 1) {
             setCurrentSentenceIndex((prev) => prev + 1);
           } else if (currentExerciseIndex < (data.exercises?.length || 0) - 1) {
             setCurrentExerciseIndex((prev) => prev + 1);
@@ -152,7 +168,7 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
               </h3>
             </div>
             <div className="text-xs font-mono px-2 py-1 bg-bg-elevated rounded text-text-secondary border border-border-default">
-              {currentExercise.pattern_name}
+              {currentExerciseResolved.pattern_name}
             </div>
           </div>
           <p className="text-xl md:text-2xl font-medium text-text-primary leading-snug font-serif">
@@ -301,7 +317,10 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
               <div className="flex justify-end">
                 <button
                   onClick={() => {
-                    if (currentSentenceIndex < (currentExercise.sentences?.length || 0) - 1) {
+                    if (
+                      currentSentenceIndex <
+                      (currentExerciseResolved.sentences?.length || 0) - 1
+                    ) {
                       setCurrentSentenceIndex((prev) => prev + 1);
                     } else if (currentExerciseIndex < (data.exercises?.length || 0) - 1) {
                       setCurrentExerciseIndex((prev) => prev + 1);
@@ -313,7 +332,7 @@ export const SyntaxBalanceScale: React.FC<SyntaxBalanceScaleProps> = ({ data, on
                   className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary text-white dark:text-black rounded-xl font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20"
                 >
                   <span>
-                    {currentSentenceIndex < (currentExercise.sentences?.length || 0) - 1
+                    {currentSentenceIndex < (currentExerciseResolved.sentences?.length || 0) - 1
                       ? 'Next Variant'
                       : currentExerciseIndex < (data.exercises?.length || 0) - 1
                         ? 'Next Mission'

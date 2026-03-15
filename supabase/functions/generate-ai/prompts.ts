@@ -78,11 +78,11 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
           ]
         },
         "concept_sorter": {
-          "prompt_instruction": "Phase 3: Concept Sorter. Provide an 'introduction' explaining the sorting game. Identify 3 to 5 'categories' of grammatical concepts taught in the previous phases (e.g., 'Masculine vs Feminine', 'Direct vs Indirect Object'). Provide exactly 10 'items' to be sorted. Each 'item' must contain a 'sentence', its 'translation', the 'target_category_id' it belongs to, and a concise 'explanation' of why.",
+          "prompt_instruction": "Phase 3: Concept Sorter. Provide an 'introduction' explaining the sorting game. Identify 3 to 5 'categories' of grammatical concepts taught in the previous phases (e.g., 'Masculine vs Feminine', 'Direct vs Indirect Object'). Provide exactly 10 'categorized_scenarios' to be sorted. Each scenario must contain a 'scenario' (the sentence), its 'translation', the 'category' (the ID of the category it belongs to), a 'distractor_category' (another category ID that might confuse the user), and a 'mental_model_link' (a concise explanation of why it belongs to that category).",
           "required_fields": [
             "introduction",
             "categories (array of 3-5 objects with: id, label, description)",
-            "items (array of 10 objects with: sentence, translation, target_category_id, explanation)"
+            "categorized_scenarios (array of 10 objects with: scenario, translation, category, distractor_category, mental_model_link)"
           ]
         },
         "syntax_balance_scale": {
