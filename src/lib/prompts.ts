@@ -34,13 +34,8 @@ Schema:
 }
 
 CEFR ADAPTATION RULES:
-The user's target CEFR level is \${targetLevel}. You MUST strictly follow the rule for \${targetLevel} below:
-- A1 (Beginner): Use only the 500 most common words. Simple present tense only. 5-10 words per sentence. No idioms. Focus on concrete nouns.
-- A2 (Elementary): Use common everyday words. Simple tenses allowed. 8-12 words per sentence. Very common expressions.
-- B1 (Intermediate): Include abstract words, common idioms. All basic tenses + conditionals. 10-15 words per sentence.
-- B2 (Upper Intermediate): Include nuanced synonyms, idiomatic expressions, phrasal verbs. Complex tenses. 10-15 words per sentence.
-- C1 (Advanced): Include sophisticated vocabulary, register variation, subtle connotations. Rich idiomatic language. 10-15 words per sentence.
-- C2 (Proficient): Include rare words, dialectal terms, literary vocabulary. Full native-level complexity.
+The user's target CEFR level is \${targetLevel}. 
+\${targetLevelRules}
 Generate 15-20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
 `;
 
@@ -56,13 +51,7 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
     "language_constraint": "All analysis, explanations, and meta-commentary must be in \${sourceLanguage}. Only the examples should be in the Target Language."
   },
   "cefr_adaptation_rules": {
-    "instruction": "You MUST adapt ALL generated content to the user's CEFR level. This affects example sentence complexity, grammar concept difficulty, and vocabulary used in exercises. The target level is \${targetLevel}",
-    "A1": "Use only basic grammar (articles, simple present, basic word order). Examples must use high-frequency words only. Maximum 10 words per example sentence.",
-    "A2": "Use elementary grammar (simple past, future, comparatives etc..). Examples use common vocabulary. 8-12 words per example sentence.",
-    "B1": "Use intermediate grammar (conditionals, passive voice, relative clauses etc..). Include some abstract vocabulary. 10-15 words per example sentence.",
-    "B2": "Use upper-intermediate grammar (subjunctive, mixed conditionals, complex passives etc..). Include idiomatic structures. 10-15 words per example sentence.",
-    "C1": "Use advanced grammar (inversion, cleft sentences, ellipsis etc..). Include nuanced register-switching. 10-15 words per example sentence.",
-    "C2": "Use mastery-level grammar (literary structures, archaic forms, dialectal variation etc..). Full native complexity."
+    "instruction": "You MUST adapt ALL generated content to the user's CEFR level: \${targetLevel}. Apply these specific grammatical and complexity rules strictly: \${targetLevelRules}"
   },
   "generation_schema": {
     "cheat_code_module": {
@@ -72,24 +61,17 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
       "difficulty": "\${targetLevel}",
       "pedagogy": {
         "grammar_constructor": {
-          "prompt_instruction": "Phase 1: Pattern Recognition (Structural Context). Provide an 'introduction' explaining what grammatical structure is being taught. Then provide exactly 5 distinct 'exercises'. For each exercise, provide a 'scenario_goal' (what the user is trying to say) and 3 'blueprints'. Each blueprint must represent a grammatically distinct approach. Only one blueprint must correctly apply the target grammar concept. The other two must be structurally flawed, unnatural, or grammatically incorrect distractors. For each blueprint, provide a 'name' (e.g., 'Direct Object Placement', 'Literal Trap'), the 'structure_formula' used, whether it 'is_correct', an 'explanation_xray' of why it works or fails, the 'example_sentence', and its 'translation'.",
+          "prompt_instruction": "Phase 1: Pattern Recognition (Structural Context). Provide an 'introduction' explaining what grammatical structure is being taught. Then provide exactly 5 distinct 'exercises'. For each exercise, provide a 'scenario_goal' (what the user is trying to say) and 3 'blueprints'. Each blueprint must represent a grammatically distinct approach. Only one blueprint must correctly apply the target grammar concept. The other two must be structurally flawed, unnatural, or grammatically incorrect distractors. For each blueprint, provide a 'unique_blueprint_id' (e.g., 'bp_01', 'bp_02' - must be unique across all 5 exercises), a 'name' (e.g., 'Direct Object Placement', 'Literal Trap'), the 'structure_formula' used, whether it 'is_correct', an 'explanation_xray' of why it works or fails, the 'example_sentence', and its 'translation'.",
           "required_fields": [
             "introduction",
-            "exercises (array of 5 objects with: scenario_goal, blueprints[ array of 3 objects with: id, name, structure_formula, is_correct, explanation_xray, example_sentence, translation ])"
-          ]
-        },
-        "syntax_balance_scale": {
-          "prompt_instruction": "Phase 2: Syntax Assembly. This is a direct continuation of Phase 1 where the user physically constructs the winning grammatical patterns. Provide an 'introduction' explaining this. The 5 'exercises' MUST correspond exactly to the 5 CORRECT blueprints from Phase 1. For each exercise, provide the 'pattern_name' and 'structure_formula' from Phase 1. Then, generate exactly 3 'sentences' for this pattern to build muscle memory. The FIRST sentence must exactly match the winning blueprint's 'example_sentence'. The next 2 sentences must be new examples using the EXACT SAME 'structure_formula'. Break each sentence into sequentially ordered 'chunks'. Crucially, the 'grammatical_role' for EACH chunk MUST perfectly mirror the labeled components of the 'structure_formula' (e.g., if the formula is [Subject] + [Auxiliary] + [Verb], chunk 1 role is 'Subject'). This prepares them for Phase 3 Concept Breakdown.",
-          "required_fields": [
-            "introduction",
-            "exercises (array of 5 objects with: pattern_name, structure_formula, sentences[ array of 3 objects with: target_sentence, translation, explanation, chunks[ array of objects with: id, text, grammatical_role, dependency_link_id ] ])"
+            "exercises (array of 5 objects with: scenario_goal, blueprints[ array of 3 objects with: unique_blueprint_id, name, structure_formula, is_correct, explanation_xray, example_sentence, translation ])"
           ]
         },
         "concept_breakdown": {
-          "prompt_instruction": "Phase 2: Logic Switchboard (The Concept Breakdown). You must explicitly build upon the patterns taught in Phase 1. Define 3-5 'Core Mechanics' (rules or syntax structures) that directly map to the 'name' and 'structure_formula' from the correct Phase 1 blueprints. For each mechanic, provide a 'mental_model' to help the user remember it. For each mechanic, provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
+          "prompt_instruction": "Phase 2: Logic Switchboard (The Concept Breakdown). This is a direct continuation of Phase 1. You MUST explicitly build upon the 5 patterns taught in Phase 1. You MUST define EXACTLY 5 'Core Mechanics' (one for each winning blueprint from Phase 1). Each mechanic MUST include the 'target_blueprint_id' from its corresponding Phase 1 blueprint. Provide a 'mental_model' to help the user remember it. Provide exactly 4 'practice_examples'. For each practice example, provide a 'base_phrase' and 3 'dynamic_transformations' (e.g., 'Change to Past Tense', 'Make it Negative', 'Change Subject to Plural', 'Apply Accusative Case') to visually demonstrate how applying grammatical rules alters the sentence.",
           "required_fields": [
             "topic_introduction (string: Hook the learner and explain why this specific grammar concept matters for fluency.)",
-            "mechanics (array of 3-5 objects with: pattern_name, structure_formula, mental_model, usage_scenario, practice_examples[ array of 4 objects with: base_phrase, base_translation, dynamic_transformations[ array of 3 objects with: transformation_type, transformed_phrase, transformed_translation, grammatical_impact_explanation ] ])"
+            "mechanics (array of EXACTLY 5 objects with: target_blueprint_id, mental_model, usage_scenario, practice_examples[ array of 4 objects with: base_phrase, base_translation, dynamic_transformations[ array of 3 objects with: transformation_type, transformed_phrase, transformed_translation, grammatical_impact_explanation ] ])"
           ]
         },
         "concept_sorter": {
@@ -100,8 +82,15 @@ export const SYSTEM_PROMPT_CHEAT_CODES = `
             "items (array of 10 objects with: sentence, translation, target_category_id, explanation)"
           ]
         },
+        "syntax_balance_scale": {
+          "prompt_instruction": "Phase 4: Syntax Assembly. This is where the user physically constructs the winning grammatical patterns from Phase 1. You MUST provide EXACTLY 5 exercises. Each exercise MUST correspond to ONE of the 5 CORRECT blueprints from Phase 1. For each exercise, provide the 'target_blueprint_id' (matching the ID of the correct blueprint from Phase 1). Then, generate exactly 3 'sentences' for this pattern to build muscle memory. The FIRST sentence must exactly match the winning blueprint's 'example_sentence'. The next 2 sentences must be new examples using the EXACT SAME structure as that blueprint. Break each sentence into sequentially ordered 'chunks'. Crucially, the 'grammatical_role' for EACH chunk MUST perfectly mirror the labeled components of the formula associated with that ID.",
+          "required_fields": [
+            "introduction",
+            "exercises (array of EXACTLY 5 objects with: target_blueprint_id, sentences[ array of 3 objects with: target_sentence, translation, explanation, chunks[ array of objects with: id, text, grammatical_role, dependency_link_id ] ])"
+          ]
+        },
         "real_world_practice": {
-          "prompt_instruction": "Phase 5: Real World Practice. Provide an 'introduction' and an overarching 'scenario_context' (e.g., 'At the Airport'). Provide exactly 5 distinct 'situations' within this scenario. Each situation must map to one of the Grammar Tools taught in Phase 3. Provide a 'context' (what is happening) and the exact 'target_sentence' the user will unjumble.",
+          "prompt_instruction": "Phase 5: Real World Practice. Provide an 'introduction' and an overarching 'scenario_context' (e.g., 'At the Airport'). Provide exactly 5 distinct 'situations' within this scenario. Each situation must map to one of the Core Mechanics taught in Phase 2. Provide a 'context' (what is happening) and the exact 'target_sentence' the user will unjumble.",
           "required_fields": [
             "introduction",
             "scenario_context",
@@ -131,13 +120,7 @@ export const SYSTEM_PROMPT_BLUEPRINT_INIT = `
     "output_format": "Output ONLY valid JSON. No markdown, no commentary outside JSON."
   },
   "cefr_adaptation_rules": {
-    "instruction": "You MUST adapt ALL generated content to the user's CEFR level. This affects vocabulary complexity, sentence length, grammatical structures used, and cultural depth. Follow these rules strictly:",
-    "A1": "Use only basic, high-frequency vocabulary. Simple present tense. Short sentences (5-10 words). Concrete, everyday topics. No idioms or slang.",
-    "A2": "Use common vocabulary with some descriptors. Simple past + future allowed. Sentences 8-12 words. Familiar everyday situations. Very common expressions only.",
-    "B1": "Use intermediate vocabulary including some abstract words. All basic tenses + conditionals. Sentences 10-15 words. Can include common idioms. Social and practical situations.",
-    "B2": "Use varied vocabulary including nuanced synonyms. Complex tenses + subjunctive where natural. Sentences 10-15 words. Include idioms and colloquialisms. Abstract and professional contexts.",
-    "C1": "Use sophisticated vocabulary, register variation, subtle connotations. Complex clause structures. Sentences 10-15 words. Rich idiomatic language. Nuanced social situations.",
-    "C2": "Use full native-level complexity. Slang, dialectal variation, literary references. Natural sentence length. Complete cultural immersion. Ambiguous social scenarios."
+    "instruction": "You MUST adapt ALL generated content to the user's CEFR level: \${targetLevel}. Rule: \${targetLevelRules}"
   },
   "generation_schema": {
     "courseTitle": "A compelling, scenario-based title",
@@ -1240,6 +1223,34 @@ Output JSON:
 `;
 
 // CEFR Level definitions for curriculum
+// CEFR Adaptation Notes for different content types
+export const CEFR_ADAPTATION_NOTES = {
+  vocab: {
+    A1: 'Use only the 500 most common words. Simple present tense only. 5-10 words per sentence. No idioms. Focus on concrete nouns.',
+    A2: 'Use common everyday words. Simple tenses allowed. 8-12 words per sentence. Very common expressions.',
+    B1: 'Include abstract words, common idioms. All basic tenses + conditionals. 10-15 words per sentence.',
+    B2: 'Use nuanced synonyms, idiomatic expressions, phrasal verbs. Complex tenses. 10-15 words per sentence.',
+    C1: 'Include sophisticated vocabulary, register variation, subtle connotations. Rich idiomatic language. 10-15 words per sentence.',
+    C2: 'Include rare words, dialectal terms, literary vocabulary. Full native-level complexity.',
+  },
+  cheat_codes: {
+    A1: 'Use only basic grammar (articles, simple present, basic word order). Examples must use high-frequency words only. Maximum 10 words per example sentence.',
+    A2: 'Use elementary grammar (simple past, future, comparatives etc..). Examples use common vocabulary. 8-12 words per example sentence.',
+    B1: 'Use intermediate grammar (conditionals, passive voice, relative clauses etc..). Include some abstract vocabulary. 10-15 words per example sentence.',
+    B2: 'Use upper-intermediate grammar (subjunctive, mixed conditionals, complex passives etc..). Include idiomatic structures. 10-15 words per example sentence.',
+    C1: 'Use advanced grammar (inversion, cleft sentences, ellipsis etc..). Include nuanced register-switching. 10-15 words per example sentence.',
+    C2: 'Use mastery-level grammar (literary structures, archaic forms, dialectal variation etc..). Full native complexity.',
+  },
+  blueprint: {
+    A1: 'Use only basic, high-frequency vocabulary. Simple present tense. Short sentences (5-10 words). Concrete, everyday topics. No idioms or slang.',
+    A2: 'Use common vocabulary with some descriptors. Simple past + future allowed. Sentences 8-12 words. Familiar everyday situations. Very common expressions only.',
+    B1: 'Use intermediate vocabulary including some abstract words. All basic tenses + conditionals. Sentences 10-15 words. Can include common idioms. Social and practical situations.',
+    B2: 'Use varied vocabulary including nuanced synonyms. Complex tenses + subjunctive where natural. Sentences 10-15 words. Include idioms and colloquialisms. Abstract and professional contexts.',
+    C1: 'Use sophisticated vocabulary, register variation, subtle connotations. Complex clause structures. Sentences 10-15 words. Rich idiomatic language. Nuanced social situations.',
+    C2: 'Use full native-level complexity. Slang, dialectal variation, literary references. Natural sentence length. Complete cultural immersion. Ambiguous social scenarios.',
+  },
+} as const;
+
 export const CEFR_LEVELS = {
   A1: {
     name: 'Beginner',

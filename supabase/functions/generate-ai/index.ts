@@ -21,7 +21,8 @@ import {
   SYSTEM_PROMPT_SOCIAL_SIMULATOR,
   SYSTEM_PROMPT_BEHAVIORAL_FORENSICS,
   CEFR_LEVELS,
-  SYSTEM_PROMPT_CHEATCODE_GRADE
+  SYSTEM_PROMPT_CHEATCODE_GRADE,
+  CEFR_ADAPTATION_NOTES
 } from "./prompts.ts";
 
 Deno.serve(async (req: Request) => {
@@ -680,6 +681,17 @@ Output ONLY this JSON:
 
     if (systemPrompt && cefrLabel) {
       systemPrompt = systemPrompt.replace(/\${targetLevel}/g, cefrLabel);
+
+      // Inject specific CEFR rules to reduce noise and improve adherence
+      let rules = "";
+      const level = (cefrLabel as keyof typeof CEFR_ADAPTATION_NOTES.vocab) || 'B1';
+      if (type === 'vocab') rules = CEFR_ADAPTATION_NOTES.vocab[level];
+      else if (type === 'cheat_codes') rules = CEFR_ADAPTATION_NOTES.cheat_codes[level];
+      else if (type.startsWith('blueprint')) rules = CEFR_ADAPTATION_NOTES.blueprint[level];
+
+      if (rules) {
+        systemPrompt = systemPrompt.replace(/\${targetLevelRules}/g, rules);
+      }
     }
 
     // Build content parts (handle multimodal if image provided)
