@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import type {
   CheatCodeLesson,
   CheatCodeTransformationResult,
@@ -142,12 +142,14 @@ const CheatCodeView: React.FC<{
     }
   }, [lesson.topic_id, userId]);
 
-  // Pattern Detective State
+  // Interrogate / Analyze State
   const [verifiedExamples, setVerifiedExamples] = useState<number[]>([]);
 
-  // SOTA: Interrogation Modal State
-  // If set, we show the modal for this example index
-  // SOTA: Interrogation Modal State
+  // Compute flattened blueprints for relational lookup in sub-components
+  const allBlueprints = useMemo(() => {
+    if (!lesson.pedagogy?.grammar_constructor?.exercises) return [];
+    return lesson.pedagogy.grammar_constructor.exercises.flatMap((ex) => ex.blueprints || []);
+  }, [lesson.pedagogy?.grammar_constructor]);
   // If set, we show the modal for this example index
   const [interrogationTarget, setInterrogationTarget] = useState<any>(null); // Using any for SOTA object structure
   const [showDirectorModal, setShowDirectorModal] = useState(false);
@@ -616,7 +618,7 @@ const CheatCodeView: React.FC<{
                   {lesson.pedagogy?.concept_breakdown ? (
                     <LogicSwitchboard
                       conceptData={lesson.pedagogy.concept_breakdown}
-                      blueprints={lesson.pedagogy?.grammar_constructor?.blueprints}
+                      blueprints={allBlueprints}
                       onComplete={() => setActiveSection('sorter')}
                     />
                   ) : isMasterFlow &&
@@ -868,7 +870,7 @@ const CheatCodeView: React.FC<{
                     <ErrorBoundary label="Syntax Assembly Scale" showRetry>
                       <SyntaxBalanceScale
                         data={lesson.pedagogy.syntax_balance_scale}
-                        blueprints={lesson.pedagogy?.grammar_constructor?.blueprints}
+                        blueprints={allBlueprints}
                         onComplete={() => setActiveSection('practice')}
                       />
                     </ErrorBoundary>

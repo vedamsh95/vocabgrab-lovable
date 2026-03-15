@@ -823,6 +823,7 @@ export interface BlueprintConstructorExercise {
 export interface BlueprintConstructorPhase {
   introduction: string;
   exercises: BlueprintConstructorExercise[];
+  blueprints?: BlueprintConstructorBlueprint[]; // Flat list for easy ID resolution
 }
 
 export interface SyntaxBalanceChunk {
