@@ -163,14 +163,14 @@ const CheatCodeView: React.FC<{
   // Trigger Phase 2 + Phase 3 Generation — fires EXACTLY ONCE
   useEffect(() => {
     if (
-      activeSection !== 'toolbox' ||
+      activeSection !== 'hook' ||
       !isMasterFlow ||
       !userId ||
       (localPedagogy?.concept_breakdown?.mechanics && localPedagogy.concept_breakdown.mechanics.length > 0 && localPedagogy.concept_breakdown.mechanics[0].practice_examples) ||
       phase23AttemptedRef.current ||
       phase23InFlightRef.current
     ) {
-      if (activeSection === 'toolbox' && isMasterFlow && !phase23AttemptedRef.current && (localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples)) {
+      if (activeSection === 'hook' && isMasterFlow && !phase23AttemptedRef.current && (localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples)) {
         console.log('⏭️ Phase 2/3 generation skipped: Data already exists or already attempted.');
         phase23AttemptedRef.current = true;
       }
@@ -270,14 +270,14 @@ const CheatCodeView: React.FC<{
     const hasData = !!(localPedagogy?.syntax_balance_scale?.exercises?.length || localPedagogy?.real_world_practice?.situations?.length);
 
     if (
-      activeSection !== 'practice' ||
+      activeSection !== 'toolbox' ||
       !isMasterFlow ||
       !userId ||
       hasData ||
       phase45AttemptedRef.current ||
       phase45InFlightRef.current
     ) {
-      if (activeSection === 'practice' && isMasterFlow && !phase45AttemptedRef.current && hasData) {
+      if (activeSection === 'toolbox' && isMasterFlow && !phase45AttemptedRef.current && hasData) {
         console.log('⏭️ Phase 4/5 generation skipped: Data already exists or already attempted.');
         phase45AttemptedRef.current = true;
       }
