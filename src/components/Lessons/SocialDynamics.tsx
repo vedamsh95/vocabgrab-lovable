@@ -318,10 +318,6 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                       {/* FRONT OF CARD (Unrevealed) */}
                       <div className="absolute inset-0 backface-hidden bg-bg-surface border border-border-default hover:border-primary/50 transition-colors rounded-3xl p-6 flex flex-col justify-between shadow-sm overflow-y-auto custom-scrollbar md:overflow-visible">
                         <div className="space-y-6 text-center pt-8">
-                          <div className="w-16 h-16 bg-bg-elevated rounded-full flex items-center justify-center mx-auto text-text-muted mb-2">
-                            <Ear size={28} />
-                          </div>
-
                           <div>
                             <span className="text-xs uppercase tracking-widest font-bold text-primary block mb-3">
                               Listen to their opener
