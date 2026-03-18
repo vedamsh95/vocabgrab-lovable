@@ -347,11 +347,13 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                                 {tactic.target_phrase}
                               </h3>
                               <p className="text-text-muted text-sm italic mb-1">
-                                "{tactic.literal_translation}"
+                                "{tactic.literal_translation || tactic.pragmatic_translation}"
                               </p>
-                              <p className="text-purple-400 font-mono text-xs tracking-widest opacity-80 select-all">
-                                /{tactic.phonetic}/
-                              </p>
+                              {tactic.phonetic && (
+                                <p className="text-purple-400 font-mono text-xs tracking-widest opacity-80 select-all">
+                                  /{tactic.phonetic}/
+                                </p>
+                              )}
                             </div>
                             <TTSButton
                               text={tactic.target_phrase}
@@ -375,17 +377,19 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                             </p>
                           </div>
 
-                          <div className="relative pl-5 border-l-2 border-purple-500/50">
-                            <div className="absolute top-0 -left-[1.10rem] p-1 bg-bg-surface rounded-full text-purple-400">
-                              <Brain size={14} />
+                          {(tactic.grammar_hack || tactic.pragmatic_translation) && (
+                            <div className="relative pl-5 border-l-2 border-purple-500/50">
+                              <div className="absolute top-0 -left-[1.10rem] p-1 bg-bg-surface rounded-full text-purple-400">
+                                <Brain size={14} />
+                              </div>
+                              <span className="text-[9px] font-bold uppercase tracking-widest text-purple-400 block mb-0.5">
+                                Grammar Tip (How + Why)
+                              </span>
+                              <p className="text-text-primary text-sm font-medium">
+                                "{tactic.grammar_hack || tactic.pragmatic_translation}"
+                              </p>
                             </div>
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-purple-400 block mb-0.5">
-                              Grammar Tip (How + Why)
-                            </span>
-                            <p className="text-text-primary text-sm font-medium">
-                              "{tactic.grammar_hack}"
-                            </p>
-                          </div>
+                          )}
                         </div>
                       </div>
                     </motion.div>

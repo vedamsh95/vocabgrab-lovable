@@ -317,7 +317,8 @@ export const SYSTEM_PROMPT_BLUEPRINT_PHASES = `
             "approach_name": "Tactic name (e.g., 'The Polite Request')",
             "target_phrase": "The phrase to use in Target Language (CEFR-appropriate)",
             "native_perception": "How a native views you if you say this. In \${sourceLanguage}. Be vivid and specific.",
-            "pragmatic_translation": "What it actually conveys pragmatically. In \${sourceLanguage}.",
+            "literal_translation": "Translation of the phrase in \${sourceLanguage}.",
+            "grammar_hack": "A concise grammar tip explaining HOW and WHY this phrasing works naturally in context",
             "intensity": 5
           }
         ]
