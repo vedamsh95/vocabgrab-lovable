@@ -311,12 +311,12 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                 return (
                   <div key={arch.id} className="perspective-1000 h-[450px] md:h-[480px]">
                     <motion.div
-                      className="w-full h-full relative preserve-3d transition-transform duration-700"
+                      className="w-full h-full relative preserve-3d transition-transform duration-700 will-change-transform"
                       initial={false}
                       animate={{ rotateY: isFlipped ? 180 : 0 }}
                     >
                       {/* FRONT OF CARD (Unrevealed) */}
-                      <div className="absolute inset-0 backface-hidden bg-bg-surface border border-border-default hover:border-primary/50 transition-colors rounded-3xl p-6 flex flex-col justify-between shadow-sm overflow-y-auto custom-scrollbar md:overflow-visible">
+                      <div className="absolute inset-0 backface-hidden bg-bg-surface border border-border-default hover:border-primary/50 transition-colors rounded-3xl p-6 flex flex-col justify-between shadow-sm overflow-y-auto custom-scrollbar md:overflow-visible transform-gpu">
                         <div className="space-y-6 text-center pt-8">
                           <div>
                             <span className="text-xs uppercase tracking-widest font-bold text-primary block mb-3">
@@ -359,7 +359,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                       </div>
 
                       {/* BACK OF CARD (Revealed) */}
-                      <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-bg-surface to-bg-elevated border border-primary/30 rounded-3xl p-6 flex flex-col justify-between shadow-lg">
+                      <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-bg-surface to-bg-elevated border border-primary/30 rounded-3xl p-6 flex flex-col justify-between shadow-lg transform-gpu">
                         <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
                           <div className="space-y-4 shrink-0">
                             <div className="flex justify-between items-start">
