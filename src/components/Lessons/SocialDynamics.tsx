@@ -166,8 +166,7 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
             <div className="bg-bg-surface border border-border-default rounded-3xl p-6 space-y-6 flex flex-col">
               {initData.eavesdrop_dialogue.map((line, idx) => {
                 const isRevealed = revealedInsights.has(idx);
-                const firstSpeaker = initData.eavesdrop_dialogue[0]?.speaker;
-                const isFirstSpeaker = line.speaker === firstSpeaker;
+                const isFirstSpeaker = idx % 2 === 0;
 
                 return (
                   <div
@@ -310,14 +309,14 @@ export const SocialDynamics: React.FC<SocialDynamicsProps> = ({
                 ].sort(() => Math.random() - 0.5);
 
                 return (
-                  <div key={arch.id} className="perspective-1000 h-[380px]">
+                  <div key={arch.id} className="perspective-1000 h-[450px] md:h-[480px]">
                     <motion.div
                       className="w-full h-full relative preserve-3d transition-transform duration-700"
                       initial={false}
                       animate={{ rotateY: isFlipped ? 180 : 0 }}
                     >
                       {/* FRONT OF CARD (Unrevealed) */}
-                      <div className="absolute inset-0 backface-hidden bg-bg-surface border border-border-default hover:border-primary/50 transition-colors rounded-3xl p-6 flex flex-col justify-between shadow-sm">
+                      <div className="absolute inset-0 backface-hidden bg-bg-surface border border-border-default hover:border-primary/50 transition-colors rounded-3xl p-6 flex flex-col justify-between shadow-sm overflow-y-auto custom-scrollbar md:overflow-visible">
                         <div className="space-y-6 text-center pt-8">
                           <div className="w-16 h-16 bg-bg-elevated rounded-full flex items-center justify-center mx-auto text-text-muted mb-2">
                             <Ear size={28} />

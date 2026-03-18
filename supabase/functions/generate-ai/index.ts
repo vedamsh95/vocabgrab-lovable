@@ -411,7 +411,7 @@ IMPORTANT: ALL phrases in the survival_kit, gauntlet_hook, and micro_situations 
             case 'ask_director':
               questionContext = `Sub-type: ask_director
 User's question: "${userAttempt || inputText}"
-Generate mini survival-kit output with micro_situations. For each micro_situation include trigger_statement (question in target language), trigger_translation, and EXACTLY 3 tactics with approach_name, target_phrase, literal_translation, native_perception, grammar_hack (HOW + WHY tip), and intensity.
+Generate mini survival-kit output with micro_situations. For each micro_situation include trigger_statement (what the archetype says beforehand in target language), trigger_translation, and EXACTLY 3 tactics with approach_name, target_phrase, literal_translation, native_perception, grammar_hack (HOW + WHY tip), and intensity.
 CRITICAL: Stay strictly within the provided Scenario + Archetype context. Do NOT invent a new setting, person, or objective.`;
               break;
             case 'micro_situation':

@@ -385,7 +385,7 @@ export const SYSTEM_PROMPT_BLUEPRINT_QUESTION = `
         "question": "The question the user asked",
         "micro_situations": [
           {
-            "trigger_statement": "Question in Target Language that the learner asks the archetype person (must be an actual question sentence)",
+            "trigger_statement": "What the archetype person says to the learner right before this moment, to prompt the learner's response (Target Language)",
             "trigger_translation": "Translation of trigger_statement in \${sourceLanguage}",
             "scenario_setup": "A brief setup of what specific angle of the question this situation tackles",
             "way_to_respond": "A stylistic description of the approach (e.g. 'The direct polite way', 'The street-smart way')",
@@ -393,7 +393,7 @@ export const SYSTEM_PROMPT_BLUEPRINT_QUESTION = `
               {
                 "approach_name": "Tactic name (e.g. 'The Blunt Honest Way')",
                 "target_phrase": "The phrase to use in Target Language (CEFR-appropriate)",
-                "literal_translation": "Literal translation of the phrase in \${sourceLanguage}",
+                "literal_translation": "Translation of the phrase in \${sourceLanguage}",
                 "native_perception": "How a native perceives someone saying this. In \${sourceLanguage}.",
                 "grammar_hack": "A concise grammar tip explaining HOW and WHY this phrasing works naturally in context",
                 "intensity": 5
