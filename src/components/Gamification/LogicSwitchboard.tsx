@@ -105,12 +105,6 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
   // Prediction state keyed by "toolIdx-sentenceIdx-switchId"
   const [predictions, setPredictions] = useState<Record<string, PredictionState>>({});
 
-  const activeTool = tools[activeToolIndex];
-  if (!activeTool) return null;
-
-  const activeSentence = activeTool.practice_examples?.[currentSentenceIndex];
-  if (!activeSentence) return null;
-
   const getPredictionKey = (switchId: string) =>
     `${activeToolIndex}-${currentSentenceIndex}-${switchId}`;
 
@@ -140,8 +134,16 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
         },
       }));
     },
+    // Adding getPredictionKey to deps wouldn't change anything since it relies on state already captured here
     [activeToolIndex, currentSentenceIndex],
   );
+
+  const activeTool = tools[activeToolIndex];
+  if (!activeTool) return null;
+
+  const activeSentence = activeTool.practice_examples?.[currentSentenceIndex];
+  if (!activeSentence) return null;
+
 
   // What to show in the output display
   const activeSwitchData = activeSentence.dynamic_transformations.find(

@@ -163,14 +163,14 @@ const CheatCodeView: React.FC<{
   // Trigger Phase 2 + Phase 3 Generation — fires EXACTLY ONCE
   useEffect(() => {
     if (
-      activeSection !== 'hook' ||
+      activeSection !== 'toolbox' ||
       !isMasterFlow ||
       !userId ||
       (localPedagogy?.concept_breakdown?.mechanics && localPedagogy.concept_breakdown.mechanics.length > 0 && localPedagogy.concept_breakdown.mechanics[0].practice_examples) ||
       phase23AttemptedRef.current ||
       phase23InFlightRef.current
     ) {
-      if (activeSection === 'hook' && isMasterFlow && !phase23AttemptedRef.current && (localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples)) {
+      if (activeSection === 'toolbox' && isMasterFlow && !phase23AttemptedRef.current && (localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples)) {
         console.log('⏭️ Phase 2/3 generation skipped: Data already exists or already attempted.');
         phase23AttemptedRef.current = true;
       }
@@ -197,26 +197,52 @@ const CheatCodeView: React.FC<{
       const mergedPedagogy: any = {};
 
       if (phase2Result.status === 'fulfilled') {
-        const p2 = phase2Result.value;
+        const rawP2 = phase2Result.value;
+        const p2 = rawP2?.generation_schema || rawP2; // Handle optional nesting
+        
         // P2 has mechanics (models) and categories
-        if (p2?.topic_introduction) mergedPedagogy.concept_breakdown = { topic_introduction: p2.topic_introduction, mechanics: p2.mechanics || [] };
-        if (p2?.categories) mergedPedagogy.concept_sorter = { introduction: '', categories: p2.categories, categorized_scenarios: [] };
+        if (p2?.topic_introduction) {
+          mergedPedagogy.concept_breakdown = { 
+            topic_introduction: p2.topic_introduction, 
+            mechanics: p2.mechanics || [] 
+          };
+        }
+        if (p2?.categories) {
+          mergedPedagogy.concept_sorter = { 
+            introduction: '', 
+            categories: p2.categories, 
+            categorized_scenarios: [] 
+          };
+        }
       }
 
       if (phase3Result.status === 'fulfilled') {
-        const p3 = phase3Result.value;
+        const rawP3 = phase3Result.value;
+        const p3 = rawP3?.generation_schema || rawP3; // Handle optional nesting
+        
         // P3 has drills. We need to zip them into the mechanics array in mergedPedagogy.concept_breakdown
-        if (p3?.mechanics_drills && Array.isArray(p3.mechanics_drills)) {
-          if (!mergedPedagogy.concept_breakdown) mergedPedagogy.concept_breakdown = { topic_introduction: '', mechanics: [] };
+        // Note: AI might return drills wrapped in mechanics_drills or directly as an array
+        const drills = p3?.mechanics_drills?.schema_array_of_5 || p3?.mechanics_drills || p3;
+        
+        if (Array.isArray(drills)) {
+          if (!mergedPedagogy.concept_breakdown) {
+            mergedPedagogy.concept_breakdown = { topic_introduction: '', mechanics: [] };
+          }
           
-          p3.mechanics_drills.forEach((drill: any) => {
-            const existingMechanic = mergedPedagogy.concept_breakdown.mechanics.find(
+          drills.forEach((drill: any, index: number) => {
+            let existingMechanic = mergedPedagogy.concept_breakdown.mechanics.find(
               (m: any) => m.target_blueprint_id === drill.target_blueprint_id
             );
+            
+            // Fallback match by index if AI hallucinates or tweaks the blueprint ID string
+            if (!existingMechanic && mergedPedagogy.concept_breakdown.mechanics[index]) {
+              existingMechanic = mergedPedagogy.concept_breakdown.mechanics[index];
+            }
+
             if (existingMechanic) {
               existingMechanic.practice_examples = drill.practice_examples;
             } else {
-              // Fallback: if P2 didn't return this ID for some reason, just add it
+              // Fallback: if P2 didn't return this at all, just add it
               mergedPedagogy.concept_breakdown.mechanics.push(drill);
             }
           });
@@ -270,14 +296,14 @@ const CheatCodeView: React.FC<{
     const hasData = !!(localPedagogy?.syntax_balance_scale?.exercises?.length || localPedagogy?.real_world_practice?.situations?.length);
 
     if (
-      activeSection !== 'toolbox' ||
+      activeSection !== 'practice' ||
       !isMasterFlow ||
       !userId ||
       hasData ||
       phase45AttemptedRef.current ||
       phase45InFlightRef.current
     ) {
-      if (activeSection === 'toolbox' && isMasterFlow && !phase45AttemptedRef.current && hasData) {
+      if (activeSection === 'practice' && isMasterFlow && !phase45AttemptedRef.current && hasData) {
         console.log('⏭️ Phase 4/5 generation skipped: Data already exists or already attempted.');
         phase45AttemptedRef.current = true;
       }
@@ -305,13 +331,33 @@ const CheatCodeView: React.FC<{
       const mergedPedagogy: any = {};
 
       if (phase4Result.status === 'fulfilled') {
-        const p4 = phase4Result.value;
-        if (p4?.syntax_balance_scale) mergedPedagogy.syntax_balance_scale = p4.syntax_balance_scale;
+        const rawP4 = phase4Result.status === 'fulfilled' ? phase4Result.value : null;
+        const p4 = rawP4?.generation_schema || rawP4;
+        
+        if (p4?.syntax_balance_scale) {
+          // Handle nested exercises wrapper if present
+          const scale = p4.syntax_balance_scale;
+          const exercises = scale.exercises?.schema_array_of_5 || scale.exercises || [];
+          mergedPedagogy.syntax_balance_scale = {
+            ...scale,
+            exercises: Array.isArray(exercises) ? exercises : []
+          };
+        }
       }
 
       if (phase5Result.status === 'fulfilled') {
-        const p5 = phase5Result.value;
-        if (p5?.real_world_practice) mergedPedagogy.real_world_practice = p5.real_world_practice;
+        const rawP5 = phase5Result.status === 'fulfilled' ? phase5Result.value : null;
+        const p5 = rawP5?.generation_schema || rawP5;
+        
+        if (p5?.real_world_practice) {
+          // Handle nested situations wrapper if present
+          const practice = p5.real_world_practice;
+          const situations = practice.situations?.schema_array_of_5 || practice.situations || [];
+          mergedPedagogy.real_world_practice = {
+            ...practice,
+            situations: Array.isArray(situations) ? situations : []
+          };
+        }
       }
 
       if (Object.keys(mergedPedagogy).length > 0) {
