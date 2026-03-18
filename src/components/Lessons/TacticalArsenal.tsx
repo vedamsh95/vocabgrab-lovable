@@ -78,29 +78,15 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
         : questionLabel
       : 'Director';
 
-    const ensureQuestion = (value: string) => {
-      const trimmed = (value || '').trim();
-      if (!trimmed) return '';
-      return /[?؟]$/.test(trimmed) ? trimmed : `${trimmed}?`;
-    };
+
 
     return (directorResult.micro_situations || [])
       .map((sit) => {
         const tactics = (sit.tactics || []).filter((t) => t.target_phrase).slice(0, 3);
         if (!tactics.length) return null;
 
-        const triggerStatement =
-          ensureQuestion(sit.trigger_statement || '') ||
-          ensureQuestion(tactics[0]?.target_phrase || '') ||
-          ensureQuestion(sit.scenario_setup || '') ||
-          ensureQuestion(directorResult.question || '') ||
-          'Can you help me with this?';
-
-        const triggerTranslation =
-          (sit.trigger_translation || '').trim() ||
-          (tactics[0]?.literal_translation || '').trim() ||
-          (sit.way_to_respond || '').trim() ||
-          (sit.scenario_setup || '').trim();
+        const triggerStatement = (sit.trigger_statement || '').trim() || '...';
+        const triggerTranslation = (sit.trigger_translation || '').trim() || '...';
 
         return {
           step_name: compactQuestionLabel,
@@ -377,7 +363,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                             </p>
                           </div>
 
-                          {(tactic.grammar_hack || tactic.pragmatic_translation) && (
+                          {tactic.grammar_hack && (
                             <div className="relative pl-5 border-l-2 border-purple-500/50">
                               <div className="absolute top-0 -left-[1.10rem] p-1 bg-bg-surface rounded-full text-purple-400">
                                 <Brain size={14} />
@@ -386,7 +372,7 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
                                 Grammar Tip (How + Why)
                               </span>
                               <p className="text-text-primary text-sm font-medium">
-                                "{tactic.grammar_hack || tactic.pragmatic_translation}"
+                                "{tactic.grammar_hack}"
                               </p>
                             </div>
                           )}
