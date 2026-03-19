@@ -970,7 +970,8 @@ Output ONLY this JSON:
 
       try {
         // Strip <think>...</think> blocks (used by Reasoning models)
-        const withoutThink = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        // Improved regex handles unclosed tags or tags at the end of the string
+        const withoutThink = rawText.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '').trim();
 
         const cleaned = withoutThink
           .replace(/^```json\s*/i, '')
@@ -1022,11 +1023,16 @@ Output ONLY this JSON:
 
       // Generate text using the unified provider abstraction
       console.log(`[DEBUG] Calling ${providerName}.generate() with model ${modelName}...`);
-      const resultText = await llmProvider.generate(systemPrompt, finalUserPrompt, {
+      const rawText = await llmProvider.generate(systemPrompt, finalUserPrompt, {
         history: finalHistory,
         contentParts: finalContentParts && finalContentParts.length > 0 ? finalContentParts : undefined
       });
-      console.log("[DEBUG] Provider.generate() returned", resultText.length, "chars");
+      
+      // CRITICAL: Strip reasoning/thought blocks immediately
+      // Handles unclosed tags via (?:...|$) and various tag names (think, thought, reason, reasoning)
+      const resultText = rawText.replace(/<(think|thought|reason|reasoning|Thought)>[\s\S]*?(?:<\/\1>|$)/gi, '').trim();
+      
+      console.log("[DEBUG] Provider.generate() stripped text start:", resultText.substring(0, 100));
 
       const normalizedText = normalizeAskDirectorResponseText(resultText);
       const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
@@ -1053,10 +1059,13 @@ Output ONLY this JSON:
           finalHistory = contents.slice(0, contents.length - 1);
         }
 
-        const resultText = await backupProvider.generate(systemPrompt, finalUserPrompt, {
+        const rawText = await backupProvider.generate(systemPrompt, finalUserPrompt, {
           history: finalHistory,
           contentParts: finalContentParts && finalContentParts.length > 0 ? finalContentParts : undefined
         });
+
+        // Strip think tags on backup too
+        const resultText = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 
         const normalizedText = normalizeAskDirectorResponseText(resultText);
         const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
