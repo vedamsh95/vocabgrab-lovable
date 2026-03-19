@@ -120,12 +120,15 @@ Deno.serve(async (req: Request) => {
     // 3. Get LLM provider from app_config
     let providerName = "gemini";
     let modelName = "gemini-2.5-flash-lite";
+    console.log("[DEBUG] Fetching app_config/llm_provider...");
     try {
       const { data: configRow } = await supabaseClient
         .from('app_config')
         .select('value')
         .eq('key', 'llm_provider')
         .single();
+      
+      console.log("[DEBUG] Config row found:", !!configRow);
 
       if (configRow?.value) {
         const config = configRow.value as ProviderConfig;
@@ -133,28 +136,29 @@ Deno.serve(async (req: Request) => {
 
         // Scope check: if "admin_only", only admins get the test provider
         if (config.scope === 'admin_only') {
+          console.log("[DEBUG] Scope is admin_only, checking profile...");
           const { data: profile } = await supabaseClient
             .from('profiles')
             .select('is_admin')
             .eq('id', user.id)
             .single();
+          console.log("[DEBUG] Profile lookup result:", profile?.is_admin);
           if (profile?.is_admin) {
             providerName = effectiveProvider;
           } else {
-            providerName = 'gemini'; // Non-admins always get Gemini
+            providerName = 'gemini';
           }
         } else {
           providerName = effectiveProvider;
         }
 
-        // Get model name for the selected provider
         const providerEntry = config.providers?.[providerName];
         if (providerEntry?.model) {
           modelName = providerEntry.model;
         }
       }
     } catch (e) {
-      console.warn("Could not fetch LLM provider config, using Gemini default:", e);
+      console.warn("[DEBUG] Could not fetch LLM provider config:", e);
     }
 
     if (type === 'prosody_analysis') {
@@ -965,7 +969,10 @@ Output ONLY this JSON:
       };
 
       try {
-        const cleaned = rawText
+        // Strip <think>...</think> blocks (used by Reasoning models)
+        const withoutThink = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+
+        const cleaned = withoutThink
           .replace(/^```json\s*/i, '')
           .replace(/^```\s*/i, '')
           .replace(/```$/i, '')
@@ -974,6 +981,7 @@ Output ONLY this JSON:
         const parsed = JSON.parse(cleaned);
         return JSON.stringify(normalizePayload(parsed));
       } catch {
+        console.warn("[DEBUG] JSON Parse failed for text:", rawText.substring(0, 100) + "...");
         return JSON.stringify(fallback);
       }
     };
@@ -1013,10 +1021,12 @@ Output ONLY this JSON:
       }
 
       // Generate text using the unified provider abstraction
+      console.log(`[DEBUG] Calling ${providerName}.generate() with model ${modelName}...`);
       const resultText = await llmProvider.generate(systemPrompt, finalUserPrompt, {
         history: finalHistory,
         contentParts: finalContentParts && finalContentParts.length > 0 ? finalContentParts : undefined
       });
+      console.log("[DEBUG] Provider.generate() returned", resultText.length, "chars");
 
       const normalizedText = normalizeAskDirectorResponseText(resultText);
       const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
