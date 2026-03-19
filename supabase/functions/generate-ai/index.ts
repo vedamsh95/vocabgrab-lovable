@@ -3,6 +3,8 @@
 import { createCorsHeaders } from "../_shared/cors.ts";
 import { GoogleGenerativeAI } from "npm:@google/generative-ai";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createProvider } from "./providers/index.ts";
+import type { ProviderConfig } from "./providers/types.ts";
 import {
   SYSTEM_PROMPT_VOCAB,
   SYSTEM_PROMPT_READING_V2,
@@ -115,32 +117,56 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 3. Get model from app_config
-    // Updated to gemini-2.5-flash-lite on 2026-02-17
-    let modelName = "gemini-2.5-flash-lite"; // Default fallback
+    // 3. Get LLM provider from app_config
+    let providerName = "gemini";
+    let modelName = "gemini-2.5-flash-lite";
     try {
       const { data: configRow } = await supabaseClient
         .from('app_config')
         .select('value')
-        .eq('key', 'gemini_model')
+        .eq('key', 'llm_provider')
         .single();
 
-      if (configRow?.value?.default) {
-        modelName = configRow.value.default;
+      if (configRow?.value) {
+        const config = configRow.value as ProviderConfig;
+        const effectiveProvider = config.active_provider || 'gemini';
+
+        // Scope check: if "admin_only", only admins get the test provider
+        if (config.scope === 'admin_only') {
+          const { data: profile } = await supabaseClient
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', user.id)
+            .single();
+          if (profile?.is_admin) {
+            providerName = effectiveProvider;
+          } else {
+            providerName = 'gemini'; // Non-admins always get Gemini
+          }
+        } else {
+          providerName = effectiveProvider;
+        }
+
+        // Get model name for the selected provider
+        const providerEntry = config.providers?.[providerName];
+        if (providerEntry?.model) {
+          modelName = providerEntry.model;
+        }
       }
     } catch (e) {
-      console.warn("Could not fetch model config, using default:", e);
+      console.warn("Could not fetch LLM provider config, using Gemini default:", e);
     }
 
     if (type === 'prosody_analysis') {
+      providerName = 'gemini'; // Prosody analysis requires Gemini multimodal
       modelName = 'gemini-2.5-flash';
     }
 
-    // 3. AI GENERATION
-    const apiKey = Deno.env.get("GEMINI_API_KEY");
-    if (!apiKey) throw new Error("Missing GEMINI_API_KEY");
+    console.log(`[LLM] Using provider: ${providerName}, model: ${modelName}`);
 
-    const genAI = new GoogleGenerativeAI(apiKey);
+    // 3. AI GENERATION — Initialize Gemini SDK (needed for TTS + prosody_analysis)
+    const apiKey = Deno.env.get("GEMINI_API_KEY");
+    const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
 
 
@@ -206,11 +232,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // STANDARD TEXT/JSON GENERATION
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      generationConfig: { responseMimeType: "application/json" }
-    });
+    // STANDARD TEXT/JSON GENERATION — use provider abstraction
+    const llmProvider = createProvider(providerName, modelName);
 
     let systemPrompt = "";
     let userPrompt = "";
@@ -965,32 +988,67 @@ Output ONLY this JSON:
 
     try {
       // DEBUG: Log the roles sequence to ensure correct turn order
-      console.log("Trace Contents Roles:", contents.map(c => c.role));
+      console.log("Trace Contents Roles:", contents.map((c: any) => c.role));
 
-      const result = await model.generateContent({
-        contents: contents,
-        systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
+      // Extract the original userPrompt from the last content part
+      // Our providers expect (system, user, options)
+      let finalUserPrompt = userPrompt;
+      let finalHistory = undefined;
+      let finalContentParts = undefined;
+
+      // Extract multimodal attachments and raw string from contents
+      // This mapping simplifies the adapter contract
+      const lastMessage = contents[contents.length - 1];
+      if (lastMessage && lastMessage.role === 'user') {
+        const textPart = lastMessage.parts.find((p: any) => p.text);
+        if (textPart) {
+          finalUserPrompt = textPart.text;
+        }
+        finalContentParts = lastMessage.parts.filter((p: any) => !p.text);
+      }
+
+      // Everything before the last message is history
+      if (contents.length > 1) {
+        finalHistory = contents.slice(0, contents.length - 1);
+      }
+
+      // Generate text using the unified provider abstraction
+      const resultText = await llmProvider.generate(systemPrompt, finalUserPrompt, {
+        history: finalHistory,
+        contentParts: finalContentParts && finalContentParts.length > 0 ? finalContentParts : undefined
       });
-      const normalizedText = normalizeAskDirectorResponseText(result.response.text());
+
+      const normalizedText = normalizeAskDirectorResponseText(resultText);
       const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
       return new Response(responseText, {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     } catch (primaryError) {
-      console.warn(`Primary model ${modelName} failed. Retrying with backup gemini-2.5-flash-lite. Error:`, primaryError);
+      console.warn(`Primary provider ${providerName} (${modelName}) failed. Retrying with backup Gemini. Error:`, primaryError);
 
       try {
-        const backupModel = genAI.getGenerativeModel({
-          model: 'gemini-2.5-flash-lite',
-          generationConfig: { responseMimeType: "application/json" }
+        const backupProvider = createProvider('gemini', 'gemini-2.5-flash-lite');
+        
+        let finalUserPrompt = userPrompt;
+        let finalHistory = undefined;
+        let finalContentParts = undefined;
+        
+        const lastMessage = contents[contents.length - 1];
+        if (lastMessage && lastMessage.role === 'user') {
+          const textPart = lastMessage.parts.find((p: any) => p.text);
+          if (textPart) finalUserPrompt = textPart.text;
+          finalContentParts = lastMessage.parts.filter((p: any) => !p.text);
+        }
+        if (contents.length > 1) {
+          finalHistory = contents.slice(0, contents.length - 1);
+        }
+
+        const resultText = await backupProvider.generate(systemPrompt, finalUserPrompt, {
+          history: finalHistory,
+          contentParts: finalContentParts && finalContentParts.length > 0 ? finalContentParts : undefined
         });
 
-        const result = await backupModel.generateContent({
-          contents: contents,
-          systemInstruction: { role: "system", parts: [{ text: systemPrompt }] }
-        });
-
-        const normalizedText = normalizeAskDirectorResponseText(result.response.text());
+        const normalizedText = normalizeAskDirectorResponseText(resultText);
         const responseText = normalizeProsodyAnalysisResponseText(normalizedText);
         return new Response(responseText, {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -998,7 +1056,7 @@ Output ONLY this JSON:
       } catch (backupError) {
         const primaryMsg = primaryError instanceof Error ? primaryError.message : String(primaryError);
         const backupMsg = backupError instanceof Error ? backupError.message : String(backupError);
-        throw new Error(`Both primary and backup models failed. Primary: ${primaryMsg}. Backup: ${backupMsg}`);
+        throw new Error(`Both primary and backup providers failed. Primary: ${primaryMsg}. Backup: ${backupMsg}`);
       }
     }
 

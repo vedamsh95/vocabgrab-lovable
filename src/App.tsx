@@ -43,6 +43,7 @@ import { AdminUsersPage } from './components/Admin/AdminUsersPage';
 import { AdminUserDetailPage } from './components/Admin/AdminUserDetailPage';
 import { AdminActivityFeed } from './components/Admin/AdminActivityFeed';
 import { AdminAnalyticsDashboard } from './components/Admin/AdminAnalyticsDashboard';
+import { AdminSettingsPage } from './components/Admin/AdminSettingsPage';
 
 function App() {
   return (
@@ -147,6 +148,7 @@ function AppContent() {
         <Route path="users" element={<AdminUsersPage />} />
         <Route path="users/:userId" element={<AdminUserDetailPage />} />
         <Route path="activity" element={<AdminActivityFeed />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
