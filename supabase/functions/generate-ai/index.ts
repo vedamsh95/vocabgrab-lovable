@@ -79,9 +79,9 @@ Deno.serve(async (req: Request) => {
       case 'blueprint_question':
       case 'tactical_gauntlet':
       case 'cheat_codes_phase2':
+      case 'cheat_codes_phase2_drills':
       case 'cheat_codes_phase3':
       case 'cheat_codes_phase4':
-      case 'cheat_codes_phase5':
       case 'cheatcode_grade':
         skipUsageCheck = true;
         break;
@@ -308,29 +308,50 @@ IMPORTANT: Ensure examples use a sentence length of around ${levelMeta.sentenceL
       case 'cheat_codes_phase2':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          const blueprintsInput = body.blueprints || [];
           systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_CONCEPTS.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
-          userPrompt = `Generate Cheat Code Phase 2 (Concept Breakdown / Logic Switchboard). \r
-Target Language: ${targetLanguage}, \r
-Native Language: ${nativeLanguage}, \r
-CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
-Difficulty: ${difficultyLabel}\r
-\r
-REQUIRED INPUT BLUEPRINTS (You MUST build exactly 1 mechanic per blueprint):\r
-${JSON.stringify(body.blueprints || [], null, 2)}`;
+          userPrompt = `Generate Cheat Code Phase 2 (Concept Breakdown / Logic Switchboard).
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+CEFR Level: ${cefrLabel} (${levelMeta.name})
+Difficulty: ${difficultyLabel}
+
+CRITICAL: Generate EXACTLY ${blueprintsInput.length} mechanics — one per blueprint below. Do NOT add any extra entries.
+
+REQUIRED INPUT BLUEPRINTS:
+${JSON.stringify(blueprintsInput, null, 2)}`;
+        }
+        break;
+
+      case 'cheat_codes_phase2_drills':
+        {
+          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
+          const blueprintsInput = body.blueprints || [];
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_DRILLS.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate Cheat Code Phase 2 (Logic Drills).
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+CEFR Level: ${cefrLabel} (${levelMeta.name})
+Difficulty: ${difficultyLabel}
+
+CRITICAL: Generate EXACTLY ${blueprintsInput.length} drill objects — one per blueprint below. Do NOT add any extra entries.
+
+REQUIRED INPUT BLUEPRINTS (Build drills based on these formulas):
+${JSON.stringify(blueprintsInput, null, 2)}`;
         }
         break;
 
       case 'cheat_codes_phase3':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_DRILLS.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
-          userPrompt = `Generate Cheat Code Phase 2 (Logic Drills). \r
-Target Language: ${targetLanguage}, \r
-Native Language: ${nativeLanguage}, \r
-CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
-Difficulty: ${difficultyLabel}\r
-\r
-REQUIRED INPUT BLUEPRINTS (Build drills based on these formulas):\r
+          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_3_ASSEMBLY.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
+          userPrompt = `Generate Cheat Code Phase 3 (Syntax Assembly).
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+CEFR Level: ${cefrLabel} (${levelMeta.name})
+Difficulty: ${difficultyLabel}
+
+REQUIRED INPUT BLUEPRINTS (Build syntax exercises mapping to these formulas):
 ${JSON.stringify(body.blueprints || [], null, 2)}`;
         }
         break;
@@ -338,29 +359,14 @@ ${JSON.stringify(body.blueprints || [], null, 2)}`;
       case 'cheat_codes_phase4':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_3_ASSEMBLY.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
-          userPrompt = `Generate Cheat Code Phase 3 (Syntax Assembly). \r
-Target Language: ${targetLanguage}, \r
-Native Language: ${nativeLanguage}, \r
-CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
-Difficulty: ${difficultyLabel}\r
-\r
-REQUIRED INPUT BLUEPRINTS (Build syntax exercises mapping to these formulas):\r
-${JSON.stringify(body.blueprints || [], null, 2)}`;
-        }
-        break;
-
-      case 'cheat_codes_phase5':
-        {
-          const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
           systemPrompt = SYSTEM_PROMPT_CHEAT_CODES_PHASE_4_PRODUCTION.replace(/\${targetLevel}/g, cefrLabel).replace(/\${targetLanguage}/g, targetLanguage);
-          userPrompt = `Generate Cheat Code Phase 4 (Production). \r
-Target Language: ${targetLanguage}, \r
-Native Language: ${nativeLanguage}, \r
-CEFR Level: ${cefrLabel} (${levelMeta.name}), \r
-Difficulty: ${difficultyLabel}\r
-\r
-REQUIRED INPUT BLUEPRINTS (Build real-world situations testing these formulas):\r
+          userPrompt = `Generate Cheat Code Phase 4 (Production).
+Target Language: ${targetLanguage}
+Native Language: ${nativeLanguage}
+CEFR Level: ${cefrLabel} (${levelMeta.name})
+Difficulty: ${difficultyLabel}
+
+REQUIRED INPUT BLUEPRINTS (Build real-world situations testing these formulas):
 ${JSON.stringify(body.blueprints || [], null, 2)}`;
         }
         break;

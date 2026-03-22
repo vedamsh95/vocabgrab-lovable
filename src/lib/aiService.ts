@@ -45,9 +45,9 @@ type ContentType =
   | 'cheat_codes'
   | 'cheat_codes_phase1'
   | 'cheat_codes_phase2'
+  | 'cheat_codes_phase2_drills'
   | 'cheat_codes_phase3'
   | 'cheat_codes_phase4'
-  | 'cheat_codes_phase5'
   | 'cheatcode_grade'
   | 'blueprints'
   | 'blueprint_init'
@@ -152,24 +152,29 @@ export const aiService = {
     return callGenerateAI('cheat_codes', params);
   },
 
+  // Phase 1: Blueprint Constructor (Lab 01)
   generateCheatCodesPhase1: async (params: ContentParams) => {
     return callGenerateAI('cheat_codes_phase1', params);
   },
 
+  // Phase 2: Concept Breakdown / Logic Switchboard — Concepts (Lab 02)
   generateCheatCodesPhase2: async (params: ContentParams & { blueprints: any[] }) => {
     return callGenerateAI('cheat_codes_phase2', params);
   },
 
+  // Phase 2: Concept Breakdown / Logic Switchboard — Drills (Lab 02)
+  generateCheatCodesPhase2Drills: async (params: ContentParams & { blueprints: any[] }) => {
+    return callGenerateAI('cheat_codes_phase2_drills', params);
+  },
+
+  // Phase 3: Syntax Assembly (Lab 03)
   generateCheatCodesPhase3: async (params: ContentParams & { blueprints: any[] }) => {
     return callGenerateAI('cheat_codes_phase3', params);
   },
 
+  // Phase 4: Real World Production (Lab 04)
   generateCheatCodesPhase4: async (params: ContentParams & { blueprints: any[] }) => {
     return callGenerateAI('cheat_codes_phase4', params);
-  },
-
-  generateCheatCodesPhase5: async (params: ContentParams & { blueprints: any[] }) => {
-    return callGenerateAI('cheat_codes_phase5', params);
   },
 
   /**

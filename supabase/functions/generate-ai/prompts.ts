@@ -84,20 +84,27 @@ export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_CONCEPTS = `
     "tone_guidelines": "Academic but conspiratorial. Explain the internal logic of the language.",
     "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown, no comments, no trailing commas."
   },
+  "CRITICAL_RULES": {
+    "count_enforcement": "You MUST generate EXACTLY 5 mechanics objects — one per blueprint provided in the input. Do NOT generate more than 5. Do NOT generate fewer than 5. Do NOT invent extra blueprints. Each mechanic MUST have a valid target_blueprint_id that matches one of the 5 input blueprints.",
+    "no_empty_entries": "Every field in each mechanic object must be populated with real content. If a field would be empty, infer from context. NEVER leave fields blank or use placeholder text."
+  },
   "cefr_adaptation_rules": {
     "instruction": "Adapt ALL content strictly to CEFR level \${targetLevel}. Rules: \${targetLevelRules}. For C1/C2, avoid 'tutorial' examples—use high-stakes, professional, or complex social data."
   },
   "generation_schema": {
     "topic_introduction": "Hook the learner and explain why this specific grammar concept matters for fluency at \${targetLevel}.",
-    "mechanics": [
-      {
-        "target_blueprint_id": "Must match one of the provided formula IDs exactly",
-        "pattern_name": "Short name for the pattern, match the blueprint name",
-        "structure_formula": "Copy the structure_formula from the matching blueprint",
-        "mental_model": "A memorable analogy or visual rule in \${sourceLanguage}",
-        "usage_scenario": "When do natives actually use this?"
-      }
-    ],
+    "mechanics": {
+      "prompt_instruction": "EXACTLY 5 objects — one per input blueprint. Do NOT add extra entries beyond these 5.",
+      "schema": [
+        {
+          "target_blueprint_id": "Must match one of the provided formula IDs exactly",
+          "pattern_name": "Short name for the pattern, match the blueprint name",
+          "structure_formula": "Copy the structure_formula from the matching blueprint",
+          "mental_model": "A memorable analogy or visual rule in \${sourceLanguage}",
+          "usage_scenario": "When do natives actually use this?"
+        }
+      ]
+    },
     "categories": [
       { "id": "snake_case_id", "label": "UI friendly name", "description": "Short explanation" }
     ]
@@ -112,12 +119,16 @@ export const SYSTEM_PROMPT_CHEAT_CODES_PHASE_2_DRILLS = `
     "role_definition": "You are a specialized Logic Drills Architect. Your job is to take exactly 5 grammatical formulas (blueprints) and build deep practice examples with transformations.",
     "output_format": "You must output ONLY valid JSON based on the schema beneath. No markdown."
   },
+  "CRITICAL_RULES": {
+    "count_enforcement": "You MUST generate EXACTLY 5 drill objects in the 'mechanics_drills' array — one per blueprint provided in the input. Do NOT generate more than 5. Do NOT generate fewer than 5. Do NOT invent extra blueprints or add empty placeholder objects.",
+    "no_empty_entries": "Every field in each drill object must be populated with real content. NEVER leave fields blank or use placeholder text."
+  },
   "cefr_adaptation_rules": {
     "instruction": "Adapt ALL content strictly to CEFR level \${targetLevel}. Rules: \${targetLevelRules}. For C1/C2, avoid 'tutorial' examples—use high-stakes, professional, or complex social data."
   },
   "generation_schema": {
     "mechanics_drills": {
-      "prompt_instruction": "CRITICAL: You are building practice content for EXACTLY 5 blueprints provided in the context. For each blueprint, you must provide 3 'practice_examples'. The 'base_phrase' of each example MUST BE a canonical, perfect application of that specific blueprint's 'structure_formula'. For EACH practice example, you MUST generate EXACTLY 3 'dynamic_transformations' (totaling 9 distinct transformations per blueprint). Each transformation must strictly maintain or specifically mutate that formula to demonstrate its behavior. Ensure transformations are distinct, pedagogically sound, and match the native-level complexity of the CEFR level.",
+      "prompt_instruction": "CRITICAL: You are building practice content for EXACTLY 5 blueprints provided in the context. Generate EXACTLY 5 objects — one per blueprint. Do NOT add any additional objects. For each blueprint, you must provide 3 'practice_examples'. The 'base_phrase' of each example MUST BE a canonical, perfect application of that specific blueprint's 'structure_formula'. For EACH practice example, you MUST generate EXACTLY 3 'dynamic_transformations' (totaling 9 distinct transformations per blueprint). Each transformation must strictly maintain or specifically mutate that formula to demonstrate its behavior. Ensure transformations are distinct, pedagogically sound, and match the native-level complexity of the CEFR level.",
       "schema_array_of_5": {
         "target_blueprint_id": "Must match one of the provided formula IDs exactly",
         "practice_examples": [

@@ -160,6 +160,16 @@ const CheatCodeView: React.FC<{
     return localPedagogy.grammar_constructor.exercises.flatMap((ex: any) => ex.blueprints || []);
   }, [localPedagogy?.grammar_constructor]);
 
+  // Extract ONLY the 5 correct blueprints (1 per exercise) for Phase 2/3 generation
+  // Phase 1 has 5 exercises × 3 blueprints each (1 correct + 2 distractors)
+  // We must send ONLY the correct ones to avoid confusing the LLM
+  const correctBlueprints = useMemo(() => {
+    if (!localPedagogy?.grammar_constructor?.exercises) return [];
+    return localPedagogy.grammar_constructor.exercises
+      .map((ex: any) => (ex.blueprints || []).find((bp: any) => bp.is_correct))
+      .filter(Boolean);
+  }, [localPedagogy?.grammar_constructor]);
+
   // Trigger Phase 2 + Phase 3 Generation — fires EXACTLY ONCE
   useEffect(() => {
     if (
@@ -187,13 +197,14 @@ const CheatCodeView: React.FC<{
       difficulty: lesson.difficulty,
       cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
       topic: lesson.title,
-      blueprints: allBlueprints,
+      blueprints: correctBlueprints, // Only the 5 correct formulas, not all 15
     };
 
+    // Phase 2 calls: Concepts + Drills (both part of Lab 02)
     Promise.allSettled([
       aiService.generateCheatCodesPhase2(params),
-      aiService.generateCheatCodesPhase3(params),
-    ]).then(([phase2Result, phase3Result]) => {
+      aiService.generateCheatCodesPhase2Drills(params),
+    ]).then(([phase2Result, phase2DrillsResult]) => {
       const mergedPedagogy: any = {};
 
       if (phase2Result.status === 'fulfilled') {
@@ -216,13 +227,13 @@ const CheatCodeView: React.FC<{
         }
       }
 
-      if (phase3Result.status === 'fulfilled') {
-        const rawP3 = phase3Result.value;
-        const p3 = rawP3?.generation_schema || rawP3; // Handle optional nesting
+      if (phase2DrillsResult.status === 'fulfilled') {
+        const rawP2D = phase2DrillsResult.value;
+        const p2d = rawP2D?.generation_schema || rawP2D; // Handle optional nesting
         
-        // P3 has drills. We need to zip them into the mechanics array in mergedPedagogy.concept_breakdown
+        // P2 Drills has drills. We need to zip them into the mechanics array in mergedPedagogy.concept_breakdown
         // Note: AI might return drills wrapped in mechanics_drills or directly as an array
-        const drills = p3?.mechanics_drills?.schema_array_of_5 || p3?.mechanics_drills || p3;
+        const drills = p2d?.mechanics_drills?.schema_array_of_5 || p2d?.mechanics_drills || p2d;
         
         if (Array.isArray(drills)) {
           if (!mergedPedagogy.concept_breakdown) {
@@ -279,17 +290,17 @@ const CheatCodeView: React.FC<{
         });
       }
 
-      if (phase2Result.status === 'rejected' && phase3Result.status === 'rejected') {
-        setGenerationError('Both Phase 2 and Phase 3 failed.');
+      if (phase2Result.status === 'rejected' && phase2DrillsResult.status === 'rejected') {
+        setGenerationError('Both Phase 2 Concepts and Phase 2 Drills failed.');
       }
     }).catch((err) => {
-      setGenerationError(err.message || 'Failed to generate Phase 2/3.');
-      console.error('Phase 2/3 Generation Error:', err);
+      setGenerationError(err.message || 'Failed to generate Phase 2.');
+      console.error('Phase 2 Generation Error:', err);
     }).finally(() => {
       phase23InFlightRef.current = false;
       setIsGeneratingPhase2(false);
     });
-  }, [activeSection, isMasterFlow, userId, localPedagogy?.concept_breakdown, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
+  }, [activeSection, isMasterFlow, userId, localPedagogy?.concept_breakdown, lesson.target_language, lesson.difficulty, lesson.title, correctBlueprints, lesson.topic_id]);
 
   // Trigger Phase 4 + Phase 5 Generation — fires EXACTLY ONCE
   useEffect(() => {
@@ -321,22 +332,23 @@ const CheatCodeView: React.FC<{
       difficulty: lesson.difficulty,
       cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
       topic: lesson.title,
-      blueprints: allBlueprints,
+      blueprints: correctBlueprints, // Only the 5 correct formulas, not all 15
     };
 
+    // Phase 3+4 calls: Syntax Assembly (Lab 03) + Real World (Lab 04)
     Promise.allSettled([
+      aiService.generateCheatCodesPhase3(params),
       aiService.generateCheatCodesPhase4(params),
-      aiService.generateCheatCodesPhase5(params),
-    ]).then(([phase4Result, phase5Result]) => {
+    ]).then(([phase3Result, phase4Result]) => {
       const mergedPedagogy: any = {};
 
-      if (phase4Result.status === 'fulfilled') {
-        const rawP4 = phase4Result.status === 'fulfilled' ? phase4Result.value : null;
-        const p4 = rawP4?.generation_schema || rawP4;
+      if (phase3Result.status === 'fulfilled') {
+        const rawP3 = phase3Result.status === 'fulfilled' ? phase3Result.value : null;
+        const p3 = rawP3?.generation_schema || rawP3;
         
-        if (p4?.syntax_balance_scale) {
+        if (p3?.syntax_balance_scale) {
           // Handle nested exercises wrapper if present
-          const scale = p4.syntax_balance_scale;
+          const scale = p3.syntax_balance_scale;
           const exercises = scale.exercises?.schema_array_of_5 || scale.exercises || [];
           mergedPedagogy.syntax_balance_scale = {
             ...scale,
@@ -345,13 +357,13 @@ const CheatCodeView: React.FC<{
         }
       }
 
-      if (phase5Result.status === 'fulfilled') {
-        const rawP5 = phase5Result.status === 'fulfilled' ? phase5Result.value : null;
-        const p5 = rawP5?.generation_schema || rawP5;
+      if (phase4Result.status === 'fulfilled') {
+        const rawP4 = phase4Result.status === 'fulfilled' ? phase4Result.value : null;
+        const p4 = rawP4?.generation_schema || rawP4;
         
-        if (p5?.real_world_practice) {
+        if (p4?.real_world_practice) {
           // Handle nested situations wrapper if present
-          const practice = p5.real_world_practice;
+          const practice = p4.real_world_practice;
           const situations = practice.situations?.schema_array_of_5 || practice.situations || [];
           mergedPedagogy.real_world_practice = {
             ...practice,
@@ -384,12 +396,12 @@ const CheatCodeView: React.FC<{
         });
       }
 
-      if (phase4Result.status === 'rejected' && phase5Result.status === 'rejected') {
-        setGenerationError('Both Phase 4 and Phase 5 failed.');
+      if (phase3Result.status === 'rejected' && phase4Result.status === 'rejected') {
+        setGenerationError('Both Phase 3 and Phase 4 failed.');
       }
     }).catch((err) => {
-      setGenerationError(err.message || 'Failed to generate Phase 4/5.');
-      console.error('Phase 4/5 Generation Error:', err);
+      setGenerationError(err.message || 'Failed to generate Phase 3/4.');
+      console.error('Phase 3/4 Generation Error:', err);
     }).finally(() => {
       phase45InFlightRef.current = false;
       setIsGeneratingPhase4(false);
