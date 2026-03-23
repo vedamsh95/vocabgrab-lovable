@@ -12,7 +12,6 @@ interface InteractiveSegmentProps {
   selectedWord: { word: string } | null;
   selectionMode: 'sentence' | 'word';
   smartGlossary?: { word: string; translation: string; context: string }[];
-  targetLanguage: string;
   onActivate: () => void;
   onWordClick: (word: string, e: React.MouseEvent) => void;
 }
@@ -25,7 +24,6 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
   selectedWord,
   selectionMode,
   smartGlossary,
-  targetLanguage,
   onActivate,
   onWordClick,
 }) => {

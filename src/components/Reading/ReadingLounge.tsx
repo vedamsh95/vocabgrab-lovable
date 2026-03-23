@@ -479,7 +479,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               selectedWord={selectedWord}
               selectionMode={selectionMode}
               smartGlossary={content.conversationContext?.keyVocabulary}
-              targetLanguage={content.targetLanguage}
               onActivate={() => {
                 if (selectionMode === 'sentence') {
                   setSelectedSentence(item);
@@ -719,7 +718,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                   selectedWord={selectedWord}
                   selectionMode={selectionMode}
                   smartGlossary={content.conversationContext?.keyVocabulary}
-                  targetLanguage={content.targetLanguage}
                   onActivate={() => {
                     if (selectionMode === 'sentence') {
                       setSelectedSentence(item);
