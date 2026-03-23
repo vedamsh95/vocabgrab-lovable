@@ -17,7 +17,13 @@ const ChoiceGroup: React.FC<ChoiceGroupProps> = ({ options, correctAnswer, onCom
     if (isSubmitted) return;
     setSelected(option);
     setIsSubmitted(true);
-    onComplete(option === correctAnswer);
+    
+    const normalize = (text: string) => 
+      text.toLowerCase()
+          .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+          .trim();
+
+    onComplete(normalize(option) === normalize(correctAnswer));
   };
 
   return (

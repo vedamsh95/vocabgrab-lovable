@@ -2,10 +2,9 @@ export interface VocabItem {
   word: string;
   translation: string;
   exampleSentence?: string;
+  exampleTranslation?: string; // New
   grammarTip?: string;
   pronunciation?: string;
-  etymology?: string;
-  mnemonic?: string;
   contextNotes?: string;
   morphology?: MorphologySegment[];
 }

@@ -4,13 +4,15 @@ import { clsx } from 'clsx';
 
 interface ClozeInputProps {
   answer: string;
+  hint?: string; // New
   onComplete: (isCorrect: boolean) => void;
   size?: 'sm' | 'md';
 }
 
-const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete, size = 'md' }) => {
+const ClozeInput: React.FC<ClozeInputProps> = ({ answer, hint, onComplete, size = 'md' }) => {
   const [value, setValue] = useState('');
   const [status, setStatus] = useState<'idle' | 'correct' | 'incorrect'>('idle');
+  const [showHint, setShowHint] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const spanRef = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState(60);
@@ -29,9 +31,17 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete, size = 'md'
   const checkAnswer = () => {
     if (status !== 'idle' || !value.trim()) return;
 
+    // Normalize for lenient comparison: lowercase + remove punctuation + trim
+    const normalize = (text: string) => 
+      text.toLowerCase()
+          .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+
     // Strip parenthetical metadata (e.g., "aus sehen (accusative)") -> "aus sehen"
     const cleanAnswer = answer.replace(/\s*\(.*?\)/g, '').trim();
-    const isCorrect = value.trim().toLowerCase() === cleanAnswer.toLowerCase();
+    
+    const isCorrect = normalize(value) === normalize(cleanAnswer);
 
     setStatus(isCorrect ? 'correct' : 'incorrect');
     onComplete(isCorrect);
@@ -94,6 +104,36 @@ const ClozeInput: React.FC<ClozeInputProps> = ({ answer, onComplete, size = 'md'
           />
         </motion.div>
       </div>
+
+      {/* Hint Button */}
+      {hint && status === 'idle' && (
+        <button
+          onClick={() => setShowHint(!showHint)}
+          className={clsx(
+            "p-1.5 rounded-lg transition-all",
+            showHint ? "bg-amber-500/20 text-amber-500" : "text-text-disabled hover:text-amber-500 hover:bg-amber-500/10"
+          )}
+          title="Need a hint?"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        </button>
+      )}
+
+      {/* Show Hint if toggled */}
+      <AnimatePresence>
+        {showHint && status === 'idle' && (
+          <motion.div
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 5 }}
+            className="absolute left-0 -top-8 z-10 px-3 py-1 bg-bg-elevated border border-amber-500/30 rounded-lg shadow-xl"
+          >
+            <p className="text-[11px] font-bold text-amber-500 whitespace-nowrap">
+              💡 {hint}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Feedback & Controls */}
       <AnimatePresence>

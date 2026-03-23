@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, ChevronDown, ArrowLeft, Search, Sparkles } from 'lucide-react';
+import { Volume2, ChevronDown, ArrowLeft, Search, Sparkles, Layers, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
@@ -13,68 +13,72 @@ import type { StudySet } from '../../types/schema';
 
 // Extracted Detail View for reuse in both Mobile (Inline) and Desktop (Side Panel)
 const VocabDetailView = ({ item }: { item: any }) => (
-  <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-    {/* Example */}
-    <div className="p-5 rounded-2xl bg-bg-surface border border-border-default shadow-sm">
-      <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-2">
-        <Sparkles size={14} /> Usage
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+    {/* Use & Meaning - Main Card */}
+    <div className="md:col-span-2 lg:col-span-2 p-6 rounded-3xl bg-bg-surface border border-border-default shadow-sm hover:shadow-md transition-shadow">
+      <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-4 flex items-center gap-2">
+        <Sparkles size={14} /> Usage Context
       </h4>
-      <p className="text-lg text-text-primary italic font-serif leading-relaxed">
-        "{item.exampleSentence}"
-      </p>
-      {item.pronunciation && (
-        <div className="mt-4 pt-4 border-t border-border-subtle flex items-center gap-2">
-          <span className="text-xs font-bold text-text-muted uppercase">IPA</span>
-          <span className="font-mono text-primary-light">/{item.pronunciation}/</span>
+      <div className="space-y-4">
+        <div>
+          <p className="text-xl md:text-2xl text-text-primary italic font-serif leading-tight">
+            "{item.exampleSentence}"
+          </p>
+          {item.exampleTranslation && (
+            <p className="mt-2 text-sm md:text-base text-text-muted font-medium">
+              {item.exampleTranslation}
+            </p>
+          )}
         </div>
-      )}
+        
+        <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border-subtle">
+           {item.pronunciation && (
+             <div className="flex items-center gap-2">
+               <span className="text-[10px] font-black text-text-disabled uppercase bg-bg-elevated px-1.5 py-0.5 rounded">IPA</span>
+               <span className="font-mono text-sm text-primary-light">/{item.pronunciation}/</span>
+             </div>
+           )}
+           <div className="flex items-center gap-2">
+             <span className="text-[10px] font-black text-text-disabled uppercase bg-bg-elevated px-1.5 py-0.5 rounded">MEANING</span>
+             <span className="text-sm font-bold text-text-primary">{item.translation}</span>
+           </div>
+        </div>
+      </div>
     </div>
 
-    {/* Etymology & Mnemonics Grid */}
-    {(item.etymology || item.mnemonic) && (
-      <div className="grid grid-cols-1 gap-4">
-        {item.etymology && (
-          <div className="p-5 rounded-2xl bg-info/10 border border-info/20">
-            <h4 className="text-xs font-bold text-info uppercase tracking-wider mb-2">Etymology</h4>
-            <p className="text-sm text-text-secondary leading-relaxed">{item.etymology}</p>
-          </div>
-        )}
-        {item.mnemonic && (
-          <div className="p-5 rounded-2xl bg-warning/10 border border-warning/20">
-            <h4 className="text-xs font-bold text-warning uppercase tracking-wider mb-2">
-              Memory Hack
-            </h4>
-            <p className="text-sm text-text-secondary leading-relaxed">{item.mnemonic}</p>
-          </div>
-        )}
-      </div>
-    )}
-
-    {/* Morphology */}
+    {/* Morphology - Structure Card */}
     {item.morphology && (
-      <div className="p-5 rounded-2xl bg-accent/10 border border-accent/20">
-        <h4 className="text-xs font-bold text-accent uppercase tracking-wider mb-4">Morphology</h4>
-        <MorphologyViewer segments={item.morphology} />
+      <div className="p-6 rounded-3xl bg-accent/5 border border-accent/10 flex flex-col">
+        <h4 className="text-xs font-bold text-accent uppercase tracking-wider mb-4 flex items-center gap-2">
+          <Layers size={14} /> Word Structure
+        </h4>
+        <div className="flex-1 flex items-center justify-center">
+          <MorphologyViewer segments={item.morphology} />
+        </div>
       </div>
     )}
 
-    {/* Notes */}
+    {/* Context & Grammar - Insights Card */}
     {(item.contextNotes || item.grammarTip) && (
-      <div className="space-y-4">
+      <div className={clsx(
+        "p-6 rounded-3xl border transition-all space-y-4",
+        item.grammarTip ? "bg-primary/5 border-primary/10" : "bg-bg-elevated border-border-default"
+      )}>
+        <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
+          <BookOpen size={14} /> Linguistic Insights
+        </h4>
+        
         {item.contextNotes && (
-          <div className="p-5 rounded-2xl bg-bg-elevated border border-border-default">
-            <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
-              Context
-            </h4>
-            <p className="text-sm text-text-secondary">{item.contextNotes}</p>
+          <div>
+            <span className="text-[10px] font-bold text-text-disabled uppercase block mb-1">Nuance</span>
+            <p className="text-sm text-text-secondary leading-relaxed">{item.contextNotes}</p>
           </div>
         )}
+        
         {item.grammarTip && (
-          <div className="p-5 rounded-2xl bg-primary/5 border border-primary/10">
-            <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-2">
-              Grammar Note
-            </h4>
-            <p className="text-sm text-text-secondary">{item.grammarTip}</p>
+          <div className="pt-3 border-t border-border-subtle/50">
+            <span className="text-[10px] font-bold text-primary uppercase block mb-1">Grammar Tip</span>
+            <p className="text-sm text-text-secondary italic">{item.grammarTip}</p>
           </div>
         )}
       </div>

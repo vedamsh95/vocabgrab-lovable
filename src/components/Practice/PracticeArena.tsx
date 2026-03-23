@@ -314,12 +314,14 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                           <span className="text-xs text-text-muted bg-bg-elevated px-2 py-1 rounded-md">
                             #{i + 1}
                           </span>
-                          <button
-                            onClick={() => toggleRevealAnswer(revealKey)}
-                            className="px-2 py-1 rounded-md text-xs font-medium bg-bg-elevated text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
-                          >
-                            {isRevealed ? 'Hide' : 'Reveal'}
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => toggleRevealAnswer(revealKey)}
+                              className="px-2 py-1 rounded-md text-xs font-medium bg-bg-elevated text-text-muted hover:text-text-primary hover:bg-bg-surface transition-colors"
+                            >
+                              {isRevealed ? 'Hide' : 'Reveal'}
+                            </button>
+                          </div>
                         </div>
                         <p className="text-sm md:text-base font-medium text-text-primary leading-relaxed">
                           {ex.question.split('___').map((part, index, arr) => (
@@ -329,6 +331,7 @@ const PracticeArena: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                                 <span className="inline-block mx-1 align-middle">
                                   <ClozeInput
                                     answer={ex.answer}
+                                    hint={activeSet.vocabulary?.find(v => v.word.toLowerCase() === ex.answer.toLowerCase())?.translation}
                                     onComplete={handleQuestionComplete}
                                     size="sm"
                                   />

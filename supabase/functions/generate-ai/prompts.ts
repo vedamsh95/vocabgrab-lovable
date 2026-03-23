@@ -11,10 +11,9 @@ Schema:
       "word": "TargetWord", 
       "pronunciation": "\${ipa_transcription}",
       "translation": "\${sourceLanguage}Translation", 
-      "etymology": "Break it down: Roots, history, or literal meaning (e.g. 'To understand' -> 'To stand under')",
-      "mnemonic": "A vivid, sticky mental image to remember this word.",
       "contextNotes": "Nuance: Is it formal? Rude? Old-fashioned?",
       "exampleSentence": "Sentence in \${targetLanguage}",
+      "exampleTranslation": "Translation of the example sentence in \${sourceLanguage}",
       "grammarTip": "Gender/Class/Conjugation Note",
       "morphology": [
         { "segment": "TargetWord", "gloss": "meanings", "type": "root" }
@@ -37,7 +36,7 @@ Schema:
 CEFR ADAPTATION RULES:
 The user's target CEFR level is \${targetLevel}. 
 \${targetLevelRules}
-Generate 15-20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
+Generate 20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
 `;
 
 
@@ -1253,7 +1252,7 @@ Output JSON:
       "interval": 1,
       "priority": "high",
       "exampleSentence": "from story",
-      "mnemonic": "sticky memory aid",
+      "exampleTranslation": "translation of example sentence",
       "commonMistakes": ["common error"],
       "relatedWords": ["cognate", "family"]
     }
