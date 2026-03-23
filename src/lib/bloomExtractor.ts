@@ -33,7 +33,7 @@ function extractFromVocabulary(set: StudySet): BloomCard[] {
       },
       back: {
         content: vocab.translation,
-        tip: vocab.exampleSentence || vocab.grammarTip,
+        tip: vocab.exampleSentence || vocab.translation,
         audioText: vocab.word,
       },
       interaction: 'tap_reveal',
@@ -72,90 +72,6 @@ function extractFromFlashcards(set: StudySet): BloomCard[] {
     sourceType: 'flashcard',
     srsId: `flash_${set.id}_${fc.front.slice(0, 20)}`,
   }));
-}
-
-/**
- * Type 2: Fill the Gap (Fill in blanks)
- * Front: Sentence with blank
- * Back: Answer (tap to reveal)
- */
-function extractFromFillBlanks(set: StudySet): BloomCard[] {
-  const cards: BloomCard[] = [];
-
-  for (const ex of set.exercises?.fillInBlanks || []) {
-    let cleanQuestion = ex.question;
-
-    // Fix for "Double Blank" bug:
-    // If the question has multiple blanks (___), the AI might have masked the word multiple times.
-    // We restore the sentence and re-mask ONLY the first instance.
-    const blankCount = (cleanQuestion.match(/___/g) || []).length;
-    if (blankCount > 1 && ex.answer) {
-      // 1. Restore the full sentence (replace all ___ with answer)
-      const restored = cleanQuestion.replaceAll('___', ex.answer);
-
-      // 2. Find the index of the answer (case insensitive check, but sensitive replacement)
-      // We want to replace the word that matches the answer.
-      const regex = new RegExp(ex.answer, 'i'); // Find first match
-      cleanQuestion = restored.replace(regex, '___');
-    }
-
-    cards.push({
-      id: genId(),
-      type: 'fill_gap',
-      front: {
-        icon: '✍️',
-        title: 'FILL THE GAP',
-        content: cleanQuestion,
-        subtext: 'What goes in the blank?',
-      },
-      back: {
-        content: ex.answer,
-        tip: `Answer: ${ex.answer}`,
-      },
-      interaction: 'tap_reveal',
-      language: set.targetLanguage,
-      sourceSetId: set.id,
-      sourceType: 'fillInBlank',
-      srsId: `fill_${set.id}_${ex.id}`,
-    });
-  }
-
-  return cards;
-}
-
-/**
- * Type 3: Battle of Words (Multiple Choice)
- * User picks answer, shows correct/incorrect
- */
-function extractFromMultipleChoice(set: StudySet): BloomCard[] {
-  const cards: BloomCard[] = [];
-
-  for (const ex of set.exercises?.multipleChoice || []) {
-    const correctIdx = ex.options.indexOf(ex.answer);
-    cards.push({
-      id: genId(),
-      type: 'battle_words',
-      front: {
-        icon: '⚔️',
-        title: 'BATTLE OF WORDS',
-        content: ex.question,
-        subtext: 'Pick the correct answer!',
-      },
-      back: {
-        content: ex.answer,
-        tip: 'Great job if you got it right!',
-      },
-      interaction: 'multi_choice',
-      options: ex.options,
-      correctIndex: correctIdx >= 0 ? correctIdx : 0,
-      language: set.targetLanguage,
-      sourceSetId: set.id,
-      sourceType: 'multipleChoice',
-      srsId: `mc_${set.id}_${ex.id}`,
-    });
-  }
-
-  return cards;
 }
 
 /**
@@ -364,15 +280,10 @@ export function extractAllBloomCards(userId: string): BloomCard[] {
       if (set.childSetIds && set.childSetIds.length > 0) continue;
 
       try {
-        // Only extract the 5 core reliable types:
         // 1. Vocab (Quick Recall)
         cards.push(...extractFromVocabulary(set));
         // 1b. Flashcards (Quick Recall)
         cards.push(...extractFromFlashcards(set));
-        // 2. Fill Blanks (Tap to reveal)
-        cards.push(...extractFromFillBlanks(set));
-        // 3. Multiple Choice (Interactive)
-        cards.push(...extractFromMultipleChoice(set));
         // 4. Grammar Tips (Read/learn)
         cards.push(...extractGrammarTips(set));
         // 5. Concept Sorting (Read/learn)

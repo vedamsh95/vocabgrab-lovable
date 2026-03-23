@@ -11,26 +11,20 @@ Schema:
       "word": "TargetWord", 
       "pronunciation": "\${ipa_transcription}",
       "translation": "\${sourceLanguage}Translation", 
-      "contextNotes": "Nuance: Is it formal? Rude? Old-fashioned?",
-      "exampleSentence": "Sentence in \${targetLanguage}",
+      "partOfSpeech": "Noun/Verb/Adjective",
+      "exampleSentence": "A cinematic, descriptive sentence showcasing the word in \${targetLanguage}",
       "exampleTranslation": "Translation of the example sentence in \${sourceLanguage}",
-      "grammarTip": "Gender/Class/Conjugation Note",
-      "morphology": [
-        { "segment": "TargetWord", "gloss": "meanings", "type": "root" }
-      ]
+      "coreForms": ["Structural Form 1 (e.g., Plural)", "Structural Form 2 (e.g., Past Participle)"],
+      "collocations": ["Common combination 1", "Common combination 2"],
+      "contextClash": {
+        "relatedWord": "A confusing synonym or closely related word",
+        "difference": "Explicit rule on when to use [TargetWord] vs [relatedWord]"
+      }
     }
   ],
   "flashcards": [
     { "front": "Apfel", "back": "Apple" }
-  ],
-  "exercises": {
-    "fillInBlanks": [
-        { "id": "unique_id_1", "question": "Sentence with EXACTLY ONE blank '___'.", "answer": "TargetWord" }
-    ],
-    "multipleChoice": [
-        { "id": "unique_id_2", "question": "What is 'TargetWord'?", "answer": "TargetWord", "options": ["TargetWord", "Distractor1", "Distractor2"] }
-    ]
-  }
+  ]
 }
 
 CEFR ADAPTATION RULES:
@@ -1248,13 +1242,19 @@ Output JSON:
     {
       "word": "target_word",
       "translation": "english",
+      "partOfSpeech": "noun/verb",
       "srsTier": 1,
       "interval": 1,
       "priority": "high",
       "exampleSentence": "from story",
       "exampleTranslation": "translation of example sentence",
-      "commonMistakes": ["common error"],
-      "relatedWords": ["cognate", "family"]
+      "coreForms": ["form 1", "form 2"],
+      "collocations": ["chunk 1", "chunk 2"],
+      "contextClash": {
+        "relatedWord": "synonym",
+        "difference": "when to use which"
+      },
+      "commonMistakes": ["common error"]
     }
   ],
   "grammarConcepts": [
@@ -1262,14 +1262,6 @@ Output JSON:
       "concept": "grammar_name",
       "strength": "introducing|reinforcing|mastering",
       "sentences": ["example1", "example2"]
-    }
-  ],
-  "bestClozeExercises": [
-    {
-      "sentence": "Sentence with ___",
-      "answer": "target_word",
-      "distractors": ["wrong1", "wrong2"],
-      "grammarFocus": "aspect"
     }
   ]
 }

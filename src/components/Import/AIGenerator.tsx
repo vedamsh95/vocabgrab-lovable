@@ -484,7 +484,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           },
           vocabulary: [],
           flashcards: [],
-          exercises: { fillInBlanks: [], multipleChoice: [] },
           readingSections: [],
           grammarLessons: [],
         };
@@ -510,7 +509,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           createdAt: new Date().toISOString(),
           vocabulary: parsed.vocabulary || [],
           flashcards: parsed.flashcards || [],
-          exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
           readingSections: parsed.readingSections || [],
           grammarLessons: parsed.grammarLessons || cheatCodeContent,
           difficulty: parsed.difficulty || difficulty,

@@ -119,7 +119,6 @@ const Library: React.FC = () => {
       targetLanguage: sets.find((s) => selectedSets.has(s.id))?.targetLanguage || 'English',
       vocabulary: [],
       flashcards: [],
-      exercises: { fillInBlanks: [], multipleChoice: [] },
       childSetIds: Array.from(selectedSets),
       createdAt: new Date().toISOString(),
       blueprints: [],
@@ -244,7 +243,7 @@ const Library: React.FC = () => {
         term: v.word,
         definition: v.translation,
         exampleSentence: v.exampleSentence,
-        contextNotes: v.contextNotes,
+        contextNotes: v.contextClash?.difference,
       })),
     };
   };

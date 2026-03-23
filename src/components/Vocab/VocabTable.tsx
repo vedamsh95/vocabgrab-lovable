@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, ChevronDown, ArrowLeft, Search, Sparkles, Layers, BookOpen } from 'lucide-react';
+import { Volume2, ChevronDown, ArrowLeft, Search, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
@@ -7,91 +7,16 @@ import { clsx } from 'clsx';
 import { Logo } from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
-import MorphologyViewer from '../Grammar/MorphologyViewer';
+import { WordConstellation } from './WordConstellation';
 
-import type { StudySet } from '../../types/schema';
-
-// Extracted Detail View for reuse in both Mobile (Inline) and Desktop (Side Panel)
-const VocabDetailView = ({ item }: { item: any }) => (
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
-    {/* Use & Meaning - Main Card */}
-    <div className="md:col-span-2 lg:col-span-2 p-6 rounded-3xl bg-bg-surface border border-border-default shadow-sm hover:shadow-md transition-shadow">
-      <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-4 flex items-center gap-2">
-        <Sparkles size={14} /> Usage Context
-      </h4>
-      <div className="space-y-4">
-        <div>
-          <p className="text-xl md:text-2xl text-text-primary italic font-serif leading-tight">
-            "{item.exampleSentence}"
-          </p>
-          {item.exampleTranslation && (
-            <p className="mt-2 text-sm md:text-base text-text-muted font-medium">
-              {item.exampleTranslation}
-            </p>
-          )}
-        </div>
-        
-        <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border-subtle">
-           {item.pronunciation && (
-             <div className="flex items-center gap-2">
-               <span className="text-[10px] font-black text-text-disabled uppercase bg-bg-elevated px-1.5 py-0.5 rounded">IPA</span>
-               <span className="font-mono text-sm text-primary-light">/{item.pronunciation}/</span>
-             </div>
-           )}
-           <div className="flex items-center gap-2">
-             <span className="text-[10px] font-black text-text-disabled uppercase bg-bg-elevated px-1.5 py-0.5 rounded">MEANING</span>
-             <span className="text-sm font-bold text-text-primary">{item.translation}</span>
-           </div>
-        </div>
-      </div>
-    </div>
-
-    {/* Morphology - Structure Card */}
-    {item.morphology && (
-      <div className="p-6 rounded-3xl bg-accent/5 border border-accent/10 flex flex-col">
-        <h4 className="text-xs font-bold text-accent uppercase tracking-wider mb-4 flex items-center gap-2">
-          <Layers size={14} /> Word Structure
-        </h4>
-        <div className="flex-1 flex items-center justify-center">
-          <MorphologyViewer segments={item.morphology} />
-        </div>
-      </div>
-    )}
-
-    {/* Context & Grammar - Insights Card */}
-    {(item.contextNotes || item.grammarTip) && (
-      <div className={clsx(
-        "p-6 rounded-3xl border transition-all space-y-4",
-        item.grammarTip ? "bg-primary/5 border-primary/10" : "bg-bg-elevated border-border-default"
-      )}>
-        <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-2">
-          <BookOpen size={14} /> Linguistic Insights
-        </h4>
-        
-        {item.contextNotes && (
-          <div>
-            <span className="text-[10px] font-bold text-text-disabled uppercase block mb-1">Nuance</span>
-            <p className="text-sm text-text-secondary leading-relaxed">{item.contextNotes}</p>
-          </div>
-        )}
-        
-        {item.grammarTip && (
-          <div className="pt-3 border-t border-border-subtle/50">
-            <span className="text-[10px] font-bold text-primary uppercase block mb-1">Grammar Tip</span>
-            <p className="text-sm text-text-secondary italic">{item.grammarTip}</p>
-          </div>
-        )}
-      </div>
-    )}
-  </div>
-);
+import type { StudySet, VocabItem } from '../../types/schema';
 
 const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
   embedded,
   activeSet: propSet,
 }) => {
   const [userId, setUserId] = useState<string | undefined>();
-  const [selectedWordIndex, setSelectedWordIndex] = useState<number | null>(null);
+  const [selectedConstellationWord, setSelectedConstellationWord] = useState<any | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
 
   // Pagination
@@ -138,72 +63,31 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
   );
 
   // Card Component
-  const VocabCard = ({ item, index }: { item: any; index: number }) => {
-    const isSelected = selectedWordIndex === index;
-
+  const VocabCard = ({ item }: { item: VocabItem }) => {
     return (
       <div
-        className={clsx(
-          'group relative flex flex-col p-4 bg-bg-elevated/50 border border-border-default rounded-2xl transition-all duration-300',
-          isSelected
-            ? 'ring-2 ring-primary/20 bg-bg-elevated shadow-lg z-10'
-            : 'hover:bg-bg-elevated cursor-pointer active:scale-[0.98]',
-          isSelected && 'border-primary/50', // Highligh border on desktop
-        )}
-        onClick={() => setSelectedWordIndex(isSelected ? null : index)} // Mobile toggle
+        className="group relative flex flex-col p-4 bg-bg-elevated/50 border border-border-default rounded-2xl transition-all duration-300 hover:bg-bg-elevated hover:border-primary/50 cursor-pointer active:scale-[0.98]"
+        onClick={() => setSelectedConstellationWord(item)}
       >
-        {/* Header Row */}
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4">
             <button
               onClick={(e) => handleSpeak(item.word, e)}
-              className={clsx(
-                'p-3 rounded-full transition-colors shrink-0',
-                isSelected
-                  ? 'bg-primary text-white shadow-md'
-                  : 'bg-primary/10 text-primary hover:bg-primary/20',
-              )}
+              className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
             >
               <Volume2 size={20} />
             </button>
             <div>
-              <h3
-                className={clsx(
-                  'text-lg font-bold transition-colors',
-                  isSelected ? 'text-primary' : 'text-text-primary',
-                )}
-              >
+              <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors">
                 {item.word}
               </h3>
               <p className="text-sm text-text-muted">{item.translation}</p>
             </div>
           </div>
-          {/* Only show Chevron on Mobile */}
-          <div
-            className={clsx(
-              'md:hidden text-text-disabled transition-transform duration-300',
-              isSelected && 'rotate-180 text-primary',
-            )}
-          >
-            <ChevronDown size={20} />
+          <div className="text-text-disabled transition-transform duration-300 group-hover:text-primary group-hover:translate-x-1">
+            <Sparkles size={20} />
           </div>
-          {/* Desktop Arrow Indicator */}
-          {isSelected && (
-            <div className="hidden md:block text-primary animate-in fade-in slide-in-from-left-2">
-              <Sparkles size={16} />
-            </div>
-          )}
         </div>
-
-        {/* Mobile Inline Content */}
-        {isSelected && (
-          <div
-            className="md:hidden mt-4 pt-4 border-t border-border-default"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <VocabDetailView item={item} />
-          </div>
-        )}
       </div>
     );
   };
@@ -273,23 +157,14 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
           </thead>
           <tbody className="divide-y divide-border-default">
             {currentItems.map((item, index) => {
-              const isExpanded = selectedWordIndex === index;
               return (
                 <React.Fragment key={index}>
                   <tr
-                    onClick={() => setSelectedWordIndex(isExpanded ? null : index)}
-                    className={clsx(
-                      'cursor-pointer transition-colors hover:bg-bg-elevated/50 group',
-                      isExpanded ? 'bg-bg-elevated/80' : 'bg-transparent',
-                    )}
+                    onClick={() => setSelectedConstellationWord(item)}
+                    className="cursor-pointer transition-colors hover:bg-bg-elevated/50 group"
                   >
                     <td className="p-5">
-                      <span
-                        className={clsx(
-                          'font-bold text-lg transition-colors',
-                          isExpanded ? 'text-primary' : 'text-text-primary',
-                        )}
-                      >
+                      <span className="font-bold text-lg text-text-primary group-hover:text-primary transition-colors">
                         {item.word}
                       </span>
                     </td>
@@ -312,26 +187,12 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                         >
                           <Volume2 size={18} />
                         </button>
-                        <div
-                          className={clsx(
-                            'transition-transform duration-300 text-text-disabled',
-                            isExpanded ? 'rotate-180 text-primary' : 'group-hover:text-text-muted',
-                          )}
-                        >
-                          <ChevronDown size={18} />
+                        <div className="transition-transform duration-300 text-text-disabled group-hover:text-primary group-hover:translate-x-1">
+                          <Sparkles size={18} />
                         </div>
                       </div>
                     </td>
                   </tr>
-                  {isExpanded && (
-                    <tr className="bg-bg-elevated/30 animate-in fade-in duration-200">
-                      <td colSpan={4} className="p-0 border-b border-border-default shadow-inner">
-                        <div className="p-8 max-w-4xl mx-auto">
-                          <VocabDetailView item={item} />
-                        </div>
-                      </td>
-                    </tr>
-                  )}
                 </React.Fragment>
               );
             })}
@@ -339,10 +200,9 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
         </table>
       </div>
 
-      {/* Mobile Card View */}
       <div className="md:hidden flex flex-col gap-3">
         {currentItems.map((item, index) => (
-          <VocabCard key={index} item={item} index={index} />
+          <VocabCard key={index} item={item} />
         ))}
       </div>
 
@@ -380,6 +240,15 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
         <div className="flex flex-col items-center justify-center text-center p-12">
           <p className="text-text-muted">No words found for "{searchTerm}"</p>
         </div>
+      )}
+
+      {/* Semantic Neural Constellation Modal */}
+      {selectedConstellationWord && (
+        <WordConstellation
+          word={selectedConstellationWord}
+          targetLanguage={activeSet.targetLanguage}
+          onClose={() => setSelectedConstellationWord(null)}
+        />
       )}
     </div>
   );

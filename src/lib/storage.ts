@@ -69,14 +69,6 @@ const normalizeStudySet = (set: StudySet): StudySet => {
   set.blueprints = set.blueprints || [];
   set.childSetIds = set.childSetIds || [];
 
-  // 3. Ensure exercises object exists
-  if (!set.exercises) {
-    set.exercises = { fillInBlanks: [], multipleChoice: [] };
-  } else {
-    set.exercises.fillInBlanks = set.exercises.fillInBlanks || [];
-    set.exercises.multipleChoice = set.exercises.multipleChoice || [];
-  }
-
   return set;
 };
 
@@ -117,10 +109,6 @@ export const getActiveSet = (userId: string): StudySet | null => {
         ...activeSet,
         vocabulary: childSets.flatMap((s) => s.vocabulary || []),
         flashcards: childSets.flatMap((s) => s.flashcards || []),
-        exercises: {
-          fillInBlanks: childSets.flatMap((s) => s.exercises?.fillInBlanks || []),
-          multipleChoice: childSets.flatMap((s) => s.exercises?.multipleChoice || []),
-        },
         readingSections: childSets.flatMap((s) => s.readingSections || []),
         grammarLessons: childSets.flatMap((s) => s.grammarLessons || []),
         blueprints: childSets.flatMap((s) => s.blueprints || []),

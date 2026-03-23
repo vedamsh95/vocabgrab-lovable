@@ -1,12 +1,16 @@
 export interface VocabItem {
   word: string;
   translation: string;
+  partOfSpeech?: string; // e.g., Noun, Verb, Adjective
   exampleSentence?: string;
-  exampleTranslation?: string; // New
-  grammarTip?: string;
+  exampleTranslation?: string;
   pronunciation?: string;
-  contextNotes?: string;
-  morphology?: MorphologySegment[];
+  coreForms?: string[]; // e.g., ["Plural: Äpfel", "Genitive: Apfels"]
+  collocations?: string[]; // e.g., ["einen Fehler machen"]
+  contextClash?: {
+    relatedWord: string;
+    difference: string;
+  };
 }
 
 export interface MorphologySegment {
@@ -18,19 +22,6 @@ export interface MorphologySegment {
 export interface Flashcard {
   front: string;
   back: string;
-}
-
-export interface FillInBlankExercise {
-  id: string;
-  question: string; // "The ___ is red."
-  answer: string; // "apple"
-}
-
-export interface MultipleChoiceExercise {
-  id: string;
-  question: string;
-  answer: string;
-  options: string[];
 }
 
 export interface SmartLesson {
@@ -256,10 +247,6 @@ export interface StudySet {
   cefrLevel?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
   vocabulary: VocabItem[];
   flashcards: Flashcard[];
-  exercises: {
-    fillInBlanks: FillInBlankExercise[];
-    multipleChoice: MultipleChoiceExercise[];
-  };
   readingSections?: ReadingContent[];
   grammarLessons?: CheatCodeLesson[]; // Rebranded from GrammarLesson
   createdAt: string;

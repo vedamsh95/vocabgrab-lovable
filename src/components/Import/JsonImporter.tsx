@@ -86,7 +86,6 @@ const JsonImporter: React.FC = () => {
         createdAt: new Date().toISOString(),
         vocabulary: parsed.vocabulary || [],
         flashcards: parsed.flashcards || [],
-        exercises: parsed.exercises || { fillInBlanks: [], multipleChoice: [] },
         readingSections: (parsed.readingSections || []).map((section: any) => ({
           ...section,
           targetLanguage: parsed.targetLanguage, // Inherit from set
