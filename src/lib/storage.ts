@@ -337,3 +337,27 @@ export const addCheatCodePhaseData = (topicId: string, userId: string, phaseData
 
   if (updated) saveSetsToStorage(userId, sets);
 };
+
+/**
+ * Persist reading comprehension progress and evaluation scores.
+ */
+export const saveReadingProgress = (
+  readingId: string,
+  userId: string,
+  progress: NonNullable<import('../types/schema').ReadingContent['readingProgress']>
+): void => {
+  if (!userId) return;
+  const sets = getAllSets(userId);
+  let updated = false;
+
+  sets.forEach((set) => {
+    const reading = set.readingSections?.find((r) => r.id === readingId);
+    if (reading) {
+      reading.readingProgress = progress;
+      set.lastModified = new Date().toISOString();
+      updated = true;
+    }
+  });
+
+  if (updated) saveSetsToStorage(userId, sets);
+};

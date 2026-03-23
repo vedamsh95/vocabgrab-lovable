@@ -758,17 +758,17 @@ The user is learning ${targetLang} at the ${cefrForEval} level. Their native lan
    - **Word Choice Logic**: Explain why a specific word or sentence formation is preferred in the model answer.
 5. **MODEL ANSWER**: Always provide the perfect, full-sentence version in ${targetLang} using markdown (**bolding** corrected words or key vocabulary).
 
-### needsRetry FLAG
-Set needsRetry: true when:
-- The answer is content-incorrect.
-- The answer is a single word or fragment and the user is A2 or above (we want full sentences).
-- Significant grammatical errors make the answer hard to understand.
-Set to false only when: content is correct AND the answer is a reasonably good attempt (even if minor errors persist for beginners).
+### SCORING & needsRetry FLAG
+1. **understandingScore** (0-100): How well did they understand the story context and answer the actual question? Ignore grammar completely for this score.
+2. **grammarScore** (0-100): How perfect is their target language grammar, word choice, and spelling?
+3. **needsRetry**: Set to true ONLY if understandingScore < 60, OR if they answered with a single word fragment when they are A2 or above. If they understood the concept (understandingScore >= 60) but had terrible grammar, set needsRetry to false so they can progress, but brutally coach their grammar in the feedback.
 
 Output ONLY this JSON:
 {
   "isCorrect": true | false | null,
   "needsRetry": true | false,
+  "understandingScore": 85,
+  "grammarScore": 40,
   "feedback": "The structured feedback string following the rules above",
   "fullSentence": "The ideal full-sentence answer in ${targetLang} (always provide this)",
   "correction": "The corrected version of exactly what they wrote, null if no errors"
@@ -778,8 +778,37 @@ Output ONLY this JSON:
         }
         break;
 
+      case 'reading_overall_evaluation':
+        {
+          const cefrForEval = body.cefrLevel || difficulty || 'B1';
+          const targetLang = targetLanguage || 'Spanish';
+          const nativeLang = nativeLanguage || 'English';
+          const userScores = body.userScores || [];
+          
+          systemPrompt = `You are an empathetic, world-class language tutor. 
+The user is learning ${targetLang} at the ${cefrForEval} level. Their native language is ${nativeLang}.
+
+They have just completed a reading comprehension quiz session.
+Here are their scores for each question:
+${JSON.stringify(userScores, null, 2)}
+
+Your task is to provide a final OVERALL evaluation.
+1. Calculate a fair 'overallScore' (0-100) based on their understanding and grammar scores across all questions. Emphasize understanding over perfect grammar.
+2. Provide a 'feedback' string (1-2 sentences ONLY). It should be encouraging and give them one specific thing to focus on based on their performance.
+   - If level is A1: Reply mostly in ${nativeLang}.
+   - If level is A2 or above: Reply primarily in ${targetLang}.
+
+Output ONLY this JSON:
+{
+  "overallScore": 85,
+  "feedback": "Your 1-2 sentence feedback here."
+}`;
+          userPrompt = `Evaluate my reading session based on those scores.`;
+        }
+        break;
+
       default:
-        throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprint_init, blueprint_archetype, blueprint_swap, blueprint_question, scenario, prosody_phrase, prosody_tts, prosody_analysis, question_evaluator`);
+        throw new Error(`Unknown content type: ${type}. Supported types: vocab, reading, cheat_codes, blueprint_init, blueprint_archetype, blueprint_swap, blueprint_question, scenario, prosody_phrase, prosody_tts, prosody_analysis, question_evaluator, reading_overall_evaluation`);
     }
 
     if (systemPrompt && cefrLabel) {

@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Wrench,
-  Microscope,
   Brain,
   CheckCircle,
   BookOpen,
@@ -18,20 +16,22 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import SyntaxLab from '../Gamification/SyntaxLab';
-import type { AnalyzedSentence, ReadingContent, ComprehensionQuestion } from '../../types/schema';
+import type { ReadingContent, ComprehensionQuestion } from '../../types/schema';
 import { userService } from '../../lib/userService';
+import { saveReadingProgress } from '../../lib/storage';
 
 interface ReadingLabProps {
-  selectedSentence: AnalyzedSentence | null;
   content: ReadingContent;
   targetLanguage: string;
+  onAllQuizzesResolved?: (completed: boolean) => void;
 }
 
 interface ChatMessage {
   role: 'tutor' | 'user';
   text: string;
   isCorrect?: boolean | null;
+  understandingScore?: number;
+  grammarScore?: number;
   fullSentence?: string | null;
   correction?: string | null;
   isLoading?: boolean;
@@ -111,14 +111,15 @@ function renderFeedback(text: string) {
 }
 
 export const ReadingLab: React.FC<ReadingLabProps> = ({
-  selectedSentence,
   content,
   targetLanguage,
+  onAllQuizzesResolved,
 }) => {
-  const [activeTool, setActiveTool] = useState<'deconstruct' | 'quiz'>('deconstruct');
   const [activeQIdx, setActiveQIdx] = useState(0);
   const [chatStates, setChatStates] = useState<Record<number, QuestionChatState>>({});
   const [nativeLanguage, setNativeLanguage] = useState<string>('English');
+  const [overallEvaluation, setOverallEvaluation] = useState<{ overallScore: number; feedback: string } | null>(null);
+  const [isEvaluatingOverall, setIsEvaluatingOverall] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const comprehensionQuestions: ComprehensionQuestion[] = content.comprehensionQuestions || [];
@@ -136,6 +137,80 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatStates, activeQIdx]);
+
+  const resolvedCount = Object.values(chatStates).filter((s) => s.resolved).length;
+
+  // Track completion and fetch overall evaluation
+  useEffect(() => {
+    if (comprehensionQuestions.length > 0) {
+      const isComplete = resolvedCount === comprehensionQuestions.length;
+      if (onAllQuizzesResolved) onAllQuizzesResolved(isComplete);
+
+      if (isComplete && !overallEvaluation && !isEvaluatingOverall) {
+        const fetchEvaluation = async () => {
+          setIsEvaluatingOverall(true);
+          try {
+            const { supabase } = await import('../../lib/auth');
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session?.access_token) return;
+
+            const userScores = comprehensionQuestions.map((q, i) => {
+              const state = chatStates[i];
+              if (!state) return { id: q.id, understandingScore: 0, grammarScore: 0, attempts: 0 };
+              const tutorMsgs = state.messages.filter((m) => m.role === 'tutor');
+              const bestUnderstanding = tutorMsgs.length > 0 ? Math.max(...tutorMsgs.map(m => m.understandingScore || 0)) : 0;
+              const bestGrammar = tutorMsgs.length > 0 ? Math.max(...tutorMsgs.map(m => m.grammarScore || 0)) : 0;
+
+              return {
+                id: q.id,
+                understandingScore: bestUnderstanding,
+                grammarScore: bestGrammar,
+                attempts: state.attemptCount,
+              };
+            });
+
+            const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+            const response = await fetch(`${supabaseUrl}/functions/v1/generate-ai`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${session.access_token}`,
+              },
+              body: JSON.stringify({
+                type: 'reading_overall_evaluation',
+                userScores,
+                targetLanguage: content.targetLanguage || targetLanguage,
+                nativeLanguage: nativeLanguage,
+                cefrLevel: content.metadata?.cefrLevel || 'B1',
+              }),
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              setOverallEvaluation(data);
+
+              const progress = {
+                overallScore: data.overallScore,
+                completionDate: new Date().toISOString(),
+                questionScores: userScores.map(score => ({
+                  questionId: score.id,
+                  understandingScore: score.understandingScore,
+                  grammarScore: score.grammarScore,
+                  attempts: score.attempts
+                }))
+              };
+              saveReadingProgress(content.id, session.user.id, progress);
+            }
+          } catch (e) {
+            console.error('Failed to fetch overall evaluation:', e);
+          } finally {
+            setIsEvaluatingOverall(false);
+          }
+        };
+        fetchEvaluation();
+      }
+    }
+  }, [resolvedCount, comprehensionQuestions.length, chatStates, overallEvaluation, isEvaluatingOverall]);
 
   // Initialize chat state when switching to a question
   const getState = (idx: number): QuestionChatState => {
@@ -224,11 +299,20 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
           msgs,
           (m: ChatMessage) => m.role === 'tutor' && !!m.isLoading,
         );
+        let isResolvedOverride = data.needsRetry === false;
+        
+        // Force resolution if attempts >= 3
+        if (prev.attemptCount >= 3) {
+          isResolvedOverride = true;
+        }
+
         if (loadingIdx !== -1) {
           msgs[loadingIdx] = {
             role: 'tutor',
             text: data.feedback || 'Good effort!',
             isCorrect: data.isCorrect ?? null,
+            understandingScore: data.understandingScore,
+            grammarScore: data.grammarScore,
             fullSentence: data.fullSentence || null,
             correction: data.correction || null,
             isLoading: false,
@@ -237,7 +321,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
         return {
           ...prev,
           messages: msgs,
-          resolved: data.needsRetry === false,
+          resolved: isResolvedOverride,
         };
       });
     } catch {
@@ -266,7 +350,6 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
     }
   };
 
-  const resolvedCount = Object.values(chatStates).filter((s) => s.resolved).length;
   const currentQ = comprehensionQuestions[activeQIdx];
   const currentState = getState(activeQIdx);
 
@@ -280,44 +363,19 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
       {/* Header */}
       <div className="p-5 border-b border-border-default bg-bg-elevated flex flex-col gap-3 shrink-0">
         <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 uppercase tracking-widest">
-          <Microscope size={16} className="text-warning" />
-          The Lab
+          <Brain size={16} className="text-primary" />
+          Comprehension Check
+          {resolvedCount > 0 && (
+            <span className="ml-2 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold">
+              {resolvedCount}/{comprehensionQuestions.length}
+            </span>
+          )}
         </h3>
-        <div className="flex bg-bg-elevated rounded-xl p-1.5 border border-border-default w-full">
-          <button
-            onClick={() => setActiveTool('deconstruct')}
-            className={clsx(
-              'flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5',
-              activeTool === 'deconstruct'
-                ? 'bg-primary-muted text-primary shadow-lg'
-                : 'text-text-muted hover:text-text-primary hover:bg-bg-surface',
-            )}
-          >
-            <Wrench size={13} /> Syntax
-          </button>
-          <button
-            onClick={() => setActiveTool('quiz')}
-            className={clsx(
-              'flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5',
-              activeTool === 'quiz'
-                ? 'bg-primary-muted text-primary shadow-lg'
-                : 'text-text-muted hover:text-text-primary hover:bg-bg-surface',
-            )}
-          >
-            <Brain size={13} /> Quiz
-            {resolvedCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold">
-                {resolvedCount}/{comprehensionQuestions.length}
-              </span>
-            )}
-          </button>
-        </div>
       </div>
 
       {/* Body */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {activeTool === 'quiz' ? (
-          comprehensionQuestions.length > 0 ? (
+        {comprehensionQuestions.length > 0 ? (
             <div className="flex-1 flex flex-col overflow-hidden">
               {/* Question tabs */}
               <div className="px-4 py-3 flex gap-2 justify-center shrink-0 border-b border-border-subtle">
@@ -438,7 +496,21 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                                   />
                                 </div>
                               ) : (
-                                <p>{renderFeedback(msg.text)}</p>
+                                <>
+                                  <p>{renderFeedback(msg.text)}</p>
+                                  {msg.role === 'tutor' && msg.understandingScore !== undefined && msg.grammarScore !== undefined && (
+                                    <div className="flex gap-2 mt-3 pt-3 border-t border-border-default/50">
+                                      <div className="flex flex-col flex-1 bg-bg-surface p-2 rounded-lg border border-border-subtle">
+                                        <span className="text-[10px] uppercase text-text-muted font-bold tracking-wider mb-1">Understanding</span>
+                                        <span className={clsx("text-lg font-bold", msg.understandingScore >= 80 ? "text-emerald-500" : msg.understandingScore >= 60 ? "text-warning" : "text-error")}>{msg.understandingScore}%</span>
+                                      </div>
+                                      <div className="flex flex-col flex-1 bg-bg-surface p-2 rounded-lg border border-border-subtle">
+                                        <span className="text-[10px] uppercase text-text-muted font-bold tracking-wider mb-1">Grammar</span>
+                                        <span className={clsx("text-lg font-bold", msg.grammarScore >= 80 ? "text-emerald-500" : msg.grammarScore >= 60 ? "text-warning" : "text-error")}>{msg.grammarScore}%</span>
+                                      </div>
+                                    </div>
+                                  )}
+                                </>
                               )}
                             </div>
 
@@ -537,6 +609,39 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                   Next <ChevronRight size={14} />
                 </button>
               </div>
+
+              {/* Overall Evaluation (if done) */}
+              <AnimatePresence>
+                {resolvedCount === comprehensionQuestions.length && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="p-4 bg-bg-surface border-t border-border-default shrink-0"
+                  >
+                    <div className="bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl p-4 border border-primary/20">
+                      <h4 className="flex items-center gap-2 text-sm font-bold text-primary mb-2 uppercase tracking-wide">
+                        <Sparkles size={16} /> Phase Complete
+                      </h4>
+                      {isEvaluatingOverall ? (
+                        <div className="flex items-center gap-2 text-text-muted text-xs">
+                          <Loader2 size={14} className="animate-spin" /> Evaluating your performance...
+                        </div>
+                      ) : overallEvaluation ? (
+                        <div className="flex items-center gap-4">
+                          <div className="shrink-0 text-3xl font-black text-primary drop-shadow-sm">
+                            {overallEvaluation.overallScore}<span className="text-xl">%</span>
+                          </div>
+                          <p className="text-sm font-medium text-text-primary leading-relaxed">
+                            {overallEvaluation.feedback}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-text-muted">Error fetching evaluation.</p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-text-muted p-8 text-center opacity-50">
@@ -544,35 +649,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
               <p className="text-sm font-medium">No quiz questions yet.</p>
               <p className="text-xs mt-2">Regenerate a story to get comprehension questions.</p>
             </div>
-          )
-        ) : selectedSentence ? (
-          <div className="flex-1 flex flex-col p-5 overflow-y-auto">
-            <h4 className="text-[10px] font-bold text-text-muted uppercase tracking-widest flex items-center gap-2 mb-4">
-              <Wrench size={12} /> Deconstruction
-            </h4>
-            <div className="bg-bg-elevated rounded-xl p-1 border border-border-subtle">
-              <SyntaxLab
-                key={selectedSentence.id}
-                targetSentence={selectedSentence.sentence}
-                translation={selectedSentence.translation}
-                embedded={true}
-                blocks={(selectedSentence.grammarAnalysis || []).map((seg) => ({
-                  token: seg.segment,
-                  label: seg.label || 'Part',
-                  color: seg.color || 'slate',
-                  insight: seg.label || '',
-                }))}
-                architectNote={selectedSentence.smartLesson?.constructionNote || ''}
-                targetLanguage={targetLanguage || 'German'}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-text-muted p-8 text-center opacity-50">
-            <Wrench size={48} className="mb-4 opacity-20" />
-            <p>Select a sentence to analyze syntax.</p>
-          </div>
-        )}
+          )}
       </div>
     </motion.div>
   );

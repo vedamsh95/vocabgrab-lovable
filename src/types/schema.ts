@@ -57,7 +57,6 @@ export interface AnalyzedSentence {
   formationNote: string;
   smartLesson: SmartLesson;
   grammarTags: string[];
-  grammarAnalysis?: CheatCodeSegment[];
 }
 
 export interface ReadingContent {
@@ -111,6 +110,16 @@ export interface ReadingContent {
 
   // NEW: Assessment Data
   comprehensionQuestions?: ComprehensionQuestion[];
+  readingProgress?: {
+    overallScore?: number;
+    completionDate?: string;
+    questionScores?: {
+      questionId: string;
+      understandingScore: number;
+      grammarScore: number;
+      attempts: number;
+    }[];
+  };
 
   // NEW: Related Content
   relatedContent?: {

@@ -1090,9 +1090,6 @@ CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
           "nuanceNote": "Editor's Note: Explain tone or cultural context",
           "focusPoints": ["keyword1"],
           "focusPointType": "vocabulary",
-          "grammarAnalysis": [
-            { "segment": "Part1", "color": "blue", "label": "Subject" }
-          ],
           "grammarTags": ["TenseName", "CaseName"],
           "difficulty": 1,
           "vocabularyItems": [
@@ -1109,7 +1106,7 @@ CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
     ],
     "summary": "One-paragraph story summary",
     "summaryDetailed": "Detailed two-paragraph summary",
-    "keyVocabulary": [{ "word": "word", "translation": "meaning", "context": "usage" }],
+    "keyVocabulary": [{ "word": "word", "translation": "meaning", "context": "usage" }], // SMART GLOSSARY: Exactly 5-8 high-value, CEFR-appropriate words/idioms from the story.
     "grammarPatterns": ["past tense", "prepositions"],
     "commonQuestions": [{ "question": "Q?", "answer": "A." }],
     "conversationStarters": [{ "prompt": "What do you think?", "level": "B1" }],

@@ -8,10 +8,10 @@ interface InteractiveSegmentProps {
   segment: AnalyzedSentence;
   isActive: boolean;
   isChat: boolean;
-  xRayMode: boolean;
   isMissingInkMode: boolean;
   selectedWord: { word: string } | null;
   selectionMode: 'sentence' | 'word';
+  smartGlossary?: { word: string; translation: string; context: string }[];
   targetLanguage: string;
   onActivate: () => void;
   onWordClick: (word: string, e: React.MouseEvent) => void;
@@ -21,10 +21,11 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
   segment,
   isActive,
   isChat,
-  xRayMode,
   isMissingInkMode,
   selectedWord,
   selectionMode,
+  smartGlossary,
+  targetLanguage,
   onActivate,
   onWordClick,
 }) => {
@@ -32,8 +33,6 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
   const [guesses, setGuesses] = useState<Record<number, string>>({});
   const [solvedIndices, setSolvedIndices] = useState<Record<number, boolean>>({});
 
-  // --- State for Hover X-Ray ---
-  const [isHovered, setIsHovered] = useState(false);
 
   // --- Gamification ---
   const { addXP } = useProgressStore();
@@ -44,23 +43,13 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
     setSolvedIndices({});
   }, [isMissingInkMode, segment.id]);
 
-  // Helper to get X-Ray color (kept logic + Hover)
-  const getXRayColor = (word: string) => {
-    if ((!xRayMode && !isHovered) || !segment.grammarAnalysis) return '';
-    const lowerWord = word.toLowerCase().replace(/[.,!?;:]/g, '');
-    const analysis = segment.grammarAnalysis.find(
-      (a) =>
-        a.segment.toLowerCase().includes(lowerWord) || lowerWord.includes(a.segment.toLowerCase()),
+  const getGlossaryMatch = (word: string) => {
+    if (!smartGlossary || smartGlossary.length === 0) return null;
+    const cleanWord = word.toLowerCase().replace(/[.,!?;:]/g, '');
+    // Need to avoid matching tiny words by doing a more exact check, or checking if the glossary word is substantial
+    return smartGlossary.find(
+      (kv) => kv.word.toLowerCase() === cleanWord || (cleanWord.length > 3 && cleanWord.includes(kv.word.toLowerCase()))
     );
-    if (!analysis) return '';
-
-    // Map labels to colors
-    const label = analysis.label?.toLowerCase() || '';
-    if (label.includes('subject') || label.includes('noun')) return 'text-info-light font-bold';
-    if (label.includes('verb')) return 'text-error-light font-bold';
-    if (label.includes('object') || label.includes('place')) return 'text-primary-light font-bold';
-    if (label.includes('adj') || label.includes('adv')) return 'text-warning-light font-bold';
-    return '';
   };
 
   const isWordFocus = (word: string) => {
@@ -95,8 +84,6 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
           onActivate();
         }
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className={clsx(
         'transition-all duration-200 inline decoration-clone rounded py-1 px-1 mx-0.5 box-decoration-clone leading-loose group/segment', // Added group for hover
         isChat ? 'block w-fit mb-4 p-3 rounded-lg mx-2' : '', // Keep chat distinct
@@ -130,6 +117,7 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
             const cleanWord = word.replace(/[.,!?;:]/g, '');
             // Check if this word should be interacted with
             const isFocus = isWordFocus(word);
+            const glossaryMatch = getGlossaryMatch(word);
             // It is "Blurred" if it's a focus word AND it hasn't been solved or selected
             const isBlurred =
               isFocus &&
@@ -165,13 +153,11 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                       'mr-1.5 transition-all duration-200 rounded px-0.5',
                       // Prevent native selection to stop GlobalTranslationHandler/Browser Menu from firing on tap
                       'select-none',
-                      // X-Ray Logic: Show if Global Toggle IS ON OR (Hovering Group AND Global Toggle OFF but 'Peek' wanted? Plan said Hover-X-Ray. Let's make it simple: XRay always works, but adding hover effect)
-                      // Actually, new plan: "Hover-X-Ray".
-                      // If xRayMode is FALSE, show colors on Group Hover?
-                      // For now, adhere to existing xRayMode prop, but add hover enhancement if requested.
-                      getXRayColor(word),
 
-                      (selectionMode === 'word' || isMissingInkMode) &&
+                      // Smart Glossary Highlight
+                      glossaryMatch && !solvedIndices[i] && 'text-primary font-bold underline decoration-primary/30 underline-offset-4',
+
+                      (selectionMode === 'word' || isMissingInkMode || glossaryMatch) &&
                         'hover:bg-bg-elevated-hover hover:text-text-primary cursor-pointer active:scale-95', // Added scale feedback
 
                       // Solved State feedback

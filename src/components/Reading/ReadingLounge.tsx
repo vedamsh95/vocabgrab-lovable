@@ -8,8 +8,6 @@ import {
   Share2,
   Volume2,
   VolumeX,
-  Eye,
-  EyeOff,
   Maximize2,
   Minimize2,
   CheckCircle,
@@ -53,7 +51,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
   // --- State ---
   const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
   // --- State: View Modes ---
-  const [xRayMode, setXRayMode] = useState(false);
   const [isMissingInkMode, setIsMissingInkMode] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [isWordMode, setIsWordMode] = useState(false); // New Word Mode State
@@ -73,6 +70,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
   const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
   const [, setElapsedTime] = useState(0);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [quizzesCompleted, setQuizzesCompleted] = useState(() => (content.comprehensionQuestions?.length || 0) === 0);
 
   // --- State: AI Chat & SRS ---
   // TODO: Connect to useStoryChat hook for full AI conversation modal
@@ -255,6 +253,27 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
     // Clear any sentence selection to prevent sheet overlap
     setSelectedSentence(null);
 
+    const isMobile = window.innerWidth < 1024;
+
+    // 0. Smart Glossary Check
+    const cleanWordForGlossary = word.toLowerCase().replace(/[.,!?;:]/g, '');
+    const glossaryMatch = content.conversationContext?.keyVocabulary?.find(
+      (kv) => kv.word.toLowerCase() === cleanWordForGlossary || (cleanWordForGlossary.length > 3 && cleanWordForGlossary.includes(kv.word.toLowerCase()))
+    );
+
+    if (glossaryMatch) {
+       if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
+         setQuickTranslation({ word: glossaryMatch.word, translation: glossaryMatch.translation });
+       } else {
+         setSelectedWord({
+           word: glossaryMatch.word,
+           translation: glossaryMatch.translation,
+           grammarTip: 'Smart Glossary: ' + glossaryMatch.context
+         });
+       }
+       return;
+    }
+
     // 1. Dictionary Check (Local)
     const dictEntry = lookupWord(word);
     if (dictEntry) {
@@ -271,10 +290,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
       }
       return;
     }
-
-    // 2. Prepare Loading State
-    // MOBILE (< 1024px) or Native App or Word Mode -> Use Toast
-    const isMobile = window.innerWidth < 1024;
 
     if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
       setQuickTranslation({ word: word, translation: 'Translating...' });
@@ -403,19 +418,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                 Auto-Play
               </button>
 
-              {/* X-Ray Toggle */}
-              <button
-                onClick={() => setXRayMode(!xRayMode)}
-                className={clsx(
-                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap border',
-                  xRayMode
-                    ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
-                    : 'bg-bg-elevated border-transparent text-text-muted hover:text-text-primary',
-                )}
-              >
-                {xRayMode ? <Eye size={16} /> : <EyeOff size={16} />}
-                X-Ray
-              </button>
 
               {/* Missing Ink Toggle */}
               <button
@@ -473,10 +475,10 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               segment={item}
               isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
               isChat={isChat}
-              xRayMode={xRayMode}
               isMissingInkMode={isMissingInkMode}
               selectedWord={selectedWord}
               selectionMode={selectionMode}
+              smartGlossary={content.conversationContext?.keyVocabulary}
               targetLanguage={content.targetLanguage}
               onActivate={() => {
                 if (selectionMode === 'sentence') {
@@ -491,10 +493,17 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
           <div className="h-32 flex items-center justify-center">
             <button
               onClick={() => {
+                if (!quizzesCompleted) return;
                 useProgressStore.getState().addXP(50);
                 alert('Story Completed!');
               }}
-              className="px-6 py-3 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-xl font-bold transition-all flex items-center gap-2"
+              disabled={!quizzesCompleted}
+              className={clsx(
+                "px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2",
+                quizzesCompleted
+                  ? "bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
+                  : "bg-bg-elevated text-text-muted border border-border-default opacity-50 cursor-not-allowed"
+              )}
             >
               <CheckCircle size={18} /> Mark Complete
             </button>
@@ -589,9 +598,9 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                     </div>
                     <div className={activeTab === 'lab' ? 'block' : 'hidden'}>
                       <ReadingLab
-                        selectedSentence={selectedSentence}
                         content={content}
                         targetLanguage={content.targetLanguage || 'German'}
+                        onAllQuizzesResolved={setQuizzesCompleted}
                       />
                     </div>
                   </>
@@ -698,33 +707,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               isChat ? 'space-y-6 px-2' : 'px-4 sm:px-8 py-4 leading-loose',
             )}
           >
-            {/* X-Ray Legend */}
-            <AnimatePresence>
-              {xRayMode && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mb-8 flex flex-wrap gap-4 p-4 rounded-xl bg-indigo-900/10 border border-indigo-500/20 text-xs"
-                >
-                  <div className="font-bold text-indigo-400 uppercase tracking-wider mr-2 self-center">
-                    X-Ray Active
-                  </div>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
-                    <span className="w-2 h-2 rounded-full bg-info"></span>Subject
-                  </span>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
-                    <span className="w-2 h-2 rounded-full bg-error"></span>Verb
-                  </span>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
-                    <span className="w-2 h-2 rounded-full bg-primary"></span>Object
-                  </span>
-                  <span className="flex items-center gap-1.5 text-text-secondary">
-                    <span className="w-2 h-2 rounded-full bg-warning"></span>Desc
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             <div className={clsx('duration-500', focusMode ? 'max-w-4xl' : '')}>
               {(content.content || []).map((item) => (
@@ -733,10 +715,10 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                   segment={item}
                   isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
                   isChat={isChat}
-                  xRayMode={xRayMode}
                   isMissingInkMode={isMissingInkMode}
                   selectedWord={selectedWord}
                   selectionMode={selectionMode}
+                  smartGlossary={content.conversationContext?.keyVocabulary}
                   targetLanguage={content.targetLanguage}
                   onActivate={() => {
                     if (selectionMode === 'sentence') {
@@ -751,10 +733,17 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
               <div className="h-32 flex items-center justify-center">
                 <button
                   onClick={() => {
+                    if (!quizzesCompleted) return;
                     useProgressStore.getState().addXP(50);
                     alert('Story Completed!');
                   }}
-                  className="px-6 py-3 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-xl font-bold transition-all flex items-center gap-2"
+                  disabled={!quizzesCompleted}
+                  className={clsx(
+                    "px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2",
+                    quizzesCompleted
+                      ? "bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
+                      : "bg-bg-elevated text-text-muted border border-border-default opacity-50 cursor-not-allowed"
+                  )}
                 >
                   <CheckCircle size={18} /> Mark Complete
                 </button>
@@ -788,18 +777,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
                 title="Auto-Play"
               >
                 {autoPlay ? <Volume2 size={20} /> : <VolumeX size={20} />}
-              </button>
-              <button
-                onClick={() => setXRayMode(!xRayMode)}
-                className={clsx(
-                  'p-2.5 rounded-full transition-all',
-                  xRayMode
-                    ? 'bg-indigo-500/10 text-indigo-400'
-                    : 'hover:bg-bg-elevated text-text-muted hover:text-text-primary',
-                )}
-                title="X-Ray"
-              >
-                {xRayMode ? <Eye size={20} /> : <EyeOff size={20} />}
               </button>
               <button
                 onClick={() => setIsMissingInkMode(!isMissingInkMode)}
@@ -889,9 +866,9 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
         >
           <div className="h-full flex flex-col glass-panel rounded-2xl overflow-hidden">
             <ReadingLab
-              selectedSentence={selectedSentence}
               content={content}
               targetLanguage={content.targetLanguage || 'German'}
+              onAllQuizzesResolved={setQuizzesCompleted}
             />
           </div>
         </div>
