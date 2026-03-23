@@ -760,16 +760,22 @@ The user is learning ${targetLang} at the ${cefrForEval} level. Their native lan
 
 ### SCORING & needsRetry FLAG
 1. **understandingScore** (0-100): How well did they understand the story context and answer the actual question? Ignore grammar completely for this score.
-2. **grammarScore** (0-100): How perfect is their target language grammar, word choice, and spelling?
+2. **grammarScore** (0-100): Evaluate their target language grammar, word choice, spelling, and capitalization strictly. E.g., a perfect sentence is 100, a minor capitalization error is 90, incorrect verb conjugation is 75, completely broken grammar is <50.
 3. **needsRetry**: Set to true ONLY if understandingScore < 60, OR if they answered with a single word fragment when they are A2 or above. If they understood the concept (understandingScore >= 60) but had terrible grammar, set needsRetry to false so they can progress, but brutally coach their grammar in the feedback.
+
+### FEEDBACK FORMAT
+Format your \`feedback\` string EXACTLY using Markdown bullet points for readability:
+- **Great Start**: [Encouraging praise]
+- **Grammar Tip**: [Your grammar correction and explanation]
+- **Model Answer**: [The perfect sentence in ${targetLang}]
 
 Output ONLY this JSON:
 {
   "isCorrect": true | false | null,
   "needsRetry": true | false,
-  "understandingScore": 85,
-  "grammarScore": 40,
-  "feedback": "The structured feedback string following the rules above",
+  "understandingScore": <integer between 0 and 100>,
+  "grammarScore": <integer between 0 and 100>,
+  "feedback": "The structured feedback string using bullet points as requested above",
   "fullSentence": "The ideal full-sentence answer in ${targetLang} (always provide this)",
   "correction": "The corrected version of exactly what they wrote, null if no errors"
 }`;

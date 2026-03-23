@@ -361,3 +361,27 @@ export const saveReadingProgress = (
 
   if (updated) saveSetsToStorage(userId, sets);
 };
+
+/**
+ * Persist mid-session reading comprehension quiz states.
+ */
+export const saveInProgressQuiz = (
+  readingId: string,
+  userId: string,
+  inProgressQuiz: Record<string, any> | undefined
+): void => {
+  if (!userId) return;
+  const sets = getAllSets(userId);
+  let updated = false;
+
+  sets.forEach((set) => {
+    const reading = set.readingSections?.find((r) => r.id === readingId);
+    if (reading) {
+      reading.inProgressQuiz = inProgressQuiz;
+      set.lastModified = new Date().toISOString();
+      updated = true;
+    }
+  });
+
+  if (updated) saveSetsToStorage(userId, sets);
+};

@@ -13,12 +13,13 @@ import {
   Loader2,
   Bot,
   User,
+  RefreshCw,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import type { ReadingContent, ComprehensionQuestion } from '../../types/schema';
 import { userService } from '../../lib/userService';
-import { saveReadingProgress } from '../../lib/storage';
+import { saveReadingProgress, saveInProgressQuiz } from '../../lib/storage';
 
 interface ReadingLabProps {
   content: ReadingContent;
@@ -115,11 +116,21 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
   targetLanguage,
   onAllQuizzesResolved,
 }) => {
+  const previousProgress = Array.isArray(content.readingProgress) ? content.readingProgress : (content.readingProgress ? [content.readingProgress] : []);
+  const completedTrials = previousProgress.length;
+
   const [activeQIdx, setActiveQIdx] = useState(0);
-  const [chatStates, setChatStates] = useState<Record<number, QuestionChatState>>({});
+  const [chatStates, setChatStates] = useState<Record<number, QuestionChatState>>(() => {
+    if (content.inProgressQuiz) return content.inProgressQuiz as Record<number, QuestionChatState>;
+    return {};
+  });
   const [nativeLanguage, setNativeLanguage] = useState<string>('English');
+  const [userId, setUserId] = useState<string | null>(null);
   const [overallEvaluation, setOverallEvaluation] = useState<{ overallScore: number; feedback: string } | null>(null);
   const [isEvaluatingOverall, setIsEvaluatingOverall] = useState(false);
+  const [viewMode, setViewMode] = useState<'quiz' | 'results'>(
+    completedTrials > 0 && Object.keys(content.inProgressQuiz || {}).length === 0 ? 'results' : 'quiz'
+  );
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const comprehensionQuestions: ComprehensionQuestion[] = content.comprehensionQuestions || [];
@@ -130,8 +141,21 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
       if (profile?.nativeLanguage) {
         setNativeLanguage(profile.nativeLanguage);
       }
+      if (profile?.id) {
+        setUserId(profile.id);
+      }
     });
   }, []);
+
+  // Save mid-session state instantly
+  useEffect(() => {
+    if (userId && Object.keys(chatStates).length > 0) {
+      const resolvedCount = Object.values(chatStates).filter((s) => s.resolved).length;
+      if (resolvedCount < comprehensionQuestions.length) {
+         saveInProgressQuiz(content.id, userId, chatStates);
+      }
+    }
+  }, [chatStates, userId, content.id, comprehensionQuestions.length]);
 
   // Auto-scroll when messages update
   useEffect(() => {
@@ -199,7 +223,9 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
                   attempts: score.attempts
                 }))
               };
-              saveReadingProgress(content.id, session.user.id, progress);
+              const newProgressArray = [...previousProgress, progress];
+              saveReadingProgress(content.id, session.user.id, newProgressArray as any);
+              saveInProgressQuiz(content.id, session.user.id, undefined);
             }
           } catch (e) {
             console.error('Failed to fetch overall evaluation:', e);
@@ -361,21 +387,80 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({
       className="w-full h-full flex flex-col bg-bg-surface backdrop-blur-xl lg:border-l border-border-default shrink-0 overflow-hidden shadow-2xl transition-all"
     >
       {/* Header */}
-      <div className="p-5 border-b border-border-default bg-bg-elevated flex flex-col gap-3 shrink-0">
+      <div className="p-5 border-b border-border-default bg-bg-elevated flex flex-row items-center justify-between shrink-0">
         <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 uppercase tracking-widest">
-          <Brain size={16} className="text-primary" />
-          Comprehension Check
-          {resolvedCount > 0 && (
+          {viewMode === 'results' ? <Sparkles size={16} className="text-primary" /> : <Brain size={16} className="text-primary" />}
+          {viewMode === 'results' ? 'Quiz Results' : 'Comprehension Check'}
+          {viewMode === 'quiz' && resolvedCount > 0 && (
             <span className="ml-2 px-1.5 py-0.5 rounded-full bg-primary/20 text-primary text-[10px] font-bold">
               {resolvedCount}/{comprehensionQuestions.length}
             </span>
           )}
         </h3>
+        
+        {/* Toggle View Mode Button */}
+        {completedTrials > 0 && (
+          <button
+            onClick={() => setViewMode(v => v === 'quiz' ? 'results' : 'quiz')}
+            className="px-3 py-1.5 bg-bg-surface border border-border-default rounded-xl text-xs font-bold text-text-muted hover:text-primary transition-all shadow-sm"
+          >
+            {viewMode === 'quiz' ? 'View Past Results' : 'Back to Quiz'}
+          </button>
+        )}
       </div>
 
       {/* Body */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {comprehensionQuestions.length > 0 ? (
+        {viewMode === 'results' ? (
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <h2 className="text-2xl font-black text-text-primary">Your History ({completedTrials}/2 Attempts)</h2>
+            {previousProgress.map((trial, tIdx) => (
+              <div key={tIdx} className="bg-bg-elevated p-5 rounded-2xl border border-border-default shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-2 h-full bg-primary" />
+                <h4 className="font-bold text-text-primary mb-2">Attempt {tIdx + 1}</h4>
+                <div className="flex gap-4 mb-4">
+                  <div className="text-3xl font-black text-primary drop-shadow-sm">{trial.overallScore}%</div>
+                  <div className="text-xs text-text-muted mt-2">
+                    {new Date(trial.completionDate || '').toLocaleString()}
+                  </div>
+                </div>
+                {/* Question Breakdown */}
+                <div className="space-y-2">
+                   {trial.questionScores?.map((qs, qi) => (
+                     <div key={qi} className="p-3 bg-bg-surface border border-border-subtle rounded-xl flex items-center justify-between">
+                       <span className="text-xs font-bold text-text-muted">Q{qi + 1}</span>
+                       <div className="flex gap-3 text-[10px] uppercase font-bold tracking-wider">
+                         <span className={qs.understandingScore >= 80 ? "text-emerald-500" : qs.understandingScore >= 60 ? "text-warning" : "text-error"}>Und: {qs.understandingScore}%</span>
+                         <span className={qs.grammarScore >= 80 ? "text-emerald-500" : qs.grammarScore >= 60 ? "text-warning" : "text-error"}>Grm: {qs.grammarScore}%</span>
+                         <span className="text-text-muted">{qs.attempts} tr{qs.attempts === 1 ? 'y' : 'ies'}</span>
+                       </div>
+                     </div>
+                   ))}
+                </div>
+              </div>
+            ))}
+            
+            {completedTrials < 2 && (
+              <button
+                onClick={() => {
+                  setChatStates({});
+                  setActiveQIdx(0);
+                  setOverallEvaluation(null);
+                  setIsEvaluatingOverall(false);
+                  setViewMode('quiz');
+                }}
+                className="w-full py-4 bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all mt-6"
+              >
+                <RefreshCw size={18} /> Take Quiz Again
+              </button>
+            )}
+            {completedTrials >= 2 && (
+              <div className="p-4 rounded-xl bg-bg-surface border border-border-default text-center text-text-muted text-sm font-medium">
+                You have reached the maximum number of attempts (2) for this quiz.
+              </div>
+            )}
+          </div>
+        ) : comprehensionQuestions.length > 0 ? (
             <div className="flex-1 flex flex-col overflow-hidden">
               {/* Question tabs */}
               <div className="px-4 py-3 flex gap-2 justify-center shrink-0 border-b border-border-subtle">

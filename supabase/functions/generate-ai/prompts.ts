@@ -1150,22 +1150,22 @@ CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
 - Content: Routine activities, travel
 
 **B1 (Intermediate)**
-- Sentences:  12-15 sentences average
-- Words: 10-15 words per sentence average
+- Sentences:  10-12 sentences average
+- Words: 10-12 words per sentence average
 - Vocabulary: Abstract concepts, idioms
 - Grammar: Präteritum, subordinate clauses
 - Content: Experiences, opinions, plans
 
 **B2 (Upper Intermediate)**
-- Sentences:  12-15 sentences average
-- Words: 10-15 words per sentence average
+- Sentences:  10-12 sentences average
+- Words: 10-12 words per sentence average
 - Vocabulary: Nuanced, specialized vocabulary
 - Grammar: All tenses, passive, subjunctive
 - Content: Complex topics, arguments
 
-**C1/C2 (Advanced)**
-- Sentences:  15-18 sentences average
-- Words: 10-15 words per sentence average
+**C1/C2 (Advanced/Proficient)**
+- Sentences:  10-12 sentences average
+- Words: 10-12 words per sentence average
 - Vocabulary: Idioms, sophisticated terms
 - Grammar: All structures, nuance
 - Content: Abstract topics, literature
@@ -1180,7 +1180,7 @@ CEFR ADAPTATION RULES (You MUST follow these based on the user's level):
 1. Output ONLY valid JSON
 2. Include ALL fields in the schema
 3. Generate exactly 1 readingSections entry (SINGLE STORY, not multiple chapters)
-4. Sentence count MUST match CEFR level: A1/A2 → 8-10 sentences, B1/B2 → 12-15 sentences, C1/C2 → 15-18 sentences
+4. Sentence count MUST match CEFR level: A1/A2 → 8-10 sentences, B1/B2 → 10-12 sentences, C1/C2 → 10-12 sentences
 5. Maintain vocabulary density of 20-35% new words
 6. Pre-generate at least 3 conversation starters
 7. Include common questions for AI conversation fallback
@@ -1313,17 +1313,17 @@ export const CEFR_LEVELS = {
     sentenceCount: '8-10'                      // Reading passage standard
   },
   A2: { name: 'Elementary', canDo: 'Can communicate simple tasks.', sentenceLength: '8-12 words per sentence', sentenceCount: '8-10' },
-  B1: { name: 'Intermediate', canDo: 'Can understand main points.', sentenceLength: '10-15 words per sentence', sentenceCount: '12-15' },
-  B2: { name: 'Upper Intermediate', canDo: 'Can interact with fluency.', sentenceLength: '12-20 words per sentence', sentenceCount: '12-15' },
-  C1: { name: 'Advanced', canDo: 'Can express ideas fluently.', sentenceLength: '15-22 words per sentence', sentenceCount: '15-20' },
-  C2: { name: 'Proficient', canDo: 'Can understand with ease.', sentenceLength: '15-22 words per sentence', sentenceCount: '20-25' }
+  B1: { name: 'Intermediate', canDo: 'Can understand main points.', sentenceLength: '10-12 words per sentence', sentenceCount: '10-12' },
+  B2: { name: 'Upper Intermediate', canDo: 'Can interact with fluency.', sentenceLength: '10-12 words per sentence', sentenceCount: '10-12' },
+  C1: { name: 'Advanced', canDo: 'Can express ideas fluently.', sentenceLength: '10-12 words per sentence', sentenceCount: '10-12' },
+  C2: { name: 'Proficient', canDo: 'Can understand with ease.', sentenceLength: '10-12 words per sentence', sentenceCount: '10-12' }
 };
 
 // Genre definitions
-export const READING_GENRES = ['mystery', 'comedy', 'romance', 'thriller', 'slice_of_life', 'drama', 'fantasy', 'sci_fi', 'historical', 'crime'] as const;
+export const READING_GENRES = ['random', 'mystery', 'comedy', 'romance', 'thriller', 'slice_of_life', 'drama', 'fantasy', 'sci_fi', 'historical', 'crime'] as const;
 
 // Theme definitions
-export const READING_THEMES = ['travel', 'food', 'work', 'relationships', 'culture', 'nature', 'technology', 'health', 'education', 'entertainment'] as const;
+export const READING_THEMES = ['random', 'travel', 'food', 'work', 'relationships', 'culture', 'nature', 'technology', 'health', 'education', 'entertainment'] as const;
 
 /**
  * Lightweight grading prompt for Phase 5 micro-simulations.

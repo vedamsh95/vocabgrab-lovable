@@ -119,7 +119,8 @@ export interface ReadingContent {
       grammarScore: number;
       attempts: number;
     }[];
-  };
+  }[];
+  inProgressQuiz?: Record<string, any>; // maps questionId -> ChatState stringified or object
 
   // NEW: Related Content
   relatedContent?: {

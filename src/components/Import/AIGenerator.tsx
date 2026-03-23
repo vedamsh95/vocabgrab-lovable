@@ -71,8 +71,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
   const [cefrLevel, setCefrLevel] = useState<'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'>('B1');
   const [readingMode, setReadingMode] = useState<'Story' | 'Conversation' | 'News'>('Story');
   const [learningObjective, setLearningObjective] = useState('');
-  const [genre, setGenre] = useState<string>(READING_GENRES[0]);
-  const [readingTheme, setReadingTheme] = useState<string>(READING_THEMES[0]);
+  const [genre, setGenre] = useState<string>(READING_GENRES[0]); // 'random'
+  const [readingTheme, setReadingTheme] = useState<string>(READING_THEMES[0]); // 'random'
   const [mode, setMode] = useState<'vocab' | 'reading' | 'cheat_codes' | 'blueprints'>(
     'blueprints',
   );
@@ -228,15 +228,24 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           case 'vocab':
             parsed = await aiService.generateVocab(baseParams);
             break;
-          case 'reading':
+          case 'reading': {
+            // Pick random genre/theme if set to 'random'
+            const finalGenre = genre === 'random' 
+              ? READING_GENRES[Math.floor(Math.random() * (READING_GENRES.length - 1)) + 1]
+              : genre;
+            const finalTheme = readingTheme === 'random'
+              ? READING_THEMES[Math.floor(Math.random() * (READING_THEMES.length - 1)) + 1]
+              : readingTheme;
+
             parsed = await aiService.generateReading({
               ...baseParams,
-              genre,
-              readingTheme,
+              genre: finalGenre,
+              readingTheme: finalTheme,
               readingMode,
               learningObjective,
             });
             break;
+          }
           case 'cheat_codes':
             parsed = await aiService.generateCheatCodesPhase1(baseParams);
             break;
@@ -276,8 +285,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                 CEFR Level: ${cefrLevel} (${cefrInfo?.name || 'Intermediate'})
                 CEFR Can-Do: ${cefrInfo?.canDo || ''}
                 Difficulty: ${cefrInfo?.name || difficulty}
-                ${mode === 'reading' ? `Genre: ${genre}` : ''}
-                ${mode === 'reading' ? `Theme: ${readingTheme}` : ''}
+                ${mode === 'reading' ? `Genre: ${genre === 'random' ? READING_GENRES[Math.floor(Math.random() * (READING_GENRES.length - 1)) + 1] : genre}` : ''}
+                ${mode === 'reading' ? `Theme: ${readingTheme === 'random' ? READING_THEMES[Math.floor(Math.random() * (READING_THEMES.length - 1)) + 1] : readingTheme}` : ''}
                 ${mode === 'reading' ? `Reading Mode: ${readingMode}` : ''}
                 ${mode === 'reading' && learningObjective ? `Learning Objective: ${learningObjective}` : ''}
                 ${mode === 'reading' ? 'IMPORTANT: Generate exactly 1 readingSections entry (single story, not chapters).' : ''}
