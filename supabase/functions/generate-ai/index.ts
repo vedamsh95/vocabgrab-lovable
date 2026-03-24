@@ -263,7 +263,7 @@ Deno.serve(async (req: Request) => {
           systemPrompt = SYSTEM_PROMPT_VOCAB.replace(/\${targetLevel}/g, cefrLabel);
           
           if (excludedWordsText) {
-            systemPrompt += `\n\nCRITICAL - AVOID DUPLICATES: The user already knows the following words. Do NOT include them in your output. Review this alphabetical list carefully and ensure 0% overlap with your generated vocabulary:\n${excludedWordsText}`;
+            systemPrompt += `\n\nCRITICAL - AVOID DUPLICATES: The user has already learned the following existing target words (in ${targetLanguage}). Your generated "word" field MUST NOT overlap with ANY of these existing target words. Review this alphabetical list carefully and ensure 0% overlap:\n${excludedWordsText}`;
           }
 
           userPrompt = `Generate vocabulary content. 
