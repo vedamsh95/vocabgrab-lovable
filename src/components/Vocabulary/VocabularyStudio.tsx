@@ -84,6 +84,33 @@ const VocabularyStudio: React.FC = () => {
     <StandardAppShell
       header={
         <>
+          <PageHeader
+            leading={
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowGrid(true)}
+                  className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
+                >
+                  <Layers size={18} />
+                </button>
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              </div>
+            }
+            title={activeSet?.title || 'Vocabulary Studio'}
+            meta={
+              activeSet ? (
+                <span className="flex items-center gap-2">
+                  <span className="bg-primary/10 text-primary px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide">
+                    {activeSet.targetLanguage}
+                  </span>
+                  <span>{activeSet.vocabulary?.length || 0} items</span>
+                </span>
+              ) : (
+                'Vocabulary Studio'
+              )
+            }
+          />
+
           <MobileTopBar
             leading={
               <div className="flex items-center gap-2">
