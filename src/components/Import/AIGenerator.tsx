@@ -20,7 +20,7 @@ import {
   GraduationCap,
   Save,
 } from 'lucide-react';
-import { addStudySet } from '../../lib/storage';
+import { addStudySet, getAllSets } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
 import { calculateCost } from '../../lib/pricingUtils';
 import { supabase } from '../../lib/auth';
@@ -184,6 +184,51 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     }
   };
 
+  // Build an alphabetized exclusion list of previous words to prevent duplicates
+  const getFormattedExclusionList = (filteredSets?: StudySet[]): string | undefined => {
+    if (!userId) return undefined;
+    const allSets = filteredSets || getAllSets(userId);
+    if (!allSets || allSets.length === 0) return undefined;
+
+    const wordSet = new Set<string>();
+    // Collect up to last 1000 words to keep prompt reasonable
+    let count = 0;
+    for (let i = allSets.length - 1; i >= 0; i--) {
+      const set = allSets[i];
+      if (set.vocabulary) {
+        for (const v of set.vocabulary) {
+          if (v.word) wordSet.add(v.word.toLowerCase().trim());
+          count++;
+          if (count >= 1000) break;
+        }
+      }
+      if (count >= 1000) break;
+    }
+
+    if (wordSet.size === 0) return undefined;
+
+    const words = Array.from(wordSet).sort();
+    const grouped: Record<string, string[]> = {};
+    
+    words.forEach(w => {
+      let groupKey = w.charAt(0).toUpperCase();
+      // Use Unicode property escapes to match letters from ANY language script (CJK, Cyrillic, Devanagari, Latin, etc.)
+      const isLetter = /^\p{L}$/u.test(groupKey);
+      if (!isLetter) {
+        groupKey = '#';
+      }
+      if (!grouped[groupKey]) grouped[groupKey] = [];
+      grouped[groupKey].push(w);
+    });
+
+    let exclusionText = '';
+    for (const letter of Object.keys(grouped).sort()) {
+      exclusionText += `${letter}: ${grouped[letter].join(', ')}\n`;
+    }
+
+    return exclusionText;
+  };
+
   // handleKeyChange and handleKeyBlur removed as they are now inline
 
   const handleGenerate = async () => {
@@ -225,9 +270,36 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         };
 
         switch (mode) {
-          case 'vocab':
-            parsed = await aiService.generateVocab(baseParams);
+          case 'vocab': {
+            let setsToScan: StudySet[] | undefined = undefined;
+            // Only consider sets that actually have vocabulary (ignore Reading/Blueprint sets)
+            const allVocabSets = getAllSets(userId!).filter(s => Array.isArray(s.vocabulary) && s.vocabulary.length > 0);
+            
+            // SMART PRE-CHECK (Layer 1)
+            if (allVocabSets.length > 0) {
+              try {
+                const existingSetsData = allVocabSets.map(s => ({ id: s.id, title: s.title }));
+                const relatedRes = await aiService.findRelatedSets({
+                  targetLanguage,
+                  topic,
+                  existingSets: existingSetsData
+                });
+                
+                if (relatedRes?.relatedIds && relatedRes.relatedIds.length > 0) {
+                  setsToScan = allVocabSets.filter(s => relatedRes.relatedIds.includes(s.id));
+                } else {
+                  // No related sets found, so zero overlap risk!
+                  setsToScan = [];
+                }
+              } catch (e) {
+                console.warn('Smart Pre-Check failed, falling back to full history scan', e);
+              }
+            }
+
+            const excludedWordsText = getFormattedExclusionList(setsToScan);
+            parsed = await aiService.generateVocab({ ...baseParams, excludedWordsText });
             break;
+          }
           case 'reading': {
             // Pick random genre/theme if set to 'random'
             const finalGenre = genre === 'random' 
@@ -278,8 +350,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         }
 
         const cefrInfo = CEFR_LEVELS[cefrLevel];
-        const userPrompt = `
-                Topic: ${topic}
+        const excludedWordsText = mode === 'vocab' ? getFormattedExclusionList() : undefined;
+        
+        let userPrompt = `
+                ${excludedWordsText ? `CRITICAL - AVOID DUPLICATES: The user already knows the following words. Do NOT include them in your output. Review this alphabetical list carefully:\n${excludedWordsText}\n\n` : ''}Topic: ${topic}
                 Source Language (User's Native Language): ${sourceLanguage}
                 Target Language: ${targetLanguage}
                 CEFR Level: ${cefrLevel} (${cefrInfo?.name || 'Intermediate'})

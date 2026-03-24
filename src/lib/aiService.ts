@@ -25,6 +25,7 @@ interface ContentParams extends BaseGenerationParams {
   readingTheme?: string; // Reading mode only (e.g., 'travel', 'food')
   readingMode?: 'Story' | 'Conversation' | 'News';
   learningObjective?: string;
+  excludedWordsText?: string;
 }
 
 interface InfographicParams extends BaseGenerationParams {
@@ -62,7 +63,8 @@ type ContentType =
   | 'tactical_gauntlet'
   | 'roleplay_chat'
   | 'roleplay_analysis'
-  | 'roleplay_forensics';
+  | 'roleplay_forensics'
+  | 'find_related_sets';
 
 interface RoleplayParams extends BaseGenerationParams {
   mode: 'standard' | 'stress' | 'social_sim';
@@ -81,7 +83,13 @@ interface RoleplayAnalysisParams extends BaseGenerationParams {
   missionContext: any;
 }
 
+interface FindRelatedParams extends BaseGenerationParams {
+  topic: string;
+  existingSets: { id: string; title: string }[];
+}
+
 interface RoleplayForensicsParams extends BaseGenerationParams {
+
   history: any[];
   missionContext: any;
   userPersona: any;
@@ -129,6 +137,13 @@ export const aiService = {
    */
   generateScenario: async (params: ScenarioParams) => {
     return callGenerateAI('scenario', params);
+  },
+
+  /**
+   * Pre-check to find related study sets for deduplication
+   */
+  findRelatedSets: async (params: FindRelatedParams) => {
+    return callGenerateAI('find_related_sets', params);
   },
 
   /**

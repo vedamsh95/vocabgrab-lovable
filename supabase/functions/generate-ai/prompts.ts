@@ -1360,3 +1360,18 @@ export const SYSTEM_PROMPT_CHEATCODE_GRADE = `
   }
 }
 `;
+
+export const SYSTEM_PROMPT_RELATED_SETS = `
+You are an expert topic classifier for a language learning app. Your ONLY goal is to determine which previous study sets are topically related or semantically overlapping with a new requested topic.
+Output ONLY valid JSON.
+Schema:
+{
+  "relatedIds": ["id1", "id2"] // Array of string IDs that match
+}
+
+Rules:
+1. You will be given a "New Topic" and an array of "Existing Sets" (with id and title).
+2. If an existing set's title is clearly related to the new topic (e.g., "Dining Out" vs "Restaurant", "Travel" vs "Airport"), include its ID in the \`relatedIds\` array.
+3. If it is NOT related, ignore it.
+4. If NO sets are related, return an empty array: { "relatedIds": [] }.
+`;

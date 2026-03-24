@@ -28,7 +28,8 @@ import {
   SYSTEM_PROMPT_BEHAVIORAL_FORENSICS,
   CEFR_LEVELS,
   SYSTEM_PROMPT_CHEATCODE_GRADE,
-  CEFR_ADAPTATION_NOTES
+  CEFR_ADAPTATION_NOTES,
+  SYSTEM_PROMPT_RELATED_SETS
 } from "./prompts.ts";
 
 Deno.serve(async (req: Request) => {
@@ -59,7 +60,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json();
-    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, audioMimeType, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase, context, grammarTool, attemptNumber } = body;
+    const { type, mode, targetLanguage, nativeLanguage, intensity, theme, archetype, difficulty, socialContext, topic, imageData, audioData, audioMimeType, text: inputText, pace, items, title, phase, scenarioContext, history, lastChoice, userMessage, scenario, registerLevel, stressContext, userPersona, socialDifficulty, interruptMode, stakes, cefrLevel, genre, readingTheme, readingMode, learningObjective, archetypeId, archetypeContext, subType, userAttempt, customDescription, situationDescription, expectedPhrase, context, grammarTool, attemptNumber, excludedWordsText } = body;
 
     // 2. USAGE LIMIT CHECK (Added Phase 4)
     let featureName = 'ai_generations'; // Default
@@ -72,6 +73,7 @@ Deno.serve(async (req: Request) => {
       case 'blueprint_init':
       case 'infographic':
       case 'question_evaluator':
+      case 'find_related_sets':
         featureName = 'ai_generations';
         break;
       case 'blueprint_archetype':
@@ -248,10 +250,22 @@ Deno.serve(async (req: Request) => {
 
     // Handle different content types
     switch (type) {
+      case 'find_related_sets':
+        {
+          systemPrompt = SYSTEM_PROMPT_RELATED_SETS;
+          userPrompt = `New Topic: ${topic}\n\nExisting Sets:\n${JSON.stringify(body.existingSets, null, 2)}`;
+        }
+        break;
+
       case 'vocab':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
           systemPrompt = SYSTEM_PROMPT_VOCAB.replace(/\${targetLevel}/g, cefrLabel);
+          
+          if (excludedWordsText) {
+            systemPrompt += `\n\nCRITICAL - AVOID DUPLICATES: The user already knows the following words. Do NOT include them in your output. Review this alphabetical list carefully and ensure 0% overlap with your generated vocabulary:\n${excludedWordsText}`;
+          }
+
           userPrompt = `Generate vocabulary content. 
 Target Language: ${targetLanguage}, 
 Native Language: ${nativeLanguage}, 
