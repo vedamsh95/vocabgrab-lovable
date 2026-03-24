@@ -129,14 +129,28 @@ export const useTTS = () => {
 
   // Let's implement speakBrowser inside the component to keep it simple.
 
+  const cleanForTTS = (text: string) => {
+    // 1. Strip anything in parentheses: "word (translation)" -> "word"
+    let clean = text.replace(/\s*\([^)]*\)/g, '').trim();
+
+    // 2. If it's a single word with an English part after space: "word word2" -> "word word2" (keep spaces)
+    // But if it's "寿司 Sushi", we might want to strip Sushi.
+    // However, some languages have spaces normally.
+    // Let's at least handle the common "(English)" or " - English" patterns.
+    clean = clean.replace(/\s*-\s*.*$/, '');
+
+    // 3. Strip markdown
+    clean = clean.replace(/[*_#`]/g, '');
+
+    return clean;
+  };
+
   const speakBrowser = (
     text: string,
     langCode: string,
     variant: 'male' | 'female' | 'neutral' = 'neutral',
   ) => {
-    // Strip markdown symbols
-    // Strip markdown symbols
-    const cleanText = text.replace(/[*_#`]/g, '');
+    const cleanText = cleanForTTS(text);
 
     if (typeof window === 'undefined' || !window.SpeechSynthesisUtterance) {
       console.warn('SpeechSynthesisUtterance not supported in this environment');
@@ -215,23 +229,21 @@ export const useTTS = () => {
 
       const langCode = getLanguageCode(languageName);
 
+      const cleanText = cleanForTTS(text);
+
       // 0. Native TTS (Android/iOS) - Priority 1
-      // We use NativeAudio wrapper which handles platform check
       try {
-        // We fire and forget native audio
-        await NativeAudio.speak(text, langCode || 'en-US');
+        await NativeAudio.speak(cleanText, langCode || 'en-US');
         setIsSpeaking(true);
         globalText = text;
-        setTtsProvider('browser'); // 'native' provider type not part of strict union yet, reused 'browser' or add new
+        setTtsProvider('browser');
         notifyListeners();
-        // Native listener for end would be ideal but Capacitor plugin is limited in eventing
-        // We assume it plays.
         return;
       } catch (e) {
         console.warn('Native TTS failed/not available, falling back', e);
       }
 
-      // 1. Try Kokoro TTS (English Only - High Quality Offline)
+      // 1. Try Kokoro TTS (English Only)
       const supportedLangs = ['English'];
       const isKokoroSupported = supportedLangs.some(
         (l) =>
@@ -241,7 +253,7 @@ export const useTTS = () => {
 
       if (isKokoroSupported) {
         try {
-          const blob = await kokoroService.speak(text, languageName || 'English', variant);
+          const blob = await kokoroService.speak(cleanText, languageName || 'English', variant);
           if (blob) {
             playBlob(blob, 'kokoro', text, langCode || 'en-US', variant);
             return;

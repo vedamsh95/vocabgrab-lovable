@@ -3,8 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { Table, Layers, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
 import { getActiveSet } from '../../lib/storage';
-import HelpButton from '../Common/HelpButton';
-import { AppHeader } from '../Common/AppHeader';
 import VocabTable from '../Vocab/VocabTable';
 import FlashcardDeck from '../Flashcards/FlashcardDeck';
 import PracticeArena from '../Practice/PracticeArena';
@@ -98,30 +96,8 @@ const VocabularyStudio: React.FC = () => {
                 <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
               </div>
             }
-            title="Vocabulary Studio"
+            title={activeSet?.title || 'Vocabulary Studio'}
             meta={`${activeSet?.targetLanguage?.toUpperCase() || 'LANG'} • ${activeSet?.vocabulary?.length || 0} items`}
-            actions={<HelpButton feature="studio" />}
-          />
-          <PageHeader
-            leading={
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setShowGrid(true)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-bg-elevated hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary rounded-lg transition-all border border-border-default text-xs font-bold"
-                >
-                  <Layers size={16} /> All Sets
-                </button>
-                <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
-              </div>
-            }
-            title={`VOCAB // ${activeSet?.title || 'Studio'}`}
-            meta={
-              <div className="flex gap-4 text-[10px] text-text-muted font-mono">
-                <span>ITEMS: {activeSet.vocabulary?.length || 0}</span>
-                <span>LANG: {activeSet?.targetLanguage?.toUpperCase() || 'LANG'}</span>
-              </div>
-            }
-            actions={<HelpButton feature="studio" />}
           />
 
           <div className="w-full bg-transparent">
@@ -171,13 +147,6 @@ const VocabularyStudio: React.FC = () => {
       contentClassName="overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto pb-12 animate-in fade-in duration-500">
-        <div className="p-4 md:p-8 pb-2 md:pb-3">
-          <AppHeader
-            title={activeSet.title}
-            subtitle={`${activeSet.targetLanguage.toUpperCase()} • ${activeSet.vocabulary?.length || 0} items`}
-            size="sm"
-          />
-        </div>
 
         {activeTab === 'lexicon' && (
           <div className="p-4 md:p-8 pt-2 md:pt-3">

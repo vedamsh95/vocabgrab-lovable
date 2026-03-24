@@ -14,8 +14,18 @@ Schema:
       "partOfSpeech": "Noun/Verb/Adjective",
       "exampleSentence": "A cinematic, descriptive sentence showcasing the word in \${targetLanguage}",
       "exampleTranslation": "Translation of the example sentence in \${sourceLanguage}",
-      "coreForms": ["Structural Form 1 (e.g., Plural)", "Structural Form 2 (e.g., Past Participle)"],
-      "collocations": ["Common combination 1", "Common combination 2"],
+      "coreForms": [
+        { "label": "e.g., Plural", "value": "die Äpfel" },
+        { "label": "e.g., Genitive", "value": "des Apfels" },
+        { "label": "e.g., Diminutive", "value": "das Äpfelchen" },
+        { "label": "e.g., Related Adjective", "value": "apfelartig" },
+        { "label": "e.g., Compound Noun", "value": "der Apfelbaum" }
+      ],
+      "collocations": [
+        { "phrase": "einen Apfel essen", "translation": "to eat an apple" },
+        { "phrase": "ein saurer Apfel", "translation": "a sour apple" },
+        { "phrase": "in den sauren Apfel beißen", "translation": "to bite the bullet" }
+      ],
       "contextClash": {
         "relatedWord": "A confusing synonym or closely related word",
         "difference": "Explicit rule on when to use [TargetWord] vs [relatedWord]"
@@ -30,7 +40,9 @@ Schema:
 CEFR ADAPTATION RULES:
 The user's target CEFR level is \${targetLevel}. 
 \${targetLevelRules}
-Generate 20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
+Generate exactly 20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
+CRITICAL: You MUST provide EXACTLY 5 \`coreForms\` per word relevant to its partOfSpeech (e.g., conjugations for verbs, cases/plurals for nouns). The label must be short (e.g. 'Past Participle').
+CRITICAL: You MUST provide EXACTLY 3 \`collocations\` per word showing how the word is naturally grouped in the real world at a level appropriate for \${targetLevel}. Include accurate translations.
 `;
 
 
@@ -1248,8 +1260,18 @@ Output JSON:
       "priority": "high",
       "exampleSentence": "from story",
       "exampleTranslation": "translation of example sentence",
-      "coreForms": ["form 1", "form 2"],
-      "collocations": ["chunk 1", "chunk 2"],
+      "coreForms": [
+        { "label": "Plural", "value": "die Wörter" },
+        { "label": "Genitive", "value": "des Wortes" },
+        { "label": "Dative", "value": "dem Wort" },
+        { "label": "Diminutive", "value": "das Wörtchen" },
+        { "label": "Compound", "value": "das Wörterbuch" }
+      ],
+      "collocations": [
+        { "phrase": "ein Wort sagen", "translation": "to say a word" },
+        { "phrase": "kein Wort verstehen", "translation": "to not understand a word" },
+        { "phrase": "das letzte Wort haben", "translation": "to have the last word" }
+      ],
       "contextClash": {
         "relatedWord": "synonym",
         "difference": "when to use which"

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, ChevronDown, ArrowLeft, Search, Sparkles } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { Volume2, ChevronDown, ArrowLeft, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getActiveSet } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
@@ -7,9 +8,44 @@ import { clsx } from 'clsx';
 import { Logo } from '../Common/Logo';
 import HelpButton from '../Common/HelpButton';
 import { useTTS } from '../../hooks/useTTS';
-import { WordConstellation } from './WordConstellation';
+import { VocabDetailModal } from './VocabDetailModal';
 
 import type { StudySet, VocabItem } from '../../types/schema';
+
+// Card Component - Moved outside to prevent remounting on every parent render
+const VocabCard = ({
+  item,
+  onSelect,
+  onSpeak,
+}: {
+  item: VocabItem;
+  onSelect: (item: VocabItem) => void;
+  onSpeak: (text: string, e: React.MouseEvent) => void;
+}) => {
+  return (
+    <div
+      className="group relative flex flex-col p-4 bg-bg-elevated/50 border border-border-default rounded-2xl transition-all duration-300 hover:bg-bg-elevated hover:border-primary/50 cursor-pointer active:scale-[0.98]"
+      onClick={() => onSelect(item)}
+    >
+      <div className="flex items-center justify-between w-full">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={(e) => onSpeak(item.word, e)}
+            className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
+          >
+            <Volume2 size={20} />
+          </button>
+          <div>
+            <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors">
+              {item.word}
+            </h3>
+            <p className="text-sm text-text-muted">{item.translation}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
   embedded,
@@ -62,34 +98,14 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
     currentPage * itemsPerPage,
   );
 
-  // Card Component
-  const VocabCard = ({ item }: { item: VocabItem }) => {
-    return (
-      <div
-        className="group relative flex flex-col p-4 bg-bg-elevated/50 border border-border-default rounded-2xl transition-all duration-300 hover:bg-bg-elevated hover:border-primary/50 cursor-pointer active:scale-[0.98]"
-        onClick={() => setSelectedConstellationWord(item)}
-      >
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={(e) => handleSpeak(item.word, e)}
-              className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
-            >
-              <Volume2 size={20} />
-            </button>
-            <div>
-              <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors">
-                {item.word}
-              </h3>
-              <p className="text-sm text-text-muted">{item.translation}</p>
-            </div>
-          </div>
-          <div className="text-text-disabled transition-transform duration-300 group-hover:text-primary group-hover:translate-x-1">
-            <Sparkles size={20} />
-          </div>
-        </div>
-      </div>
-    );
+  // Helper to scroll the correct region
+  const scrollToTop = () => {
+    const scrollRegion = document.getElementById('app-scroll-region');
+    if (scrollRegion) {
+      scrollRegion.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -100,13 +116,7 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
       )}
     >
       {/* Header / Search */}
-      <div className="sticky top-0 z-30 bg-bg-base/95 backdrop-blur-xl py-4 -mx-4 px-4 mb-8 border-b border-border-custom md:static md:bg-transparent md:border-none md:p-0 md:m-0">
-        <div className="flex items-center gap-3 mb-4 md:hidden">
-          <Link to="/dashboard" className="p-2 -ml-2 text-text-muted hover:text-text-primary">
-            <ArrowLeft />
-          </Link>
-          <h1 className="text-lg font-bold truncate">{activeSet.title}</h1>
-        </div>
+      <div className="sticky top-0 z-30 bg-bg-base/95 backdrop-blur-xl py-4 -mx-4 px-4 mb-4 border-b border-border-custom md:static md:bg-transparent md:border-none md:p-0 md:m-0">
 
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
@@ -158,42 +168,38 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
           <tbody className="divide-y divide-border-default">
             {currentItems.map((item, index) => {
               return (
-                <React.Fragment key={index}>
-                  <tr
-                    onClick={() => setSelectedConstellationWord(item)}
-                    className="cursor-pointer transition-colors hover:bg-bg-elevated/50 group"
-                  >
-                    <td className="p-5">
-                      <span className="font-bold text-lg text-text-primary group-hover:text-primary transition-colors">
-                        {item.word}
+                <tr
+                  key={item.word + index}
+                  onClick={() => setSelectedConstellationWord(item)}
+                  className="cursor-pointer transition-colors hover:bg-bg-elevated/50 group"
+                >
+                  <td className="p-5">
+                    <span className="font-bold text-lg text-text-primary group-hover:text-primary transition-colors">
+                      {item.word}
+                    </span>
+                  </td>
+                  <td className="p-5 text-base text-text-secondary">{item.translation}</td>
+                  <td className="p-5 font-mono text-sm text-text-muted">
+                    {item.pronunciation ? (
+                      <span className="bg-bg-elevated px-2 py-1 rounded-md">
+                        /{item.pronunciation}/
                       </span>
-                    </td>
-                    <td className="p-5 text-base text-text-secondary">{item.translation}</td>
-                    <td className="p-5 font-mono text-sm text-text-muted">
-                      {item.pronunciation ? (
-                        <span className="bg-bg-elevated px-2 py-1 rounded-md">
-                          /{item.pronunciation}/
-                        </span>
-                      ) : (
-                        <span className="opacity-30">-</span>
-                      )}
-                    </td>
-                    <td className="p-5 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={(e) => handleSpeak(item.word, e)}
-                          className="p-2.5 rounded-full hover:bg-primary/10 text-text-muted hover:text-primary transition-all active:scale-95"
-                          title="Listen"
-                        >
-                          <Volume2 size={18} />
-                        </button>
-                        <div className="transition-transform duration-300 text-text-disabled group-hover:text-primary group-hover:translate-x-1">
-                          <Sparkles size={18} />
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                </React.Fragment>
+                    ) : (
+                      <span className="opacity-30">-</span>
+                    )}
+                  </td>
+                  <td className="p-5 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        onClick={(e) => handleSpeak(item.word, e)}
+                        className="p-2.5 rounded-full hover:bg-primary/10 text-text-muted hover:text-primary transition-all active:scale-95"
+                        title="Listen"
+                      >
+                        <Volume2 size={18} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
               );
             })}
           </tbody>
@@ -202,7 +208,12 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
 
       <div className="md:hidden flex flex-col gap-3">
         {currentItems.map((item, index) => (
-          <VocabCard key={index} item={item} />
+          <VocabCard
+            key={item.word + index}
+            item={item}
+            onSelect={setSelectedConstellationWord}
+            onSpeak={handleSpeak}
+          />
         ))}
       </div>
 
@@ -212,7 +223,7 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
           <button
             onClick={() => {
               setCurrentPage((p) => Math.max(1, p - 1));
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              scrollToTop();
             }}
             disabled={currentPage === 1}
             className="p-3 rounded-xl bg-bg-elevated disabled:opacity-50 hover:bg-bg-elevated-hover transition-colors"
@@ -225,7 +236,7 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
           <button
             onClick={() => {
               setCurrentPage((p) => Math.min(totalPages, p + 1));
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              scrollToTop();
             }}
             disabled={currentPage === totalPages}
             className="p-3 rounded-xl bg-bg-elevated disabled:opacity-50 hover:bg-bg-elevated-hover transition-colors"
@@ -243,13 +254,16 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
       )}
 
       {/* Semantic Neural Constellation Modal */}
-      {selectedConstellationWord && (
-        <WordConstellation
-          word={selectedConstellationWord}
-          targetLanguage={activeSet.targetLanguage}
-          onClose={() => setSelectedConstellationWord(null)}
-        />
-      )}
+      <AnimatePresence>
+        {selectedConstellationWord && (
+          <VocabDetailModal
+            vocab={selectedConstellationWord}
+            isOpen={!!selectedConstellationWord}
+            targetLanguage={activeSet.targetLanguage}
+            onClose={() => setSelectedConstellationWord(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -5,8 +5,8 @@ export interface VocabItem {
   exampleSentence?: string;
   exampleTranslation?: string;
   pronunciation?: string;
-  coreForms?: string[]; // e.g., ["Plural: Äpfel", "Genitive: Apfels"]
-  collocations?: string[]; // e.g., ["einen Fehler machen"]
+  coreForms?: { label: string; value: string }[]; 
+  collocations?: { phrase: string; translation: string }[]; 
   contextClash?: {
     relatedWord: string;
     difference: string;
