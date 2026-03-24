@@ -271,32 +271,43 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         switch (mode) {
           case 'vocab': {
-            let setsToScan: StudySet[] | undefined = undefined;
-            // Only consider sets that actually have vocabulary (ignore Reading/Blueprint sets)
-            const allVocabSets = getAllSets(userId!).filter(s => Array.isArray(s.vocabulary) && s.vocabulary.length > 0);
+            // Only consider vocab sets in the SAME target language (ignore other languages + non-vocab sets)
+            const allVocabSets = getAllSets(userId!).filter(s =>
+              Array.isArray(s.vocabulary) && s.vocabulary.length > 0 &&
+              s.targetLanguage?.toLowerCase() === targetLanguage?.toLowerCase()
+            );
+            let setsForExclusion: StudySet[] = allVocabSets; // DEFAULT: use ALL matching vocab sets
             
-            // SMART PRE-CHECK (Layer 1)
+            // SMART PRE-CHECK (Layer 1) — narrow the exclusion list to only related sets
             if (allVocabSets.length > 0) {
               try {
                 const existingSetsData = allVocabSets.map(s => ({ id: s.id, title: s.title }));
+                console.log(`[DEDUP] Pre-check: topic="${topic}", sending ${existingSetsData.length} set titles`);
+                
                 const relatedRes = await aiService.findRelatedSets({
                   targetLanguage,
                   topic,
                   existingSets: existingSetsData
                 });
                 
+                console.log('[DEDUP] Pre-check response:', JSON.stringify(relatedRes));
+                
                 if (relatedRes?.relatedIds && relatedRes.relatedIds.length > 0) {
-                  setsToScan = allVocabSets.filter(s => relatedRes.relatedIds.includes(s.id));
+                  setsForExclusion = allVocabSets.filter(s => relatedRes.relatedIds.includes(s.id));
+                  console.log(`[DEDUP] Narrowed to ${setsForExclusion.length} related sets`);
                 } else {
-                  // No related sets found, so zero overlap risk!
-                  setsToScan = [];
+                  // No related sets found — still use ALL sets as safety fallback
+                  console.log('[DEDUP] No related sets found, using full history as fallback');
+                  setsForExclusion = allVocabSets;
                 }
               } catch (e) {
-                console.warn('Smart Pre-Check failed, falling back to full history scan', e);
+                console.warn('[DEDUP] Smart Pre-Check failed, using full history fallback', e);
+                setsForExclusion = allVocabSets;
               }
             }
 
-            const excludedWordsText = getFormattedExclusionList(setsToScan);
+            const excludedWordsText = getFormattedExclusionList(setsForExclusion);
+            console.log(`[DEDUP] Exclusion list: ${excludedWordsText ? excludedWordsText.split('\n').length + ' groups' : 'NONE (no prior vocab)'}`);
             parsed = await aiService.generateVocab({ ...baseParams, excludedWordsText });
             break;
           }

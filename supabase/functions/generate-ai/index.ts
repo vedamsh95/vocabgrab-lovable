@@ -73,9 +73,9 @@ Deno.serve(async (req: Request) => {
       case 'blueprint_init':
       case 'infographic':
       case 'question_evaluator':
-      case 'find_related_sets':
         featureName = 'ai_generations';
         break;
+      case 'find_related_sets':
       case 'blueprint_archetype':
       case 'blueprint_swap':
       case 'blueprint_question':
