@@ -19,8 +19,8 @@ interface ReadingLoungeProps {
     sentenceId: string;
     blueprintId: string;
     blueprintName: string;
-    structureFormula: string;
-    linkStrength: 'explicit' | 'supporting';
+    structureFormula?: string;
+    linkStrength?: 'explicit' | 'supporting';
     rationale?: string;
   }[];
 }
