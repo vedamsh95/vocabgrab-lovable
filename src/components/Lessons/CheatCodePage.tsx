@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import CheatCodeView from './CheatCodeView';
+import { getDifficultyText } from '../../utils/difficulty';
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
-import { Play, Brain, Layers, Sparkles, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Brain, Layers } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
-import { clsx } from 'clsx';
 import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 import ModuleEntryGrid from '../Common/ModuleEntryGrid';
+import { ModuleCard } from '../Common/ModuleCard';
 
 import { supabase } from '../../lib/auth';
 
@@ -190,133 +191,23 @@ const CheatCodePage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {group.lessons.map((lesson, idx) => {
-                  // SRS Logic
-                  const lastReviewed = lesson.progress?.last_reviewed
-                    ? new Date(lesson.progress.last_reviewed)
-                    : null;
-                  const now = new Date();
-                  const hoursSince = lastReviewed
-                    ? (now.getTime() - lastReviewed.getTime()) / (1000 * 60 * 60)
-                    : null;
-
-                  // Status Determination
-                  // NEW: Never reviewed
-                  // RUSTY: Reviewed > 72 hours ago
-                  // POLISHED: Reviewed < 72 hours ago
-
-                  let status: 'new' | 'polished' | 'rusty' = 'new';
-                  if (lastReviewed) {
-                    status = hoursSince && hoursSince > 72 ? 'rusty' : 'polished';
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveLesson(lesson)}
-                      className={clsx(
-                        'text-left group relative border rounded-2xl p-6 transition-all hover:-translate-y-1 hover:shadow-2xl overflow-hidden flex flex-col h-full',
-                        status === 'polished'
-                          ? 'bg-gradient-to-br from-emerald-900/10 to-transparent border-primary/30 hover:border-primary/50 hover:shadow-primary/10'
-                          : status === 'rusty'
-                            ? 'bg-gradient-to-br from-orange-900/10 to-transparent border-warning/30 hover:border-warning/50 hover:shadow-warning/10'
-                            : 'bg-gradient-to-br from-white/5 to-white/[0.02] border-border-subtle hover:border-border-default',
-                      )}
-                    >
-                      {/* Rust Overlay Texture (Optional CSS trick or generic overlay) */}
-                      {status === 'rusty' && (
-                        <div className="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/rust.png')] mix-blend-overlay"></div>
-                      )}
-
-                      <div className="mb-4 flex justify-between items-start relative z-10">
-                        <div
-                          className={clsx(
-                            'w-10 h-10 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110',
-                            status === 'polished'
-                              ? 'bg-primary/10 text-primary'
-                              : status === 'rusty'
-                                ? 'bg-warning/10 text-warning'
-                                : 'bg-white/5 text-slate-400',
-                          )}
-                        >
-                          <Brain size={20} />
-                        </div>
-
-                        <div className="flex flex-col items-end gap-1">
-                          <span className="text-[10px] font-bold text-slate-500 bg-black/20 px-2 py-1 rounded border border-white/5">
-                            {lesson.difficulty}
-                          </span>
-
-                          {/* Status Badge */}
-                          {status === 'rusty' && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-warning bg-warning/10 px-2 py-0.5 rounded border border-warning/20 animate-pulse">
-                              <AlertTriangle size={10} /> RUSTY
-                            </span>
-                          )}
-                          {status === 'polished' && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
-                              <CheckCircle size={10} /> FRESH
-                            </span>
-                          )}
-                          {status === 'new' && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-info bg-info/10 px-2 py-0.5 rounded border border-info/20">
-                              <Sparkles size={10} /> NEW
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <h3
-                        className={clsx(
-                          'text-lg font-bold mb-2 line-clamp-2 transition-colors relative z-10',
-                          status === 'rusty'
-                            ? 'text-warning bg-clip-text'
-                            : status === 'polished'
-                              ? 'text-text-primary group-hover:text-primary'
-                              : 'text-text-primary',
-                        )}
-                      >
-                        {lesson.title}
-                      </h3>
-
-                      {/* Time Text */}
-                      {lastReviewed && (
-                        <div className="text-[10px] text-text-muted font-mono mb-4 flex items-center gap-1">
-                          <Clock size={10} />
-                          {hoursSince && hoursSince < 1
-                            ? 'Just now'
-                            : hoursSince && hoursSince < 24
-                              ? `${Math.floor(hoursSince)}h ago`
-                              : `${Math.floor((hoursSince || 0) / 24)}d ago`}
-                        </div>
-                      )}
-
-                      <div
-                        className={clsx(
-                          'mt-auto pt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors relative z-10',
-                          status === 'rusty'
-                            ? 'text-warning/70'
-                            : status === 'polished'
-                              ? 'text-primary/70'
-                              : 'text-text-muted',
-                        )}
-                      >
-                        <Play size={12} fill="currentColor" />
-                        {status === 'rusty' ? 'Polishing Drill' : 'Start Protocol'}
-                      </div>
-
-                      {/* Hover Glow */}
-                      <div
-                        className={clsx(
-                          'absolute inset-0 bg-gradient-to-r opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none',
-                          status === 'rusty'
-                            ? 'from-orange-500/0 via-orange-500/5 to-orange-500/0'
-                            : 'from-emerald-500/0 via-emerald-500/5 to-emerald-500/0',
-                        )}
-                      />
-                    </button>
-                  );
-                })}
+                {group.lessons.map((lesson, idx) => (
+                  <ModuleCard
+                    key={idx}
+                    title={lesson.title}
+                    themeColor="pink"
+                    typeBadge="Grammar Hack"
+                    icon={<Brain size={16} />}
+                    topRightMetrics={
+                      <span className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-black text-text-muted uppercase tracking-wider">
+                          {getDifficultyText(lesson.difficulty)}
+                        </span>
+                      </span>
+                    }
+                    onClick={() => setActiveLesson(lesson)}
+                  />
+                ))}
               </div>
             </section>
           ))

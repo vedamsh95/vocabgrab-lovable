@@ -98,8 +98,7 @@ const Library: React.FC = () => {
     setActiveSetId(id, userId);
     setActiveSetIdState(id);
   };
-  const handleDelete = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
+  const handleDelete = (id: string) => {
     if (!userId) return;
     if (window.confirm('Are you sure you want to delete this study set? This cannot be undone.')) {
       deleteStudySet(id, userId);
@@ -526,7 +525,7 @@ const Library: React.FC = () => {
                   </div>
                 ) : (
                   // GRID OF SETS
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
                         <StudySetCard
@@ -553,7 +552,7 @@ const Library: React.FC = () => {
                             setRenamingSetId(s.id);
                             setRenamingTitle(s.title);
                           }}
-                          onDelete={(id) => handleDelete(null as any, id)}
+                          onDelete={(id) => handleDelete(id)}
                           onExport={(s) => setExportingSet(s as any)}
                           onToggleSync={toggleSync}
                         />
@@ -583,7 +582,7 @@ const Library: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
                         <motion.div
@@ -630,7 +629,10 @@ const Library: React.FC = () => {
                               <Edit2 size={12} /> Rename
                             </button>
                             <button
-                              onClick={(e) => handleDelete(e, set.id)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete(set.id);
+                              }}
                               className="p-1.5 rounded-md hover:bg-error/20 text-text-muted hover:text-error transition-colors"
                               title="Delete Collection (Ungroup)"
                             >

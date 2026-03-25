@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { useProgressStore } from '../../store/useProgressStore';
 import { useTTS } from '../../hooks/useTTS';
-import { AppModal } from '../Common/AppModal';
 import type { ReadingContent, AnalyzedSentence } from '../../types/schema';
 import { ReadingInspector } from './ReadingInspector';
 import { ReadingLab } from './ReadingLab';
@@ -130,8 +129,16 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
                   key={wIdx}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setSelectedWord({ word: cleanWord, translation: '...' });
-                    setSelectedSentence(sentence);
+                    const glossaryMatch = content.conversationContext?.keyVocabulary?.find(
+                      kv => kv.word.toLowerCase() === cleanWord.toLowerCase()
+                    );
+                    setSelectedWord({ 
+                      word: cleanWord, 
+                      translation: glossaryMatch?.translation || 'Tap to translate...',
+                      grammarTip: glossaryMatch?.context 
+                    });
+                    // Only set sentence for desktop if we are NOT in word mode? 
+                    // Actually, if we are in word mode, we specifically DON'T want the right panel to jump.
                   }}
                   className={clsx(
                     "cursor-pointer inline px-0.5 rounded-md transition-all duration-200",
@@ -465,25 +472,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
         </div>
       </div>
 
-      {/* Desktop Specific Modal for Word Details */}
-      <AppModal 
-        isOpen={!isMobile && (!!selectedWord)} 
-        onClose={() => setSelectedWord(null)}
-        contentClassName="max-w-7xl h-[95vh]"
-      >
-        <div className="bg-bg-base rounded-3xl overflow-hidden shadow-2xl border border-border-default h-full">
-          <ReadingInspector 
-            selectedSentence={selectedSentence}
-            selectedWord={null} // Desktop doesn't use Inspector for word lookups anymore
-            onCloseSentence={() => {
-              setSelectedSentence(null);
-              setSelectedWord(null);
-            }}
-            onCloseWord={() => setSelectedWord(null)}
-            targetLanguage={content.targetLanguage}
-          />
-        </div>
-      </AppModal>
+      {/* Desktop Specific Modal for Word Details (REMOVED: User wanted Toast only) */}
 
       {/* Desktop Word Quick-Look Toast */}
       <AnimatePresence>

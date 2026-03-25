@@ -67,7 +67,7 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({ content }) => {
   const [chatStates, setChatStates] = useState<Record<number, ChatState>>({});
   const [userInput, setUserInput] = useState('');
   const [isEvaluatorLoading, setIsEvaluatorLoading] = useState(false);
-  const [showHint, setShowHint] = useState(false);
+  const [showHints, setShowHints] = useState<Record<number, boolean>>({});
   const [viewMode, setViewMode] = useState<'quiz' | 'results'>('quiz');
   const [isEvaluatingOverall] = useState(false);
 
@@ -320,17 +320,23 @@ export const ReadingLab: React.FC<ReadingLabProps> = ({ content }) => {
                 {currentQ?.context && (
                     <div className="px-4 pb-2 shrink-0">
                         <AnimatePresence mode="wait">
-                            {showHint ? (
+                            {showHints[activeQIdx] ? (
                                 <motion.div 
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
-                                    className="bg-primary/5 border-l-2 border-primary/30 p-3 rounded-r-xl"
+                                    className="bg-primary/5 border-l-2 border-primary/30 p-3 rounded-r-xl relative group"
                                 >
                                     <p className="text-xs text-text-muted italic leading-relaxed">"{currentQ.context}"</p>
+                                    <button 
+                                        onClick={() => setShowHints(prev => ({ ...prev, [activeQIdx]: false }))}
+                                        className="mt-2 flex items-center gap-1.5 px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest bg-bg-surface border border-border-default text-text-muted hover:text-primary transition-all shadow-sm"
+                                    >
+                                        <Lightbulb size={10} /> Hide Hint
+                                    </button>
                                 </motion.div>
                             ) : (
                                 <button 
-                                    onClick={() => setShowHint(true)}
+                                    onClick={() => setShowHints(prev => ({ ...prev, [activeQIdx]: true }))}
                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-bg-elevated border border-border-default text-text-muted hover:text-primary transition-all"
                                 >
                                     <Lightbulb size={12} /> Show Hint

@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  BookOpen, 
-  Clock, 
-  Target, 
+import {
+  BookOpen,
   ChevronLeft,
   Search,
   Sparkles
@@ -14,11 +12,13 @@ import StandardAppShell from '../Layout/StandardAppShell';
 import ReadingLounge from './ReadingLounge';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Logo } from '../Common/Logo';
+import { ModuleCard } from '../Common/ModuleCard';
 import { getAllSets } from '../../lib/storage';
 import { useProgressStore } from '../../store/useProgressStore';
 import type { ReadingContent } from '../../types/schema';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
+import { getDifficultyText } from '../../utils/difficulty';
 
 const ReadingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -108,7 +108,7 @@ const ReadingPage: React.FC = () => {
               )
             }
             title={selectedSection ? selectedSection.title : "Reading"}
-            meta={selectedSection ? `${selectedSection.mode.toUpperCase()} • ${selectedSection.metadata?.cefrLevel || 'B1'}` : "Explore stories and conversations"}
+            meta={selectedSection ? `${selectedSection.mode.toUpperCase()} • ${getDifficultyText(selectedSection.metadata?.cefrLevel)}` : "Explore stories and conversations"}
           />
           <MobileTopBar
             leading={
@@ -207,71 +207,19 @@ const ReadingPage: React.FC = () => {
                 </motion.button>
 
                 {filteredSections.map((section) => (
-                  <button
+                  <ModuleCard
                     key={section.id}
+                    title={section.title}
+                    themeColor="primary"
+                    icon={<BookOpen size={16} />}
+                    topRightMetrics={null}
+                    bottomTags={[
+                      getDifficultyText(section.metadata?.cefrLevel),
+                      `${section.metadata?.estimatedMinutes || '5'}M`,
+                      ...(section.content?.[0]?.grammarTags || [])
+                    ]}
                     onClick={() => setSelectedId(section.id)}
-                    className="group bg-bg-surface border border-border-default rounded-[32px] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/5 transition-all text-left flex flex-col h-full active:scale-[0.98]"
-                  >
-                    {/* Visual Header */}
-                    <div className="h-32 bg-gradient-to-br from-primary/10 via-primary/5 to-bg-surface p-6 flex flex-col justify-between relative overflow-hidden shrink-0">
-                      <div className="absolute -right-4 -top-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700" />
-                      <div className="z-10 flex justify-between items-start">
-                        <span className="px-3 py-1 bg-bg-surface/80 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-widest text-primary border border-primary/20">
-                          {section.mode}
-                        </span>
-                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform">
-                          <BookOpen size={16} />
-                        </div>
-                      </div>
-                      <div className="z-10 flex items-center gap-2">
-                        <span className="text-[10px] font-black text-text-muted flex items-center gap-1.5 uppercase tracking-wider">
-                          <Target size={12} className="text-primary" />
-                          {section.metadata?.cefrLevel || 'B1'}
-                        </span>
-                        <div className="w-1 h-1 rounded-full bg-border-default" />
-                        <span className="text-[10px] font-black text-text-muted flex items-center gap-1.5 uppercase tracking-wider">
-                          <Clock size={12} className="text-primary" />
-                          {section.metadata?.estimatedMinutes || '5'}m
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content Body */}
-                    <div className="p-6 flex-1 flex flex-col">
-                      <h3 className="text-lg font-bold text-text-primary leading-tight group-hover:text-primary transition-colors line-clamp-2">
-                        {section.title}
-                      </h3>
-                      <p className="text-xs text-text-muted mt-2 line-clamp-3 leading-relaxed font-medium">
-                        {section.conversationContext?.summary || 'Deepen your understanding through immersive reading and interactive analysis.'}
-                      </p>
-
-                      <div className="mt-auto pt-4">
-                        {/* Grammar Focus Tags */}
-                        {section.content?.[0]?.grammarTags && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {section.content[0].grammarTags.slice(0, 3).map((tag, idx) => {
-                              const colors = [
-                                'text-blue-500 bg-blue-500/10 border-blue-500/20',
-                                'text-purple-500 bg-purple-500/10 border-purple-500/20',
-                                'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
-                              ];
-                              return (
-                                <span
-                                  key={idx}
-                                  className={clsx(
-                                    'px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border whitespace-nowrap',
-                                    colors[idx % colors.length],
-                                  )}
-                                >
-                                  {tag.split(':')[1] || tag}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </button>
+                  />
                 ))}
               </div>
             )}

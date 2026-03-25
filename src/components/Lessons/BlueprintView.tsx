@@ -15,6 +15,8 @@ import {
   Swords,
   Share2,
   Layers,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
 import { SocialDynamics } from './SocialDynamics';
 import { TacticalArsenal } from './TacticalArsenal';
@@ -30,6 +32,7 @@ import { MobileTopBar } from '../Layout/MobileTopBar';
 import { PageHeader } from '../Layout/PageHeader';
 import { Logo } from '../Common/Logo';
 import ModuleEntryGrid from '../Common/ModuleEntryGrid';
+import { ModuleCard } from '../Common/ModuleCard';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
 
 interface LessonGroup {
@@ -232,49 +235,36 @@ const BlueprintView: React.FC = () => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {group.blueprints.map((lesson, idx) => (
-                          <button
+                          <ModuleCard
                             key={idx}
-                            onClick={() => {
-                              setActiveLesson(lesson);
-                            }}
-                            className="group relative h-auto md:h-72 aspect-[4/3] md:aspect-auto rounded-3xl overflow-hidden border border-border-subtle hover:border-primary/50 transition-all hover:shadow-2xl hover:shadow-primary/20 text-left flex flex-col bg-bg-elevated"
-                          >
-                            {/* Card Background image placeholder or gradient */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-bg-elevated to-bg-surface opacity-100 group-hover:scale-105 transition-transform duration-700" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60" />
-
-                            <div className="relative z-10 p-6 h-full flex flex-col justify-end">
-                              <div className="mb-auto flex justify-between w-full">
-                                <span className="w-10 h-10 rounded-full bg-bg-surface/20 backdrop-blur-md flex items-center justify-center text-sm font-bold text-white border border-white/10 group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-colors">
-                                  {idx + 1}
-                                </span>
-                                <span className="px-2 py-1 rounded-md bg-black/40 text-[10px] font-bold uppercase tracking-wider text-white/80 border border-white/10 backdrop-blur-md">
+                            title={lesson.title}
+                            description={
+                              (lesson.objectives || []).length > 0
+                                ? (lesson.objectives || []).slice(0, 2).map((o) => `• ${o}`).join('\n')
+                                : 'Master this scenario by analyzing native dynamics and deploying tactics.'
+                            }
+                            themeColor="accent"
+                            typeBadge={
+                              <span className="px-3 py-1 bg-bg-surface/80 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-widest text-accent border border-accent/20">
+                                MISSION {idx + 1}
+                              </span>
+                            }
+                            icon={<Zap size={16} />}
+                            topRightMetrics={
+                              <>
+                                <span className="text-[10px] font-black w-auto text-text-muted flex items-center gap-1.5 uppercase tracking-wider">
+                                  <Clock size={12} className="text-accent" />
                                   {lesson.duration || '15m'}
                                 </span>
                                 {lesson.init_data && (
-                                  <span className="px-2 py-1 rounded-md bg-primary/20 text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/20 backdrop-blur-md animate-pulse">
-                                    V2
+                                  <span className="px-2 py-0.5 rounded-md bg-accent/20 text-[10px] font-bold uppercase tracking-wider text-accent border border-accent/20 animate-pulse ml-2 flex items-center gap-1">
+                                    <Sparkles size={10} /> V2
                                   </span>
                                 )}
-                              </div>
-
-                              <div>
-                                <h3 className="text-2xl font-bold text-white mb-2 leading-tight drop-shadow-md">
-                                  {lesson.title}
-                                </h3>
-                                <div className="flex flex-wrap gap-2 opacity-80">
-                                  {(lesson.objectives || []).slice(0, 2).map((obj, i) => (
-                                    <span
-                                      key={i}
-                                      className="text-xs text-white/90 truncate max-w-[200px] block"
-                                    >
-                                      • {obj}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            </div>
-                          </button>
+                              </>
+                            }
+                            onClick={() => setActiveLesson(lesson)}
+                          />
                         ))}
                       </div>
                     </section>
