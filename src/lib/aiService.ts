@@ -89,7 +89,6 @@ interface FindRelatedParams extends BaseGenerationParams {
 }
 
 interface RoleplayForensicsParams extends BaseGenerationParams {
-
   history: any[];
   missionContext: any;
   userPersona: any;

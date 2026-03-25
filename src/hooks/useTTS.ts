@@ -169,12 +169,20 @@ export const useTTS = () => {
       const genderKey = variant === 'male' ? 'Male' : 'Female';
       voice = availableVoices.find((v) => v.lang === langCode && v.name.includes(genderKey));
     }
+
     if (!voice) {
+      const isApple = (v: SpeechSynthesisVoice) =>
+        v.name.includes('Apple') ||
+        v.name.includes('Siri') ||
+        v.voiceURI.toLowerCase().includes('apple');
+
       voice =
         availableVoices.find((v) => v.lang === langCode && v.name.includes('Google')) ||
+        availableVoices.find((v) => v.lang === langCode && isApple(v)) ||
         availableVoices.find((v) => v.lang === langCode && v.name.includes('Microsoft')) ||
         availableVoices.find((v) => v.lang === langCode);
     }
+
     if (voice) utterance.voice = voice;
 
     utterance.rate = 0.9;

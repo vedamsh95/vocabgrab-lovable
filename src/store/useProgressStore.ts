@@ -59,7 +59,7 @@ export const useProgressStore = create<ProgressState>()(
         if (currentUserId !== userId) {
           // Initialize storage (migrate legacy data if needed)
           initializeStorage(userId);
-          
+
           // User changed - reset all progress to prevent data leakage
           const newState = {
             ...getDefaultState(),

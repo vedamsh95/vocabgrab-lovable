@@ -227,7 +227,9 @@ export const BlueprintConstructor: React.FC<BlueprintConstructorProps> = ({ data
 
         {/* Next Button */}
         <AnimatePresence>
-          {revealedIds.some((id) => shuffledBlueprints.find((b) => (b.id || '') === id)?.is_correct) && (
+          {revealedIds.some(
+            (id) => shuffledBlueprints.find((b) => (b.id || '') === id)?.is_correct,
+          ) && (
             <motion.div
               key="next-action"
               initial={{ opacity: 0, y: 10 }}

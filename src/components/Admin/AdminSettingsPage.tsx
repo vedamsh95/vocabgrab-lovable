@@ -12,7 +12,7 @@ const AVAILABLE_PROVIDERS = [
   { id: 'gemini', name: 'Google Gemini', defaultModel: 'gemini-2.5-flash-lite' },
   { id: 'openai', name: 'OpenAI', defaultModel: 'gpt-4o-mini' },
   { id: 'minimax', name: 'MiniMax', defaultModel: 'MiniMax-Text-01' },
-  { id: 'qwen', name: 'Alibaba Qwen', defaultModel: 'qwen-plus' }
+  { id: 'qwen', name: 'Alibaba Qwen', defaultModel: 'qwen-plus' },
 ];
 
 export const AdminSettingsPage: React.FC = () => {
@@ -23,10 +23,10 @@ export const AdminSettingsPage: React.FC = () => {
       gemini: { model: 'gemini-2.5-flash-lite' },
       openai: { model: 'gpt-4o-mini' },
       minimax: { model: 'MiniMax-Text-01' },
-      qwen: { model: 'qwen-plus' }
-    }
+      qwen: { model: 'qwen-plus' },
+    },
   });
-  
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -42,13 +42,13 @@ export const AdminSettingsPage: React.FC = () => {
         .select('value')
         .eq('key', 'llm_provider')
         .single();
-      
+
       if (data?.value) {
         // Merge with defaults to ensure all providers exist
-        setConfig(prev => ({
+        setConfig((prev) => ({
           ...prev,
           ...data.value,
-          providers: { ...prev.providers, ...(data.value.providers || {}) }
+          providers: { ...prev.providers, ...(data.value.providers || {}) },
         }));
       }
     } catch (error) {
@@ -62,12 +62,13 @@ export const AdminSettingsPage: React.FC = () => {
     setIsSaving(true);
     setMessage('');
     try {
-      const { error } = await supabase
-        .from('app_config')
-        .upsert({
+      const { error } = await supabase.from('app_config').upsert(
+        {
           key: 'llm_provider',
-          value: config as unknown as any
-        }, { onConflict: 'key' });
+          value: config as unknown as any,
+        },
+        { onConflict: 'key' },
+      );
 
       if (error) throw error;
       setMessage('Settings saved successfully.');
@@ -80,20 +81,21 @@ export const AdminSettingsPage: React.FC = () => {
   };
 
   const updateProviderModel = (providerId: string, model: string) => {
-    setConfig(prev => ({
+    setConfig((prev) => ({
       ...prev,
       providers: {
         ...prev.providers,
-        [providerId]: { model }
-      }
+        [providerId]: { model },
+      },
     }));
   };
 
-  if (isLoading) return (
-    <div className="flex justify-center p-20">
-      <Loader2 className="animate-spin text-blue-500" />
-    </div>
-  );
+  if (isLoading)
+    return (
+      <div className="flex justify-center p-20">
+        <Loader2 className="animate-spin text-blue-500" />
+      </div>
+    );
 
   return (
     <div className="space-y-6">
@@ -113,7 +115,9 @@ export const AdminSettingsPage: React.FC = () => {
       </div>
 
       {message && (
-        <div className={`p-4 rounded-lg flex items-center gap-2 ${message.includes('Error') ? 'bg-red-500/10 text-red-500 border border-red-500/20' : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'}`}>
+        <div
+          className={`p-4 rounded-lg flex items-center gap-2 ${message.includes('Error') ? 'bg-red-500/10 text-red-500 border border-red-500/20' : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'}`}
+        >
           {message}
         </div>
       )}
@@ -126,7 +130,9 @@ export const AdminSettingsPage: React.FC = () => {
           </div>
           <div>
             <h2 className="text-lg font-bold text-white">LLM Routing Engine</h2>
-            <p className="text-sm text-slate-400">Manage the active AI model for dynamic generations.</p>
+            <p className="text-sm text-slate-400">
+              Manage the active AI model for dynamic generations.
+            </p>
           </div>
         </div>
 
@@ -134,21 +140,25 @@ export const AdminSettingsPage: React.FC = () => {
           {/* Active Settings */}
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Active Provider</label>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Active Provider
+              </label>
               <select
                 value={config.active_provider}
                 onChange={(e) => setConfig({ ...config, active_provider: e.target.value })}
                 className="w-full bg-slate-950 border border-slate-800 text-white rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
               >
-                {AVAILABLE_PROVIDERS.map(p => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
+                {AVAILABLE_PROVIDERS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-300">Rollout Scope</label>
-              
+
               <label className="flex items-start gap-3 p-3 rounded-lg border border-slate-800 bg-slate-950/50 cursor-pointer hover:bg-slate-800 transition-colors">
                 <input
                   type="radio"
@@ -160,7 +170,9 @@ export const AdminSettingsPage: React.FC = () => {
                 />
                 <div>
                   <div className="text-white font-medium">Global (All Users)</div>
-                  <div className="text-xs text-slate-400">All generations will route through the active provider.</div>
+                  <div className="text-xs text-slate-400">
+                    All generations will route through the active provider.
+                  </div>
                 </div>
               </label>
 
@@ -175,10 +187,12 @@ export const AdminSettingsPage: React.FC = () => {
                 />
                 <div>
                   <div className="flex items-center gap-2 text-white font-medium">
-                    Admin Only Testing 
+                    Admin Only Testing
                     <ShieldAlert size={14} className="text-red-500" />
                   </div>
-                  <div className="text-xs text-slate-400">Only Admins use the active provider. Standard users default to Gemini.</div>
+                  <div className="text-xs text-slate-400">
+                    Only Admins use the active provider. Standard users default to Gemini.
+                  </div>
                 </div>
               </label>
             </div>
@@ -188,14 +202,21 @@ export const AdminSettingsPage: React.FC = () => {
           <div className="space-y-4">
             <label className="block text-sm font-medium text-slate-300 mb-2">Model Versions</label>
             <div className="space-y-3">
-              {AVAILABLE_PROVIDERS.map(provider => (
-                <div key={provider.id} className={`p-3 rounded-lg border transition-all ${config.active_provider === provider.id ? 'border-blue-500 bg-blue-500/5' : 'border-slate-800 bg-slate-950/50'}`}>
+              {AVAILABLE_PROVIDERS.map((provider) => (
+                <div
+                  key={provider.id}
+                  className={`p-3 rounded-lg border transition-all ${config.active_provider === provider.id ? 'border-blue-500 bg-blue-500/5' : 'border-slate-800 bg-slate-950/50'}`}
+                >
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`font-medium ${config.active_provider === provider.id ? 'text-blue-400' : 'text-slate-300'}`}>
+                    <span
+                      className={`font-medium ${config.active_provider === provider.id ? 'text-blue-400' : 'text-slate-300'}`}
+                    >
                       {provider.name}
                     </span>
                     {config.active_provider === provider.id && (
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-blue-400 bg-blue-500/20 px-2 py-0.5 rounded">Active</span>
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-blue-400 bg-blue-500/20 px-2 py-0.5 rounded">
+                        Active
+                      </span>
                     )}
                   </div>
                   <input
@@ -208,10 +229,11 @@ export const AdminSettingsPage: React.FC = () => {
                 </div>
               ))}
             </div>
-            
+
             <p className="text-xs text-slate-500 italic flex items-center gap-2 mt-4">
               <ShieldAlert size={14} />
-              Remember to add API keys (OPENAI_API_KEY, MINIMAX_API_KEY, QWEN_API_KEY) to Supabase Edge Function Secrets.
+              Remember to add API keys (OPENAI_API_KEY, MINIMAX_API_KEY, QWEN_API_KEY) to Supabase
+              Edge Function Secrets.
             </p>
           </div>
         </div>

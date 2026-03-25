@@ -78,8 +78,6 @@ export const TacticalArsenal: React.FC<TacticalArsenalProps> = ({
         : questionLabel
       : 'Director';
 
-
-
     return (directorResult.micro_situations || [])
       .map((sit) => {
         const tactics = (sit.tactics || []).filter((t) => t.target_phrase).slice(0, 3);

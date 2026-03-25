@@ -5,8 +5,8 @@ export interface VocabItem {
   exampleSentence?: string;
   exampleTranslation?: string;
   pronunciation?: string;
-  coreForms?: { label: string; value: string; translation: string }[]; 
-  collocations?: { phrase: string; translation: string }[]; 
+  coreForms?: { label: string; value: string; translation: string }[];
+  collocations?: { phrase: string; translation: string }[];
   contextClash?: {
     relatedWord: string;
     difference: string;

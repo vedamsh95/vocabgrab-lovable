@@ -61,26 +61,28 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
     const maxTools = blueprints?.length || 5;
 
     if (conceptData?.mechanics && Array.isArray(conceptData.mechanics)) {
-      return conceptData.mechanics
-        .map((m) => {
-          // Resolve from blueprints if ID is present
-          const resolvedBlueprint = blueprints?.find((b) => b.id === m.target_blueprint_id);
-          return {
-            ...m,
-            pattern_name: m.pattern_name || resolvedBlueprint?.name || 'Unknown Pattern',
-            structure_formula:
-              m.structure_formula || resolvedBlueprint?.structure_formula || 'Unknown Formula',
-          };
-        })
-        // Filter out empty/invalid tools (ones without any meaningful content)
-        .filter((t) => {
-          const hasName = t.pattern_name && t.pattern_name !== 'Unknown Pattern';
-          const hasFormula = t.structure_formula && t.structure_formula !== 'Unknown Formula';
-          const hasModel = t.mental_model && t.mental_model.length > 0;
-          return hasName || hasFormula || hasModel;
-        })
-        // Cap at exactly the number of input blueprints
-        .slice(0, maxTools);
+      return (
+        conceptData.mechanics
+          .map((m) => {
+            // Resolve from blueprints if ID is present
+            const resolvedBlueprint = blueprints?.find((b) => b.id === m.target_blueprint_id);
+            return {
+              ...m,
+              pattern_name: m.pattern_name || resolvedBlueprint?.name || 'Unknown Pattern',
+              structure_formula:
+                m.structure_formula || resolvedBlueprint?.structure_formula || 'Unknown Formula',
+            };
+          })
+          // Filter out empty/invalid tools (ones without any meaningful content)
+          .filter((t) => {
+            const hasName = t.pattern_name && t.pattern_name !== 'Unknown Pattern';
+            const hasFormula = t.structure_formula && t.structure_formula !== 'Unknown Formula';
+            const hasModel = t.mental_model && t.mental_model.length > 0;
+            return hasName || hasFormula || hasModel;
+          })
+          // Cap at exactly the number of input blueprints
+          .slice(0, maxTools)
+      );
     }
 
     return [
@@ -157,7 +159,6 @@ export const LogicSwitchboard: React.FC<LogicSwitchboardProps> = ({
 
   const activeSentence = activeTool.practice_examples?.[currentSentenceIndex];
   if (!activeSentence) return null;
-
 
   // What to show in the output display
   const activeSwitchData = activeSentence.dynamic_transformations.find(

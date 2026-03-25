@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Table, Layers, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
 import { getActiveSet } from '../../lib/storage';
@@ -20,6 +20,15 @@ import { supabase } from '../../lib/auth';
 const VocabularyStudio: React.FC = () => {
   const [activeSet, setActiveSet] = useState<any>(null);
   const [showGrid, setShowGrid] = useState(false);
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (activeSet?.isSuperset) {
+      navigate(`/superset/${activeSet.id}`);
+    } else {
+      setShowGrid(true);
+    }
+  };
 
   const loadVocab = (set: any) => {
     setActiveSet(set);
@@ -88,7 +97,7 @@ const VocabularyStudio: React.FC = () => {
             leading={
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setShowGrid(true)}
+                  onClick={handleBack}
                   className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
                 >
                   <Layers size={18} />
@@ -115,7 +124,7 @@ const VocabularyStudio: React.FC = () => {
             leading={
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setShowGrid(true)}
+                  onClick={handleBack}
                   className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
                 >
                   <Layers size={18} />
@@ -174,7 +183,6 @@ const VocabularyStudio: React.FC = () => {
       contentClassName="overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto pb-12 animate-in fade-in duration-500">
-
         {activeTab === 'lexicon' && (
           <div className="p-4 md:p-8 pt-2 md:pt-3">
             <ErrorBoundary label="Vocabulary Table" showRetry>

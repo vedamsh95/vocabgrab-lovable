@@ -64,10 +64,25 @@ const normalizeStudySet = (set: StudySet): StudySet => {
   // 2. Ensure arrays are initialized (Prevent "cannot read property of undefined")
   set.vocabulary = set.vocabulary || [];
   set.flashcards = set.flashcards || []; // Often optional but good to have
-  set.readingSections = set.readingSections || [];
+
+  // Repair legacy reading sections missing critical fields
+  set.readingSections = (set.readingSections || []).map((section, idx) => ({
+    ...section,
+    id: section.id || crypto.randomUUID?.() || `${set.id}-reading-${idx}`,
+    mode: section.mode || 'Story',
+  }));
   set.grammarLessons = set.grammarLessons || [];
   set.blueprints = set.blueprints || [];
   set.childSetIds = set.childSetIds || [];
+
+  // 3. Robust Superset Identification
+  if (
+    set.childSetIds.length > 0 ||
+    (set as any).supersetMeta !== undefined ||
+    (set as any).isSuperset === true
+  ) {
+    (set as any).isSuperset = true;
+  }
 
   return set;
 };
@@ -293,7 +308,11 @@ export const saveCheatCodePhaseResults = (
 /**
  * Persist pedagogical data from dynamically generated phases (Phase 2, Phase 4, etc).
  */
-export const addCheatCodePhaseData = (topicId: string, userId: string, phaseData: Partial<CheatCodeLesson['pedagogy']>): void => {
+export const addCheatCodePhaseData = (
+  topicId: string,
+  userId: string,
+  phaseData: Partial<CheatCodeLesson['pedagogy']>,
+): void => {
   if (!userId) return;
   const sets = getAllSets(userId);
   let updated = false;
@@ -303,17 +322,22 @@ export const addCheatCodePhaseData = (topicId: string, userId: string, phaseData
     if (lesson) {
       if (!lesson.pedagogy) lesson.pedagogy = {} as any;
       // Deep merge for key pedagogical blocks to prevent parallel overwrites
-      const blocks = ['concept_breakdown', 'concept_sorter', 'syntax_balance_scale', 'real_world_practice'];
-      blocks.forEach(block => {
+      const blocks = [
+        'concept_breakdown',
+        'concept_sorter',
+        'syntax_balance_scale',
+        'real_world_practice',
+      ];
+      blocks.forEach((block) => {
         if (phaseData[block as keyof typeof phaseData]) {
           lesson.pedagogy![block as keyof typeof lesson.pedagogy] = {
             ...(lesson.pedagogy![block as keyof typeof lesson.pedagogy] || {}),
-            ...(phaseData[block as keyof typeof phaseData] as any)
+            ...(phaseData[block as keyof typeof phaseData] as any),
           };
         }
       });
       // Assign any other top-level keys
-      Object.keys(phaseData).forEach(key => {
+      Object.keys(phaseData).forEach((key) => {
         if (!blocks.includes(key)) {
           (lesson.pedagogy as any)[key] = (phaseData as any)[key];
         }
@@ -332,7 +356,7 @@ export const addCheatCodePhaseData = (topicId: string, userId: string, phaseData
 export const saveReadingProgress = (
   readingId: string,
   userId: string,
-  progress: NonNullable<import('../types/schema').ReadingContent['readingProgress']>
+  progress: NonNullable<import('../types/schema').ReadingContent['readingProgress']>,
 ): void => {
   if (!userId) return;
   const sets = getAllSets(userId);
@@ -356,7 +380,7 @@ export const saveReadingProgress = (
 export const saveInProgressQuiz = (
   readingId: string,
   userId: string,
-  inProgressQuiz: Record<string, any> | undefined
+  inProgressQuiz: Record<string, any> | undefined,
 ): void => {
   if (!userId) return;
   const sets = getAllSets(userId);

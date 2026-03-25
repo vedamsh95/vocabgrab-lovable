@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { getActiveSet, getAllSets, updateStudySet } from '../../lib/storage';
 import { supabase } from '../../lib/supabaseClient';
@@ -56,11 +56,19 @@ const BlueprintView: React.FC = () => {
   // Note: This component acts as both the Index and the Player.
   // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
 
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const [showGrid, setShowGrid] = useState(false);
   const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
   const [groups, setGroups] = useState<LessonGroup[]>([]);
   const [activeSet, setActiveSet] = useState<any | null>(null);
+
+  const handleBack = () => {
+    if (activeSet?.isSuperset) {
+      navigate(`/superset/${activeSet.id}`);
+    } else {
+      setShowGrid(true);
+    }
+  };
 
   const loadData = async (targetSet?: any) => {
     const { data } = await supabase.auth.getUser();
@@ -148,7 +156,7 @@ const BlueprintView: React.FC = () => {
               leading={
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => setShowGrid(true)}
+                    onClick={handleBack}
                     className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
                   >
                     <Layers size={18} />
@@ -163,7 +171,7 @@ const BlueprintView: React.FC = () => {
               leading={
                 <div className="flex items-center gap-4">
                   <button
-                    onClick={() => setShowGrid(true)}
+                    onClick={handleBack}
                     className="flex items-center gap-2 px-3 py-1.5 bg-bg-elevated hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary rounded-lg transition-all border border-border-default text-xs font-bold"
                   >
                     <Layers size={16} /> All Protocols
@@ -240,7 +248,10 @@ const BlueprintView: React.FC = () => {
                             title={lesson.title}
                             description={
                               (lesson.objectives || []).length > 0
-                                ? (lesson.objectives || []).slice(0, 2).map((o) => `• ${o}`).join('\n')
+                                ? (lesson.objectives || [])
+                                    .slice(0, 2)
+                                    .map((o) => `• ${o}`)
+                                    .join('\n')
                                 : 'Master this scenario by analyzing native dynamics and deploying tactics.'
                             }
                             themeColor="accent"
@@ -293,7 +304,11 @@ const BlueprintView: React.FC = () => {
               onLessonUpdate={setActiveLesson}
               onExitGrid={() => {
                 setActiveLesson(null);
-                setShowGrid(true);
+                if (activeSet?.isSuperset) {
+                  navigate(`/superset/${activeSet.id}`);
+                } else {
+                  setShowGrid(true);
+                }
               }}
             />
           </motion.div>

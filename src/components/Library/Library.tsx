@@ -100,6 +100,13 @@ const Library: React.FC = () => {
     if (!userId) return;
     setActiveSetId(id, userId);
     setActiveSetIdState(id);
+
+    const targetSet = sets.find((s) => s.id === id) as
+      | (StudySet & { isSuperset?: boolean })
+      | undefined;
+    if (targetSet?.isSuperset) {
+      navigate(`/superset/${id}`);
+    }
   };
   const handleDelete = (id: string) => {
     if (!userId) return;
@@ -182,7 +189,13 @@ const Library: React.FC = () => {
         items:
           items.length > 0
             ? items
-            : [{ sentence: 'No phrases', translation: 'Check content', breakdown: '---' }],
+            : [
+                {
+                  sentence: 'No phrases',
+                  translation: 'Check content',
+                  breakdown: '---',
+                },
+              ],
       };
     }
 
@@ -233,7 +246,13 @@ const Library: React.FC = () => {
         items:
           items.length > 0
             ? items
-            : [{ sentence: 'No content', translation: '-', formationNote: '-' }],
+            : [
+                {
+                  sentence: 'No content',
+                  translation: '-',
+                  formationNote: '-',
+                },
+              ],
       };
     }
 
@@ -318,13 +337,13 @@ const Library: React.FC = () => {
       header={
         <>
           <MobileTopBar
-            leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
+            leading={<Logo showText={false} iconClassName="w-6 h-6" className="gap-0!" />}
             title="Library"
             meta="Organize your learning journey"
             actions={<HelpButton feature="library" />}
           />
           <PageHeader
-            leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
+            leading={<Logo showText={false} iconClassName="w-7 h-7" className="gap-0!" />}
             title="Library"
             meta="Organize your learning journey"
             actions={
@@ -469,7 +488,7 @@ const Library: React.FC = () => {
                         </button>
                         {/* Dropdown for Import/Export */}
                         {/* Dropdown for Import/Export */}
-                        <div className="absolute right-0 top-full mt-2 w-48 bg-bg-elevated border border-border-default rounded-xl shadow-xl overflow-hidden hidden group-hover:block z-[100] animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="absolute right-0 top-full mt-2 w-48 bg-bg-elevated border border-border-default rounded-xl shadow-xl overflow-hidden hidden group-hover:block z-100 animate-in fade-in slide-in-from-top-2 duration-200">
                           <button
                             onClick={() => handleExport(true)}
                             className="w-full text-left px-4 py-3 hover:bg-bg-elevated-hover text-sm text-text-primary flex items-center gap-2 transition-colors"
@@ -529,11 +548,15 @@ const Library: React.FC = () => {
                   </div>
                 ) : (
                   // GRID OF SETS
-                    <div className={clsx(
-                      "grid gap-6 mb-20",
-                      mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
-                      "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-                    )}>
+                  <div
+                    className={clsx(
+                      'grid gap-6 mb-20',
+                      mobileViewMode === 'grid'
+                        ? 'grid-cols-2 sm:grid-cols-2'
+                        : 'grid-cols-1 sm:grid-cols-2',
+                      'lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+                    )}
+                  >
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
                         <StudySetCard
@@ -549,8 +572,13 @@ const Library: React.FC = () => {
                           }}
                           onActivate={handleActivate}
                           onStudy={(s) => {
+                            const targetSet = s as StudySet & {
+                              isSuperset?: boolean;
+                            };
                             handleActivate(s.id);
-                            if (s.blueprints && s.blueprints.length > 0) navigate('/blueprints');
+                            if (targetSet.isSuperset) navigate(`/superset/${s.id}`);
+                            else if (s.blueprints && s.blueprints.length > 0)
+                              navigate('/blueprints');
                             else if (s.grammarLessons && s.grammarLessons.length > 0)
                               navigate('/cheat-codes');
                             else if (s.vocabulary && s.vocabulary.length > 0) navigate('/study');
@@ -590,11 +618,15 @@ const Library: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className={clsx(
-                    "grid gap-6",
-                    mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
-                    "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-                  )}>
+                  <div
+                    className={clsx(
+                      'grid gap-6',
+                      mobileViewMode === 'grid'
+                        ? 'grid-cols-2 sm:grid-cols-2'
+                        : 'grid-cols-1 sm:grid-cols-2',
+                      'lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+                    )}
+                  >
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
                         <motion.div
@@ -662,7 +694,7 @@ const Library: React.FC = () => {
         </div>
         {/* Collections Modal (Simple) */}
         {showNameModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-base/80 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-100 flex items-center justify-center bg-bg-base/80 backdrop-blur-sm p-4">
             <div className="bg-bg-surface border border-border-default p-6 rounded-2xl w-full max-w-md shadow-2xl">
               <h3 className="text-xl font-bold text-text-primary mb-4">Create Collection</h3>
               <p className="text-sm text-text-muted mb-4">

@@ -27,27 +27,27 @@ const VocabCard = ({
       className="group relative flex flex-col p-4 bg-bg-elevated/50 border border-border-default rounded-2xl transition-all duration-300 hover:bg-bg-elevated hover:border-primary/50 cursor-pointer active:scale-[0.98]"
       onClick={() => onSelect(item)}
     >
-        <div className="flex items-center justify-between gap-4 w-full min-w-0">
-          <div className="flex items-center gap-4 min-w-0">
-            <button
-              onClick={(e) => onSpeak(item.word, e)}
-              className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
-            >
-              <Volume2 size={20} />
-            </button>
-            <div className="min-w-0">
-              <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors truncate">
-                {item.word}
-              </h3>
-              <p className="text-sm text-text-muted truncate">{item.translation}</p>
-            </div>
+      <div className="flex items-center justify-between gap-4 w-full min-w-0">
+        <div className="flex items-center gap-4 min-w-0">
+          <button
+            onClick={(e) => onSpeak(item.word, e)}
+            className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
+          >
+            <Volume2 size={20} />
+          </button>
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors truncate">
+              {item.word}
+            </h3>
+            <p className="text-sm text-text-muted truncate">{item.translation}</p>
           </div>
-          {item.partOfSpeech && (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-md shrink-0">
-              {item.partOfSpeech}
-            </span>
-          )}
         </div>
+        {item.partOfSpeech && (
+          <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-md shrink-0">
+            {item.partOfSpeech}
+          </span>
+        )}
+      </div>
     </div>
   );
 };
@@ -122,7 +122,6 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
     >
       {/* Header / Search */}
       <div className="sticky top-0 z-30 bg-bg-base/95 backdrop-blur-xl py-4 -mx-4 px-4 mb-4 border-b border-border-custom md:static md:bg-transparent md:border-none md:p-0 md:m-0">
-
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
           <input

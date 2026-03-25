@@ -31,7 +31,6 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
   const [guesses, setGuesses] = useState<Record<number, string>>({});
   const [solvedIndices, setSolvedIndices] = useState<Record<number, boolean>>({});
 
-
   // --- Gamification ---
   const { addXP } = useProgressStore();
 
@@ -46,7 +45,9 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
     const cleanWord = word.toLowerCase().replace(/[.,!?;:]/g, '');
     // Need to avoid matching tiny words by doing a more exact check, or checking if the glossary word is substantial
     return smartGlossary.find(
-      (kv) => kv.word.toLowerCase() === cleanWord || (cleanWord.length > 3 && cleanWord.includes(kv.word.toLowerCase()))
+      (kv) =>
+        kv.word.toLowerCase() === cleanWord ||
+        (cleanWord.length > 3 && cleanWord.includes(kv.word.toLowerCase())),
     );
   };
 
@@ -153,7 +154,9 @@ export const InteractiveSegment: React.FC<InteractiveSegmentProps> = ({
                       'select-none',
 
                       // Smart Glossary Highlight
-                      glossaryMatch && !solvedIndices[i] && 'text-primary font-bold underline decoration-primary/30 underline-offset-4',
+                      glossaryMatch &&
+                        !solvedIndices[i] &&
+                        'text-primary font-bold underline decoration-primary/30 underline-offset-4',
 
                       (selectionMode === 'word' || isMissingInkMode || glossaryMatch) &&
                         'hover:bg-bg-elevated-hover hover:text-text-primary cursor-pointer active:scale-95', // Added scale feedback

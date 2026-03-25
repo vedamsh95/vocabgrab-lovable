@@ -12,9 +12,9 @@ export const GridViewToggle: React.FC = () => {
         onClick={() => setMobileViewMode('list')}
         className={clsx(
           'p-1.5 rounded-lg transition-all',
-          mobileViewMode === 'list' 
-            ? 'bg-primary/10 text-primary shadow-sm' 
-            : 'text-text-muted hover:text-text-primary'
+          mobileViewMode === 'list'
+            ? 'bg-primary/10 text-primary shadow-sm'
+            : 'text-text-muted hover:text-text-primary',
         )}
         title="List View"
       >
@@ -24,9 +24,9 @@ export const GridViewToggle: React.FC = () => {
         onClick={() => setMobileViewMode('grid')}
         className={clsx(
           'p-1.5 rounded-lg transition-all',
-          mobileViewMode === 'grid' 
-            ? 'bg-primary/10 text-primary shadow-sm' 
-            : 'text-text-muted hover:text-text-primary'
+          mobileViewMode === 'grid'
+            ? 'bg-primary/10 text-primary shadow-sm'
+            : 'text-text-muted hover:text-text-primary',
         )}
         title="Grid View"
       >

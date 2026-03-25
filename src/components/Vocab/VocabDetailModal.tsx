@@ -42,15 +42,19 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
         {/* ── Drag Handle (mobile) + Close ── */}
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-3 pb-2 bg-bg-surface/80 backdrop-blur-md border-b border-border-subtle">
           <div className="w-10 h-1 bg-border-default rounded-full sm:hidden absolute left-1/2 -translate-x-1/2 top-1.5" />
-          <span className="text-[10px] font-semibold text-text-muted uppercase tracking-[0.15em]">Word Detail</span>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-bg-elevated transition-colors text-text-muted hover:text-text-primary">
+          <span className="text-[10px] font-semibold text-text-muted uppercase tracking-[0.15em]">
+            Word Detail
+          </span>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-bg-elevated transition-colors text-text-muted hover:text-text-primary"
+          >
             <X size={16} />
           </button>
         </div>
 
         {/* ── Bento Grid Container ── */}
         <div className="p-4 sm:p-5 pb-[calc(5.5rem+var(--safe-bottom,0px))] grid grid-cols-2 gap-3">
-
           {/* ━━━ HERO: Compact Horizontal Word + TTS + POS ━━━ */}
           <div className="col-span-2 bg-primary/8 border border-primary/20 rounded-2xl p-4 flex items-center justify-between gap-6">
             <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -65,7 +69,9 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
                   {vocab.word}
                 </h2>
                 {vocab.pronunciation && (
-                  <p className="text-[10px] font-mono text-primary/70 dark:text-primary/60 font-semibold leading-none mt-1">/{vocab.pronunciation}/</p>
+                  <p className="text-[10px] font-mono text-primary/70 dark:text-primary/60 font-semibold leading-none mt-1">
+                    /{vocab.pronunciation}/
+                  </p>
                 )}
               </div>
             </div>
@@ -80,7 +86,9 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
           {vocab.coreForms && vocab.coreForms.length > 0 && (
             <div className="col-span-2 bg-purple-500/8 border border-purple-500/20 rounded-2xl p-4">
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <h3 className="text-[11px] font-black text-purple-700 dark:text-purple-400 uppercase tracking-tight">Grammatical Forms</h3>
+                <h3 className="text-[11px] font-black text-purple-700 dark:text-purple-400 uppercase tracking-tight">
+                  Grammatical Forms
+                </h3>
                 {vocab.partOfSpeech && (
                   <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-purple-700 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">
                     {vocab.partOfSpeech}
@@ -89,7 +97,10 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0">
                 {vocab.coreForms.map((form, idx) => (
-                  <div key={idx} className="flex items-start justify-between py-2 border-b border-purple-500/10 last:sm:border-b-0 [&:nth-last-child(2)]:sm:border-b-0 last:border-0 gap-4">
+                  <div
+                    key={idx}
+                    className="flex items-start justify-between py-2 border-b border-purple-500/10 last:sm:border-b-0 [&:nth-last-child(2)]:sm:border-b-0 last:border-0 gap-4"
+                  >
                     {isObjForm(form) ? (
                       <>
                         <div className="flex items-start gap-2 min-w-0 flex-1">
@@ -104,14 +115,20 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
                           </span>
                         </div>
                         <div className="text-right flex-1 min-w-0">
-                          <span className="text-sm font-bold text-text-primary block leading-none break-words">{form.value}</span>
+                          <span className="text-sm font-bold text-text-primary block leading-none break-words">
+                            {form.value}
+                          </span>
                           {form.translation && (
-                            <span className="text-[10px] font-semibold text-text-muted block mt-1 opacity-70 leading-tight break-words">{form.translation}</span>
+                            <span className="text-[10px] font-semibold text-text-muted block mt-1 opacity-70 leading-tight break-words">
+                              {form.translation}
+                            </span>
                           )}
                         </div>
                       </>
                     ) : (
-                      <span className="text-sm font-bold text-text-primary">{form as unknown as string}</span>
+                      <span className="text-sm font-bold text-text-primary">
+                        {form as unknown as string}
+                      </span>
                     )}
                   </div>
                 ))}
@@ -122,10 +139,15 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
           {/* ━━━ COMMON PHRASES — full width, teal ━━━ */}
           {vocab.collocations && vocab.collocations.length > 0 && (
             <div className="col-span-2 bg-teal-500/8 border border-teal-500/20 rounded-2xl p-4">
-              <h3 className="text-[11px] font-black text-teal-700 dark:text-teal-400 uppercase tracking-tight mb-2.5">Common Phrases</h3>
+              <h3 className="text-[11px] font-black text-teal-700 dark:text-teal-400 uppercase tracking-tight mb-2.5">
+                Common Phrases
+              </h3>
               <div className="space-y-0">
                 {vocab.collocations.map((col, idx) => (
-                  <div key={idx} className="flex items-start justify-between gap-4 py-2 border-b border-teal-500/10 last:border-0">
+                  <div
+                    key={idx}
+                    className="flex items-start justify-between gap-4 py-2 border-b border-teal-500/10 last:border-0"
+                  >
                     {isObjCol(col) ? (
                       <>
                         <div className="flex items-start gap-2 min-w-0 flex-1">
@@ -135,12 +157,18 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
                           >
                             <Volume2 size={12} />
                           </button>
-                          <span className="text-sm font-bold text-text-primary leading-tight break-words">{col.phrase}</span>
+                          <span className="text-sm font-bold text-text-primary leading-tight break-words">
+                            {col.phrase}
+                          </span>
                         </div>
-                        <span className="text-xs font-semibold text-text-secondary text-right flex-1 leading-tight break-words pt-0.5">{col.translation}</span>
+                        <span className="text-xs font-semibold text-text-secondary text-right flex-1 leading-tight break-words pt-0.5">
+                          {col.translation}
+                        </span>
                       </>
                     ) : (
-                      <span className="text-sm font-bold text-text-primary">{col as unknown as string}</span>
+                      <span className="text-sm font-bold text-text-primary">
+                        {col as unknown as string}
+                      </span>
                     )}
                   </div>
                 ))}
@@ -151,7 +179,9 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
           {/* ━━━ DON'T CONFUSE — half width, rose ━━━ */}
           {vocab.contextClash && (
             <div className="col-span-1 bg-rose-500/8 border border-rose-500/20 rounded-2xl p-4">
-              <h3 className="text-[11px] font-black text-rose-700 dark:text-rose-400 uppercase tracking-tight mb-2">Don't Confuse</h3>
+              <h3 className="text-[11px] font-black text-rose-700 dark:text-rose-400 uppercase tracking-tight mb-2">
+                Don't Confuse
+              </h3>
               <div className="flex items-center gap-2 mb-1">
                 <button
                   onClick={() => speak(vocab.contextClash!.relatedWord, targetLanguage)}
@@ -159,16 +189,24 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
                 >
                   <Volume2 size={11} />
                 </button>
-                <p className="text-sm font-black text-rose-700 dark:text-rose-400">{vocab.contextClash.relatedWord}</p>
+                <p className="text-sm font-black text-rose-700 dark:text-rose-400">
+                  {vocab.contextClash.relatedWord}
+                </p>
               </div>
-              <p className="text-xs font-medium text-text-secondary leading-relaxed">{vocab.contextClash.difference}</p>
+              <p className="text-xs font-medium text-text-secondary leading-relaxed">
+                {vocab.contextClash.difference}
+              </p>
             </div>
           )}
 
           {/* ━━━ EXAMPLE — half or full width, amber ━━━ */}
           {vocab.exampleSentence && (
-            <div className={`${vocab.contextClash ? 'col-span-1' : 'col-span-2'} bg-amber-500/8 border border-amber-500/20 rounded-2xl p-4`}>
-              <h3 className="text-[11px] font-black text-amber-700 dark:text-amber-400 uppercase tracking-tight mb-2">Example</h3>
+            <div
+              className={`${vocab.contextClash ? 'col-span-1' : 'col-span-2'} bg-amber-500/8 border border-amber-500/20 rounded-2xl p-4`}
+            >
+              <h3 className="text-[11px] font-black text-amber-700 dark:text-amber-400 uppercase tracking-tight mb-2">
+                Example
+              </h3>
               <div className="flex items-start gap-2">
                 <button
                   onClick={() => speak(vocab.exampleSentence!, targetLanguage)}
@@ -177,15 +215,18 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
                   <Volume2 size={12} />
                 </button>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-text-primary leading-snug">{vocab.exampleSentence}</p>
+                  <p className="text-sm font-bold text-text-primary leading-snug">
+                    {vocab.exampleSentence}
+                  </p>
                   {vocab.exampleTranslation && (
-                    <p className="text-xs font-medium text-text-secondary mt-1.5">{vocab.exampleTranslation}</p>
+                    <p className="text-xs font-medium text-text-secondary mt-1.5">
+                      {vocab.exampleTranslation}
+                    </p>
                   )}
                 </div>
               </div>
             </div>
           )}
-
         </div>
       </motion.div>
     </motion.div>

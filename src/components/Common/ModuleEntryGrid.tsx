@@ -165,11 +165,13 @@ const ModuleEntryGrid: React.FC<ModuleEntryGridProps> = ({
         </div>
       </div>
 
-      <div className={clsx(
-        "grid gap-6",
-        mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
-        "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
-      )}>
+      <div
+        className={clsx(
+          'grid gap-6',
+          mobileViewMode === 'grid' ? 'grid-cols-2 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2',
+          'lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+        )}
+      >
         {/* Generate New Card */}
         <motion.button
           whileHover={{ scale: 1.02 }}

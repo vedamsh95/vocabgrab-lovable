@@ -2,6 +2,9 @@ export const getLanguageCode = (languageName?: string): string => {
   if (!languageName) return 'en-US';
   const normalized = languageName.toLowerCase().trim();
 
+  // If already a valid BCP 47 tag like "en" or "es-mx"
+  if (/^[a-z]{2,3}(-[a-z]{2,4})?$/i.test(normalized)) return normalized;
+
   const map: Record<string, string> = {
     german: 'de-DE',
     deutsch: 'de-DE',
@@ -20,6 +23,20 @@ export const getLanguageCode = (languageName?: string): string => {
     hindi: 'hi-IN',
     arabic: 'ar-SA',
     telugu: 'te-IN',
+    // 2-letter aliases just in case regex doesn't catch proper mappings
+    de: 'de-DE',
+    es: 'es-ES',
+    fr: 'fr-FR',
+    it: 'it-IT',
+    pt: 'pt-BR',
+    ru: 'ru-RU',
+    ja: 'ja-JP',
+    zh: 'zh-CN',
+    ko: 'ko-KR',
+    en: 'en-US',
+    hi: 'hi-IN',
+    ar: 'ar-SA',
+    te: 'te-IN',
   };
 
   return map[normalized] || 'en-US';
@@ -62,6 +79,19 @@ export const getNLLBCode = (languageName?: string): string => {
     hindi: 'hin_Deva',
     arabic: 'arb_Arab',
     telugu: 'tel_Telu',
+    de: 'deu_Latn',
+    es: 'spa_Latn',
+    fr: 'fra_Latn',
+    it: 'ita_Latn',
+    pt: 'por_Latn',
+    ru: 'rus_Cyrl',
+    ja: 'jpn_Jpan',
+    zh: 'zho_Hans',
+    ko: 'kor_Hang',
+    en: 'eng_Latn',
+    hi: 'hin_Deva',
+    ar: 'arb_Arab',
+    te: 'tel_Telu',
   };
 
   return map[normalized] || 'eng_Latn';

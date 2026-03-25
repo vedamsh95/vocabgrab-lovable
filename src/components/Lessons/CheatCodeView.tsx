@@ -4,7 +4,12 @@ import type {
   CheatCodeMicroSimResult,
   CheatCodePedagogy,
 } from '../../types/schema';
-import { updateCheatCodeProgress, saveCheatCodePhaseResults, addCheatCodePhaseData, getActiveSet } from '../../lib/storage';
+import {
+  updateCheatCodeProgress,
+  saveCheatCodePhaseResults,
+  addCheatCodePhaseData,
+  getActiveSet,
+} from '../../lib/storage';
 import { studySetService } from '../../lib/studySetService';
 import { aiService } from '../../lib/aiService';
 import {
@@ -119,9 +124,9 @@ const CheatCodeView: React.FC<{
   userId?: string;
 }> = ({ lesson, onClose, userId }) => {
   const isMasterFlow = !!lesson.pedagogy?.grammar_constructor;
-  const [activeSection, setActiveSection] = useState<
-    'hook' | 'toolbox' | 'practice' | 'microsim'
-  >('hook');
+  const [activeSection, setActiveSection] = useState<'hook' | 'toolbox' | 'practice' | 'microsim'>(
+    'hook',
+  );
 
   // Animation variants
   const fadeIn = {
@@ -137,7 +142,9 @@ const CheatCodeView: React.FC<{
     }
   }, [lesson.topic_id, userId]);
 
-  const [localPedagogy, setLocalPedagogy] = useState<CheatCodePedagogy | undefined>(lesson.pedagogy);
+  const [localPedagogy, setLocalPedagogy] = useState<CheatCodePedagogy | undefined>(
+    lesson.pedagogy,
+  );
 
   // Sync with lesson if lesson changes
   useEffect(() => {
@@ -176,11 +183,18 @@ const CheatCodeView: React.FC<{
       activeSection !== 'toolbox' ||
       !isMasterFlow ||
       !userId ||
-      (localPedagogy?.concept_breakdown?.mechanics && localPedagogy.concept_breakdown.mechanics.length > 0 && localPedagogy.concept_breakdown.mechanics[0].practice_examples) ||
+      (localPedagogy?.concept_breakdown?.mechanics &&
+        localPedagogy.concept_breakdown.mechanics.length > 0 &&
+        localPedagogy.concept_breakdown.mechanics[0].practice_examples) ||
       phase23AttemptedRef.current ||
       phase23InFlightRef.current
     ) {
-      if (activeSection === 'toolbox' && isMasterFlow && !phase23AttemptedRef.current && (localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples)) {
+      if (
+        activeSection === 'toolbox' &&
+        isMasterFlow &&
+        !phase23AttemptedRef.current &&
+        localPedagogy?.concept_breakdown?.mechanics?.[0]?.practice_examples
+      ) {
         console.log('⏭️ Phase 2/3 generation skipped: Data already exists or already attempted.');
         phase23AttemptedRef.current = true;
       }
@@ -204,107 +218,123 @@ const CheatCodeView: React.FC<{
     Promise.allSettled([
       aiService.generateCheatCodesPhase2(params),
       aiService.generateCheatCodesPhase2Drills(params),
-    ]).then(([phase2Result, phase2DrillsResult]) => {
-      const mergedPedagogy: any = {};
+    ])
+      .then(([phase2Result, phase2DrillsResult]) => {
+        const mergedPedagogy: any = {};
 
-      if (phase2Result.status === 'fulfilled') {
-        const rawP2 = phase2Result.value;
-        const p2 = rawP2?.generation_schema || rawP2; // Handle optional nesting
-        
-        // P2 has mechanics (models) and categories
-        if (p2?.topic_introduction) {
-          mergedPedagogy.concept_breakdown = { 
-            topic_introduction: p2.topic_introduction, 
-            mechanics: p2.mechanics || [] 
-          };
-        }
-        if (p2?.categories) {
-          mergedPedagogy.concept_sorter = { 
-            introduction: '', 
-            categories: p2.categories, 
-            categorized_scenarios: [] 
-          };
-        }
-      }
+        if (phase2Result.status === 'fulfilled') {
+          const rawP2 = phase2Result.value;
+          const p2 = rawP2?.generation_schema || rawP2; // Handle optional nesting
 
-      if (phase2DrillsResult.status === 'fulfilled') {
-        const rawP2D = phase2DrillsResult.value;
-        const p2d = rawP2D?.generation_schema || rawP2D; // Handle optional nesting
-        
-        // P2 Drills has drills. We need to zip them into the mechanics array in mergedPedagogy.concept_breakdown
-        // Note: AI might return drills wrapped in mechanics_drills or directly as an array
-        const drills = p2d?.mechanics_drills?.schema_array_of_5 || p2d?.mechanics_drills || p2d;
-        
-        if (Array.isArray(drills)) {
-          if (!mergedPedagogy.concept_breakdown) {
-            mergedPedagogy.concept_breakdown = { topic_introduction: '', mechanics: [] };
-          }
-          
-          drills.forEach((drill: any, index: number) => {
-            let existingMechanic = mergedPedagogy.concept_breakdown.mechanics.find(
-              (m: any) => m.target_blueprint_id === drill.target_blueprint_id
-            );
-            
-            // Fallback match by index if AI hallucinates or tweaks the blueprint ID string
-            if (!existingMechanic && mergedPedagogy.concept_breakdown.mechanics[index]) {
-              existingMechanic = mergedPedagogy.concept_breakdown.mechanics[index];
-            }
-
-            if (existingMechanic) {
-              existingMechanic.practice_examples = drill.practice_examples;
-            } else {
-              // Fallback: if P2 didn't return this at all, just add it
-              mergedPedagogy.concept_breakdown.mechanics.push(drill);
-            }
-          });
-        }
-      }
-
-      if (Object.keys(mergedPedagogy).length > 0) {
-        addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
-
-        // Sync to Cloud
-        const activeSet = getActiveSet(userId);
-        if (activeSet && activeSet.isSynced) {
-          studySetService.createSet(activeSet, userId).catch(err => {
-            console.error('Failed to sync cheat code phase data to cloud:', err);
-          });
-        }
-
-        // Update local state for immediate UI feedback
-        setLocalPedagogy((prev) => {
-          const updated = { ...(prev || {}) } as any;
-          if (mergedPedagogy.concept_breakdown) {
-            updated.concept_breakdown = {
-              ...(updated.concept_breakdown || {}),
-              ...mergedPedagogy.concept_breakdown
+          // P2 has mechanics (models) and categories
+          if (p2?.topic_introduction) {
+            mergedPedagogy.concept_breakdown = {
+              topic_introduction: p2.topic_introduction,
+              mechanics: p2.mechanics || [],
             };
           }
-          if (mergedPedagogy.concept_sorter) {
-            updated.concept_sorter = {
-              ...(updated.concept_sorter || {}),
-              ...mergedPedagogy.concept_sorter
+          if (p2?.categories) {
+            mergedPedagogy.concept_sorter = {
+              introduction: '',
+              categories: p2.categories,
+              categorized_scenarios: [],
             };
           }
-          return updated;
-        });
-      }
+        }
 
-      if (phase2Result.status === 'rejected' && phase2DrillsResult.status === 'rejected') {
-        setGenerationError('Both Phase 2 Concepts and Phase 2 Drills failed.');
-      }
-    }).catch((err) => {
-      setGenerationError(err.message || 'Failed to generate Phase 2.');
-      console.error('Phase 2 Generation Error:', err);
-    }).finally(() => {
-      phase23InFlightRef.current = false;
-      setIsGeneratingPhase2(false);
-    });
-  }, [activeSection, isMasterFlow, userId, localPedagogy?.concept_breakdown, lesson.target_language, lesson.difficulty, lesson.title, correctBlueprints, lesson.topic_id]);
+        if (phase2DrillsResult.status === 'fulfilled') {
+          const rawP2D = phase2DrillsResult.value;
+          const p2d = rawP2D?.generation_schema || rawP2D; // Handle optional nesting
+
+          // P2 Drills has drills. We need to zip them into the mechanics array in mergedPedagogy.concept_breakdown
+          // Note: AI might return drills wrapped in mechanics_drills or directly as an array
+          const drills = p2d?.mechanics_drills?.schema_array_of_5 || p2d?.mechanics_drills || p2d;
+
+          if (Array.isArray(drills)) {
+            if (!mergedPedagogy.concept_breakdown) {
+              mergedPedagogy.concept_breakdown = { topic_introduction: '', mechanics: [] };
+            }
+
+            drills.forEach((drill: any, index: number) => {
+              let existingMechanic = mergedPedagogy.concept_breakdown.mechanics.find(
+                (m: any) => m.target_blueprint_id === drill.target_blueprint_id,
+              );
+
+              // Fallback match by index if AI hallucinates or tweaks the blueprint ID string
+              if (!existingMechanic && mergedPedagogy.concept_breakdown.mechanics[index]) {
+                existingMechanic = mergedPedagogy.concept_breakdown.mechanics[index];
+              }
+
+              if (existingMechanic) {
+                existingMechanic.practice_examples = drill.practice_examples;
+              } else {
+                // Fallback: if P2 didn't return this at all, just add it
+                mergedPedagogy.concept_breakdown.mechanics.push(drill);
+              }
+            });
+          }
+        }
+
+        if (Object.keys(mergedPedagogy).length > 0) {
+          addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
+
+          // Sync to Cloud
+          const activeSet = getActiveSet(userId);
+          if (activeSet && activeSet.isSynced) {
+            studySetService.createSet(activeSet, userId).catch((err) => {
+              console.error('Failed to sync cheat code phase data to cloud:', err);
+            });
+          }
+
+          // Update local state for immediate UI feedback
+          setLocalPedagogy((prev) => {
+            const updated = { ...(prev || {}) } as any;
+            if (mergedPedagogy.concept_breakdown) {
+              updated.concept_breakdown = {
+                ...(updated.concept_breakdown || {}),
+                ...mergedPedagogy.concept_breakdown,
+              };
+            }
+            if (mergedPedagogy.concept_sorter) {
+              updated.concept_sorter = {
+                ...(updated.concept_sorter || {}),
+                ...mergedPedagogy.concept_sorter,
+              };
+            }
+            return updated;
+          });
+        }
+
+        if (phase2Result.status === 'rejected' && phase2DrillsResult.status === 'rejected') {
+          setGenerationError('Both Phase 2 Concepts and Phase 2 Drills failed.');
+        }
+      })
+      .catch((err) => {
+        setGenerationError(err.message || 'Failed to generate Phase 2.');
+        console.error('Phase 2 Generation Error:', err);
+      })
+      .finally(() => {
+        phase23InFlightRef.current = false;
+        setIsGeneratingPhase2(false);
+      });
+  }, [
+    activeSection,
+    isMasterFlow,
+    userId,
+    localPedagogy?.concept_breakdown,
+    lesson.target_language,
+    lesson.difficulty,
+    lesson.title,
+    correctBlueprints,
+    lesson.topic_id,
+  ]);
 
   // Trigger Phase 4 + Phase 5 Generation — fires EXACTLY ONCE
   useEffect(() => {
-    const hasData = !!(localPedagogy?.syntax_balance_scale?.exercises?.length || localPedagogy?.real_world_practice?.situations?.length);
+    const hasData = !!(
+      localPedagogy?.syntax_balance_scale?.exercises?.length ||
+      localPedagogy?.real_world_practice?.situations?.length
+    );
 
     if (
       activeSection !== 'practice' ||
@@ -339,74 +369,87 @@ const CheatCodeView: React.FC<{
     Promise.allSettled([
       aiService.generateCheatCodesPhase3(params),
       aiService.generateCheatCodesPhase4(params),
-    ]).then(([phase3Result, phase4Result]) => {
-      const mergedPedagogy: any = {};
+    ])
+      .then(([phase3Result, phase4Result]) => {
+        const mergedPedagogy: any = {};
 
-      if (phase3Result.status === 'fulfilled') {
-        const rawP3 = phase3Result.status === 'fulfilled' ? phase3Result.value : null;
-        const p3 = rawP3?.generation_schema || rawP3;
-        
-        if (p3?.syntax_balance_scale) {
-          // Handle nested exercises wrapper if present
-          const scale = p3.syntax_balance_scale;
-          const exercises = scale.exercises?.schema_array_of_5 || scale.exercises || [];
-          mergedPedagogy.syntax_balance_scale = {
-            ...scale,
-            exercises: Array.isArray(exercises) ? exercises : []
-          };
+        if (phase3Result.status === 'fulfilled') {
+          const rawP3 = phase3Result.status === 'fulfilled' ? phase3Result.value : null;
+          const p3 = rawP3?.generation_schema || rawP3;
+
+          if (p3?.syntax_balance_scale) {
+            // Handle nested exercises wrapper if present
+            const scale = p3.syntax_balance_scale;
+            const exercises = scale.exercises?.schema_array_of_5 || scale.exercises || [];
+            mergedPedagogy.syntax_balance_scale = {
+              ...scale,
+              exercises: Array.isArray(exercises) ? exercises : [],
+            };
+          }
         }
-      }
 
-      if (phase4Result.status === 'fulfilled') {
-        const rawP4 = phase4Result.status === 'fulfilled' ? phase4Result.value : null;
-        const p4 = rawP4?.generation_schema || rawP4;
-        
-        if (p4?.real_world_practice) {
-          // Handle nested situations wrapper if present
-          const practice = p4.real_world_practice;
-          const situations = practice.situations?.schema_array_of_5 || practice.situations || [];
-          mergedPedagogy.real_world_practice = {
-            ...practice,
-            situations: Array.isArray(situations) ? situations : []
-          };
+        if (phase4Result.status === 'fulfilled') {
+          const rawP4 = phase4Result.status === 'fulfilled' ? phase4Result.value : null;
+          const p4 = rawP4?.generation_schema || rawP4;
+
+          if (p4?.real_world_practice) {
+            // Handle nested situations wrapper if present
+            const practice = p4.real_world_practice;
+            const situations = practice.situations?.schema_array_of_5 || practice.situations || [];
+            mergedPedagogy.real_world_practice = {
+              ...practice,
+              situations: Array.isArray(situations) ? situations : [],
+            };
+          }
         }
-      }
 
-      if (Object.keys(mergedPedagogy).length > 0) {
-        addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
-        
-        // Sync to Cloud
-        const activeSet = getActiveSet(userId);
-        if (activeSet && activeSet.isSynced) {
-          studySetService.createSet(activeSet, userId).catch(err => {
-            console.error('Failed to sync cheat code phase data to cloud:', err);
+        if (Object.keys(mergedPedagogy).length > 0) {
+          addCheatCodePhaseData(lesson.topic_id, userId, mergedPedagogy);
+
+          // Sync to Cloud
+          const activeSet = getActiveSet(userId);
+          if (activeSet && activeSet.isSynced) {
+            studySetService.createSet(activeSet, userId).catch((err) => {
+              console.error('Failed to sync cheat code phase data to cloud:', err);
+            });
+          }
+
+          // Update local state for immediate UI feedback
+          setLocalPedagogy((prev) => {
+            const updated = { ...(prev || {}) } as any;
+            if (mergedPedagogy.syntax_balance_scale) {
+              updated.syntax_balance_scale = mergedPedagogy.syntax_balance_scale;
+            }
+            if (mergedPedagogy.real_world_practice) {
+              updated.real_world_practice = mergedPedagogy.real_world_practice;
+            }
+            return updated;
           });
         }
-        
-        // Update local state for immediate UI feedback
-        setLocalPedagogy((prev) => {
-          const updated = { ...(prev || {}) } as any;
-          if (mergedPedagogy.syntax_balance_scale) {
-            updated.syntax_balance_scale = mergedPedagogy.syntax_balance_scale;
-          }
-          if (mergedPedagogy.real_world_practice) {
-            updated.real_world_practice = mergedPedagogy.real_world_practice;
-          }
-          return updated;
-        });
-      }
 
-      if (phase3Result.status === 'rejected' && phase4Result.status === 'rejected') {
-        setGenerationError('Both Phase 3 and Phase 4 failed.');
-      }
-    }).catch((err) => {
-      setGenerationError(err.message || 'Failed to generate Phase 3/4.');
-      console.error('Phase 3/4 Generation Error:', err);
-    }).finally(() => {
-      phase45InFlightRef.current = false;
-      setIsGeneratingPhase4(false);
-    });
-  }, [activeSection, isMasterFlow, userId, localPedagogy?.syntax_balance_scale, lesson.target_language, lesson.difficulty, lesson.title, allBlueprints, lesson.topic_id]);
+        if (phase3Result.status === 'rejected' && phase4Result.status === 'rejected') {
+          setGenerationError('Both Phase 3 and Phase 4 failed.');
+        }
+      })
+      .catch((err) => {
+        setGenerationError(err.message || 'Failed to generate Phase 3/4.');
+        console.error('Phase 3/4 Generation Error:', err);
+      })
+      .finally(() => {
+        phase45InFlightRef.current = false;
+        setIsGeneratingPhase4(false);
+      });
+  }, [
+    activeSection,
+    isMasterFlow,
+    userId,
+    localPedagogy?.syntax_balance_scale,
+    lesson.target_language,
+    lesson.difficulty,
+    lesson.title,
+    allBlueprints,
+    lesson.topic_id,
+  ]);
 
   const [localMicroSimResults, setLocalMicroSimResults] = useState<CheatCodeMicroSimResult[]>(
     lesson.progress?.micro_sim_results || [],
@@ -420,7 +463,6 @@ const CheatCodeView: React.FC<{
 
   // Toolbox State
   const [activeToolIndex, setActiveToolIndex] = useState(0);
-
 
   const [showShareModal, setShowShareModal] = useState(false);
 
@@ -1010,7 +1052,6 @@ const CheatCodeView: React.FC<{
           </div>
         </div>
       </div>
-
 
       {showShareModal && (
         <InfographicModal

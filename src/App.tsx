@@ -22,6 +22,8 @@ import ComponentShowcasePage from './components/Guide/ComponentShowcasePage';
 import CostAnalyticsPage from './components/Analytics/CostAnalyticsPage';
 import BloomScrollFeed from './components/BloomScroll/BloomScrollFeed';
 import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
+import SupersetStudio from './components/Superset/SupersetStudio';
+import SupersetAnthology from './components/Superset/SupersetAnthology';
 import AdminRoute from './components/Layout/AdminRoute';
 
 import { useEffect } from 'react';
@@ -264,6 +266,22 @@ function AppContent() {
             element={
               <ErrorBoundary label="Import">
                 <JsonImporter />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/import/superset"
+            element={
+              <ErrorBoundary label="Superset Studio">
+                <SupersetStudio />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/superset/:setId"
+            element={
+              <ErrorBoundary label="Superset Anthology">
+                <SupersetAnthology />
               </ErrorBoundary>
             }
           />

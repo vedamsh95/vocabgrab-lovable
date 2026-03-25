@@ -14,13 +14,13 @@ export const useUIStore = create<UIState>()(
     (set) => ({
       mobileViewMode: 'list',
       setMobileViewMode: (mode) => set({ mobileViewMode: mode }),
-      toggleMobileViewMode: () => 
-        set((state) => ({ 
-          mobileViewMode: state.mobileViewMode === 'list' ? 'grid' : 'list' 
+      toggleMobileViewMode: () =>
+        set((state) => ({
+          mobileViewMode: state.mobileViewMode === 'list' ? 'grid' : 'list',
         })),
     }),
     {
       name: 'mobile-ui-prefs',
-    }
-  )
+    },
+  ),
 );

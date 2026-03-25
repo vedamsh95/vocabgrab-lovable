@@ -1,15 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import {
-  Cloud,
-  CloudOff,
-  Play,
-  Edit2,
-  Trash2,
-  Share2,
-  CheckSquare,
-  Square,
-} from 'lucide-react';
+import { Cloud, CloudOff, Play, Edit2, Trash2, Share2, CheckSquare, Square } from 'lucide-react';
 import type { StudySet } from '../../types/schema';
 import { ModuleCard } from './ModuleCard';
 import type { ThemeColor } from './ModuleCard';
@@ -44,28 +35,38 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
   showActions = true,
   showSelection = true,
 }) => {
+  const isSuperset =
+    (set as StudySet & { isSuperset?: boolean }).isSuperset === true ||
+    (set as any).supersetMeta !== undefined ||
+    (set.childSetIds && set.childSetIds.length > 0);
+
   const tags: string[] = [];
   if (set.difficulty) tags.push(getDifficultyText(set.difficulty));
-  if (set.vocabulary.length > 0) tags.push(`Vocab`);
+  if (set.vocabulary && set.vocabulary.length > 0) tags.push(`Vocab`);
   if (set.readingSections && set.readingSections.length > 0) tags.push(`Reading`);
   if (set.grammarLessons && set.grammarLessons.length > 0) tags.push(`Grammar`);
   if (set.blueprints && set.blueprints.length > 0) tags.push(`Roleplay`);
-  if (set.childSetIds && set.childSetIds.length > 0) tags.push(`Collection`);
+  if (isSuperset) tags.push(`Superset`);
 
-  const theme: ThemeColor = isActive ? 'accent' : 'primary';
+  const theme: ThemeColor = isSuperset ? 'warning' : isActive ? 'accent' : 'primary';
 
   return (
-    <motion.div
-      layoutId={set.id}
-      className="h-full w-full"
-    >
+    <motion.div layoutId={set.id} className="h-full w-full">
       <ModuleCard
         title={set.title}
         themeColor={theme}
         isActive={isActive}
         isSelected={isSelected}
         onClick={() => onActivate(set.id)}
-        typeBadge={isActive ? 'Active Set' : 'Study Set'}
+        typeBadge={
+          isSuperset
+            ? isActive
+              ? 'Active Superset'
+              : 'Superset'
+            : isActive
+              ? 'Active Set'
+              : 'Study Set'
+        }
         bottomTags={tags}
         selectionControl={
           showSelection && (
@@ -83,8 +84,8 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
         icon={
           <div className="relative flex items-center justify-center w-full h-full font-black text-[10px]">
             {set.targetLanguage.substring(0, 2).toUpperCase()}
-            {onToggleSync && (
-              set.isSynced ? (
+            {onToggleSync &&
+              (set.isSynced ? (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -106,8 +107,7 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
                 >
                   <CloudOff size={10} className="text-text-muted hover:text-primary" />
                 </button>
-              )
-            )}
+              ))}
           </div>
         }
         actionButtons={

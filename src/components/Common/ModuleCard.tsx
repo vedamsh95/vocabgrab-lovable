@@ -6,20 +6,20 @@ export type ThemeColor = 'primary' | 'accent' | 'info' | 'emerald' | 'warning' |
 export interface ModuleCardProps {
   title: string;
   description?: string;
-  
-  themeColor?: ThemeColor; 
-  icon?: React.ReactNode; 
-  
+
+  themeColor?: ThemeColor;
+  icon?: React.ReactNode;
+
   // Header Badges & Metrics
   typeBadge?: React.ReactNode; // e.g. "Story", "Collection"
   topRightMetrics?: React.ReactNode; // e.g. [{ icon: <Target/>, text: 'B1' }]
-  
+
   bottomTags?: string[]; // Grammar tags or Set metadata tags
-  
+
   onClick?: (e: React.MouseEvent) => void;
-  
+
   // Extensions
-  isActive?: boolean; 
+  isActive?: boolean;
   isSelected?: boolean;
   actionButtons?: React.ReactNode; // For StudySetCard (Study, Rename, Delete)
   selectionControl?: React.ReactNode; // For StudySetCard checkboxes
@@ -102,7 +102,7 @@ const colorMap: Record<ThemeColor, any> = {
     hoverBorder: 'hover:border-purple-500/50',
     hoverShadow: 'hover:shadow-purple-500/5',
     titleHover: 'group-hover:text-purple-500',
-  }
+  },
 };
 
 const tagColors = [
@@ -123,7 +123,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
   isActive,
   isSelected,
   actionButtons,
-  selectionControl
+  selectionControl,
 }) => {
   const theme = colorMap[themeColor] || colorMap.primary;
 
@@ -131,28 +131,39 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
     <button
       onClick={onClick}
       className={clsx(
-        "group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[250px] w-full active:scale-[0.98]",
+        'group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[250px] w-full active:scale-[0.98]',
         isActive ? `border-${themeColor}/50 bg-${themeColor}/5` : 'border-border-default',
         isSelected ? 'ring-2 ring-info/50 bg-info/5' : '',
         theme.hoverBorder,
-        theme.hoverShadow
+        theme.hoverShadow,
       )}
     >
-
-
       {/* Visual Header */}
-      <div className={clsx("h-12 bg-gradient-to-br p-2 px-4 flex items-center justify-between relative overflow-hidden shrink-0", theme.gradient)}>
-        <div className={clsx("absolute -right-4 -top-4 w-24 h-24 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700", theme.glow)} />
-        
-        <div className="z-10 flex flex-1 items-center gap-3 min-w-0 pr-4">
-          {selectionControl && (
-            <div className="z-20 shrink-0">
-              {selectionControl}
-            </div>
+      <div
+        className={clsx(
+          'h-12 bg-gradient-to-br p-2 px-4 flex items-center justify-between relative overflow-hidden shrink-0',
+          theme.gradient,
+        )}
+      >
+        <div
+          className={clsx(
+            'absolute -right-4 -top-4 w-24 h-24 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700',
+            theme.glow,
           )}
+        />
+
+        <div className="z-10 flex flex-1 items-center gap-3 min-w-0 pr-4">
+          {selectionControl && <div className="z-20 shrink-0">{selectionControl}</div>}
           {typeBadge ? (
             typeof typeBadge === 'string' ? (
-              <span className={clsx("px-2.5 py-1 bg-bg-surface/80 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-widest border shadow-sm shrink-0", theme.badgeText, theme.badgeBorder, theme.glow)}>
+              <span
+                className={clsx(
+                  'px-2.5 py-1 bg-bg-surface/80 backdrop-blur-md rounded-full text-[9px] font-black uppercase tracking-widest border shadow-sm shrink-0',
+                  theme.badgeText,
+                  theme.badgeBorder,
+                  theme.glow,
+                )}
+              >
                 {typeBadge}
               </span>
             ) : (
@@ -170,7 +181,13 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
 
         {/* Top Right Icon */}
         {icon && (
-          <div className={clsx("z-10 shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform", theme.iconBg, theme.iconText)}>
+          <div
+            className={clsx(
+              'z-10 shrink-0 w-8 h-8 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform',
+              theme.iconBg,
+              theme.iconText,
+            )}
+          >
             {icon}
           </div>
         )}
@@ -178,10 +195,15 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
 
       {/* Content Body */}
       <div className="p-4 sm:p-6 flex-1 flex flex-col items-center">
-        <h3 className={clsx("text-[13px] sm:text-base font-bold text-text-primary leading-snug transition-colors text-center w-full mb-2 sm:mb-3 min-h-[2.5rem] flex items-center justify-center drop-shadow-sm", theme.titleHover)}>
+        <h3
+          className={clsx(
+            'text-[13px] sm:text-base font-bold text-text-primary leading-snug transition-colors text-center w-full mb-2 sm:mb-3 min-h-[2.5rem] flex items-center justify-center drop-shadow-sm',
+            theme.titleHover,
+          )}
+        >
           {title}
         </h3>
-        
+
         {/* Tags Moved Up */}
         {bottomTags.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-1.5 mb-3 w-full">
@@ -190,7 +212,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
                 key={idx}
                 className={clsx(
                   'px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border whitespace-nowrap shadow-sm',
-                  tagColors[idx % tagColors.length]
+                  tagColors[idx % tagColors.length],
                 )}
               >
                 {tag.includes(':') ? tag.split(':')[1] : tag}
@@ -211,10 +233,12 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
         )}
 
         <div className="mt-auto pt-4 flex flex-col gap-3 w-full">
-
           {/* Action Buttons Footer */}
           {actionButtons && (
-            <div className="pt-3 border-t border-border-subtle w-full" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="pt-3 border-t border-border-subtle w-full"
+              onClick={(e) => e.stopPropagation()}
+            >
               {actionButtons}
             </div>
           )}

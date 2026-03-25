@@ -18,8 +18,19 @@ import { clsx } from 'clsx';
 import type { AnalyzedSentence } from '../../types/schema';
 
 interface ReadingInspectorProps {
-  selectedWord: { word: string; translation: string; grammarTip?: string } | null;
+  selectedWord: {
+    word: string;
+    translation: string;
+    grammarTip?: string;
+  } | null;
   selectedSentence: AnalyzedSentence | null;
+  matchedFormulaLinks?: {
+    blueprintId: string;
+    blueprintName: string;
+    structureFormula: string;
+    linkStrength: 'explicit' | 'supporting';
+    rationale?: string;
+  }[];
   onCloseWord: () => void;
   onCloseSentence: () => void;
   targetLanguage: string;
@@ -30,6 +41,7 @@ interface ReadingInspectorProps {
 export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
   selectedWord,
   selectedSentence,
+  matchedFormulaLinks = [],
   onCloseWord,
   onCloseSentence,
   targetLanguage,
@@ -232,6 +244,43 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
                   <p className="text-xs text-text-secondary leading-relaxed font-medium">
                     {selectedSentence.smartLesson.constructionNote}
                   </p>
+                </div>
+              </div>
+            )}
+
+            {/* Connected Formula Links */}
+            {matchedFormulaLinks.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-[10px] uppercase font-bold text-warning/80 tracking-widest pl-1 flex items-center gap-2">
+                  <Puzzle size={12} /> Connected Formula Match
+                </div>
+                <div className="space-y-3">
+                  {matchedFormulaLinks.map((link, i) => (
+                    <div
+                      key={`${link.blueprintId}-${i}`}
+                      className="rounded-xl border border-warning/20 bg-warning/5 p-4"
+                    >
+                      <div className="flex flex-wrap items-center gap-2 mb-3">
+                        <span className="px-2.5 py-1 rounded-full bg-warning/10 text-warning text-[10px] font-black uppercase tracking-widest border border-warning/20">
+                          {link.blueprintId}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-bg-elevated text-text-muted text-[10px] font-black uppercase tracking-widest border border-border-default">
+                          {link.linkStrength}
+                        </span>
+                      </div>
+                      <div className="text-sm font-bold text-text-primary mb-2">
+                        {link.blueprintName}
+                      </div>
+                      <div className="text-xs font-mono text-warning leading-relaxed mb-2">
+                        {link.structureFormula}
+                      </div>
+                      {link.rationale && (
+                        <p className="text-xs text-text-secondary leading-relaxed">
+                          {link.rationale}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

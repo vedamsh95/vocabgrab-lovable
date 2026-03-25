@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import {
   Loader2,
@@ -19,6 +20,7 @@ import {
   HelpCircle,
   GraduationCap,
   Save,
+  Layers,
 } from 'lucide-react';
 import { addStudySet, getAllSets } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
@@ -61,6 +63,7 @@ interface Model {
 }
 
 const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
+  const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState(false);
   const [provider, setProvider] = useState<'gemini' | 'groq'>('gemini');
   const [apiKey, setApiKey] = useState('');
@@ -209,8 +212,8 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
     const words = Array.from(wordSet).sort();
     const grouped: Record<string, string[]> = {};
-    
-    words.forEach(w => {
+
+    words.forEach((w) => {
       let groupKey = w.charAt(0).toUpperCase();
       // Use Unicode property escapes to match letters from ANY language script (CJK, Cyrillic, Devanagari, Latin, etc.)
       const isLetter = /^\p{L}$/u.test(groupKey);
@@ -272,28 +275,37 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         switch (mode) {
           case 'vocab': {
             // Only consider vocab sets in the SAME target language (ignore other languages + non-vocab sets)
-            const allVocabSets = getAllSets(userId!).filter(s =>
-              Array.isArray(s.vocabulary) && s.vocabulary.length > 0 &&
-              s.targetLanguage?.toLowerCase() === targetLanguage?.toLowerCase()
+            const allVocabSets = getAllSets(userId!).filter(
+              (s) =>
+                Array.isArray(s.vocabulary) &&
+                s.vocabulary.length > 0 &&
+                s.targetLanguage?.toLowerCase() === targetLanguage?.toLowerCase(),
             );
             let setsForExclusion: StudySet[] = allVocabSets; // DEFAULT: use ALL matching vocab sets
-            
+
             // SMART PRE-CHECK (Layer 1) — narrow the exclusion list to only related sets
             if (allVocabSets.length > 0) {
               try {
-                const existingSetsData = allVocabSets.map(s => ({ id: s.id, title: s.title }));
-                console.log(`[DEDUP] Pre-check: topic="${topic}", sending ${existingSetsData.length} set titles`);
-                
+                const existingSetsData = allVocabSets.map((s) => ({
+                  id: s.id,
+                  title: s.title,
+                }));
+                console.log(
+                  `[DEDUP] Pre-check: topic="${topic}", sending ${existingSetsData.length} set titles`,
+                );
+
                 const relatedRes = await aiService.findRelatedSets({
                   targetLanguage,
                   topic,
-                  existingSets: existingSetsData
+                  existingSets: existingSetsData,
                 });
-                
+
                 console.log('[DEDUP] Pre-check response:', JSON.stringify(relatedRes));
-                
+
                 if (relatedRes?.relatedIds && relatedRes.relatedIds.length > 0) {
-                  setsForExclusion = allVocabSets.filter(s => relatedRes.relatedIds.includes(s.id));
+                  setsForExclusion = allVocabSets.filter((s) =>
+                    relatedRes.relatedIds.includes(s.id),
+                  );
                   console.log(`[DEDUP] Narrowed to ${setsForExclusion.length} related sets`);
                 } else {
                   // No related sets found — still use ALL sets as safety fallback
@@ -307,18 +319,25 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
             }
 
             const excludedWordsText = getFormattedExclusionList(setsForExclusion);
-            console.log(`[DEDUP] Exclusion list: ${excludedWordsText ? excludedWordsText.split('\n').length + ' groups' : 'NONE (no prior vocab)'}`);
-            parsed = await aiService.generateVocab({ ...baseParams, excludedWordsText });
+            console.log(
+              `[DEDUP] Exclusion list: ${excludedWordsText ? excludedWordsText.split('\n').length + ' groups' : 'NONE (no prior vocab)'}`,
+            );
+            parsed = await aiService.generateVocab({
+              ...baseParams,
+              excludedWordsText,
+            });
             break;
           }
           case 'reading': {
             // Pick random genre/theme if set to 'random'
-            const finalGenre = genre === 'random' 
-              ? READING_GENRES[Math.floor(Math.random() * (READING_GENRES.length - 1)) + 1]
-              : genre;
-            const finalTheme = readingTheme === 'random'
-              ? READING_THEMES[Math.floor(Math.random() * (READING_THEMES.length - 1)) + 1]
-              : readingTheme;
+            const finalGenre =
+              genre === 'random'
+                ? READING_GENRES[Math.floor(Math.random() * (READING_GENRES.length - 1)) + 1]
+                : genre;
+            const finalTheme =
+              readingTheme === 'random'
+                ? READING_THEMES[Math.floor(Math.random() * (READING_THEMES.length - 1)) + 1]
+                : readingTheme;
 
             parsed = await aiService.generateReading({
               ...baseParams,
@@ -362,7 +381,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
         const cefrInfo = CEFR_LEVELS[cefrLevel];
         const excludedWordsText = mode === 'vocab' ? getFormattedExclusionList() : undefined;
-        
+
         let userPrompt = `
                 ${excludedWordsText ? `CRITICAL - AVOID DUPLICATES: The user already knows the following words. Do NOT include them in your output. Review this alphabetical list carefully:\n${excludedWordsText}\n\n` : ''}Topic: ${topic}
                 Source Language (User's Native Language): ${sourceLanguage}
@@ -384,7 +403,9 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
           // Prepare parts
           const parts: any[] = [
-            { text: systemPrompt + (selectedImage ? '\n' + SYSTEM_PROMPT_MULTIMODAL_CONTEXT : '') },
+            {
+              text: systemPrompt + (selectedImage ? '\n' + SYSTEM_PROMPT_MULTIMODAL_CONTEXT : ''),
+            },
             { text: userPrompt },
           ];
 
@@ -844,7 +865,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
           </div>
 
           {/* Mode Toggle */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3 px-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-3 px-1">
             <AppSelectableTile
               title="Vocabulary"
               description="Words, flashcards and exercises."
@@ -876,6 +897,13 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
               tone="primary"
               selected={mode === 'blueprints'}
               onClick={() => setMode('blueprints')}
+            />
+            <AppSelectableTile
+              title="Superset Studio"
+              description="Connected multi-module generation."
+              icon={<Layers size={16} />}
+              tone="info"
+              onClick={() => navigate('/import/superset')}
             />
           </div>
 
@@ -938,7 +966,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
 
           {/* Main Input Area */}
           <div className="bg-bg-surface border border-border-default rounded-2xl p-4 md:p-6 shadow-sm">
-            <label className="text-sm font-bold text-text-primary uppercase tracking-wider mb-2 block flex items-center justify-between">
+            <label className="text-sm font-bold text-text-primary uppercase tracking-wider mb-2 flex items-center justify-between">
               Topic / Theme
               <span className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                 Required
@@ -1161,7 +1189,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                     ? 'bg-bg-elevated text-text-disabled cursor-not-allowed'
                     : isGenerationLimitReached
                       ? 'bg-amber-500/15 border border-amber-400/30 text-amber-200 hover:bg-amber-500/20'
-                      : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]',
+                      : 'bg-linear-to-r from-emerald-500 to-teal-500 text-text-primary shadow-lg shadow-emerald-500/20 hover:scale-[1.02]',
                 )}
               >
                 {isLoading ? (
@@ -1386,7 +1414,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             emoji: '🔓',
                             text: 'The 80/20 Verb Engine: The 5 irregular verbs powering 80% of daily talk',
                           },
-                          { emoji: '🪤', text: "The Preposition Trap: 'Dream with' vs 'Dream of'" },
+                          {
+                            emoji: '🪤',
+                            text: "The Preposition Trap: 'Dream with' vs 'Dream of'",
+                          },
                         ]
                       : [
                           // Blueprints
@@ -1406,7 +1437,10 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
                             emoji: '🛂',
                             text: 'The Border Checkpoint: Convince the officer with only a digital ID',
                           },
-                          { emoji: '💰', text: 'The Salary Standoff: Negotiate a 15% raise' },
+                          {
+                            emoji: '💰',
+                            text: 'The Salary Standoff: Negotiate a 15% raise',
+                          },
                           {
                             emoji: '🍝',
                             text: 'The Overbearing Nonna: Refuse a third plate of pasta politely',
