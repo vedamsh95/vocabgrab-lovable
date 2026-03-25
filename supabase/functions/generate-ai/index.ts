@@ -77,6 +77,16 @@ const GRAMMAR_RULES: Record<string, string> = {
   "Korean": `
 - VERBS/ADJECTIVES: 7 forms (Labels: 'Dictionary Form', 'Informal Low (Banmal)', 'Informal High (Polite)', 'Formal High (Deferential)', 'Past Tense (Polite)', 'Future/Presumptive', 'Honorific Infix').
 - NOUNS: 4 forms (Labels: 'Base Word', 'Topic (-eun/neun)', 'Subject (-i/ga)', 'Object (-eul/reul)').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Hindi": `
+- NOUNS/ADJECTIVES: 4 forms (Labels: 'Direct Singular', 'Direct Plural', 'Oblique Singular', 'Oblique Plural').
+- VERBS: 8 forms (Labels: 'Infinitive', 'Habitual (Masc)', 'Habitual (Fem)', 'Perfective (Masc)', 'Perfective (Fem)', 'Future', 'Subjunctive', 'Imperative (Respectful)').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Telugu": `
+- NOUNS: 5 forms (Labels: 'Nominative', 'Accusative', 'Dative', 'Genitive/Oblique', 'Locative/Instrumental').
+- VERBS: 8 forms (Labels: 'Infinitive', 'Present Continuous (Masc)', 'Present Continuous (Fem)', 'Past Tense (Masc)', 'Past Tense (Fem)', 'Future/Habitual', 'Negative Conjugation', 'Verbal Adjective').
 - MANDATORY: Include native translations for EVERY form.`
 };
 
