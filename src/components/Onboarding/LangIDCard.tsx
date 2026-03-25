@@ -18,6 +18,12 @@ const LangIDCard: React.FC<LangIDCardProps> = ({ data, className }) => {
     if (lang === 'Spanish') return '🇪🇸';
     if (lang === 'English') return '🇬🇧';
     if (lang === 'French') return '🇫🇷';
+    if (lang === 'Russian') return '🇷🇺';
+    if (lang === 'Chinese') return '🇨🇳';
+    if (lang === 'Italian') return '🇮🇹';
+    if (lang === 'Portuguese') return '🇵🇹';
+    if (lang === 'Hindi') return '🇮🇳';
+    if (lang === 'Telugu') return '🇮🇳';
     return '🌍';
   };
 

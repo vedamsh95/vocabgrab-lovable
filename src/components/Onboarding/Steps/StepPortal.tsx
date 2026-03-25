@@ -5,11 +5,17 @@ import type { StepProps } from '../types';
 
 const LANGUAGES = [
   { id: 'English', flag: '🇬🇧', label: 'English' },
-  { id: 'German', flag: '🇩🇪', label: 'German' },
-  { id: 'Japanese', flag: '🇯🇵', label: 'Japanese' },
-  { id: 'Korean', flag: '🇰🇷', label: 'Korean' },
   { id: 'Spanish', flag: '🇪🇸', label: 'Spanish' },
   { id: 'French', flag: '🇫🇷', label: 'French' },
+  { id: 'German', flag: '🇩🇪', label: 'German' },
+  { id: 'Italian', flag: '🇮🇹', label: 'Italian' },
+  { id: 'Japanese', flag: '🇯🇵', label: 'Japanese' },
+  { id: 'Chinese', flag: '🇨🇳', label: 'Chinese' },
+  { id: 'Korean', flag: '🇰🇷', label: 'Korean' },
+  { id: 'Russian', flag: '🇷🇺', label: 'Russian' },
+  { id: 'Portuguese', flag: '🇵🇹', label: 'Portuguese' },
+  { id: 'Hindi', flag: '🇮🇳', label: 'Hindi' },
+  { id: 'Telugu', flag: '🇮🇳', label: 'Telugu' },
 ];
 
 const StepPortal: React.FC<StepProps> = ({ data, updateData }) => {
