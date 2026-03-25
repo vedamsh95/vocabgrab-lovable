@@ -128,10 +128,17 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
   const theme = colorMap[themeColor] || colorMap.primary;
 
   return (
-    <button
+    <div
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          onClick?.(e as any);
+        }
+      }}
       className={clsx(
-        'group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[250px] w-full active:scale-[0.98]',
+        'group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[250px] w-full active:scale-[0.98] cursor-pointer',
         isActive ? `border-${themeColor}/50 bg-${themeColor}/5` : 'border-border-default',
         isSelected ? 'ring-2 ring-info/50 bg-info/5' : '',
         theme.hoverBorder,
@@ -244,6 +251,6 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
           )}
         </div>
       </div>
-    </button>
+    </div>
   );
 };
