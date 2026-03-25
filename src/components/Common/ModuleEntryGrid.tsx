@@ -6,6 +6,8 @@ import { setActiveSetId } from '../../lib/storage';
 import { supabase } from '../../lib/auth';
 import type { StudySet } from '../../types/schema';
 import { StudySetCard } from './StudySetCard';
+import { useUIStore } from '../../store/useUIStore';
+import { GridViewToggle } from '../Common/GridViewToggle';
 import { useStudySetSync } from '../../hooks/useStudySetSync';
 import { clsx } from 'clsx';
 
@@ -27,6 +29,7 @@ const ModuleEntryGrid: React.FC<ModuleEntryGridProps> = ({
   autoJump = true,
 }) => {
   const navigate = useNavigate();
+  const { mobileViewMode } = useUIStore();
   const [userId, setUserId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortOption>('date');
   const [filterLang, setFilterLang] = useState<string>('all');
@@ -110,6 +113,7 @@ const ModuleEntryGrid: React.FC<ModuleEntryGridProps> = ({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-bg-elevated/50 p-4 rounded-2xl border border-border-default/50 backdrop-blur-sm">
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <GridViewToggle />
           <div className="flex items-center gap-2 px-3 py-1.5 bg-bg-surface rounded-lg border border-border-default">
             <Filter size={14} className="text-text-muted" />
             <select
@@ -161,13 +165,17 @@ const ModuleEntryGrid: React.FC<ModuleEntryGridProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+      <div className={clsx(
+        "grid gap-6",
+        mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
+        "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+      )}>
         {/* Generate New Card */}
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => navigate('/import?mode=ai')}
-          className="relative h-[220px] rounded-[32px] border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all group flex flex-col items-center justify-center text-center p-6"
+          className="relative h-[250px] w-full rounded-[32px] border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all group flex flex-col items-center justify-center text-center p-6 shadow-sm active:scale-[0.98]"
         >
           <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-500">
             <Sparkles className="text-primary" size={32} />

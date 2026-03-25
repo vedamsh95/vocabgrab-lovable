@@ -3,7 +3,7 @@ import CheatCodeView from './CheatCodeView';
 import { getDifficultyText } from '../../utils/difficulty';
 import { getActiveSet, getAllSets } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
-import { Brain, Layers } from 'lucide-react';
+import { Brain, Layers, ChevronLeft } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Logo } from '../Common/Logo';
 import { PageHeader } from '../Layout/PageHeader';
@@ -11,6 +11,10 @@ import { MobileTopBar } from '../Layout/MobileTopBar';
 import StandardAppShell from '../Layout/StandardAppShell';
 import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 import { ModuleCard } from '../Common/ModuleCard';
+import { useUIStore } from '../../store/useUIStore';
+import { GridViewToggle } from '../Common/GridViewToggle';
+import HelpButton from '../Common/HelpButton';
+import { clsx } from 'clsx';
 
 import { supabase } from '../../lib/auth';
 
@@ -23,6 +27,7 @@ const CheatCodePage: React.FC = () => {
   const [groups, setGroups] = useState<LessonGroup[]>([]);
   const [activeLesson, setActiveLesson] = useState<CheatCodeLesson | null>(null);
   const [userId, setUserId] = useState<string | undefined>(undefined);
+  const { mobileViewMode } = useUIStore();
   const [activeSet, setActiveSet] = useState<any>(null);
   const [showGrid, setShowGrid] = useState(false);
 
@@ -139,18 +144,28 @@ const CheatCodePage: React.FC = () => {
         <>
           <MobileTopBar
             leading={
-              <div className="flex items-center gap-2">
+              activeLesson ? (
                 <button
-                  onClick={() => setShowGrid(true)}
-                  className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
+                  onClick={() => setActiveLesson(null)}
+                  className="p-2 -ml-2 text-text-muted hover:text-text-primary rounded-lg transition-colors"
                 >
-                  <Layers size={18} />
+                  <ChevronLeft size={20} />
                 </button>
-                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
-              </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowGrid(true)}
+                    className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
+                  >
+                    <Layers size={18} />
+                  </button>
+                  <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+                </div>
+              )
             }
-            title="Cheat Code Anthology"
-            meta="Master the hidden rules"
+            title={activeLesson ? (activeLesson as any).title : "Cheat Codes"}
+            meta={activeLesson ? "Master this grammar concept" : "Strategic grammar blueprints"}
+            actions={<GridViewToggle />}
           />
           <PageHeader
             leading={
@@ -164,8 +179,14 @@ const CheatCodePage: React.FC = () => {
                 <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
               </div>
             }
-            title="Cheat Code Anthology"
-            meta="Master the hidden rules"
+            title={activeLesson ? (activeLesson as any).title : "Cheat Codes"}
+            meta={activeLesson ? "Master this grammar concept" : "Strategic grammar blueprints"}
+            actions={
+              <div className="flex items-center gap-3">
+                <GridViewToggle />
+                <HelpButton feature="grammar" />
+              </div>
+            }
           />
         </>
       }
@@ -190,7 +211,11 @@ const CheatCodePage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className={clsx(
+                "grid gap-6 mb-20",
+                mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
+                "lg:grid-cols-3 xl:grid-cols-4"
+              )}>
                 {group.lessons.map((lesson, idx) => (
                   <ModuleCard
                     key={idx}

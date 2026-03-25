@@ -131,7 +131,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
     <button
       onClick={onClick}
       className={clsx(
-        "group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col min-h-[220px] h-full active:scale-[0.98]",
+        "group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[250px] w-full active:scale-[0.98]",
         isActive ? `border-${themeColor}/50 bg-${themeColor}/5` : 'border-border-default',
         isSelected ? 'ring-2 ring-info/50 bg-info/5' : '',
         theme.hoverBorder,
@@ -177,8 +177,8 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
       </div>
 
       {/* Content Body */}
-      <div className="p-6 flex-1 flex flex-col items-center">
-        <h3 className={clsx("text-base font-bold text-text-primary leading-snug transition-colors text-center w-full mb-3 min-h-[2.5rem] flex items-center justify-center drop-shadow-sm", theme.titleHover)}>
+      <div className="p-4 sm:p-6 flex-1 flex flex-col items-center">
+        <h3 className={clsx("text-[13px] sm:text-base font-bold text-text-primary leading-snug transition-colors text-center w-full mb-2 sm:mb-3 min-h-[2.5rem] flex items-center justify-center drop-shadow-sm", theme.titleHover)}>
           {title}
         </h3>
         
@@ -205,7 +205,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
         )}
 
         {description && (
-          <p className="text-xs text-text-muted mt-1 mb-3 line-clamp-3 leading-relaxed font-medium text-center w-full">
+          <p className="text-[10px] sm:text-xs text-text-muted mt-1 mb-2 sm:mb-3 line-clamp-2 sm:line-clamp-3 leading-relaxed font-medium text-center w-full">
             {description}
           </p>
         )}

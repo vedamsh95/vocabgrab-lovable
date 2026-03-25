@@ -25,6 +25,8 @@ import {
 } from '../../lib/storage';
 // import { studySetService } from '../../lib/studySetService'; // Removed: integrated into hook
 import type { StudySet } from '../../types/schema';
+import { useUIStore } from '../../store/useUIStore';
+import { GridViewToggle } from '../Common/GridViewToggle';
 import { useStudySetSync } from '../../hooks/useStudySetSync';
 import { supabase } from '../../lib/auth';
 import HelpButton from '../Common/HelpButton';
@@ -44,6 +46,7 @@ const Library: React.FC = () => {
   // const [sets, setSets] = useState<StudySet[]>([]); // Removed: Hook provides this
   const [activeSetId, setActiveSetIdState] = useState<string | null>(null);
   const [selectedSets, setSelectedSets] = useState<Set<string>>(new Set());
+  const { mobileViewMode } = useUIStore();
   const [filterLang, setFilterLang] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'date' | 'lastUsed' | 'difficulty'>('date');
   const [showWhyExport, setShowWhyExport] = useState(false);
@@ -326,6 +329,7 @@ const Library: React.FC = () => {
             meta="Organize your learning journey"
             actions={
               <div className="flex items-center gap-3">
+                <GridViewToggle />
                 <HelpButton feature="library" />
               </div>
             }
@@ -525,7 +529,11 @@ const Library: React.FC = () => {
                   </div>
                 ) : (
                   // GRID OF SETS
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                    <div className={clsx(
+                      "grid gap-6 mb-20",
+                      mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
+                      "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+                    )}>
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
                         <StudySetCard
@@ -582,7 +590,11 @@ const Library: React.FC = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                  <div className={clsx(
+                    "grid gap-6",
+                    mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
+                    "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+                  )}>
                     <AnimatePresence mode="popLayout">
                       {displayedSets.map((set) => (
                         <motion.div

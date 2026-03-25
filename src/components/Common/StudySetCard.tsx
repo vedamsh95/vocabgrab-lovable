@@ -57,7 +57,7 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
   return (
     <motion.div
       layoutId={set.id}
-      className="h-full"
+      className="h-full w-full"
     >
       <ModuleCard
         title={set.title}

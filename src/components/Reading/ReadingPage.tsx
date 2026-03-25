@@ -14,6 +14,9 @@ import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Logo } from '../Common/Logo';
 import { ModuleCard } from '../Common/ModuleCard';
 import { getAllSets } from '../../lib/storage';
+import { useUIStore } from '../../store/useUIStore';
+import { GridViewToggle } from '../Common/GridViewToggle';
+import HelpButton from '../Common/HelpButton';
 import { useProgressStore } from '../../store/useProgressStore';
 import type { ReadingContent } from '../../types/schema';
 import { PageHeader } from '../Layout/PageHeader';
@@ -23,6 +26,7 @@ import { getDifficultyText } from '../../utils/difficulty';
 const ReadingPage: React.FC = () => {
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { mobileViewMode } = useUIStore();
   const [filter, setFilter] = useState<'all' | 'conversation' | 'news' | 'story'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'date' | 'language' | 'difficulty' | 'lastUsed'>('date');
@@ -109,6 +113,12 @@ const ReadingPage: React.FC = () => {
             }
             title={selectedSection ? selectedSection.title : "Reading"}
             meta={selectedSection ? `${selectedSection.mode.toUpperCase()} • ${getDifficultyText(selectedSection.metadata?.cefrLevel)}` : "Explore stories and conversations"}
+            actions={
+              <div className="flex items-center gap-3">
+                <GridViewToggle />
+                <HelpButton feature="reading" />
+              </div>
+            }
           />
           <MobileTopBar
             leading={
@@ -124,6 +134,7 @@ const ReadingPage: React.FC = () => {
               )
             }
             title={selectedSection ? selectedSection.title : "Reading"}
+            actions={<GridViewToggle />}
           />
         </>
       }
@@ -190,13 +201,17 @@ const ReadingPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 mb-20">
+               <div className={clsx(
+                "grid gap-6 mb-20",
+                mobileViewMode === 'grid' ? "grid-cols-2 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2",
+                "lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+               )}>
                 {/* Generate New Card (leading element) */}
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => navigate('/import?mode=ai&type=reading')}
-                  className="relative h-64 rounded-[32px] border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all group flex flex-col items-center justify-center text-center p-6 shadow-sm active:scale-[0.98]"
+                   className="relative h-[250px] w-full rounded-[32px] border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all group flex flex-col items-center justify-center text-center p-6 shadow-sm active:scale-[0.98]"
                 >
                   <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-500">
                     <Sparkles className="text-primary" size={32} />
