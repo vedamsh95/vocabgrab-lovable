@@ -1,277 +1,283 @@
-import React, { useState } from 'react';
-import { getActiveSet } from '../../lib/storage';
-import ReadingLounge from './ReadingLounge';
-import { BookOpen, MessageCircle, Newspaper, LayoutGrid, Layers, Clock } from 'lucide-react';
-import { Logo } from '../Common/Logo';
-import { ErrorBoundary } from '../Common/ErrorBoundary';
+import React, { useState, useMemo, useEffect } from 'react';
+import { 
+  BookOpen, 
+  Clock, 
+  Target, 
+  ChevronLeft,
+  Search,
+  Sparkles
+} from 'lucide-react';
 import { clsx } from 'clsx';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import StandardAppShell from '../Layout/StandardAppShell';
+import ReadingLounge from './ReadingLounge';
+import { ErrorBoundary } from '../Common/ErrorBoundary';
+import { Logo } from '../Common/Logo';
+import { getAllSets } from '../../lib/storage';
+import { useProgressStore } from '../../store/useProgressStore';
+import type { ReadingContent } from '../../types/schema';
 import { PageHeader } from '../Layout/PageHeader';
 import { MobileTopBar } from '../Layout/MobileTopBar';
-import StandardAppShell from '../Layout/StandardAppShell';
-import ModuleEntryGrid from '../Common/ModuleEntryGrid';
-
-import { supabase } from '../../lib/auth';
-
-// CEFR Level colors
-const CEFR_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  A1: { bg: 'bg-green-500/10', text: 'text-green-500', border: 'border-green-500/20' },
-  A2: { bg: 'bg-green-400/10', text: 'text-green-400', border: 'border-green-400/20' },
-  B1: { bg: 'bg-blue-500/10', text: 'text-blue-500', border: 'border-blue-500/20' },
-  B2: { bg: 'bg-indigo-500/10', text: 'text-indigo-500', border: 'border-indigo-500/20' },
-  C1: { bg: 'bg-purple-500/10', text: 'text-purple-500', border: 'border-purple-500/20' },
-  C2: { bg: 'bg-rose-500/10', text: 'text-rose-500', border: 'border-rose-500/20' },
-};
 
 const ReadingPage: React.FC = () => {
-  const READER_OVERLAY_SAFE_TOP_CLASS = 'pt-[max(20px,env(safe-area-inset-top))]';
-  const [activeSet, setActiveSet] = useState<any>(null);
-  const [showGrid, setShowGrid] = useState(false);
+  const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'conversation' | 'news' | 'story'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'date' | 'language' | 'difficulty' | 'lastUsed'>('date');
+  const [isLoading, setIsLoading] = useState(true);
+  const [sections, setSections] = useState<ReadingContent[]>([]);
 
-  const loadReading = (set: any) => {
-    setActiveSet(set);
-    setShowGrid(false);
-  };
+  const userId = useProgressStore((state) => state.userId);
 
-  React.useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      const uid = data.user?.id;
-      if (uid) {
-        const active = getActiveSet(uid);
-        if (active && active.readingSections && active.readingSections.length > 0) {
-          setActiveSet(active);
-          setShowGrid(false);
-        } else {
-          setShowGrid(true);
+  useEffect(() => {
+    const loadContent = () => {
+      if (userId) {
+        const allSets = getAllSets(userId);
+        const allSections = allSets.flatMap(set => 
+          (set.readingSections || []).map(section => ({
+            ...section,
+            createdAt: set.createdAt // Attach parent set's creation date for sorting
+          }))
+        );
+        // Deduplicate by ID just in case
+        const uniqueSections = Array.from(new Map(allSections.map(s => [s.id, s])).values());
+        setSections(uniqueSections);
+        setIsLoading(false);
+      }
+    };
+
+    loadContent();
+    window.addEventListener('storage-update', loadContent);
+    return () => window.removeEventListener('storage-update', loadContent);
+  }, [userId]);
+
+  const filteredSections = useMemo(() => {
+    let result = sections.filter((s) => {
+      const matchesFilter = filter === 'all' || s.mode.toLowerCase() === filter;
+      const matchesSearch = s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          s.conversationContext?.summary?.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesFilter && matchesSearch;
+    });
+
+    // Sort Logic
+    result.sort((a, b) => {
+      switch (sortBy) {
+        case 'language':
+          return (a.targetLanguage || '').localeCompare(b.targetLanguage || '');
+        case 'difficulty': {
+          // A rudimentary way to sort CEFR levels A1 -> C2
+          const levels = { 'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6 };
+          const aLvl = levels[(a.metadata?.cefrLevel as keyof typeof levels)] || 0;
+          const bLvl = levels[(b.metadata?.cefrLevel as keyof typeof levels)] || 0;
+          return aLvl - bLvl;
         }
+        case 'lastUsed':
+           // Fallback to createdAt if lastAccessedAt isn't present
+           return new Date((b as any).metadata?.lastAccessedAt || (b as any).createdAt || 0).getTime() - 
+                  new Date((a as any).metadata?.lastAccessedAt || (a as any).createdAt || 0).getTime();
+        case 'date':
+        default:
+          return new Date((b as any).createdAt || 0).getTime() - new Date((a as any).createdAt || 0).getTime();
       }
     });
-  }, []);
 
-  const readingSections = (activeSet?.readingSections || []).filter((s: any) => s && s.content);
-  const selectedSection = readingSections.find((s: any) => s.id === selectedId);
+    return result;
+  }, [sections, filter, searchQuery, sortBy]);
 
-  if (showGrid || !activeSet) {
-    return (
-      <StandardAppShell
-        header={
-          <>
-            <MobileTopBar
-              leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
-              title="Reading"
-              meta="Select a study protocol"
-            />
-            <PageHeader
-              leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-              title="Reading"
-              meta="Select a study protocol"
-            />
-          </>
-        }
-      >
-        <ModuleEntryGrid
-          contentType="reading"
-          title="Reading Anthology"
-          subtitle="Immerse yourself in native content. Click words for instant definitions and master prosody through storytelling."
-          onSelect={loadReading}
-        />
-      </StandardAppShell>
-    );
-  }
-  // ANTHOLOGY VIEW (Grid/Feed)
+  const selectedSection = useMemo(() => 
+    sections.find((s) => s.id === selectedId), [sections, selectedId]
+  );
+
   return (
     <StandardAppShell
       header={
         <>
-          <MobileTopBar
-            leading={
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShowGrid(true)}
-                  className="flex items-center gap-2 p-2 hover:bg-bg-elevated rounded-lg transition-colors text-text-muted hover:text-text-primary"
-                >
-                  <Layers size={18} />
-                </button>
-                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
-              </div>
-            }
-            title="Reading"
-            meta={activeSet?.title || 'Library'}
-          />
           <PageHeader
             leading={
-              <div className="flex items-center gap-4">
+              selectedId ? (
                 <button
-                  onClick={() => setShowGrid(true)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-bg-elevated hover:bg-bg-elevated-hover text-text-muted hover:text-text-primary rounded-lg transition-all border border-border-default text-xs font-bold"
+                  onClick={() => setSelectedId(null)}
+                  className="p-2 -ml-2 text-text-muted hover:text-text-primary rounded-lg transition-colors"
                 >
-                  <Layers size={16} /> All Sets
+                  <ChevronLeft size={20} />
                 </button>
+              ) : (
                 <Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />
-              </div>
+              )
             }
-            title={`READ // ${activeSet?.title || 'Anthology'}`}
-            meta={
-              <div className="flex gap-4 text-[10px] text-text-muted font-mono">
-                <span>LANG: {activeSet?.targetLanguage?.toUpperCase() || 'LANG'}</span>
-              </div>
+            title={selectedSection ? selectedSection.title : "Reading"}
+            meta={selectedSection ? `${selectedSection.mode.toUpperCase()} • ${selectedSection.metadata?.cefrLevel || 'B1'}` : "Explore stories and conversations"}
+          />
+          <MobileTopBar
+            leading={
+              selectedId ? (
+                <button
+                  onClick={() => setSelectedId(null)}
+                  className="p-2 -ml-2 text-text-muted hover:text-text-primary rounded-lg transition-colors"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+              ) : (
+                <Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />
+              )
             }
+            title={selectedSection ? selectedSection.title : "Reading"}
           />
         </>
       }
-      contentClassName="pb-32 xl:pb-0"
     >
-      <div className="p-4 md:p-8 max-w-7xl mx-auto">
-        {/* Mobile: Standard List Feed, Desktop: Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          {readingSections.map((section: any) => (
-            <button
-              key={section.id}
-              onClick={() => setSelectedId(section.id)}
-              className="group relative flex flex-col text-left h-auto md:h-64 rounded-2xl md:rounded-3xl overflow-hidden border border-border-default bg-bg-elevated hover:bg-bg-elevated-hover transition-all active:scale-[0.98] md:hover:scale-[1.02] shadow-sm"
-            >
-              {/* Decorative Background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-
-              <div className="p-5 md:p-8 flex flex-col h-full relative z-10 gap-3 md:gap-0">
-                {/* Top Row: Icon + Badges */}
-                <div className="flex items-start justify-between mb-2 md:mb-4">
-                  {/* Genre/Mode Icon */}
-                  <div
-                    className={clsx(
-                      'p-2 md:p-3 rounded-xl md:rounded-2xl',
-                      section.mode === 'Conversation'
-                        ? 'bg-info/10 text-info'
-                        : section.mode === 'News'
-                          ? 'bg-accent/10 text-accent'
-                          : 'bg-primary/10 text-primary',
-                    )}
-                  >
-                    {section.mode === 'Conversation' && (
-                      <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />
-                    )}
-                    {section.mode === 'News' && <Newspaper className="w-5 h-5 md:w-6 md:h-6" />}
-                    {section.mode === 'Story' && <BookOpen className="w-5 h-5 md:w-6 md:h-6" />}
-                  </div>
-
-                  {/* Right side: CEFR Badge + Language */}
-                  <div className="flex flex-col items-end gap-1">
-                    {/* CEFR Level Badge */}
-                    {section.metadata?.cefrLevel && (
-                      <span
-                        className={clsx(
-                          'px-2 py-0.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider border',
-                          CEFR_COLORS[section.metadata.cefrLevel]?.bg || 'bg-gray-500/10',
-                          CEFR_COLORS[section.metadata.cefrLevel]?.text || 'text-gray-500',
-                          CEFR_COLORS[section.metadata.cefrLevel]?.border || 'border-gray-500/20',
-                        )}
-                      >
-                        {section.metadata.cefrLevel}
-                      </span>
-                    )}
-                    <div className="px-2.5 py-1 rounded-full bg-bg-surface/50 border border-border-default text-[10px] md:text-xs font-bold text-text-muted uppercase tracking-wider">
-                      {section.targetLanguage}
-                    </div>
-                  </div>
-                </div>
-
-                <h3 className="text-lg md:text-xl font-bold text-text-primary line-clamp-2 leading-tight group-hover:text-primary transition-colors">
-                  {section.title}
-                </h3>
-
-                {/* Theme Tags */}
-                {(section.metadata?.theme || section.metadata?.subThemes) && (
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {section.metadata?.theme && (
-                      <span className="px-2 py-0.5 rounded-md bg-bg-surface text-[10px] text-text-muted font-medium">
-                        {section.metadata.theme}
-                      </span>
-                    )}
-                    {section.metadata?.subThemes
-                      ?.slice(0, 2)
-                      .map((theme: string | number | boolean) => (
-                        <span
-                          key={String(theme)}
-                          className="px-2 py-0.5 rounded-md bg-bg-surface/50 text-[10px] text-text-muted/70 font-medium"
-                        >
-                          {String(theme)}
-                        </span>
-                      ))}
-                  </div>
-                )}
-
-                {/* Footer: Word count, Time, Difficulty */}
-                <div className="mt-auto pt-4 md:pt-0 flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-xs text-text-muted font-medium">
-                    <span className="flex items-center gap-1">
-                      <LayoutGrid size={12} />
-                      {(section.content || []).length} Segments
-                    </span>
-                    {section.metadata?.wordCount && (
-                      <span className="flex items-center gap-1">
-                        <BookOpen size={12} />
-                        {section.metadata.wordCount} words
-                      </span>
-                    )}
-                    {section.metadata?.estimatedMinutes && (
-                      <span className="flex items-center gap-1">
-                        <Clock size={12} />
-                        {section.metadata.estimatedMinutes} min
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Difficulty Indicator */}
-                  {section.metadata?.difficulty?.vocabularyComplexity && (
-                    <div className="flex items-center gap-1">
-                      {['basic', 'intermediate', 'advanced'].map((level, i) => {
-                        const currentLevel = section.metadata?.difficulty?.vocabularyComplexity;
-                        const isActive =
-                          (currentLevel === 'basic' && i === 0) ||
-                          (currentLevel === 'intermediate' && i <= 1) ||
-                          (currentLevel === 'advanced' && i <= 2);
-                        return (
-                          <span
-                            key={level}
-                            className={clsx(
-                              'w-1.5 h-1.5 rounded-full',
-                              isActive ? 'bg-primary' : 'bg-border-default',
-                            )}
-                          />
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Series Info */}
-                {section.metadata?.seriesName && (
-                  <div className="text-[10px] text-text-muted/60 mt-1 font-medium">
-                    Part of: {section.metadata.seriesName}
-                  </div>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* FULL SCREEN READER OVERLAY */}
-      {selectedSection && (
-        // Z-Index 49 to sit just below dock (50) if we want dock visible, or 60 to cover.
-        // User mentioned content hiding BEHIND nav, so nav is likely intended to be visible.
-        // We add overflow-y-auto to enable scrolling of this fixed layer.
-        <div
-          className={clsx(
-            'fixed inset-0 z-50 bg-bg-base flex flex-col animate-in slide-in-from-right duration-300 overflow-y-auto overscroll-y-contain scrollbar-hide',
-            READER_OVERLAY_SAFE_TOP_CLASS,
-          )}
-        >
+      <div className="max-w-7xl mx-auto w-full">
+        {selectedSection ? (
           <ErrorBoundary label="Reading Content" showRetry onRetry={() => setSelectedId(null)}>
-            <ReadingLounge content={selectedSection} onBack={() => setSelectedId(null)} />
+            <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <ReadingLounge content={selectedSection} onBack={() => setSelectedId(null)} />
+            </div>
           </ErrorBoundary>
-        </div>
-      )}
+        ) : (
+          <div className="space-y-8 animate-in fade-in duration-500 p-4 sm:p-6 lg:p-8">
+            {/* Toolbar: Filter Tabs & Search */}
+            <div className="flex flex-col gap-4 bg-bg-elevated/50 p-4 rounded-2xl border border-border-default/50 backdrop-blur-sm">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex bg-bg-surface p-1 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar border border-border-default">
+                  {(['all', 'conversation', 'news', 'story'] as const).map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setFilter(t)}
+                      className={clsx(
+                        'flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-bold capitalize transition-all whitespace-nowrap',
+                        filter === t ? 'bg-primary/10 text-primary shadow-sm' : 'text-text-muted hover:text-text-primary',
+                      )}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+                
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <div className="relative w-full sm:w-64">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" size={16} />
+                    <input 
+                      type="text"
+                      placeholder="Search library..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2 bg-bg-surface border border-border-default rounded-xl text-[13px] outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
+                    />
+                  </div>
+                  
+                  {/* Sort Dropdown */}
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="px-3 py-2 bg-bg-surface border border-border-default rounded-xl text-[13px] font-bold text-text-secondary outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
+                  >
+                    <option value="date">Date Added</option>
+                    <option value="lastUsed">Last Used</option>
+                    <option value="language">Language</option>
+                    <option value="difficulty">Difficulty</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Content list */}
+            {isLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                  <div key={i} className="h-64 rounded-3xl bg-bg-elevated animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 mb-20">
+                {/* Generate New Card (leading element) */}
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => navigate('/import?mode=ai&type=reading')}
+                  className="relative h-64 rounded-[32px] border-2 border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all group flex flex-col items-center justify-center text-center p-6 shadow-sm active:scale-[0.98]"
+                >
+                  <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-500">
+                    <Sparkles className="text-primary" size={32} />
+                  </div>
+                  <h3 className="text-xl font-bold text-text-primary mb-2">Generate Story</h3>
+                  <p className="text-sm text-text-muted px-4 leading-relaxed">Let AI create a custom reading experience for you.</p>
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-3xl" />
+                </motion.button>
+
+                {filteredSections.map((section) => (
+                  <button
+                    key={section.id}
+                    onClick={() => setSelectedId(section.id)}
+                    className="group bg-bg-surface border border-border-default rounded-[32px] overflow-hidden hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/5 transition-all text-left flex flex-col h-full active:scale-[0.98]"
+                  >
+                    {/* Visual Header */}
+                    <div className="h-32 bg-gradient-to-br from-primary/10 via-primary/5 to-bg-surface p-6 flex flex-col justify-between relative overflow-hidden shrink-0">
+                      <div className="absolute -right-4 -top-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700" />
+                      <div className="z-10 flex justify-between items-start">
+                        <span className="px-3 py-1 bg-bg-surface/80 backdrop-blur-md rounded-full text-[10px] font-black uppercase tracking-widest text-primary border border-primary/20">
+                          {section.mode}
+                        </span>
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-lg group-hover:rotate-12 transition-transform">
+                          <BookOpen size={16} />
+                        </div>
+                      </div>
+                      <div className="z-10 flex items-center gap-2">
+                        <span className="text-[10px] font-black text-text-muted flex items-center gap-1.5 uppercase tracking-wider">
+                          <Target size={12} className="text-primary" />
+                          {section.metadata?.cefrLevel || 'B1'}
+                        </span>
+                        <div className="w-1 h-1 rounded-full bg-border-default" />
+                        <span className="text-[10px] font-black text-text-muted flex items-center gap-1.5 uppercase tracking-wider">
+                          <Clock size={12} className="text-primary" />
+                          {section.metadata?.estimatedMinutes || '5'}m
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Content Body */}
+                    <div className="p-6 flex-1 flex flex-col">
+                      <h3 className="text-lg font-bold text-text-primary leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                        {section.title}
+                      </h3>
+                      <p className="text-xs text-text-muted mt-2 line-clamp-3 leading-relaxed font-medium">
+                        {section.conversationContext?.summary || 'Deepen your understanding through immersive reading and interactive analysis.'}
+                      </p>
+
+                      <div className="mt-auto pt-4">
+                        {/* Grammar Focus Tags */}
+                        {section.content?.[0]?.grammarTags && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {section.content[0].grammarTags.slice(0, 3).map((tag, idx) => {
+                              const colors = [
+                                'text-blue-500 bg-blue-500/10 border-blue-500/20',
+                                'text-purple-500 bg-purple-500/10 border-purple-500/20',
+                                'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+                              ];
+                              return (
+                                <span
+                                  key={idx}
+                                  className={clsx(
+                                    'px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border whitespace-nowrap',
+                                    colors[idx % colors.length],
+                                  )}
+                                >
+                                  {tag.split(':')[1] || tag}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </StandardAppShell>
   );
 };

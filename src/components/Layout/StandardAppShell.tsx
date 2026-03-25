@@ -50,7 +50,7 @@ const StandardAppShell: React.FC<StandardAppShellProps> = ({
       </main>
 
       {hasFooter ? (
-        <footer className="z-30 border-t border-border-default bg-bg-base/95 backdrop-blur-md px-safe pb-safe">
+        <footer className="z-[100] border-t border-border-default bg-bg-base/95 backdrop-blur-md px-safe pb-safe">
           {footer}
         </footer>
       ) : null}

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { supabase } from '../lib/supabase';
+import { initializeStorage } from '../lib/storage';
 
 interface XPRecord {
   date: string; // ISO date string YYYY-MM-DD
@@ -56,6 +57,9 @@ export const useProgressStore = create<ProgressState>()(
       setUser: (userId: string) => {
         const currentUserId = get().userId;
         if (currentUserId !== userId) {
+          // Initialize storage (migrate legacy data if needed)
+          initializeStorage(userId);
+          
           // User changed - reset all progress to prevent data leakage
           const newState = {
             ...getDefaultState(),

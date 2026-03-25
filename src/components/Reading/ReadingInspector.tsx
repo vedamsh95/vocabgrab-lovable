@@ -48,7 +48,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 20 }}
-          className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl lg:border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+          className="w-full h-full bg-bg-base pt-10 p-6 overflow-y-auto flex flex-col"
         >
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
@@ -131,7 +131,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 20 }}
-          className="w-full lg:w-[320px] bg-bg-surface backdrop-blur-xl lg:border-l border-border-default p-6 overflow-y-auto h-full flex flex-col shadow-2xl"
+          className="w-full h-full bg-bg-base pt-10 p-6 overflow-y-auto flex flex-col"
         >
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
@@ -287,7 +287,7 @@ export const ReadingInspector: React.FC<ReadingInspectorProps> = ({
     return (
       <div
         key="empty"
-        className="hidden lg:flex w-full lg:w-[320px] h-full items-center justify-center bg-bg-surface rounded-2xl border-l border-border-default shrink-0"
+        className="flex w-full h-full items-center justify-center bg-bg-base shrink-0"
       >
         <div className="text-center p-8 max-w-[200px]">
           <div className="w-16 h-16 rounded-2xl bg-bg-elevated border border-border-default flex items-center justify-center mx-auto mb-6 rotate-12">

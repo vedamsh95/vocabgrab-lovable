@@ -2,38 +2,22 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import {
-  Play,
-  Pause,
-  X,
-  Share2,
-  Volume2,
-  VolumeX,
-  Maximize2,
-  Minimize2,
-  CheckCircle,
-  ScanSearch,
-  Clock,
-  BarChart3,
   Brain,
-  BookmarkPlus,
+  ScanSearch,
+  Target,
+  Volume2,
+  RotateCcw,
+  X,
+  Puzzle,
+  Heart,
 } from 'lucide-react';
-import { NativeTranslation } from '../../lib/native/translation';
-import { Capacitor } from '@capacitor/core';
-import { TranslationClient } from '../../lib/translationClient';
-import { GrammarClient } from '../../lib/grammarClient';
 import { useProgressStore } from '../../store/useProgressStore';
-import { useSRSStore } from '../../store/useSRSStore';
+import { useTTS } from '../../hooks/useTTS';
+import { AppModal } from '../Common/AppModal';
 import type { ReadingContent, AnalyzedSentence } from '../../types/schema';
-import { Logo } from '../Common/Logo';
-
-import { useReadStore } from '../../store/useReadStore';
-import { getLanguageCode, getBestVoice, getNLLBCode } from '../../lib/languages';
-import { lookupWord } from '../../lib/dictionary';
-import { InteractiveSegment } from './InteractiveSegment';
 import { ReadingInspector } from './ReadingInspector';
 import { ReadingLab } from './ReadingLab';
 import { InfographicModal, type ShareableContent } from '../Infographics/InfographicModal';
-import { AppButton } from '../Common/AppButton';
 import { AppDrawer } from '../Common/AppDrawer';
 
 interface ReadingLoungeProps {
@@ -41,963 +25,502 @@ interface ReadingLoungeProps {
   onBack: () => void;
 }
 
-const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content, onBack }) => {
-  const MOBILE_SHEET_SAFE_BOTTOM_CLASS = 'pb-[env(safe-area-inset-bottom)]';
-  const MOBILE_TOAST_BOTTOM_CLASS = 'bottom-[calc(6rem+env(safe-area-inset-bottom))]';
-  const MOBILE_ACTION_SHEET_DOCK_CLEARANCE_CLASS = 'mb-20';
-  const QUICK_TRANSLATION_TOAST_LAYER_CLASS = 'z-[200]';
-  const SRS_TOAST_LAYER_CLASS = 'z-[250]';
-
+const ReadingLounge: React.FC<ReadingLoungeProps> = ({ content }) => {
   // --- State ---
   const [selectedSentence, setSelectedSentence] = useState<AnalyzedSentence | null>(null);
-  // --- State: View Modes ---
-  const [isMissingInkMode, setIsMissingInkMode] = useState(false);
-  const [focusMode, setFocusMode] = useState(false);
-  const [isWordMode, setIsWordMode] = useState(false); // New Word Mode State
-  const [autoPlay, setAutoPlay] = useState(false); // New: Toggle for Auto-TTS
-  const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
-  const [selectedWord, setSelectedWord] = useState<{
-    word: string;
-    translation: string;
-    grammarTip?: string;
-  } | null>(null);
-  const [quickTranslation, setQuickTranslation] = useState<{
-    word: string;
-    translation: string;
-  } | null>(null);
-
-  // --- State: Gamification ---
-  const { streak, dailyGoal, addReadingTime, checkStreak } = useProgressStore();
-  const [, setElapsedTime] = useState(0);
+  const [showQuizDrawer, setShowQuizDrawer] = useState(false);
+  const [activeDesktopTab, setActiveDesktopTab] = useState<'analysis' | 'quiz'>('analysis');
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1280);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [quizzesCompleted, setQuizzesCompleted] = useState(() => (content.comprehensionQuestions?.length || 0) === 0);
+  
+  // NEW: UI Overhaul States
+  const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
+  const [isAutoplay, setIsAutoplay] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
+  const [selectedWord, setSelectedWord] = useState<{ word: string; translation: string; grammarTip?: string } | null>(null);
 
-  // --- State: AI Chat & SRS ---
-  // TODO: Connect to useStoryChat hook for full AI conversation modal
-  // const [showChatModal, setShowChatModal] = useState(false);
-  const [srsToast, setSrsToast] = useState<{ word: string; added: boolean } | null>(null);
+  // --- Refs & Context ---
+  const { speak, stop, isSpeaking } = useTTS();
+  const elapsedRef = useRef(0);
+  const [currentPlaybackIndex, setCurrentPlaybackIndex] = useState<number | null>(null);
+  const { checkStreak, addReadingTime } = useProgressStore();
 
-  // SRS: Add word to deck
-  const addToSRS = (word: string, translation: string, context?: string) => {
-    try {
-      useSRSStore.getState().addWord({
-        word,
-        translation,
-        context,
-        sourceStoryId: content.id,
-      });
-      setSrsToast({ word, added: true });
-      setTimeout(() => setSrsToast(null), 2000);
-    } catch {
-      setSrsToast({ word, added: false });
-      setTimeout(() => setSrsToast(null), 2000);
+  // --- Logic: Timer ---
+  useEffect(() => {
+    checkStreak();
+    const timer = setInterval(() => {
+      elapsedRef.current += 1;
+      if (elapsedRef.current % 60 === 0) {
+        addReadingTime(1);
+      }
+    }, 1000);
+    const handleResize = () => setIsMobile(window.innerWidth < 1280);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [addReadingTime, checkStreak]);
+
+  // --- Logic: Full Playback ---
+  const previousIsSpeaking = useRef(isSpeaking);
+
+  useEffect(() => {
+    // Only proceed to next if we WERE speaking and now we STOPPED (sentence finished)
+    if (currentPlaybackIndex !== null && previousIsSpeaking.current === true && isSpeaking === false) {
+      if (currentPlaybackIndex < content.content.length - 1) {
+        const nextIdx = currentPlaybackIndex + 1;
+        setCurrentPlaybackIndex(nextIdx);
+        speak(content.content[nextIdx].sentence, content.targetLanguage);
+      } else {
+        // Finished
+        setCurrentPlaybackIndex(null);
+      }
+    }
+    previousIsSpeaking.current = isSpeaking;
+  }, [isSpeaking, currentPlaybackIndex, content.content, content.targetLanguage, speak]);
+
+  const handleListenToggle = () => {
+    if (currentPlaybackIndex !== null || isSpeaking) {
+      stop();
+      setCurrentPlaybackIndex(null);
+    } else {
+      let startIdx = 0;
+      if (selectedSentence) {
+        startIdx = content.content.findIndex(s => s.id === selectedSentence.id);
+        if (startIdx === -1) startIdx = 0;
+      }
+      setCurrentPlaybackIndex(startIdx);
+      speak(content.content[startIdx].sentence, content.targetLanguage);
     }
   };
 
   const getShareableContent = (): ShareableContent => {
     const rawContent = content.content || [];
-    // Randomly select 5 items
-    const shuffled = [...rawContent].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, 5);
-
-    const items = selected.map((s: any) => ({
+    const items = rawContent.slice(0, 5).map((s: any) => ({
       sentence: s.sentence,
       translation: s.translation,
-      formationNote: s.formationNote || s.smartLesson?.construction || 'Analysis Unavailable',
+      formationNote: s.formationNote || 'Analysis Unavailable',
       grammarTags: s.grammarTags || [],
-      nuanceNote: s.nuanceNote,
     }));
 
     return {
       type: 'reading',
       title: content.title,
-      items:
-        items.length > 0
-          ? items
-          : [{ sentence: 'No content', translation: '-', formationNote: '-' }],
+      items,
     };
   };
 
-  // Timer: Track active reading time
-  useEffect(() => {
-    checkStreak(); // Ensure streak is up to date
-    const timer = setInterval(() => {
-      setElapsedTime((prev) => {
-        const newValue = prev + 1;
-        // Every 60 seconds, log 1 minute to store
-        if (newValue % 60 === 0) {
-          addReadingTime(1);
-        }
-        return newValue;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Calculate Daily Progress for Ring
-  // const progressPercent = Math.min((dailyGoal.currentMinutes / dailyGoal.targetMinutes) * 100, 100);
-
-  // Mobile Navigation State
-  const [activeTab, setActiveTab] = useState<'reader' | 'reference' | 'lab'>('reader');
-
-  // Auto-Switch Tabs on Selection (Mobile UX)
-  useEffect(() => {
-    if (window.innerWidth < 1024) {
-      // Mobile Only Check
-      if (selectedWord || selectedSentence) {
-        // If user selects something, show Reference (unless they are already in Lab)
-        if (activeTab === 'reader') setActiveTab('reference');
-      }
-    }
-  }, [selectedSentence, selectedWord]);
-
-  // SAFETY NET: When Quick Translation (Toast) is active, FORCE KILL the Sheet State
-  // This prevents the "Ghost Sheet" from lingering behind the toast
-  useEffect(() => {
-    if (quickTranslation) {
-      setSelectedWord(null);
-      setSelectedSentence(null);
-    }
-  }, [quickTranslation]);
-
-  // --- Karaoke Store ---
-  const { isPlaying, activeSegmentId, play, pause, setSegment } = useReadStore();
-  const synthRef = useRef<SpeechSynthesis | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-
-  const isChat = content.mode === 'Conversation';
-
-  const [modelLoading, setModelLoading] = useState(false);
-  const [modelProgress, setModelProgress] = useState<{
-    status: string;
-    file: string;
-    progress: number;
-  } | null>(null);
-  const translationClientRef = useRef<TranslationClient | null>(null);
-  const grammarClientRef = useRef<GrammarClient | null>(null);
-
-  // --- Init ---
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      synthRef.current = window.speechSynthesis || null;
-    }
-    translationClientRef.current = new TranslationClient((data) => {
-      setModelLoading(true);
-      setModelProgress(data);
-      if (data.status === 'ready') {
-        setModelLoading(false);
-        setModelProgress(null);
-      }
-    });
-    grammarClientRef.current = new GrammarClient((data) => {
-      if (data.status === 'loading') setModelLoading(true);
-      else if (data.status === 'complete' || data.status === 'ready') setModelLoading(false);
-    });
-
-    return () => {
-      if (synthRef.current) synthRef.current.cancel();
-      translationClientRef.current?.terminate();
-    };
-  }, []);
-
-  // --- Playback ---
-  useEffect(() => {
-    if (isPlaying && !activeSegmentId) {
-      if (content.content.length > 0) setSegment(content.content[0].id);
-    } else if (!isPlaying) {
-      synthRef.current?.cancel();
-    }
-  }, [isPlaying, activeSegmentId, content.content, setSegment]);
-
-  useEffect(() => {
-    if (isPlaying && activeSegmentId && synthRef.current) {
-      const segment = content.content.find((s) => s.id === activeSegmentId);
-      if (segment) {
-        synthRef.current.cancel();
-        const utterance = new SpeechSynthesisUtterance(segment.sentence);
-        utteranceRef.current = utterance;
-        const langCode = getLanguageCode(content.targetLanguage || 'German');
-        utterance.lang = langCode;
-        const voice = getBestVoice(langCode);
-        if (voice) utterance.voice = voice;
-        utterance.rate = 0.9;
-        utterance.onend = () => {
-          const currentIndex = content.content.findIndex((s) => s.id === activeSegmentId);
-          if (currentIndex < content.content.length - 1) {
-            setSegment(content.content[currentIndex + 1].id);
-          } else {
-            pause();
-            setSegment(null);
-          }
-        };
-        synthRef.current.speak(utterance);
-      }
-    }
-  }, [activeSegmentId, isPlaying, content.content, setSegment, pause]);
-
-  // Auto-scroll
-  const activeRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (activeRef.current) {
-      activeRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, [activeSegmentId]);
-
-  const handleTogglePlay = () => (isPlaying ? pause() : play());
-
-  const handleWordClick = async (word: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    // Prevent native selection to stop GlobalTranslationHandler from firing
-    window.getSelection()?.removeAllRanges();
-
-    // Clear any sentence selection to prevent sheet overlap
-    setSelectedSentence(null);
-
-    const isMobile = window.innerWidth < 1024;
-
-    // 0. Smart Glossary Check
-    const cleanWordForGlossary = word.toLowerCase().replace(/[.,!?;:]/g, '');
-    const glossaryMatch = content.conversationContext?.keyVocabulary?.find(
-      (kv) => kv.word.toLowerCase() === cleanWordForGlossary || (cleanWordForGlossary.length > 3 && cleanWordForGlossary.includes(kv.word.toLowerCase()))
-    );
-
-    if (glossaryMatch) {
-       if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
-         setQuickTranslation({ word: glossaryMatch.word, translation: glossaryMatch.translation });
-       } else {
-         setSelectedWord({
-           word: glossaryMatch.word,
-           translation: glossaryMatch.translation,
-           grammarTip: 'Smart Glossary: ' + glossaryMatch.context
-         });
-       }
-       return;
-    }
-
-    // 1. Dictionary Check (Local)
-    const dictEntry = lookupWord(word);
-    if (dictEntry) {
-      // On Mobile or Word Mode, use the Toast
-      if (Capacitor.isNativePlatform() || isWordMode || window.innerWidth < 1024) {
-        setQuickTranslation({ word: dictEntry.word, translation: dictEntry.definition });
-        setSelectedWord(null);
-      } else {
-        setSelectedWord({
-          word: dictEntry.word,
-          translation: dictEntry.definition,
-          grammarTip: dictEntry.pos || 'Dictionary',
-        });
-      }
-      return;
-    }
-
-    if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
-      setQuickTranslation({ word: word, translation: 'Translating...' });
-      setSelectedWord(null);
-    } else {
-      setSelectedWord({ word: word, translation: 'Translating...', grammarTip: 'Neural AI' });
-    }
-
-    // 3. Translation (Native vs Web)
-    try {
-      if (Capacitor.isNativePlatform()) {
-        const sourceLangCode = getLanguageCode(content.targetLanguage).split('-')[0];
-        const translation = await NativeTranslation.translate(word, 'en', sourceLangCode);
-        const resultText = translation || 'Offline';
-
-        // Always use Toast on Native
-        console.log('ReadingLounge: Translation received, triggering Toast UI now.');
-        setQuickTranslation({ word, translation: resultText });
-      } else if (translationClientRef.current) {
-        const nllbCode = getNLLBCode(content.targetLanguage);
-        const translation = await translationClientRef.current.translate(
-          word,
-          nllbCode,
-          'eng_Latn',
-        );
-
-        if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
-          setQuickTranslation({ word, translation });
-        } else {
-          setModelLoading(false);
-          setModelProgress(null);
-          setSelectedWord({
-            word: word,
-            translation: translation,
-            grammarTip: 'Direct Translation',
-          });
-        }
-      } else {
-        if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
-          setQuickTranslation({ word, translation: 'Model not ready' });
-        } else {
-          setSelectedWord({ word: word, translation: 'Model not ready', grammarTip: 'Offline' });
-        }
-      }
-    } catch (err) {
-      console.error('WordClick Error:', err);
-      if (Capacitor.isNativePlatform() || isWordMode || isMobile) {
-        setQuickTranslation({ word, translation: 'Error' });
-      } else {
-        setSelectedWord({
-          word: word,
-          translation: 'Error translating',
-          grammarTip: 'Offline Mode',
-        });
-      }
-    }
-  };
-
-  // --- RENDER ---
-  return (
-    <div className="relative flex flex-col w-full min-h-screen xl:min-h-0 xl:h-[calc(100vh-100px)]">
-      {/* MOBILE LAYOUT (No Tabs, Just Reader + Overlays) */}
-      <div className="xl:hidden flex-1 flex flex-col h-full overflow-hidden bg-bg-base">
-        {/* 1. FIXED HEADER */}
-        <div className="shrink-0 z-40 bg-bg-base/95 backdrop-blur-md border-b border-border-default shadow-sm">
-          {/* Row 1: Title & Actions */}
-          <div className="px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-3 overflow-hidden">
-              <button
-                onClick={onBack}
-                className="p-2 -ml-2 text-text-muted hover:text-text-primary rounded-full shrink-0"
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m15 18-6-6 6-6" />
-                </svg>
-              </button>
-              <h1 className="text-lg font-bold text-text-primary truncate">{content.title}</h1>
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                onClick={() => setShowShareModal(true)}
-                className="p-2 text-text-muted rounded-full hover:bg-bg-elevated"
-              >
-                <Share2 size={20} />
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2: Control Tabs */}
-          <div className="px-4 pb-3 overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-2">
-              {/* Play Toggle Tab */}
-              <button
-                onClick={handleTogglePlay}
-                className={clsx(
-                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap border',
-                  isPlaying
-                    ? 'bg-primary/10 text-primary border-primary/20'
-                    : 'bg-bg-elevated border-transparent text-text-muted hover:text-text-primary',
-                )}
-              >
-                {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} />}
-                {isPlaying ? 'Pause' : 'Listen'}
-              </button>
-
-              {/* Auto-Play Toggle */}
-              <button
-                onClick={() => setAutoPlay(!autoPlay)}
-                className={clsx(
-                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap border',
-                  autoPlay
-                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                    : 'bg-bg-elevated border-transparent text-text-muted hover:text-text-primary',
-                )}
-              >
-                {autoPlay ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                Auto-Play
-              </button>
-
-
-              {/* Missing Ink Toggle */}
-              <button
-                onClick={() => setIsMissingInkMode(!isMissingInkMode)}
-                className={clsx(
-                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap border',
-                  isMissingInkMode
-                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
-                    : 'bg-bg-elevated border-transparent text-text-muted hover:text-text-primary',
-                )}
-              >
-                <div
+  // --- Sub-components ---
+  const StoryContent = () => {
+    const renderSentence = (sentence: AnalyzedSentence, sIdx: number) => {
+      const isSelected = selectedSentence?.id === sentence.id;
+      
+      if (selectionMode === 'word') {
+        const words = sentence.sentence.split(/(\s+)/); // Preserve spaces
+        return (
+          <span key={sIdx} className="inline group/sentence">
+            {words.map((part, wIdx) => {
+              if (part === ' ' || !part.trim()) return part;
+              // Clean word for lookup (remove punctuation)
+              const cleanWord = part.replace(/[.,!?;:]/g, '');
+              
+              return (
+                <motion.span
+                  key={wIdx}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedWord({ word: cleanWord, translation: '...' });
+                    setSelectedSentence(sentence);
+                  }}
                   className={clsx(
-                    'w-3 h-3 border-2 rounded-full',
-                    isMissingInkMode ? 'border-amber-500 bg-amber-500' : 'border-current',
+                    "cursor-pointer inline px-0.5 rounded-md transition-all duration-200",
+                    selectedWord?.word === cleanWord 
+                      ? "bg-primary/30 text-text-primary ring-1 ring-primary/40" 
+                      : "hover:bg-primary/10 text-text-secondary hover:text-text-primary"
                   )}
-                />
-                Missing Ink
-              </button>
+                >
+                  {part}
+                </motion.span>
+              );
+            })}
+          </span>
+        );
+      }
 
-              {/* Word Mode Toggle */}
-              <button
-                onClick={() => {
-                  const next = !isWordMode;
-                  setIsWordMode(next);
-                  setSelectionMode(next ? 'word' : 'sentence');
-                  // Clear any existing selection to reset UI
-                  setSelectedWord(null);
-                  setSelectedSentence(null);
-                }}
-                className={clsx(
-                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap border',
-                  isWordMode
-                    ? 'bg-purple-500/10 text-purple-500 border-purple-500/20'
-                    : 'bg-bg-elevated border-transparent text-text-muted hover:text-text-primary',
-                )}
-              >
-                <ScanSearch size={16} />
-                Word Mode
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 2. SCROLLABLE CONTENT BODY */}
-        <div
+      return (
+        <motion.span
+          key={sIdx}
+          layoutId={sentence.id}
+          onClick={() => {
+            setSelectedSentence(sentence);
+            setSelectedWord(null);
+            if (isAutoplay) {
+              speak(sentence.sentence, content.targetLanguage);
+            }
+          }}
           className={clsx(
-            'flex-1 overflow-y-auto overscroll-y-contain scrollbar-hide p-4 pb-48 leading-loose',
-            isChat ? 'space-y-4' : 'space-y-4',
+            "cursor-pointer inline px-1.5 py-0.5 rounded-xl transition-all duration-300",
+            isSelected 
+              ? "bg-primary/20 ring-2 ring-primary/40 shadow-lg shadow-primary/10 text-text-primary" 
+              : "hover:bg-primary/5 text-text-secondary hover:text-text-primary"
           )}
         >
-          {(content.content || []).map((item) => (
-            <InteractiveSegment
-              key={item.id}
-              segment={item}
-              isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
-              isChat={isChat}
-              isMissingInkMode={isMissingInkMode}
-              selectedWord={selectedWord}
-              selectionMode={selectionMode}
-              smartGlossary={content.conversationContext?.keyVocabulary}
-              onActivate={() => {
-                if (selectionMode === 'sentence') {
-                  setSelectedSentence(item);
-                  setSegment(item.id);
-                  if (autoPlay && !isPlaying) play();
-                }
-              }}
-              onWordClick={handleWordClick}
-            />
-          ))}
-          <div className="h-32 flex items-center justify-center">
-            <button
-              onClick={() => {
-                if (!quizzesCompleted) return;
-                useProgressStore.getState().addXP(50);
-                alert('Story Completed!');
-              }}
-              disabled={!quizzesCompleted}
-              className={clsx(
-                "px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2",
-                quizzesCompleted
-                  ? "bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
-                  : "bg-bg-elevated text-text-muted border border-border-default opacity-50 cursor-not-allowed"
-              )}
-            >
-              <CheckCircle size={18} /> Mark Complete
-            </button>
-          </div>
+          {sentence.sentence}{' '}
+        </motion.span>
+      );
+    };
+
+    return (
+      <div className="space-y-10 leading-[3.2rem] text-text-primary tracking-wide transition-all select-none">
+        <div className="max-w-none px-2">
+          <p className="text-[22px] sm:text-[24px] font-medium text-text-secondary/90 text-justify">
+            {content.content.map((sentence, idx) => renderSentence(sentence, idx))}
+          </p>
         </div>
 
-        {/* OLD FLOATING ACTIONS REMOVED - NOW IN HEADER TABS */}
+        {/* End of Story CTA for Mobile */}
+        <div className="xl:hidden pt-8 pb-12 text-center">
+           <button
+             onClick={() => setShowQuizDrawer(true)}
+             className="w-full max-w-sm mx-auto flex items-center justify-center gap-3 px-8 py-5 rounded-[2rem] bg-emerald-500 text-white shadow-2xl shadow-emerald-500/30 active:scale-95 transition-all text-sm font-black uppercase tracking-[0.2em]"
+           >
+              <Brain size={20} fill="currentColor" />
+              Check Understanding
+           </button>
+           <p className="mt-4 text-xs font-bold text-text-muted uppercase tracking-widest opacity-60">Ready for the Reading Lab?</p>
+        </div>
+      </div>
+    );
+  };
 
-        {/* MOBILE INSPECTOR SHEET (Overlay) - NOW SENTENCE ONLY */}
-        <AnimatePresence>
-          {selectedSentence && (
+  const MobileControlStrip = () => (
+    <div className="shrink-0 z-40 bg-bg-base/95 backdrop-blur-xl border-b border-border-default px-4 py-3 overflow-x-auto no-scrollbar scroll-smooth shadow-sm sticky top-0">
+      <div className="flex items-center gap-3">
+        {/* Quiz First (as requested) */}
+        <button
+          onClick={() => setShowQuizDrawer(true)}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 active:scale-95 shrink-0"
+        >
+          <Brain size={14} fill="currentColor" /> Quiz
+        </button>
+
+        <div className="w-px h-6 bg-border-subtle shrink-0" />
+
+        {/* Selection Mode Toggle */}
+        <div className="flex bg-bg-elevated p-1 rounded-xl border border-border-default shrink-0 overflow-hidden shadow-inner">
+          <button 
+            onClick={() => setSelectionMode('sentence')}
+            className={clsx(
+              "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
+              selectionMode === 'sentence' ? "bg-bg-surface text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+            )}
+          >
+            <Target size={12} /> Sentence
+          </button>
+          <button 
+            onClick={() => setSelectionMode('word')}
+            className={clsx(
+              "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
+              selectionMode === 'word' ? "bg-bg-surface text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+            )}
+          >
+            <ScanSearch size={12} /> Word
+          </button>
+        </div>
+
+        <div className="w-px h-6 bg-border-subtle shrink-0" />
+
+        {/* Action Buttons: Listen (now Play/Pause Full) */}
+        <button
+          onClick={handleListenToggle}
+          className={clsx(
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border shadow-sm active:scale-95",
+            (currentPlaybackIndex !== null || isSpeaking) ? "bg-primary text-white border-primary" : "bg-bg-elevated text-text-muted border-border-default"
+          )}
+        >
+          <Volume2 size={14} /> {(currentPlaybackIndex !== null || isSpeaking) ? 'Stop' : 'Listen'}
+        </button>
+
+        <button
+          onClick={() => setIsAutoplay(!isAutoplay)}
+          className={clsx(
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border shadow-sm active:scale-95",
+            isAutoplay ? "bg-orange-500 text-white border-orange-500" : "bg-bg-elevated text-text-muted border-border-default"
+          )}
+        >
+          <RotateCcw size={14} className={isAutoplay ? "animate-spin-slow" : ""} /> Autoplay
+        </button>
+
+        <button
+          onClick={() => setIsLiked(!isLiked)}
+          className={clsx(
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border shadow-sm active:scale-95",
+            isLiked ? "bg-rose-500 text-white border-rose-500" : "bg-bg-elevated text-text-muted border-border-default"
+          )}
+        >
+          <Heart size={14} fill={isLiked ? "currentColor" : "none"} /> {isLiked ? 'Collected' : 'Collect'}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col w-full xl:h-full xl:overflow-hidden bg-bg-base">
+      {/* MOBILE UI (hidden on XL) */}
+      <div className="xl:hidden w-full flex flex-col">
+        <MobileControlStrip />
+
+        {/* Scrollable Story Panel */}
+        <div className="p-6 pb-40 scroll-smooth">
+           <StoryContent />
+        </div>
+
+        {/* Mobile Drawers (Only if mobile breakpoint) */}
+        <AnimatePresence mode="wait">
+          {isMobile && selectedWord && (
             <AppDrawer
-              isOpen={!!selectedSentence}
-              onClose={() => setSelectedSentence(null)}
-              className="xl:hidden"
-              backdropClassName="bg-black/40 backdrop-blur-sm"
+              isOpen={true}
+              onClose={() => setSelectedWord(null)}
+              anchor="bottom"
             >
-              <motion.div
-                initial={{ y: '100%' }}
-                animate={{ y: '0%' }}
-                exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className={clsx(
-                  'bg-bg-surface border-t border-border-default rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.2)] max-h-[85vh] overflow-hidden flex flex-col',
-                  MOBILE_SHEET_SAFE_BOTTOM_CLASS,
-                )}
-              >
-                {/* Drag Handle */}
-                <div
-                  className="flex justify-center pt-3 pb-1"
-                  onClick={() => {
-                    setSelectedSentence(null);
-                  }}
-                >
-                  <div className="w-12 h-1.5 rounded-full bg-border-default/50" />
-                </div>
+              <div className="flex flex-col max-h-[60vh] bg-bg-base rounded-t-3xl overflow-hidden shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] border-t border-border-default pb-8">
+                  {/* Decorative handle */}
+                  <div className="w-12 h-1.5 bg-border-default rounded-full mx-auto mt-3 mb-4 shrink-0" />
+                  
+                  {/* Native Translate Style Content */}
+                  <div className="px-6 space-y-4">
+                    <div className="flex items-center justify-between mb-2">
+                       <h3 className="text-sm font-bold text-text-muted uppercase tracking-wider">
+                         Translated to {content.targetLanguage}
+                       </h3>
+                       <button onClick={() => setSelectedWord(null)} className="p-2 -mr-2 text-text-muted hover:text-text-primary bg-bg-elevated rounded-full">
+                         <X size={16} />
+                       </button>
+                    </div>
 
-                {/* Actions Header */}
-                <div className="flex items-center justify-between px-4 py-2 border-b border-border-subtle shrink-0">
-                  {/* Sentence Mode: Tabs */}
-                  <div className="flex bg-bg-elevated rounded-lg p-1">
-                    <AppButton
-                      onClick={() => setActiveTab('reference')}
-                      className={clsx(
-                        'px-3 py-1 rounded-md text-xs font-bold transition-all',
-                        activeTab !== 'lab'
-                          ? 'bg-bg-surface shadow text-primary'
-                          : 'text-text-muted',
+                    <div className="space-y-4">
+                      <div className="p-4 bg-bg-elevated rounded-xl border border-border-subtle">
+                        <div className="flex justify-between items-start">
+                           <div>
+                             <p className="text-text-secondary text-sm italic mb-1">Original</p>
+                             <p className="text-xl font-bold text-text-primary">{selectedWord.word}</p>
+                           </div>
+                           <button onClick={() => speak(selectedWord.word, content.targetLanguage)} className="p-2 bg-primary/10 text-primary rounded-full hover:bg-primary/20">
+                              <Volume2 size={18} />
+                           </button>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-center">
+                        <div className="w-0.5 h-6 bg-border-default" />
+                      </div>
+
+                      <div className="p-5 bg-primary/5 border border-primary/20 rounded-2xl relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-12 bg-primary/10 blur-2xl rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+                        <p className="text-primary/60 text-sm italic mb-1 shrink-0">Translation</p>
+                        <p className="text-[22px] font-black text-primary leading-tight">
+                          {selectedWord.translation}
+                        </p>
+                      </div>
+
+                      {/* Optional Grammar Tip (Compact) */}
+                      {selectedWord.grammarTip && (
+                        <div className="mt-2 p-3 bg-info/10 border border-info/20 rounded-xl flex items-start gap-3">
+                          <Puzzle size={16} className="text-info shrink-0 mt-0.5" />
+                          <p className="text-sm text-info leading-relaxed font-medium">{selectedWord.grammarTip}</p>
+                        </div>
                       )}
-                      variant="unstyled"
-                    >
-                      Analysis
-                    </AppButton>
-                    <AppButton
-                      onClick={() => setActiveTab('lab')}
-                      className={clsx(
-                        'px-3 py-1 rounded-md text-xs font-bold transition-all',
-                        activeTab === 'lab'
-                          ? 'bg-bg-surface shadow text-primary'
-                          : 'text-text-muted',
-                      )}
-                      variant="unstyled"
-                    >
-                      Practice
-                    </AppButton>
+                    </div>
                   </div>
+              </div>
+            </AppDrawer>
+          )}
 
-                  <AppButton
-                    onClick={() => {
+          {isMobile && !selectedWord && selectedSentence && (
+            <AppDrawer
+              isOpen={true}
+              onClose={() => {
+                setSelectedSentence(null);
+                setSelectedWord(null);
+              }}
+              anchor="bottom"
+            >
+              <div className="flex flex-col h-[85vh] bg-bg-base rounded-t-3xl overflow-hidden shadow-2xl">
+                  {/* Decorative handle for mobile drawer */}
+                  <div className="w-12 h-1.5 bg-border-default rounded-full mx-auto mt-3 mb-1 shrink-0" />
+                  <ReadingInspector 
+                    selectedSentence={selectedSentence}
+                    selectedWord={null} // Don't pass selectedWord here anymore to avoid rendering the word panel in the main inspector
+                    onCloseSentence={() => {
                       setSelectedSentence(null);
+                      setSelectedWord(null);
                     }}
-                    className="p-2 bg-bg-elevated rounded-full text-text-muted hover:text-text-primary"
-                    variant="unstyled"
-                  >
-                    <X size={16} />
-                  </AppButton>
-                </div>
-
-                <div className="overflow-y-auto p-4 pb-12">
-                  <>
-                    {/* Mobile Tab Switching for Sentence */}
-                    <div className={activeTab === 'lab' ? 'hidden' : 'block'}>
-                      <ReadingInspector
-                        selectedWord={null}
-                        selectedSentence={selectedSentence}
-                        onCloseWord={() => setSelectedWord(null)}
-                        onCloseSentence={() => setSelectedSentence(null)}
-                        targetLanguage={content.targetLanguage || 'German'}
-                        modelLoading={modelLoading}
-                        modelProgress={modelProgress}
-                      />
-                    </div>
-                    <div className={activeTab === 'lab' ? 'block' : 'hidden'}>
-                      <ReadingLab
-                        content={content}
-                        targetLanguage={content.targetLanguage || 'German'}
-                        onAllQuizzesResolved={setQuizzesCompleted}
-                      />
-                    </div>
-                  </>
-                </div>
-              </motion.div>
+                    onCloseWord={() => setSelectedWord(null)}
+                    targetLanguage={content.targetLanguage}
+                  />
+              </div>
             </AppDrawer>
           )}
         </AnimatePresence>
 
-        {/* Quick Translation Sheet REMOVED - Using Toast instead */}
+        {/* Mobile Quiz Drawer */}
+        <AnimatePresence>
+          {isMobile && showQuizDrawer && (
+            <AppDrawer
+              isOpen={true}
+              onClose={() => setShowQuizDrawer(false)}
+              anchor="bottom"
+            >
+              <div className="h-[90vh] bg-bg-base rounded-t-3xl overflow-hidden shadow-2xl flex flex-col">
+                {/* Decorative handle */}
+                <div className="w-12 h-1.5 bg-border-default rounded-full mx-auto mt-3 mb-1 shrink-0" />
+                <ReadingLab 
+                  content={content} 
+                  targetLanguage={content.targetLanguage}
+                  onAllQuizzesResolved={() => {}}
+                />
+              </div>
+            </AppDrawer>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* DESKTOP LAYOUT - STANDARD 3-COLUMN GRID */}
-      <div className="hidden xl:flex flex-row gap-6 h-full max-w-7xl mx-auto w-full px-6 lg:px-8 pb-8">
-        {/* 1. READER PANEL (Visible if tab='reader' OR desktop) */}
-        <div
-          className={clsx(
-            'flex-1 glass-panel rounded-2xl p-6 overflow-y-auto relative transition-all duration-300 block',
-          )}
-        >
-          {/* Header */}
-          <div className="flex items-center justify-between mb-6 sticky top-0 bg-bg-surface/80 backdrop-blur-md py-2 z-10 border-b border-border-default">
+      {/* DESKTOP UI (XL breakpoint +) */}
+      <div className="hidden xl:flex flex-1 overflow-hidden h-full">
+        {/* Left Side: Story */}
+        <div className="flex-1 overflow-y-auto p-12 bg-bg-base border-r border-border-default scroll-smooth">
+          <div className="max-w-4xl mx-auto">
+            {/* REMOVED: Redundant Title (h1) */}
             <div className="flex items-center gap-3">
-              <button
-                onClick={onBack}
-                className="mr-2 p-2 hover:bg-bg-elevated rounded-lg text-text-muted hover:text-text-primary transition-colors"
-                title="Back to Anthology"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m12 19-7-7 7-7" />
-                  <path d="M19 12H5" />
-                </svg>
-              </button>
-              <Logo iconClassName="w-6 h-6" />
-              <div className="flex flex-col">
-                <h2 className="text-lg font-bold text-text-primary truncate max-w-sm">
-                  {content.title}
-                </h2>
-                <div className="flex items-center gap-3 text-xs text-text-muted">
-                  <div className="flex items-center gap-1">
-                    <Clock size={12} /> {streak.count} Day Streak
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <BarChart3 size={12} /> Goal: {dailyGoal.currentMinutes}/
-                    {dailyGoal.targetMinutes}m
-                  </div>
+               <MobileControlStrip />
+            </div>
+            
+            <StoryContent />
+          </div>
+        </div>
+
+        {/* Right Side: Analysis / Quiz Panel */}
+        <div className="w-[450px] bg-bg-base flex flex-col">
+          {/* Dashboard Tab Bar */}
+          <div className="flex bg-bg-surface border-b border-border-default overflow-hidden shrink-0">
+            <button
+               onClick={() => setActiveDesktopTab('analysis')}
+               className={clsx(
+                 "flex-1 py-4 text-xs font-black uppercase tracking-widest transition-all",
+                 activeDesktopTab === 'analysis' ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-text-muted hover:text-text-secondary"
+               )}
+            >
+              Intelligence
+            </button>
+            <button
+               onClick={() => setActiveDesktopTab('quiz')}
+               className={clsx(
+                 "flex-1 py-4 text-xs font-black uppercase tracking-widest transition-all",
+                 activeDesktopTab === 'quiz' ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-text-muted hover:text-text-secondary"
+               )}
+            >
+              Reading Lab
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-hidden">
+             {activeDesktopTab === 'analysis' ? (
+                <div className="h-full overflow-y-auto no-scrollbar">
+                  {selectedSentence ? (
+                    <ReadingInspector 
+                      selectedSentence={selectedSentence}
+                      selectedWord={selectedWord}
+                      onCloseSentence={() => {
+                        setSelectedSentence(null);
+                        setSelectedWord(null);
+                      }}
+                      onCloseWord={() => setSelectedWord(null)}
+                      targetLanguage={content.targetLanguage}
+                    />
+                  ) : (
+                    <div className="h-full flex flex-col items-center justify-center text-center p-8 space-y-6 opacity-60">
+                      <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center text-primary rotate-3">
+                        <Brain size={40} />
+                      </div>
+                      <div className="space-y-2">
+                        <h4 className="text-lg font-black text-text-primary uppercase tracking-wider">Intelligence Active</h4>
+                        <p className="text-sm text-text-muted max-w-[240px] leading-relaxed">
+                          Select any sentence to deconstruct its syntax, logic, and cultural nuance.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowShareModal(true)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-all border border-border-subtle hover:border-primary/30 mr-2"
-              >
-                <Share2 size={14} /> Share
-              </button>
-
-              <div className="flex bg-bg-elevated rounded-lg p-1 border border-border-subtle">
-                <button
-                  onClick={() => {
-                    setSelectionMode('sentence');
-                    setSelectedWord(null);
-                  }}
-                  className={clsx(
-                    'px-3 py-1 rounded-md text-xs font-bold transition-all',
-                    selectionMode === 'sentence'
-                      ? 'bg-primary/20 text-primary shadow-sm'
-                      : 'hover:bg-bg-surface text-text-muted hover:text-text-primary',
-                  )}
-                >
-                  Sentence
-                </button>
-                <button
-                  onClick={() => {
-                    setSelectionMode('word');
-                    setSelectedSentence(null);
-                  }}
-                  className={clsx(
-                    'px-3 py-1 rounded-md text-xs font-bold transition-all',
-                    selectionMode === 'word'
-                      ? 'bg-primary/20 text-primary shadow-sm'
-                      : 'hover:bg-bg-surface text-text-muted hover:text-text-primary',
-                  )}
-                >
-                  Word
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Content Scroll Area */}
-          <div
-            className={clsx(
-              'max-w-3xl mx-auto pb-24 lg:pb-8',
-              isChat ? 'space-y-6 px-2' : 'px-4 sm:px-8 py-4 leading-loose',
-            )}
-          >
-
-            <div className={clsx('duration-500', focusMode ? 'max-w-4xl' : '')}>
-              {(content.content || []).map((item) => (
-                <InteractiveSegment
-                  key={item.id}
-                  segment={item}
-                  isActive={activeSegmentId === item.id || selectedSentence?.id === item.id}
-                  isChat={isChat}
-                  isMissingInkMode={isMissingInkMode}
-                  selectedWord={selectedWord}
-                  selectionMode={selectionMode}
-                  smartGlossary={content.conversationContext?.keyVocabulary}
-                  onActivate={() => {
-                    if (selectionMode === 'sentence') {
-                      setSelectedSentence(item);
-                      setSegment(item.id);
-                      if (autoPlay && !isPlaying) play();
-                    }
-                  }}
-                  onWordClick={handleWordClick}
-                />
-              ))}
-              <div className="h-32 flex items-center justify-center">
-                <button
-                  onClick={() => {
-                    if (!quizzesCompleted) return;
-                    useProgressStore.getState().addXP(50);
-                    alert('Story Completed!');
-                  }}
-                  disabled={!quizzesCompleted}
-                  className={clsx(
-                    "px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2",
-                    quizzesCompleted
-                      ? "bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
-                      : "bg-bg-elevated text-text-muted border border-border-default opacity-50 cursor-not-allowed"
-                  )}
-                >
-                  <CheckCircle size={18} /> Mark Complete
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Floating Control Bar (Desktop) */}
-          <div className="hidden lg:flex sticky bottom-6 left-0 right-0 justify-center z-50 pointer-events-none">
-            <div className="flex items-center gap-2 p-2 bg-bg-surface/80 backdrop-blur-xl border border-border-default rounded-full shadow-2xl pointer-events-auto transition-all hover:bg-bg-surface/90 hover:border-border-default hover:scale-105">
-              <button
-                onClick={handleTogglePlay}
-                className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:scale-105 transition-all"
-              >
-                {isPlaying ? (
-                  <Pause size={20} fill="currentColor" />
-                ) : (
-                  <Play size={20} fill="currentColor" className="ml-1" />
-                )}
-              </button>
-              <div className="w-px h-6 bg-border-subtle mx-2" />
-
-              <button
-                onClick={() => setAutoPlay(!autoPlay)}
-                className={clsx(
-                  'p-2.5 rounded-full transition-all',
-                  autoPlay
-                    ? 'bg-emerald-500/10 text-emerald-500'
-                    : 'hover:bg-bg-elevated text-text-muted hover:text-text-primary',
-                )}
-                title="Auto-Play"
-              >
-                {autoPlay ? <Volume2 size={20} /> : <VolumeX size={20} />}
-              </button>
-              <button
-                onClick={() => setIsMissingInkMode(!isMissingInkMode)}
-                className={clsx(
-                  'p-2.5 rounded-full transition-all',
-                  isMissingInkMode
-                    ? 'bg-amber-500/10 text-amber-500'
-                    : 'hover:bg-bg-elevated text-text-muted hover:text-text-primary',
-                )}
-                title="Missing Ink"
-              >
-                <div
-                  className={clsx(
-                    'w-4 h-4 border-2 rounded-full',
-                    isMissingInkMode ? 'border-amber-500 bg-amber-500' : 'border-current',
-                  )}
-                />
-              </button>
-              <div className="w-px h-6 bg-border-subtle mx-2" />
-              <button
-                onClick={() => setFocusMode(!focusMode)}
-                className={clsx(
-                  'p-2.5 rounded-full transition-all',
-                  focusMode
-                    ? 'bg-primary/10 text-primary'
-                    : 'hover:bg-bg-elevated text-text-muted hover:text-text-primary',
-                )}
-                title="Focus Mode"
-              >
-                {focusMode ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
-              </button>
-              <div className="w-px h-6 bg-border-subtle mx-2" />
-              {/* AI Chat Button - TODO: Connect to useStoryChat */}
-              <button
-                // onClick={() => setShowChatModal(true)}
-                className="p-2.5 rounded-full bg-info/10 text-info hover:bg-info/20 transition-all"
-                title="Chat about this story (coming soon)"
-              >
-                <Brain size={20} />
-              </button>
-              {/* SRS Add Button */}
-              <button
-                onClick={() =>
-                  selectedWord && addToSRS(selectedWord.word, selectedWord.translation)
-                }
-                disabled={!selectedWord}
-                className={clsx(
-                  'p-2.5 rounded-full transition-all',
-                  selectedWord
-                    ? 'bg-purple-500/10 text-purple-500 hover:bg-purple-500/20'
-                    : 'text-text-muted/30 cursor-not-allowed',
-                )}
-                title={selectedWord ? `Add "${selectedWord.word}" to SRS` : 'Select a word first'}
-              >
-                <BookmarkPlus size={20} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 2. INSPECTOR PANEL (Center - 25%) */}
-        <div
-          className={clsx(
-            'hidden lg:block w-[320px] shrink-0 h-full transition-all duration-500',
-            focusMode ? 'hidden' : 'block',
-          )}
-        >
-          <div className="h-full flex flex-col glass-panel rounded-2xl overflow-hidden">
-            <ReadingInspector
-              selectedWord={selectedWord}
-              selectedSentence={selectedSentence}
-              onCloseWord={() => setSelectedWord(null)}
-              onCloseSentence={() => setSelectedSentence(null)}
-              targetLanguage={content.targetLanguage || 'German'}
-              modelLoading={modelLoading}
-              modelProgress={modelProgress}
-            />
-          </div>
-        </div>
-
-        {/* 3. LAB PANEL (Right - 25%) */}
-        <div
-          className={clsx(
-            'hidden xl:block w-[400px] shrink-0 h-full transition-all duration-500',
-            focusMode ? 'hidden' : 'block',
-          )}
-        >
-          <div className="h-full flex flex-col glass-panel rounded-2xl overflow-hidden">
-            <ReadingLab
-              content={content}
-              targetLanguage={content.targetLanguage || 'German'}
-              onAllQuizzesResolved={setQuizzesCompleted}
-            />
+             ) : (
+                <div className="h-full overflow-hidden">
+                  <ReadingLab 
+                    content={content} 
+                    targetLanguage={content.targetLanguage}
+                    onAllQuizzesResolved={() => {}}
+                  />
+                </div>
+             )}
           </div>
         </div>
       </div>
 
-      {/* Mobile Nav Removed - Replaced by Top Tabs */}
-      {showShareModal && (
-        <InfographicModal
-          isOpen={showShareModal}
-          onClose={() => setShowShareModal(false)}
-          content={getShareableContent()}
-        />
-      )}
-
-      {/* Mobile Action Sheet Drawer */}
-      <AnimatePresence>
-        {(selectedWord || selectedSentence) && !quickTranslation && (
-          <AppDrawer
-            isOpen={!!(selectedWord || selectedSentence)}
-            onClose={() => {
-              setSelectedWord(null);
+      {/* Desktop Specific Modal for Word Details */}
+      <AppModal 
+        isOpen={!isMobile && (!!selectedWord)} 
+        onClose={() => setSelectedWord(null)}
+        contentClassName="max-w-7xl h-[95vh]"
+      >
+        <div className="bg-bg-base rounded-3xl overflow-hidden shadow-2xl border border-border-default h-full">
+          <ReadingInspector 
+            selectedSentence={selectedSentence}
+            selectedWord={null} // Desktop doesn't use Inspector for word lookups anymore
+            onCloseSentence={() => {
               setSelectedSentence(null);
+              setSelectedWord(null);
             }}
-            className="xl:hidden"
-            backdropClassName="bg-black/50 backdrop-blur-sm"
-            contentClassName="inset-x-0 bottom-0 flex items-end sm:items-center justify-center pointer-events-none"
-          >
-            {/* Sheet */}
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className={clsx(
-                'pointer-events-auto bg-bg-surface w-full sm:w-[500px] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col',
-                MOBILE_ACTION_SHEET_DOCK_CLEARANCE_CLASS,
-              )} // Clears Fixed Dock
-            >
-              {/* Handle Bar */}
-              <div className="h-1.5 w-12 bg-border-active rounded-full mx-auto my-3 opacity-50 block sm:hidden" />
+            onCloseWord={() => setSelectedWord(null)}
+            targetLanguage={content.targetLanguage}
+          />
+        </div>
+      </AppModal>
 
-              <div className="p-4 overflow-y-auto">
-                <ReadingInspector
-                  selectedWord={selectedWord}
-                  selectedSentence={selectedSentence}
-                  onCloseWord={() => setSelectedWord(null)}
-                  onCloseSentence={() => setSelectedSentence(null)}
-                  targetLanguage={content.targetLanguage || 'German'}
-                  modelLoading={modelLoading}
-                  modelProgress={modelProgress}
-                />
-              </div>
-            </motion.div>
-          </AppDrawer>
-        )}
-      </AnimatePresence>
-      {/* Quick Translation Toast (Word Mode) - Replaces intrusive Sheet */}
+      {/* Desktop Word Quick-Look Toast */}
       <AnimatePresence>
-        {quickTranslation && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={clsx(
-              'fixed inset-x-4 pointer-events-none flex justify-center',
-              QUICK_TRANSLATION_TOAST_LAYER_CLASS,
-              MOBILE_TOAST_BOTTOM_CLASS,
-            )}
-          >
-            <div
-              className="bg-bg-inverse text-bg-base px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto cursor-pointer border border-white/10"
-              onClick={() => setQuickTranslation(null)}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-lg font-bold truncate text-emerald-400">
-                    {quickTranslation.word}
-                  </h3>
-                  <span className="text-xs text-emerald-500/80 uppercase tracking-widest">
-                    Translation
-                  </span>
+        {!isMobile && selectedWord && (
+           <motion.div 
+             initial={{ opacity: 0, y: 20, scale: 0.95 }}
+             animate={{ opacity: 1, y: 0, scale: 1 }}
+             exit={{ opacity: 0, y: 10, scale: 0.95 }}
+             className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] bg-bg-surface border border-border-default rounded-2xl shadow-2xl p-4 flex items-center gap-6 min-w-[320px] max-w-[90vw]"
+           >
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                   <h4 className="text-lg font-bold text-text-primary">{selectedWord.word}</h4>
+                   <button onClick={() => speak(selectedWord.word, content.targetLanguage)} className="text-primary hover:scale-110 transition-transform">
+                      <Volume2 size={16} />
+                   </button>
                 </div>
-                <p className="text-base text-emerald-100 font-medium truncate">
-                  {quickTranslation.translation}
-                </p>
+                <p className="text-emerald-400 font-medium">{selectedWord.translation}</p>
+                {selectedWord.grammarTip && (
+                  <p className="text-xs text-text-muted mt-2 leading-relaxed border-t border-border-subtle pt-2">{selectedWord.grammarTip}</p>
+                )}
               </div>
-              <button className="p-2 bg-emerald-500/20 rounded-full hover:bg-emerald-500/30 text-emerald-500 shrink-0">
-                <X size={16} />
+              <button 
+                onClick={() => setSelectedWord(null)}
+                className="p-2 bg-bg-elevated hover:bg-bg-elevated-hover rounded-full transition-colors shrink-0"
+              >
+                <X size={16} className="text-text-muted" />
               </button>
-            </div>
-          </motion.div>
+           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* SRS Toast Notification */}
-      <AnimatePresence>
-        {srsToast && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={clsx(
-              'fixed inset-x-4 pointer-events-none flex justify-center',
-              SRS_TOAST_LAYER_CLASS,
-              MOBILE_TOAST_BOTTOM_CLASS,
-            )}
-          >
-            <div
-              className={clsx(
-                'px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 max-w-sm pointer-events-auto border',
-                srsToast.added
-                  ? 'bg-purple-600 text-white border-purple-400'
-                  : 'bg-red-600 text-white border-red-400',
-              )}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-lg font-bold truncate">{srsToast.word}</h3>
-                  <span className="text-xs opacity-80 uppercase tracking-widest">
-                    {srsToast.added ? 'Added to SRS' : 'Error'}
-                  </span>
-                </div>
-                <p className="text-sm font-medium truncate opacity-90">
-                  {srsToast.added ? 'Word added to your review deck' : 'Could not add word to deck'}
-                </p>
-              </div>
-              <BookmarkPlus size={20} className="shrink-0" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <InfographicModal 
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        content={getShareableContent()}
+      />
     </div>
   );
 };
