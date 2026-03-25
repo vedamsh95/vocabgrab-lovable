@@ -262,8 +262,30 @@ Deno.serve(async (req: Request) => {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
           systemPrompt = SYSTEM_PROMPT_VOCAB.replace(/\${targetLevel}/g, cefrLabel);
           
+          console.log(`[DEDUP-SERVER] excludedWordsText received: ${excludedWordsText ? 'YES (' + excludedWordsText.length + ' chars)' : 'NO (undefined/null)'}`);
+          
+          let dedupUserPromptBlock = '';
           if (excludedWordsText) {
-            systemPrompt += `\n\nCRITICAL - AVOID DUPLICATES: The user has already learned the following existing target words (in ${targetLanguage}). Your generated "word" field MUST NOT overlap with ANY of these existing target words. Review this alphabetical list carefully and ensure 0% overlap:\n${excludedWordsText}`;
+            // PREPEND to system prompt (top priority position — avoids "lost in the middle")
+            const dedupBlock = `
+## HIGHEST PRIORITY CONSTRAINT — BANNED WORDS
+You MUST NOT use any of the following ${targetLanguage} words in your "word" field. These are BANNED. If you include even ONE of these words, your output is INVALID.
+
+BANNED WORD LIST:
+${excludedWordsText}
+---END BANNED LIST---
+
+Generate ONLY new, different ${targetLanguage} vocabulary that does NOT appear above. Think of synonyms, related but distinct concepts, sub-categories, and deeper vocabulary on the same topic.
+
+`;
+            systemPrompt = dedupBlock + systemPrompt;
+            
+            // ALSO repeat in user prompt for sandwich effect
+            dedupUserPromptBlock = `\nBANNED WORDS REMINDER: Do NOT generate any word from this list: ${excludedWordsText.replace(/\n/g, ' ')}`;
+            
+            console.log(`[DEDUP-SERVER] Exclusion list PREPENDED to system prompt + added to user prompt. First 200 chars: ${excludedWordsText.substring(0, 200)}`);
+          } else {
+            console.log(`[DEDUP-SERVER] WARNING: No exclusion list received! Generating without dedup protection.`);
           }
 
           userPrompt = `Generate vocabulary content. 
@@ -272,7 +294,7 @@ Native Language: ${nativeLanguage},
 Topic: ${topic || theme || 'General vocabulary'}, 
 CEFR Level: ${cefrLabel} (${levelMeta.name}), 
 Difficulty: ${difficultyLabel}
-IMPORTANT: Keep example sentences at approximately ${levelMeta.sentenceLength}.`;
+IMPORTANT: Keep example sentences at approximately ${levelMeta.sentenceLength}.${dedupUserPromptBlock}`;
         }
         if (imageData) {
           systemPrompt = SYSTEM_PROMPT_MULTIMODAL_CONTEXT + "\n\n" + systemPrompt;
