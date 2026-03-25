@@ -1,4 +1,4 @@
-
+﻿
 export const SYSTEM_PROMPT_VOCAB = `
 You are a language learning content generator. Output ONLY valid JSON.
 Schema:
@@ -15,11 +15,11 @@ Schema:
       "exampleSentence": "A cinematic, descriptive sentence showcasing the word in \${targetLanguage}",
       "exampleTranslation": "Translation of the example sentence in \${sourceLanguage}",
       "coreForms": [
-        { "label": "e.g., Plural", "value": "die Äpfel" },
-        { "label": "e.g., Genitive", "value": "des Apfels" },
-        { "label": "e.g., Diminutive", "value": "das Äpfelchen" },
-        { "label": "e.g., Related Adjective", "value": "apfelartig" },
-        { "label": "e.g., Compound Noun", "value": "der Apfelbaum" }
+        { "label": "e.g., Plural", "value": "die Äpfel", "translation": "the apples" },
+        { "label": "e.g., Genitive", "value": "des Apfels", "translation": "of the apple" },
+        { "label": "e.g., Diminutive", "value": "das Äpfelchen", "translation": "the little apple" },
+        { "label": "e.g., Related Adjective", "value": "apfelartig", "translation": "apple-like" },
+        { "label": "e.g., Compound Noun", "value": "der Apfelbaum", "translation": "the apple tree" }
       ],
       "collocations": [
         { "phrase": "einen Apfel essen", "translation": "to eat an apple" },
@@ -41,7 +41,8 @@ CEFR ADAPTATION RULES:
 The user's target CEFR level is \${targetLevel}. 
 \${targetLevelRules}
 Generate exactly 20 high-frequency vocab items appropriate for level \${targetLevel}, ensuring diverse word types (nouns, verbs, adjectives).
-CRITICAL: You MUST provide EXACTLY 5 \`coreForms\` per word relevant to its partOfSpeech (e.g., conjugations for verbs, cases/plurals for nouns). The label must be short (e.g. 'Past Participle').
+CRITICAL: You MUST provide the following 'coreForms' based on the target language and Part of Speech (POS):
+\${grammarRules}
 CRITICAL: You MUST provide EXACTLY 3 \`collocations\` per word showing how the word is naturally grouped in the real world at a level appropriate for \${targetLevel}. Include accurate translations.
 `;
 
@@ -1375,3 +1376,5 @@ Rules:
 3. If it is NOT related, ignore it.
 4. If NO sets are related, return an empty array: { "relatedIds": [] }.
 `;
+
+

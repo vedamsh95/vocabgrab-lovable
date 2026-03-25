@@ -12,7 +12,7 @@ interface Props {
 }
 
 // Legacy compat helpers
-const isObjForm = (f: any): f is { label: string; value: string } =>
+const isObjForm = (f: any): f is { label: string; value: string; translation?: string } =>
   typeof f === 'object' && f !== null && 'label' in f;
 const isObjCol = (c: any): c is { phrase: string; translation: string } =>
   typeof c === 'object' && c !== null && 'phrase' in c;
@@ -51,51 +51,64 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
         {/* ── Bento Grid Container ── */}
         <div className="p-4 sm:p-5 pb-[calc(5.5rem+var(--safe-bottom,0px))] grid grid-cols-2 gap-3">
 
-          {/* ━━━ HERO: Word + Play — full width ━━━ */}
-          <div className="col-span-2 bg-primary/8 border border-primary/20 rounded-2xl p-5 flex flex-col items-center text-center">
-            {vocab.partOfSpeech && (
-              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary bg-primary/10 px-2.5 py-0.5 rounded-full mb-2">
-                {vocab.partOfSpeech}
-              </span>
-            )}
-            <button
-              onClick={() => speak(vocab.word, targetLanguage)}
-              className="w-12 h-12 rounded-full bg-primary/15 text-primary flex items-center justify-center hover:bg-primary/25 active:scale-95 transition-all mb-2"
-            >
-              <Volume2 size={24} />
-            </button>
-            <h2 className="text-2xl sm:text-3xl font-black text-text-primary tracking-tight leading-tight">
-              {vocab.word}
-            </h2>
-            {vocab.pronunciation && (
-              <p className="text-xs font-mono text-primary/70 dark:text-primary/60 mt-1 font-semibold">{vocab.pronunciation}</p>
-            )}
-            <p className="text-base sm:text-lg text-text-primary font-bold mt-1.5">
-              {vocab.translation}
-            </p>
+          {/* ━━━ HERO: Compact Horizontal Word + TTS + POS ━━━ */}
+          <div className="col-span-2 bg-primary/8 border border-primary/20 rounded-2xl p-4 flex items-center justify-between gap-6">
+            <div className="flex items-center gap-4 flex-1 min-w-0">
+              <button
+                onClick={() => speak(vocab.word, targetLanguage)}
+                className="w-11 h-11 rounded-full bg-primary/15 text-primary flex items-center justify-center hover:bg-primary/25 active:scale-95 transition-all shrink-0"
+              >
+                <Volume2 size={22} />
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-2xl sm:text-3xl font-black text-text-primary tracking-tight leading-tight break-words">
+                  {vocab.word}
+                </h2>
+                {vocab.pronunciation && (
+                  <p className="text-[10px] font-mono text-primary/70 dark:text-primary/60 font-semibold leading-none mt-1">/{vocab.pronunciation}/</p>
+                )}
+              </div>
+            </div>
+            <div className="text-right flex-1 min-w-0">
+              <p className="text-base sm:text-lg text-text-primary font-bold leading-tight break-words">
+                {vocab.translation}
+              </p>
+            </div>
           </div>
 
           {/* ━━━ WORD FORMS — full width, purple ━━━ */}
           {vocab.coreForms && vocab.coreForms.length > 0 && (
             <div className="col-span-2 bg-purple-500/8 border border-purple-500/20 rounded-2xl p-4">
-              <h3 className="text-[11px] font-black text-purple-700 dark:text-purple-400 uppercase tracking-tight mb-2.5">Word Forms</h3>
-              <div className="space-y-0">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <h3 className="text-[11px] font-black text-purple-700 dark:text-purple-400 uppercase tracking-tight">Grammatical Forms</h3>
+                {vocab.partOfSpeech && (
+                  <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-purple-700 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">
+                    {vocab.partOfSpeech}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0">
                 {vocab.coreForms.map((form, idx) => (
-                  <div key={idx} className="flex items-center justify-between py-2 border-b border-purple-500/10 last:border-0">
+                  <div key={idx} className="flex items-start justify-between py-2 border-b border-purple-500/10 last:sm:border-b-0 [&:nth-last-child(2)]:sm:border-b-0 last:border-0 gap-4">
                     {isObjForm(form) ? (
                       <>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-start gap-2 min-w-0 flex-1">
                           <button
                             onClick={() => speak(form.value, targetLanguage)}
-                            className="p-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 transition-colors shrink-0"
+                            className="mt-0.5 p-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 transition-colors shrink-0"
                           >
                             <Volume2 size={11} />
                           </button>
-                          <span className="text-[11px] font-black text-purple-700 dark:text-purple-300 uppercase leading-none">
+                          <span className="text-[10px] font-black text-purple-700 dark:text-purple-300 uppercase leading-tight pt-0.5">
                             {form.label}
                           </span>
                         </div>
-                        <span className="text-sm font-bold text-text-primary">{form.value}</span>
+                        <div className="text-right flex-1 min-w-0">
+                          <span className="text-sm font-bold text-text-primary block leading-none break-words">{form.value}</span>
+                          {form.translation && (
+                            <span className="text-[10px] font-semibold text-text-muted block mt-1 opacity-70 leading-tight break-words">{form.translation}</span>
+                          )}
+                        </div>
                       </>
                     ) : (
                       <span className="text-sm font-bold text-text-primary">{form as unknown as string}</span>
@@ -112,19 +125,19 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
               <h3 className="text-[11px] font-black text-teal-700 dark:text-teal-400 uppercase tracking-tight mb-2.5">Common Phrases</h3>
               <div className="space-y-0">
                 {vocab.collocations.map((col, idx) => (
-                  <div key={idx} className="flex items-center justify-between gap-3 py-2 border-b border-teal-500/10 last:border-0">
+                  <div key={idx} className="flex items-start justify-between gap-4 py-2 border-b border-teal-500/10 last:border-0">
                     {isObjCol(col) ? (
                       <>
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex items-start gap-2 min-w-0 flex-1">
                           <button
                             onClick={() => speak(col.phrase, targetLanguage)}
-                            className="p-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:bg-teal-500/20 transition-colors shrink-0"
+                            className="mt-0.5 p-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:bg-teal-500/20 transition-colors shrink-0"
                           >
                             <Volume2 size={12} />
                           </button>
-                          <span className="text-sm font-bold text-text-primary truncate">{col.phrase}</span>
+                          <span className="text-sm font-bold text-text-primary leading-tight break-words">{col.phrase}</span>
                         </div>
-                        <span className="text-xs font-semibold text-text-secondary shrink-0 text-right">{col.translation}</span>
+                        <span className="text-xs font-semibold text-text-secondary text-right flex-1 leading-tight break-words pt-0.5">{col.translation}</span>
                       </>
                     ) : (
                       <span className="text-sm font-bold text-text-primary">{col as unknown as string}</span>

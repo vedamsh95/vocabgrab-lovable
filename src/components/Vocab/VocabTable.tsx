@@ -27,22 +27,27 @@ const VocabCard = ({
       className="group relative flex flex-col p-4 bg-bg-elevated/50 border border-border-default rounded-2xl transition-all duration-300 hover:bg-bg-elevated hover:border-primary/50 cursor-pointer active:scale-[0.98]"
       onClick={() => onSelect(item)}
     >
-      <div className="flex items-center justify-between w-full">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={(e) => onSpeak(item.word, e)}
-            className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
-          >
-            <Volume2 size={20} />
-          </button>
-          <div>
-            <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors">
-              {item.word}
-            </h3>
-            <p className="text-sm text-text-muted">{item.translation}</p>
+        <div className="flex items-center justify-between gap-4 w-full min-w-0">
+          <div className="flex items-center gap-4 min-w-0">
+            <button
+              onClick={(e) => onSpeak(item.word, e)}
+              className="p-3 rounded-full transition-colors shrink-0 bg-primary/10 text-primary hover:bg-primary/20"
+            >
+              <Volume2 size={20} />
+            </button>
+            <div className="min-w-0">
+              <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors truncate">
+                {item.word}
+              </h3>
+              <p className="text-sm text-text-muted truncate">{item.translation}</p>
+            </div>
           </div>
+          {item.partOfSpeech && (
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-md shrink-0">
+              {item.partOfSpeech}
+            </span>
+          )}
         </div>
-      </div>
     </div>
   );
 };
@@ -162,7 +167,7 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
               <th className="p-5">Word</th>
               <th className="p-5">Translation</th>
               <th className="p-5">Pronunciation</th>
-              <th className="p-5 text-right">Actions</th>
+              <th className="p-5 text-right">Part of Speech</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border-default">
@@ -174,9 +179,18 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                   className="cursor-pointer transition-colors hover:bg-bg-elevated/50 group"
                 >
                   <td className="p-5">
-                    <span className="font-bold text-lg text-text-primary group-hover:text-primary transition-colors">
-                      {item.word}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={(e) => handleSpeak(item.word, e)}
+                        className="p-2.5 rounded-full hover:bg-primary/10 text-text-muted hover:text-primary transition-all active:scale-95"
+                        title="Listen"
+                      >
+                        <Volume2 size={18} />
+                      </button>
+                      <span className="font-bold text-lg text-text-primary group-hover:text-primary transition-colors">
+                        {item.word}
+                      </span>
+                    </div>
                   </td>
                   <td className="p-5 text-base text-text-secondary">{item.translation}</td>
                   <td className="p-5 font-mono text-sm text-text-muted">
@@ -189,15 +203,11 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
                     )}
                   </td>
                   <td className="p-5 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <button
-                        onClick={(e) => handleSpeak(item.word, e)}
-                        className="p-2.5 rounded-full hover:bg-primary/10 text-text-muted hover:text-primary transition-all active:scale-95"
-                        title="Listen"
-                      >
-                        <Volume2 size={18} />
-                      </button>
-                    </div>
+                    {item.partOfSpeech && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-1 rounded-md">
+                        {item.partOfSpeech}
+                      </span>
+                    )}
                   </td>
                 </tr>
               );

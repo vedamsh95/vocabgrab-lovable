@@ -32,6 +32,54 @@ import {
   SYSTEM_PROMPT_RELATED_SETS
 } from "./prompts.ts";
 
+const GRAMMAR_RULES: Record<string, string> = {
+  "German": `
+- NOUNS: 8 forms (Labels: 'Singular Nominativ', 'Singular Akkusativ', 'Singular Dativ', 'Singular Genitiv', 'Plural Nominativ', 'Plural Akkusativ', 'Plural Dativ', 'Plural Genitiv'). Include articles.
+- VERBS: 11 forms (Labels: 'Präsens ich', 'Präsens du', 'Präsens er/sie/es', 'Präsens wir', 'Präsens ihr', 'Präsens sie/Sie', 'Präteritum ich', 'Perfekt ich', 'Konjunktiv II ich', 'Imperativ du', 'Infinitiv'). 
+- ADJECTIVES: 3 forms (Labels: 'Positiv', 'Komparativ', 'Superlativ').
+- MANDATORY: Include native translations for EVERY form.`,
+  
+  "Japanese": `
+- VERBS: 10 forms (Labels: 'Dictionary Form', 'Masu Form (Polite)', 'Nai Form (Negative)', 'Te Form (Connective)', 'Ta Form (Past)', 'Potential', 'Passive', 'Causative', 'Volitional', 'Conditional (ba)').
+- ADJECTIVES: 4 forms (Labels: 'Present Affirmative', 'Present Negative', 'Past Affirmative', 'Past Negative').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Spanish": `
+- VERBS: 12 forms (Focus on: Presente (6 persons), Pretérito Indefinido, Pretérito Imperfecto, Futuro Simple, Subjuntivo Presente, Gerundio, Participio, Infinitivo).
+- NOUNS/ADJECTIVES: 4 forms (Labels: 'Masc. Sing.', 'Fem. Sing.', 'Masc. Plur.', 'Fem. Plur.').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "French": `
+- VERBS: 12 forms (Focus on: Présent (6 persons), Passé Composé, Imparfait, Futur Simple, Subjonctif Présent, Participe Présent, Participe Passé, Infinitif).
+- NOUNS/ADJECTIVES: 4 forms (Labels: 'Masc. Sing.', 'Fem. Sing.', 'Masc. Plur.', 'Fem. Plur.').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Italian": `
+- VERBS: 12 forms (Focus on: Presente (6 persons), Passato Prossimo, Imperfetto, Futuro, Congiuntivo Presente, Gerundio, Participio Passato, Infinito).
+- NOUNS/ADJECTIVES: 4 forms (Labels: 'Masc. Sing.', 'Fem. Sing.', 'Masc. Plur.', 'Fem. Plur.').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Portuguese": `
+- VERBS: 12 forms (Focus on: Presente (6 persons), Pretérito Perfeito, Pretérito Imperfeito, Futuro, Subjuntivo Presente, Gerúndio, Particípio, Infinitivo).
+- NOUNS/ADJECTIVES: 4 forms (Labels: 'Masc. Sing.', 'Fem. Sing.', 'Masc. Plur.', 'Fem. Plur.').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Chinese": `
+- NOUNS: 3 forms (Labels: 'Simplified Char', 'Traditional Char', 'Measure Word').
+- VERBS: 3 forms (Contexts: 'Perfective (le)', 'Progressive (zhe/zai)', 'Experiential (guo)').
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Russian": `
+- NOUNS: 12 forms (Labels: Nom/Acc/Gen/Dat/Ins/Pre x Sing/Plur).
+- VERBS: Provide the Aspectual Pair (Imperfective/Perfective) as base. Then 4 Past forms (M/F/N/Plural) and 6 Present/Future forms (Я/Ты/Он/Она/Оно/Мы/Вы/Они) + Imperative.
+- MANDATORY: Include native translations for EVERY form.`,
+
+  "Korean": `
+- VERBS/ADJECTIVES: 7 forms (Labels: 'Dictionary Form', 'Informal Low (Banmal)', 'Informal High (Polite)', 'Formal High (Deferential)', 'Past Tense (Polite)', 'Future/Presumptive', 'Honorific Infix').
+- NOUNS: 4 forms (Labels: 'Base Word', 'Topic (-eun/neun)', 'Subject (-i/ga)', 'Object (-eul/reul)').
+- MANDATORY: Include native translations for EVERY form.`
+};
+
 Deno.serve(async (req: Request) => {
   const corsHeaders = createCorsHeaders(req);
 
@@ -260,7 +308,14 @@ Deno.serve(async (req: Request) => {
       case 'vocab':
         {
           const levelMeta = CEFR_LEVELS[cefrLevel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
-          systemPrompt = SYSTEM_PROMPT_VOCAB.replace(/\${targetLevel}/g, cefrLabel);
+          
+          // Select Grammar Rules based on target language
+          const selectedRules = GRAMMAR_RULES[targetLanguage] || `
+- Provide a similarly comprehensive list of the 5-10 most important grammatical forms for the detected language and Part of Speech (POS). Look for primary conjugations, case endings, or gender variations that are essential for a student.
+`;
+          systemPrompt = SYSTEM_PROMPT_VOCAB
+            .replace(/\${targetLevel}/g, cefrLabel)
+            .replace(/\${grammarRules}/g, selectedRules);
           
           console.log(`[DEDUP-SERVER] excludedWordsText received: ${excludedWordsText ? 'YES (' + excludedWordsText.length + ' chars)' : 'NO (undefined/null)'}`);
           
