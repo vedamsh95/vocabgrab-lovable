@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { getActiveSet, getAllSets, updateStudySet } from '../../lib/storage';
+import { getAllSets, updateStudySet } from '../../lib/storage';
 import { supabase } from '../../lib/supabaseClient';
 import { aiService } from '../../lib/aiService';
 import {
