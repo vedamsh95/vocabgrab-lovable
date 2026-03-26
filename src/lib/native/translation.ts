@@ -1,5 +1,5 @@
 import { Translation } from '@capacitor-mlkit/translation';
-import { Capacitor } from '@capacitor/core';
+import { isNative } from '../../utils/platform';
 
 export const NativeTranslation = {
   // We strictly return string | null to abstract the plugin's return type
@@ -8,7 +8,7 @@ export const NativeTranslation = {
     targetLanguage: string = 'en',
     sourceLanguage?: string,
   ): Promise<string | null> => {
-    if (!Capacitor.isNativePlatform()) {
+    if (!isNative) {
       console.warn('Native Translation not available on Web');
       return `[Web Mock] Translated: ${text}`;
     }
@@ -53,7 +53,7 @@ export const NativeTranslation = {
   },
 
   downloadModel: async (language: string) => {
-    if (!Capacitor.isNativePlatform()) return;
+    if (!isNative) return;
     try {
       await Translation.downloadModel({ language: language as any });
     } catch (e) {
@@ -62,7 +62,7 @@ export const NativeTranslation = {
   },
 
   deleteModel: async (language: string) => {
-    if (!Capacitor.isNativePlatform()) return;
+    if (!isNative) return;
     try {
       await Translation.deleteDownloadedModel({ language: language as any });
     } catch (e) {

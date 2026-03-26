@@ -1,15 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowLeft,
-  BookOpen,
-  Check,
-  Layers,
-  Loader2,
-  Sparkles,
-  Wand2,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, Check, Layers, Loader2, Wand2 } from 'lucide-react';
 import { supabase } from '../../lib/auth';
 import {
   READING_GENRES,
@@ -163,36 +154,10 @@ const SupersetStudio: React.FC = () => {
                   <Layers size={12} />
                   Connected Pipeline
                 </div>
-                <h2 className="mt-3 text-xl font-bold text-text-primary">
-                  Build one study set, not four islands
-                </h2>
+                <h2 className="mt-3 text-xl font-bold text-text-primary">Build all study sets</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-muted">
-                  Superset generation starts with vocabulary, then builds grammar patterns, reading
-                  context, and blueprint scenarios around that shared foundation. The goal is better
-                  continuity without forcing awkward reuse.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-border-default bg-bg-base/40 p-4">
-                <div className="flex items-center gap-2 text-primary">
-                  <Sparkles size={16} />
-                  <span className="text-sm font-bold text-text-primary">Quality first</span>
-                </div>
-                <p className="mt-2 text-sm text-text-muted">
-                  Shared words and formulas are treated as anchors, not prison bars. The model can
-                  invent when it improves realism and teaching quality.
-                </p>
-              </div>
-              <div className="rounded-xl border border-border-default bg-bg-base/40 p-4">
-                <div className="flex items-center gap-2 text-info">
-                  <BookOpen size={16} />
-                  <span className="text-sm font-bold text-text-primary">Shared world</span>
-                </div>
-                <p className="mt-2 text-sm text-text-muted">
-                  Reading and blueprint layers stay in the same scenario family, so the learner
-                  feels continuity instead of disconnected module output.
+                  Generate a connected study set where vocab, grammar, reading, and blueprints
+                  reinforce each other.
                 </p>
               </div>
             </div>
@@ -389,42 +354,6 @@ const SupersetStudio: React.FC = () => {
               events={events}
               isRunning={isRunning}
             />
-
-            <section className={`${cardClassName} p-5 lg:p-6`}>
-              <div className="flex items-center gap-2 text-text-primary">
-                <Check size={16} className="text-primary" />
-                <h3 className="text-base font-bold">What this creates</h3>
-              </div>
-
-              <div className="mt-4 space-y-3 text-sm text-text-muted">
-                <div className="rounded-xl border border-border-default bg-bg-base/40 p-4">
-                  <p className="font-bold text-text-primary">1. Vocabulary Seed</p>
-                  <p className="mt-1">
-                    A reusable lexical base with anchor vocabulary for downstream coherence.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-border-default bg-bg-base/40 p-4">
-                  <p className="font-bold text-text-primary">2. Grammar Spine</p>
-                  <p className="mt-1">
-                    High-value formulas that can reappear naturally in reading and interaction.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-border-default bg-bg-base/40 p-4">
-                  <p className="font-bold text-text-primary">3. Reading World</p>
-                  <p className="mt-1">
-                    A contextual narrative or dialogue that demonstrates key patterns without
-                    becoming robotic.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-border-default bg-bg-base/40 p-4">
-                  <p className="font-bold text-text-primary">4. Applied Blueprints</p>
-                  <p className="mt-1">
-                    Scenario training grounded in the same world family, not a disconnected
-                    roleplay.
-                  </p>
-                </div>
-              </div>
-            </section>
 
             {latestSet && (
               <section className={`${cardClassName} p-5 lg:p-6`}>

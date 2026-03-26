@@ -1,12 +1,12 @@
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
-import { Capacitor } from '@capacitor/core';
+import { isNative } from '../../utils/platform';
 
 export const NativeAudio = {
   speak: async (text: string, lang: string = 'en-US') => {
     if (!text) return;
 
     // Web Fallback
-    if (!Capacitor.isNativePlatform()) {
+    if (!isNative) {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = lang;
       utterance.rate = 1.0;
@@ -31,7 +31,7 @@ export const NativeAudio = {
   },
 
   stop: async () => {
-    if (Capacitor.isNativePlatform()) {
+    if (isNative) {
       try {
         await TextToSpeech.stop();
       } catch (e) {
@@ -43,7 +43,7 @@ export const NativeAudio = {
   },
 
   getSupportedLanguages: async () => {
-    if (Capacitor.isNativePlatform()) {
+    if (isNative) {
       const { languages } = await TextToSpeech.getSupportedLanguages();
       return languages;
     }

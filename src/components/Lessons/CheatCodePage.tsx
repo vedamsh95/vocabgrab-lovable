@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import CheatCodeView from './CheatCodeView';
 import { getDifficultyText } from '../../utils/difficulty';
 import { getActiveSet, getAllSets } from '../../lib/storage';
@@ -13,11 +12,10 @@ import StandardAppShell from '../Layout/StandardAppShell';
 import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 import { ModuleCard } from '../Common/ModuleCard';
 import { useUIStore } from '../../store/useUIStore';
-import { GridViewToggle } from '../Common/GridViewToggle';
-import HelpButton from '../Common/HelpButton';
 import { clsx } from 'clsx';
+import HelpButton from '../Common/HelpButton';
 
-import { supabase } from '../../lib/auth';
+import { supabase } from '../../lib/supabaseClient';
 
 interface LessonGroup {
   sourceTitle: string;
@@ -30,13 +28,10 @@ const CheatCodePage: React.FC = () => {
   const [userId, setUserId] = useState<string | undefined>(undefined);
   const { mobileViewMode } = useUIStore();
   const [activeSet, setActiveSet] = useState<any>(null);
-  const [showGrid, setShowGrid] = useState(false);
-  const navigate = useNavigate();
+  const [showGrid, setShowGrid] = useState(true);
 
   const handleBack = () => {
     if (activeSet?.isSuperset) {
-      navigate(`/superset/${activeSet.id}`);
-    } else {
       setShowGrid(true);
     }
   };
@@ -92,14 +87,7 @@ const CheatCodePage: React.FC = () => {
       const uid = data.user?.id;
       if (!uid) return;
       setUserId(uid);
-
-      const activeSet = getActiveSet(uid);
-      setActiveSet(activeSet);
-      if (activeSet && activeSet.grammarLessons && activeSet.grammarLessons.length > 0) {
-        loadLessons(activeSet, uid);
-      } else {
-        setShowGrid(true);
-      }
+      setShowGrid(true);
     });
 
     window.addEventListener('storage-update', handleStorageUpdate);
@@ -125,20 +113,20 @@ const CheatCodePage: React.FC = () => {
           <>
             <MobileTopBar
               leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
-              title="Cheat Codes"
-              meta="Select a study protocol"
+              title="Cheat Code Lounge"
+              meta="Master grammar through tactical deconstruction"
             />
             <PageHeader
               leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-              title="Cheat Codes"
-              meta="Select a study protocol"
+              title="Cheat Code Lounge"
+              meta="Master grammar through tactical deconstruction"
             />
           </>
         }
       >
         <ModuleEntryGrid
           contentType="grammar"
-          title="Cheat Code Anthology"
+          title="Cheat Code Lounge"
           subtitle="Master the hidden rules of your target language through tactical deconstruction."
           onSelect={(set) => {
             if (userId) loadLessons(set, userId);
@@ -175,7 +163,7 @@ const CheatCodePage: React.FC = () => {
             }
             title={activeLesson ? (activeLesson as any).title : 'Cheat Codes'}
             meta={activeLesson ? 'Master this grammar concept' : 'Strategic grammar blueprints'}
-            actions={<GridViewToggle />}
+            actions={<div />}
           />
           <PageHeader
             leading={
@@ -193,7 +181,6 @@ const CheatCodePage: React.FC = () => {
             meta={activeLesson ? 'Master this grammar concept' : 'Strategic grammar blueprints'}
             actions={
               <div className="flex items-center gap-3">
-                <GridViewToggle />
                 <HelpButton feature="grammar" />
               </div>
             }
@@ -205,7 +192,7 @@ const CheatCodePage: React.FC = () => {
         {activeLesson ? (
           <CheatCodeView lesson={activeLesson} onClose={() => setActiveLesson(null)} />
         ) : (
-          groups.map((group, groupIdx) => (
+          groups.map((group: LessonGroup, groupIdx: number) => (
             <section
               key={groupIdx}
               className="animate-in fade-in slide-in-from-bottom-4 duration-700"
@@ -230,7 +217,7 @@ const CheatCodePage: React.FC = () => {
                   'lg:grid-cols-3 xl:grid-cols-4',
                 )}
               >
-                {group.lessons.map((lesson, idx) => (
+                {group.lessons.map((lesson: CheatCodeLesson, idx: number) => (
                   <ModuleCard
                     key={idx}
                     title={lesson.title}

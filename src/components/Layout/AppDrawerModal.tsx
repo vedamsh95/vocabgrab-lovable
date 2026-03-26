@@ -13,6 +13,8 @@ import {
   User,
   HelpCircle,
   LogOut,
+  Target,
+  ScanSearch,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
@@ -20,6 +22,8 @@ import { twMerge } from 'tailwind-merge';
 import { supabase } from '../../lib/auth';
 import { AppButton } from '../Common/AppButton';
 import { AppDrawer } from '../Common/AppDrawer';
+import { GridViewToggle } from '../Common/GridViewToggle';
+import { useUIStore } from '../../store/useUIStore';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -66,6 +70,7 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { readingSelectionMode, setReadingSelectionMode } = useUIStore();
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -147,7 +152,7 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
               />
             </div>
 
-            {/* Profile Section */}
+            {/* Account Section */}
             <div className="border-t border-border-default pt-4 mb-4">
               <h3 className="text-xs font-bold text-text-muted uppercase tracking-wide mb-3 px-1">
                 Account
@@ -186,6 +191,53 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
               </div>
             </div>
 
+            {/* Layout Preferences */}
+            <div className="border-t border-border-default pt-4 mb-4">
+              <h3 className="text-xs font-bold text-text-muted uppercase tracking-wide mb-3 px-1">
+                Display & Layout
+              </h3>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between p-4 rounded-2xl bg-bg-elevated border border-border-default">
+                  <div className="flex flex-col">
+                    <span className="text-sm font-bold text-text-primary">Grid View</span>
+                    <span className="text-[10px] text-text-muted">Single vs Double column</span>
+                  </div>
+                  <GridViewToggle />
+                </div>
+
+                <div className="flex items-center justify-between p-4 rounded-2xl bg-bg-elevated border border-border-default">
+                  <div className="flex flex-col">
+                    <span className="text-sm font-bold text-text-primary">Reading Mode</span>
+                    <span className="text-[10px] text-text-muted">Targeting precision</span>
+                  </div>
+                  <div className="flex bg-bg-surface p-1 rounded-xl border border-border-default overflow-hidden shadow-inner">
+                    <button
+                      onClick={() => setReadingSelectionMode('sentence')}
+                      className={cn(
+                        'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
+                        readingSelectionMode === 'sentence'
+                          ? 'bg-bg-elevated text-primary shadow-sm border border-primary/20'
+                          : 'text-text-muted hover:text-text-secondary',
+                      )}
+                    >
+                      <Target size={12} /> Sentence
+                    </button>
+                    <button
+                      onClick={() => setReadingSelectionMode('word')}
+                      className={cn(
+                        'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
+                        readingSelectionMode === 'word'
+                          ? 'bg-bg-elevated text-primary shadow-sm border border-primary/20'
+                          : 'text-text-muted hover:text-text-secondary',
+                      )}
+                    >
+                      <ScanSearch size={12} /> Word
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Theme Toggle */}
             <div className="border-t border-border-default pt-4">
               <AppButton
@@ -196,7 +248,7 @@ export const AppDrawerModal: React.FC<AppDrawerModalProps> = ({
                 className="w-full flex items-center justify-between p-4 rounded-2xl bg-bg-elevated hover:bg-bg-surface border border-border-default transition-all touch-target"
                 variant="unstyled"
               >
-                <span className="text-sm font-bold text-text-primary">Theme</span>
+                <span className="text-sm font-bold text-text-primary">Appearance</span>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-text-muted capitalize">{theme} Mode</span>
                   <div className="p-2 rounded-xl bg-bg-surface">

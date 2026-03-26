@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { SpeechRecognition } from '@capacitor-community/speech-recognition';
-import { Capacitor } from '@capacitor/core';
+import { isNative } from '../utils/platform';
 import { useAudioRecorder } from './useAudioRecorder'; // Fallback for web
 
 interface UseNativeSpeechResult {
@@ -19,7 +19,6 @@ export const useNativeSpeech = (language: string = 'en-US'): UseNativeSpeechResu
 
   // Fallback for Web
   const webRecorder = useAudioRecorder();
-  const isNative = Capacitor.isNativePlatform();
 
   useEffect(() => {
     if (isNative) {

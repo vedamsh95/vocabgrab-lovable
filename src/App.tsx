@@ -23,7 +23,7 @@ import CostAnalyticsPage from './components/Analytics/CostAnalyticsPage';
 import BloomScrollFeed from './components/BloomScroll/BloomScrollFeed';
 import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
 import SupersetStudio from './components/Superset/SupersetStudio';
-import SupersetAnthology from './components/Superset/SupersetAnthology';
+import SupersetLounge from './components/Superset/SupersetLounge';
 import AdminRoute from './components/Layout/AdminRoute';
 
 import { useEffect } from 'react';
@@ -280,8 +280,8 @@ function AppContent() {
           <Route
             path="/superset/:setId"
             element={
-              <ErrorBoundary label="Superset Anthology">
-                <SupersetAnthology />
+              <ErrorBoundary label="Superset Lounge">
+                <SupersetLounge />
               </ErrorBoundary>
             }
           />

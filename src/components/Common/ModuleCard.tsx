@@ -13,6 +13,7 @@ export interface ModuleCardProps {
   // Header Badges & Metrics
   typeBadge?: React.ReactNode; // e.g. "Story", "Collection"
   topRightMetrics?: React.ReactNode; // e.g. [{ icon: <Target/>, text: 'B1' }]
+  topCenterAction?: React.ReactNode; // e.g. Cloud Sync button
 
   bottomTags?: string[]; // Grammar tags or Set metadata tags
 
@@ -23,6 +24,7 @@ export interface ModuleCardProps {
   isSelected?: boolean;
   actionButtons?: React.ReactNode; // For StudySetCard (Study, Rename, Delete)
   selectionControl?: React.ReactNode; // For StudySetCard checkboxes
+  className?: string;
 }
 
 const colorMap: Record<ThemeColor, any> = {
@@ -118,12 +120,14 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
   themeColor = 'primary',
   icon,
   topRightMetrics,
+  topCenterAction,
   bottomTags = [],
   onClick,
   isActive,
   isSelected,
   actionButtons,
   selectionControl,
+  className,
 }) => {
   const theme = colorMap[themeColor] || colorMap.primary;
 
@@ -138,11 +142,12 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
         }
       }}
       className={clsx(
-        'group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[250px] w-full active:scale-[0.98] cursor-pointer',
+        'group relative bg-bg-surface border rounded-[32px] overflow-hidden hover:shadow-2xl transition-all text-left flex flex-col h-[280px] w-full active:scale-[0.98] cursor-pointer',
         isActive ? `border-${themeColor}/50 bg-${themeColor}/5` : 'border-border-default',
         isSelected ? 'ring-2 ring-info/50 bg-info/5' : '',
         theme.hoverBorder,
         theme.hoverShadow,
+        className,
       )}
     >
       {/* Visual Header */}
@@ -186,6 +191,13 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
           )}
         </div>
 
+        {/* Top Center Action Overlay */}
+        {topCenterAction && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="pointer-events-auto z-30">{topCenterAction}</div>
+          </div>
+        )}
+
         {/* Top Right Icon */}
         {icon && (
           <div
@@ -201,10 +213,10 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
       </div>
 
       {/* Content Body */}
-      <div className="p-4 sm:p-6 flex-1 flex flex-col items-center">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col items-center min-h-0">
         <h3
           className={clsx(
-            'text-[13px] sm:text-base font-bold text-text-primary leading-snug transition-colors text-center w-full mb-2 sm:mb-3 min-h-[2.5rem] flex items-center justify-center drop-shadow-sm',
+            'text-[13px] sm:text-base font-bold text-text-primary leading-tight transition-colors text-center w-full mb-2 line-clamp-2 min-h-[2.5rem] flex items-center justify-center drop-shadow-sm',
             theme.titleHover,
           )}
         >
@@ -213,8 +225,8 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
 
         {/* Tags Moved Up */}
         {bottomTags.length > 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-3 w-full">
-            {bottomTags.slice(0, 3).map((tag, idx) => (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-2 w-full overflow-hidden h-6">
+            {bottomTags.slice(0, 2).map((tag, idx) => (
               <span
                 key={idx}
                 className={clsx(
@@ -225,31 +237,29 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
                 {tag.includes(':') ? tag.split(':')[1] : tag}
               </span>
             ))}
-            {bottomTags.length > 3 && (
-              <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border border-border-default text-text-muted bg-bg-elevated whitespace-nowrap shadow-sm">
-                +{bottomTags.length - 3}
+            {bottomTags.length > 2 && (
+              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border border-border-default text-text-muted bg-bg-elevated whitespace-nowrap shadow-sm">
+                +{bottomTags.length - 2}
               </span>
             )}
           </div>
         )}
 
         {description && (
-          <p className="text-[10px] sm:text-xs text-text-muted mt-1 mb-2 sm:mb-3 line-clamp-2 sm:line-clamp-3 leading-relaxed font-medium text-center w-full">
+          <p className="text-[10px] sm:text-xs text-text-muted mt-1 line-clamp-2 leading-relaxed font-medium text-center w-full">
             {description}
           </p>
         )}
 
-        <div className="mt-auto pt-4 flex flex-col gap-3 w-full">
-          {/* Action Buttons Footer */}
-          {actionButtons && (
-            <div
-              className="pt-3 border-t border-border-subtle w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {actionButtons}
-            </div>
-          )}
-        </div>
+        {/* Fixed Action Buttons Footer */}
+        {actionButtons && (
+          <div
+            className="mt-auto pt-3 border-t border-border-subtle w-full shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {actionButtons}
+          </div>
+        )}
       </div>
     </div>
   );

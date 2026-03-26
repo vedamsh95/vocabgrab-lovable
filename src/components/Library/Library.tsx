@@ -12,6 +12,8 @@ import {
   Trash2,
   Download,
   List,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,7 +28,6 @@ import {
 // import { studySetService } from '../../lib/studySetService'; // Removed: integrated into hook
 import type { StudySet } from '../../types/schema';
 import { useUIStore } from '../../store/useUIStore';
-import { GridViewToggle } from '../Common/GridViewToggle';
 import { useStudySetSync } from '../../hooks/useStudySetSync';
 import { supabase } from '../../lib/auth';
 import HelpButton from '../Common/HelpButton';
@@ -348,7 +349,6 @@ const Library: React.FC = () => {
             meta="Organize your learning journey"
             actions={
               <div className="flex items-center gap-3">
-                <GridViewToggle />
                 <HelpButton feature="library" />
               </div>
             }
@@ -363,7 +363,7 @@ const Library: React.FC = () => {
             <button
               onClick={() => setActiveTab('sets')}
               className={clsx(
-                'pb-3 px-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2',
+                'pb-3 px-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap',
                 activeTab === 'sets'
                   ? 'border-primary text-primary'
                   : 'border-transparent text-text-muted hover:text-text-secondary',
@@ -374,7 +374,7 @@ const Library: React.FC = () => {
             <button
               onClick={() => setActiveTab('collections')}
               className={clsx(
-                'pb-3 px-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2',
+                'pb-3 px-4 text-sm font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap',
                 activeTab === 'collections'
                   ? 'border-accent text-accent'
                   : 'border-transparent text-text-muted hover:text-text-secondary',
@@ -393,98 +393,84 @@ const Library: React.FC = () => {
                 exit={{ opacity: 0, y: -10 }}
                 className="space-y-6"
               >
-                {/* Toolbar (Search/Filter/Actions) */}
-                <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-bg-elevated p-4 rounded-xl border border-border-default">
-                  {/* Left: Filter & Import */}
-                  <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                {/* Sleek Toolbar */}
+                <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-bg-surface/80 p-2 sm:p-3 rounded-2xl border border-border-default/50 shadow-sm backdrop-blur-md">
+                  {/* Left/Main Actions */}
+                  <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-1 sm:pb-0 shrink-0">
                     <Link
                       to="/import"
-                      className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold transition-colors shadow-lg shadow-primary/20"
+                      className="flex items-center justify-center gap-2 h-[34px] px-4 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold transition-all shadow-md shadow-primary/20 shrink-0 text-xs"
                     >
-                      <Plus size={18} />
+                      <Plus size={14} />
                       <span className="hidden sm:inline">New Set</span>
                     </Link>
-
-                    <div className="h-8 w-px bg-border-default mx-2" />
 
                     <button
                       onClick={triggerSync}
                       disabled={isSyncing}
                       className={clsx(
-                        'flex items-center gap-2 px-3 py-2 rounded-lg font-bold transition-all border',
+                        'flex items-center justify-center gap-1.5 h-[34px] px-3 sm:px-4 rounded-xl transition-all border shrink-0',
                         isSyncing
                           ? 'bg-bg-elevated text-text-muted border-transparent'
-                          : 'bg-bg-surface hover:bg-bg-elevated text-primary border-primary/20',
+                          : 'bg-primary/5 hover:bg-primary/10 text-primary border-primary/20',
                       )}
-                      title={syncError || 'Sync with Cloud'}
+                      title={syncError || 'Sync Cloud'}
                     >
-                      <RefreshCw size={18} className={clsx(isSyncing && 'animate-spin')} />
-                      <span className="hidden sm:inline">{isSyncing ? 'Syncing...' : 'Sync'}</span>
+                      <RefreshCw size={14} className={clsx(isSyncing && 'animate-spin')} />
+                      <span className="hidden sm:inline text-xs font-bold">
+                        {isSyncing ? 'Syncing...' : 'Sync'}
+                      </span>
                     </button>
                     {syncError && (
-                      <span className="text-xs text-error max-w-[100px] truncate" title={syncError}>
+                      <span
+                        className="text-xs text-error max-w-[100px] truncate shrink-0"
+                        title={syncError}
+                      >
                         Error Syncing
                       </span>
                     )}
 
-                    <div className="h-8 w-px bg-border-default mx-2" />
+                    <div className="h-6 w-px bg-border-subtle mx-1 shrink-0" />
 
-                    <button
-                      onClick={() => setShowNameModal(true)}
-                      disabled={selectedSets.size === 0}
-                      className={clsx(
-                        'flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all',
-                        selectedSets.size > 0
-                          ? 'bg-accent hover:bg-accent-hover text-white shadow-lg shadow-accent/20'
-                          : 'bg-bg-elevated text-text-muted cursor-not-allowed',
-                      )}
-                      title={
-                        selectedSets.size === 0
-                          ? 'Select sets to create a collection'
-                          : 'Create collection from selected sets'
-                      }
-                    >
-                      <Layers size={18} />
-                      <span className="hidden sm:inline">Group Selected</span>
-                      {selectedSets.size > 0 && (
-                        <span className="bg-white/20 px-1.5 rounded text-xs">
-                          {selectedSets.size}
-                        </span>
-                      )}
-                    </button>
-                    <div className="h-8 w-px bg-border-default mx-2" />
-                    <select
-                      value={filterLang}
-                      onChange={(e) => setFilterLang(e.target.value)}
-                      className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                    >
-                      <option value="all">All Languages</option>
-                      {Array.from(new Set(sets.map((s) => s.targetLanguage))).map((lang) => (
-                        <option key={lang} value={lang}>
-                          {lang}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as any)}
-                      className="bg-bg-surface border border-border-default rounded-lg px-3 py-2 text-sm text-text-secondary outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                    >
-                      <option value="date">Recently Added</option>
-                      <option value="lastUsed">Last Used</option>
-                      <option value="difficulty">Difficulty</option>
-                    </select>
+                    {/* Compact Filter Language */}
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-elevated rounded-xl border border-border-default hover:border-border-subtle transition-colors shrink-0">
+                      <select
+                        value={filterLang}
+                        onChange={(e) => setFilterLang(e.target.value)}
+                        className="bg-transparent text-xs font-bold text-text-secondary outline-none cursor-pointer appearance-none max-w-[120px] truncate pl-1"
+                      >
+                        <option value="all">All Languages</option>
+                        {Array.from(new Set(sets.map((s) => s.targetLanguage))).map((lang) => (
+                          <option key={lang} value={lang}>
+                            {lang}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Compact Sort */}
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-elevated rounded-xl border border-border-default hover:border-border-subtle transition-colors shrink-0">
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as any)}
+                        className="bg-transparent text-xs font-bold text-text-secondary outline-none cursor-pointer appearance-none pl-1"
+                      >
+                        <option value="date">Recently Added</option>
+                        <option value="lastUsed">Last Used</option>
+                        <option value="difficulty">Difficulty</option>
+                      </select>
+                    </div>
                   </div>
+
                   {/* Right: Bulk Actions */}
                   {sets.length > 0 && (
-                    <div className="flex items-center gap-2 self-end md:self-auto">
-                      {/* Bulk Export Logic */}
+                    <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 pr-2">
                       <div className="relative group">
                         <button
-                          className="p-2 hover:bg-bg-elevated-hover rounded-lg text-text-muted hover:text-text-primary transition-colors"
+                          className="flex items-center justify-center w-[34px] h-[34px] bg-bg-elevated hover:bg-bg-elevated-hover rounded-xl text-text-muted hover:text-text-primary transition-colors border border-border-default"
                           title="Export Selected / All"
                         >
-                          <Download size={20} />
+                          <Download size={14} />
                         </button>
                         {/* Dropdown for Import/Export */}
                         {/* Dropdown for Import/Export */}
@@ -821,6 +807,50 @@ const Library: React.FC = () => {
             </div>
           )}
         </AnimatePresence>
+        {/* Selection Toolbar */}
+        <AnimatePresence>
+          {selectedSets.size > 0 && (
+            <motion.div
+              initial={{ y: 100, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 100, opacity: 0 }}
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-2xl"
+            >
+              <div className="bg-bg-surface/90 backdrop-blur-xl border border-primary/20 rounded-3xl p-4 shadow-2xl flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-primary/10 rounded-2xl flex items-center justify-center text-primary">
+                    <CheckCircle2 size={20} />
+                  </div>
+                  <div>
+                    <div className="text-sm font-black text-text-primary">
+                      {selectedSets.size} Items Selected
+                    </div>
+                    <div className="text-[10px] text-text-muted font-bold uppercase tracking-wider">
+                      Ready to group or sync
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setSelectedSets(new Set())}
+                    className="p-3 text-text-muted hover:text-text-primary transition-colors touch-target"
+                  >
+                    <X size={20} />
+                  </button>
+                  <div className="w-px h-8 bg-border-default mx-1" />
+                  <button
+                    onClick={() => setShowNameModal(true)}
+                    className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-2xl font-black text-xs transition-all shadow-lg shadow-primary/20 active:scale-95"
+                  >
+                    <Layers size={16} /> Create Collection
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Infographic Modal */}
         {exportingSet && (
           <InfographicModal

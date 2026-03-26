@@ -5,6 +5,7 @@ import type { StudySet } from '../../types/schema';
 import { ModuleCard } from './ModuleCard';
 import type { ThemeColor } from './ModuleCard';
 import { getDifficultyText } from '../../utils/difficulty';
+import { useUIStore } from '../../store/useUIStore';
 
 interface StudySetCardProps {
   set: StudySet;
@@ -35,6 +36,7 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
   showActions = true,
   showSelection = true,
 }) => {
+  const { mobileViewMode } = useUIStore();
   const isSuperset =
     (set as StudySet & { isSuperset?: boolean }).isSuperset === true ||
     (set as any).supersetMeta !== undefined ||
@@ -59,13 +61,15 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
         isSelected={isSelected}
         onClick={() => onActivate(set.id)}
         typeBadge={
-          isSuperset
-            ? isActive
-              ? 'Active Superset'
-              : 'Superset'
-            : isActive
-              ? 'Active Set'
-              : 'Study Set'
+          mobileViewMode === 'grid'
+            ? undefined
+            : isSuperset
+              ? isActive
+                ? 'Active Superset'
+                : 'Superset'
+              : isActive
+                ? 'Active Set'
+                : 'Study Set'
         }
         bottomTags={tags}
         selectionControl={
@@ -84,17 +88,24 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
         icon={
           <div className="relative flex items-center justify-center w-full h-full font-black text-[10px]">
             {set.targetLanguage.substring(0, 2).toUpperCase()}
-            {onToggleSync &&
-              (set.isSynced ? (
+          </div>
+        }
+        topCenterAction={
+          onToggleSync && (
+            <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20">
+              {set.isSynced ? (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onToggleSync(set.id, false);
                   }}
-                  className="absolute -bottom-2 -right-2 bg-bg-base/80 backdrop-blur rounded-full p-0.5 shadow-sm hover:scale-110 transition-transform z-20"
+                  className="bg-bg-base/90 backdrop-blur-md rounded-full p-2 shadow-xl border border-primary/30 hover:scale-110 transition-transform group/sync"
                   title="Synced to Cloud (Click to Desync)"
                 >
-                  <Cloud size={10} className="text-primary" />
+                  <Cloud
+                    size={18}
+                    className="text-primary group-hover/sync:scale-110 transition-transform"
+                  />
                 </button>
               ) : (
                 <button
@@ -102,13 +113,17 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
                     e.stopPropagation();
                     onToggleSync(set.id, true);
                   }}
-                  className="absolute -bottom-2 -right-2 bg-bg-base/80 backdrop-blur rounded-full p-0.5 shadow-sm hover:scale-110 transition-transform z-20"
+                  className="bg-bg-base/90 backdrop-blur-md rounded-full p-2 shadow-xl border border-border-default hover:scale-110 transition-transform group/sync"
                   title="Local Only (Click to Sync)"
                 >
-                  <CloudOff size={10} className="text-text-muted hover:text-primary" />
+                  <CloudOff
+                    size={18}
+                    className="text-text-muted group-hover/sync:text-primary transition-colors"
+                  />
                 </button>
-              ))}
-          </div>
+              )}
+            </div>
+          )
         }
         actionButtons={
           showActions && (
@@ -118,9 +133,14 @@ export const StudySetCard: React.FC<StudySetCardProps> = ({
                   e.stopPropagation();
                   onStudy(set);
                 }}
-                className="flex-1 py-1.5 rounded-md bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-border-subtle"
+                className="flex-1 py-1.5 rounded-md bg-bg-elevated hover:bg-bg-elevated-hover text-text-primary text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-border-subtle group/play"
+                title="Study Now"
               >
-                <Play size={10} fill="currentColor" /> Study
+                <Play
+                  size={14}
+                  fill="currentColor"
+                  className="group-hover/play:scale-110 transition-transform"
+                />
               </button>
               {onRename && (
                 <button

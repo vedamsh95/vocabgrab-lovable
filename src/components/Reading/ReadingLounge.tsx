@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Brain, ScanSearch, Target, Volume2, RotateCcw, X, Puzzle, Heart } from 'lucide-react';
+import { Brain, Volume2, RotateCcw, X, Puzzle, Heart } from 'lucide-react';
 import { useProgressStore } from '../../store/useProgressStore';
 import { useTTS } from '../../hooks/useTTS';
+import { useUIStore } from '../../store/useUIStore';
 import type { ReadingContent, AnalyzedSentence, VocabItem } from '../../types/schema';
 import { ReadingInspector } from './ReadingInspector';
 import { ReadingLab } from './ReadingLab';
@@ -38,7 +39,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({
   const [showShareModal, setShowShareModal] = useState(false);
 
   // NEW: UI Overhaul States
-  const [selectionMode, setSelectionMode] = useState<'sentence' | 'word'>('sentence');
+  const { readingSelectionMode: selectionMode } = useUIStore();
   const [isAutoplay, setIsAutoplay] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [selectedWord, setSelectedWord] = useState<{
@@ -251,34 +252,6 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({
         >
           <Brain size={14} fill="currentColor" /> Quiz
         </button>
-
-        <div className="w-px h-6 bg-border-subtle shrink-0" />
-
-        {/* Selection Mode Toggle */}
-        <div className="flex bg-bg-elevated p-1 rounded-xl border border-border-default shrink-0 overflow-hidden shadow-inner">
-          <button
-            onClick={() => setSelectionMode('sentence')}
-            className={clsx(
-              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
-              selectionMode === 'sentence'
-                ? 'bg-bg-surface text-primary shadow-sm'
-                : 'text-text-muted hover:text-text-secondary',
-            )}
-          >
-            <Target size={12} /> Sentence
-          </button>
-          <button
-            onClick={() => setSelectionMode('word')}
-            className={clsx(
-              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
-              selectionMode === 'word'
-                ? 'bg-bg-surface text-primary shadow-sm'
-                : 'text-text-muted hover:text-text-secondary',
-            )}
-          >
-            <ScanSearch size={12} /> Word
-          </button>
-        </div>
 
         <div className="w-px h-6 bg-border-subtle shrink-0" />
 

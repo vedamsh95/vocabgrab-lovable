@@ -19,7 +19,7 @@ import { supabase } from '../../lib/auth';
 
 const VocabularyStudio: React.FC = () => {
   const [activeSet, setActiveSet] = useState<any>(null);
-  const [showGrid, setShowGrid] = useState(false);
+  const [showGrid, setShowGrid] = useState(true);
   const navigate = useNavigate();
 
   const handleBack = () => {
@@ -39,13 +39,7 @@ const VocabularyStudio: React.FC = () => {
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (uid) {
-        const active = getActiveSet(uid);
-        if (active && active.vocabulary && active.vocabulary.length > 0) {
-          setActiveSet(active);
-          setShowGrid(false);
-        } else {
-          setShowGrid(true);
-        }
+        setShowGrid(true);
       }
     });
   }, []);
@@ -68,20 +62,20 @@ const VocabularyStudio: React.FC = () => {
           <>
             <MobileTopBar
               leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
-              title="Vocabulary"
-              meta="Select a study protocol"
+              title="Vocabulary Lounge"
+              meta="Master your lexicon through tactical repetition"
             />
             <PageHeader
               leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-              title="Vocabulary"
-              meta="Select a study protocol"
+              title="Vocabulary Lounge"
+              meta="Master your lexicon through tactical repetition"
             />
           </>
         }
       >
         <ModuleEntryGrid
           contentType="vocabulary"
-          title="Vocabulary Anthology"
+          title="Vocabulary Lounge"
           subtitle="Master your lexicon through tactical repetition and immersive practice."
           onSelect={loadVocab}
         />

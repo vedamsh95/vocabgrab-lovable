@@ -75,7 +75,9 @@ const BlueprintView: React.FC = () => {
     const uid = data.user?.id;
     if (!uid) return;
 
-    const currentSet = targetSet || getActiveSet(uid);
+    // IMPORTANT: Only hide the grid if we explicitly received a targetSet
+    // Otherwise, always stay on the ModuleEntryGrid (the Lounge)
+    const currentSet = targetSet;
 
     if (currentSet && currentSet.blueprints && currentSet.blueprints.length > 0) {
       setActiveSet(currentSet);
@@ -121,13 +123,13 @@ const BlueprintView: React.FC = () => {
           <>
             <MobileTopBar
               leading={<Logo showText={false} iconClassName="w-6 h-6" className="!gap-0" />}
-              title="Blueprints"
-              meta="Select a study protocol"
+              title="Blueprint Lounge"
+              meta="Select a strategic protocol"
             />
             <PageHeader
               leading={<Logo showText={false} iconClassName="w-7 h-7" className="!gap-0" />}
-              title="Blueprints"
-              meta="Select a study protocol"
+              title="Blueprint Lounge"
+              meta="Select a strategic protocol"
             />
           </>
         }
