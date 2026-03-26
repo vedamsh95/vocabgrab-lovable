@@ -611,6 +611,7 @@ function buildBlueprintsUserPrompt(body: any, cefrLabel: string, difficultyLabel
     scenarioContext: body.scenarioContext,
     worldContext: body.worldContext,
     formulaLinks: body.formulaLinks || [],
+    narrativeHandoff: body.narrativeHandoff,
   });
 
   return `

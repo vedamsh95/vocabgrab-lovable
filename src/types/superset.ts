@@ -131,6 +131,7 @@ export interface SupersetReadingStageResult {
   formulaLinks: SupersetSentenceFormulaLink[];
   reusedVocabulary: string[];
   reusedBlueprintIds: string[];
+  narrativeHandoff?: string;
 }
 
 export interface SupersetBlueprintsStageResult {
@@ -243,6 +244,7 @@ export interface SupersetBlueprintsRequest extends SupersetBaseParams {
   worldContext: SupersetWorldContext;
   formulaLinks?: SupersetSentenceFormulaLink[];
   reuseGuidance?: SupersetReuseGuidance;
+  narrativeHandoff?: string;
 }
 
 export type SupersetStageRequest =

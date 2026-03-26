@@ -132,6 +132,7 @@ function buildSupersetMetadata(context: SupersetContext) {
     blueprintManifest: context.cheatCodes?.blueprintManifest || [],
     worldContext: context.reading?.worldContext,
     formulaLinks: context.reading?.formulaLinks || [],
+    narrativeHandoff: context.reading?.narrativeHandoff,
     reuseGuidance: context.reuseGuidance,
   };
 }
@@ -288,6 +289,7 @@ export async function runSupersetGeneration(
     scenarioContext: context.cheatCodes.scenarioContext,
     worldContext: context.reading.worldContext,
     formulaLinks: context.reading.formulaLinks,
+    narrativeHandoff: context.reading.narrativeHandoff,
     reuseGuidance: context.reuseGuidance,
   });
   context.blueprints = blueprintsResponse.data;

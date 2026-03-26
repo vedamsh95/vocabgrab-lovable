@@ -1,5 +1,6 @@
 import React from 'react';
 import { clsx } from 'clsx';
+import { CheckCircle2 } from 'lucide-react';
 
 export type ThemeColor = 'primary' | 'accent' | 'info' | 'emerald' | 'warning' | 'pink' | 'purple';
 
@@ -22,6 +23,7 @@ export interface ModuleCardProps {
   // Extensions
   isActive?: boolean;
   isSelected?: boolean;
+  isCompleted?: boolean;
   actionButtons?: React.ReactNode; // For StudySetCard (Study, Rename, Delete)
   selectionControl?: React.ReactNode; // For StudySetCard checkboxes
   className?: string;
@@ -125,6 +127,7 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
   onClick,
   isActive,
   isSelected,
+  isCompleted,
   actionButtons,
   selectionControl,
   className,
@@ -183,12 +186,20 @@ export const ModuleCard: React.FC<ModuleCardProps> = ({
             )
           ) : null}
 
-          {/* Metrics appended natively inside the horizontal bar */}
-          {topRightMetrics && (
-            <div className="flex items-center gap-2 text-[10px] font-black text-text-muted uppercase tracking-wider truncate">
-              {topRightMetrics}
-            </div>
-          )}
+          {/* Metrics and Status appended natively inside the horizontal bar */}
+          <div className="flex items-center gap-2 ml-auto">
+            {topRightMetrics && (
+              <div className="flex items-center gap-2 text-[10px] font-black text-text-muted uppercase tracking-wider truncate">
+                {topRightMetrics}
+              </div>
+            )}
+            {isCompleted && (
+              <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+                <CheckCircle2 size={12} strokeWidth={3} />
+                <span>Mastered</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Top Center Action Overlay */}

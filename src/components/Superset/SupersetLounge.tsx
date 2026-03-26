@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import clsx from 'clsx';
-import { ArrowLeft, BookOpen, Layers, Zap, GraduationCap } from 'lucide-react';
+import { ArrowLeft, BookOpen, Layers, Zap, GraduationCap, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../../lib/auth';
 import { getAllSets, setActiveSetId } from '../../lib/storage';
 import type { StudySet } from '../../types/schema';
@@ -159,10 +159,26 @@ const SupersetLounge: React.FC = () => {
 
     const primaryReadingSectionId = supersetSet.readingSections?.[0]?.id;
 
+    // ----- COMPLETION LOGIC -----
+    const isVocabCompleted = localStorage.getItem(`vocab_completed_${supersetSet.id}`) === 'true';
+
+    const isCheatCodesCompleted =
+      localStorage.getItem(`cheatcodes_completed_${supersetSet.id}`) === 'true' ||
+      ((supersetSet.grammarLessons?.[0] as any)?.progress?.completed_phases?.includes(4) ?? false);
+
+    const isReadingCompleted =
+      localStorage.getItem(`reading_completed_${supersetSet.id}`) === 'true' ||
+      (supersetSet.readingSections?.[0]?.readingProgress?.length || 0) > 0;
+
+    const isBlueprintsCompleted =
+      localStorage.getItem(`blueprints_completed_${supersetSet.id}`) === 'true';
+    // ----------------------------
+
     return [
       {
         key: 'vocab',
         available: (supersetSet.vocabulary?.length || 0) > 0,
+        isCompleted: isVocabCompleted,
         title: 'Vocabulary Studio',
         description:
           'Open the connected vocabulary layer, including the shared lexicon and flashcard-ready seed.',
@@ -175,6 +191,7 @@ const SupersetLounge: React.FC = () => {
       {
         key: 'cheat-codes',
         available: (supersetSet.grammarLessons?.length || 0) > 0,
+        isCompleted: isCheatCodesCompleted,
         title: 'Cheat Codes',
         description:
           'Open the grammar spine and pattern layer that anchors the rest of the superset.',
@@ -191,6 +208,7 @@ const SupersetLounge: React.FC = () => {
       {
         key: 'reading',
         available: (supersetSet.readingSections?.length || 0) > 0,
+        isCompleted: isReadingCompleted,
         title: 'Reading World',
         description:
           'Enter the contextual reading layer where the seeded vocabulary and core formulas reappear naturally.',
@@ -212,6 +230,7 @@ const SupersetLounge: React.FC = () => {
       {
         key: 'blueprints',
         available: (supersetSet.blueprints?.length || 0) > 0,
+        isCompleted: isBlueprintsCompleted,
         title: 'Blueprints',
         description:
           'Step into the applied scenario layer built from the same world family as the reading.',
@@ -270,8 +289,64 @@ const SupersetLounge: React.FC = () => {
       );
     }
 
+    const isFullyMastered =
+      moduleCards.filter((c) => c.available).length > 0 &&
+      moduleCards.filter((c) => c.available).every((c) => c.isCompleted);
+
     return (
       <div className="space-y-6">
+        {isFullyMastered && (
+          <div className="relative overflow-hidden rounded-[32px] border border-emerald-500/30 bg-emerald-500/10 p-8 shadow-[0_0_20px_rgba(16,185,129,0.15)] text-center">
+            {/* Background glows */}
+            <div className="absolute -top-12 -left-12 h-32 w-32 rounded-full bg-emerald-500/20 blur-3xl"></div>
+            <div className="absolute -bottom-12 -right-12 h-32 w-32 rounded-full bg-emerald-500/20 blur-3xl"></div>
+
+            <div className="relative z-10 flex flex-col items-center gap-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.5)]">
+                <CheckCircle2 size={32} strokeWidth={2.5} />
+              </div>
+              <h2 className="text-2xl font-black tracking-tight text-emerald-500">
+                Superset Mastered
+              </h2>
+              <p className="max-w-md text-sm text-text-muted">
+                You have successfully completed every phase of this connected learning experience.
+                The anchor vocabulary and grammar formulas are now fully integrated into your
+                practical fluency.
+              </p>
+
+              {/* Fluency Report Stats */}
+              <div className="mt-4 flex gap-6">
+                <div className="flex flex-col items-center">
+                  <span className="text-2xl font-black text-white">
+                    {supersetSet.vocabulary?.length || 0}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500/70">
+                    Words
+                  </span>
+                </div>
+                <div className="h-10 w-px bg-emerald-500/20"></div>
+                <div className="flex flex-col items-center">
+                  <span className="text-2xl font-black text-white">
+                    {meta?.blueprintManifest?.length || 0}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500/70">
+                    Formulas
+                  </span>
+                </div>
+                <div className="h-10 w-px bg-emerald-500/20"></div>
+                <div className="flex flex-col items-center">
+                  <span className="text-2xl font-black text-white">
+                    {supersetSet.blueprints?.length || 0}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-500/70">
+                    Scenarios
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <section className={`${shellCardClass} p-5 lg:p-6`}>
           <div className="flex items-center justify-between gap-4">
             <div>

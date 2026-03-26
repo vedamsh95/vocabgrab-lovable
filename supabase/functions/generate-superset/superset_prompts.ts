@@ -165,6 +165,7 @@ Additional output requirements:
    - "formulaLinks"
    - "reusedVocabulary"
    - "reusedBlueprintIds"
+   - "narrativeHandoff"
 
 Return these additional fields in this shape:
 
@@ -212,7 +213,8 @@ Return these additional fields in this shape:
     }
   ],
   "reusedVocabulary": ["word1", "word2"],
-  "reusedBlueprintIds": ["bp_01", "bp_03"]
+  "reusedBlueprintIds": ["bp_01", "bp_03"],
+  "narrativeHandoff": "A 1-2 sentence description of exactly where the story ends, serving as the immediate starting prompt for the subsequent interactive roleplay phase."
 }
 
 Rules:
@@ -659,6 +661,7 @@ export function buildSupersetBlueprintsUserContext(input: {
     linkStrength: string;
     rationale?: string;
   }>;
+  narrativeHandoff?: string;
 }): string {
   return [
     buildWordBankSection(input.wordBank),
@@ -668,5 +671,17 @@ export function buildSupersetBlueprintsUserContext(input: {
     buildScenarioContextSection(input.scenarioContext),
     buildWorldContextSection(input.worldContext),
     buildFormulaLinksSection(input.formulaLinks || []),
-  ].join('\n\n');
+    buildNarrativeHandoffSection(input.narrativeHandoff),
+  ].filter(Boolean).join('\n\n');
+}
+
+export function buildNarrativeHandoffSection(handoff?: string): string {
+  if (!handoff || handoff.trim() === '') return '';
+  return [
+    '## NARRATIVE HANDOFF / CONTINUITY TRIGGER',
+    'The reading stage just concluded with the following moment:',
+    handoff.trim(),
+    '',
+    'CRITICAL INSTRUCTION: You MUST start the roleplay and blueprints scenarios exactly from this narrative moment to maintain a seamless continuity.'
+  ].join('\n');
 }
