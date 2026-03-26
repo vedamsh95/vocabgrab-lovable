@@ -211,6 +211,7 @@ export interface SupersetStageEnvelope<
 
 export interface SupersetVocabRequest extends SupersetBaseParams {
   stage: 'vocab';
+  excludedWordsText?: string;
 }
 
 export interface SupersetCheatCodesRequest extends SupersetBaseParams {
@@ -219,6 +220,7 @@ export interface SupersetCheatCodesRequest extends SupersetBaseParams {
   topicDNA: SupersetTopicDNA;
   anchorVocabulary: SupersetAnchorVocabulary[];
   reuseGuidance?: SupersetReuseGuidance;
+  excludedGrammarText?: string;
 }
 
 export interface SupersetReadingRequest extends SupersetBaseParams {

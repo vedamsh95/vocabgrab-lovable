@@ -172,22 +172,30 @@ export const aiService = {
   },
 
   // Phase 2: Concept Breakdown / Logic Switchboard — Concepts (Lab 02)
-  generateCheatCodesPhase2: async (params: ContentParams & { blueprints: any[] }) => {
+  generateCheatCodesPhase2: async (
+    params: ContentParams & { blueprints: any[]; reusedVocabulary?: string[] },
+  ) => {
     return callGenerateAI('cheat_codes_phase2', params);
   },
 
   // Phase 2: Concept Breakdown / Logic Switchboard — Drills (Lab 02)
-  generateCheatCodesPhase2Drills: async (params: ContentParams & { blueprints: any[] }) => {
+  generateCheatCodesPhase2Drills: async (
+    params: ContentParams & { blueprints: any[]; reusedVocabulary?: string[] },
+  ) => {
     return callGenerateAI('cheat_codes_phase2_drills', params);
   },
 
   // Phase 3: Syntax Assembly (Lab 03)
-  generateCheatCodesPhase3: async (params: ContentParams & { blueprints: any[] }) => {
+  generateCheatCodesPhase3: async (
+    params: ContentParams & { blueprints: any[]; reusedVocabulary?: string[] },
+  ) => {
     return callGenerateAI('cheat_codes_phase3', params);
   },
 
   // Phase 4: Real World Production (Lab 04)
-  generateCheatCodesPhase4: async (params: ContentParams & { blueprints: any[] }) => {
+  generateCheatCodesPhase4: async (
+    params: ContentParams & { blueprints: any[]; reusedVocabulary?: string[] },
+  ) => {
     return callGenerateAI('cheat_codes_phase4', params);
   },
 
@@ -221,6 +229,7 @@ export const aiService = {
       archetypeId: string;
       archetypeContext: any;
       situationDescription?: string;
+      reusedVocabulary?: string[];
     },
   ) => {
     return callGenerateAI('blueprint_archetype', params);

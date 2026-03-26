@@ -52,8 +52,8 @@ export const SUPERSET_REUSE_TARGET_GUIDANCE = `
 
 These are target ranges, not hard constraints:
 
-- Cheat Codes should naturally reuse roughly 4-8 seeded vocabulary items.
-- Reading should naturally reuse roughly 6-10 seeded vocabulary items.
+- Cheat Codes should naturally reuse roughly 8-10 seeded vocabulary items.
+- Reading should naturally reuse roughly 10-15 seeded vocabulary items.
 - Reading should explicitly demonstrate roughly 3-5 seeded formulas in key teaching sentences.
 - Blueprints should naturally reuse roughly 4-7 seeded vocabulary items.
 - Blueprints should operationalize roughly 2-4 seeded formulas in practical interaction.
@@ -81,20 +81,13 @@ Return them in this shape:
     "communicativeGoals": ["goal 1", "goal 2", "goal 3"],
     "toneGuidance": "Short note on expected tone/register"
   },
-  "anchorVocabulary": [
-    {
-      "word": "Target word",
-      "translation": "Native translation",
-      "role": "core_topic | action | social | descriptor | support",
-      "reason": "Why this word is especially reusable across modules"
-    }
-  ]
+  "anchorVocabulary": ["word1", "word2", "word3"]
 }
 
 Rules:
-- "anchorVocabulary" should contain the MOST reusable subset of the generated vocabulary, not all items.
-- Choose the words most likely to be useful across grammar, reading, and roleplay.
-- Prefer 6-10 anchor items.
+- "anchorVocabulary" should be a SIMPLE ARRAY OF STRINGS containing the MOST reusable words.
+- Choose 10-15 high-priority anchor items from the main vocabulary list.
+- Do NOT provide translations or reasons here; just the words.
 `;
 
 export const SUPERSET_CHEAT_CODES_ADDON = `
@@ -215,8 +208,7 @@ Return these additional fields in this shape:
       "blueprintId": "bp_01",
       "blueprintName": "Pattern name",
       "structureFormula": "Exact formula",
-      "linkStrength": "explicit | supporting",
-      "rationale": "Why this sentence matches the formula"
+      "linkStrength": "explicit | supporting"
     }
   ],
   "reusedVocabulary": ["word1", "word2"],
@@ -286,17 +278,12 @@ export function buildWordBankSection(
     exampleSentence?: string;
   }>,
 ): string {
-  if (!vocabulary.length) {
+  if (!vocabulary?.length) {
     return '## SEEDED VOCABULARY\nNone provided.';
   }
 
-  const lines = vocabulary.map((item, index) => {
-    const pos = item.partOfSpeech ? ` | POS: ${item.partOfSpeech}` : '';
-    const example = item.exampleSentence ? ` | Example: ${item.exampleSentence}` : '';
-    return `${index + 1}. ${item.word} = ${item.translation}${pos}${example}`;
-  });
-
-  return ['## SEEDED VOCABULARY', ...lines].join('\n');
+  const words = vocabulary.map((item) => item.word).filter(Boolean);
+  return ['## SEEDED VOCABULARY (Reuse where natural)', words.join(', ')].join('\n');
 }
 
 export function buildAnchorVocabularySection(
@@ -307,16 +294,12 @@ export function buildAnchorVocabularySection(
     reason?: string;
   }>,
 ): string {
-  if (!anchors.length) {
+  if (!anchors?.length) {
     return '## ANCHOR VOCABULARY\nNone provided.';
   }
 
-  const lines = anchors.map((item, index) => {
-    const reason = item.reason ? ` | Why reusable: ${item.reason}` : '';
-    return `${index + 1}. ${item.word} = ${item.translation} | Role: ${item.role}${reason}`;
-  });
-
-  return ['## ANCHOR VOCABULARY', ...lines].join('\n');
+  const words = anchors.map((item) => item.word).filter(Boolean);
+  return ['## ANCHOR VOCABULARY (High Priority for Reuse)', words.join(', ')].join('\n');
 }
 
 export function buildTopicDNASection(topicDNA: {
@@ -355,16 +338,16 @@ export function buildBlueprintManifestSection(
     return '## BLUEPRINT MANIFEST\nNone provided.';
   }
 
-  const lines = manifest.flatMap((item, index) => [
-    `${index + 1}. ${item.id} — ${item.name}`,
-    `   Formula: ${item.structureFormula}`,
-    `   Example: ${item.exampleSentence || 'N/A'}`,
-    `   Translation: ${item.translation || 'N/A'}`,
-    `   Usage: ${item.usageScenario || 'N/A'}`,
-    `   Priority: ${item.priority || 'N/A'}`,
-  ]);
+  const header = '| ID | Name | Formula | Example | Translation | Usage | Priority |';
+  const divider = '|---|---|---|---|---|---|---|';
+  const rows = manifest.map(
+    (item) =>
+      `| ${item.id} | ${item.name} | ${item.structureFormula} | ${item.exampleSentence || ''} | ${
+        item.translation || ''
+      } | ${item.usageScenario || ''} | ${item.priority || ''} |`,
+  );
 
-  return ['## BLUEPRINT MANIFEST', ...lines].join('\n');
+  return ['## BLUEPRINT MANIFEST', header, divider, ...rows].join('\n');
 }
 
 export function buildScenarioContextSection(scenarioContext?: {
@@ -388,18 +371,17 @@ export function buildScenarioContextSection(scenarioContext?: {
     '## SCENARIO CONTEXT',
     `Label: ${scenarioContext.label}`,
     `Summary: ${scenarioContext.summary}`,
-    `Location: ${scenarioContext.location || 'N/A'}`,
-    `Social Frame: ${scenarioContext.socialFrame || 'N/A'}`,
-    'Situations:',
+    `Location/Social: ${scenarioContext.location || 'N/A'} / ${scenarioContext.socialFrame || 'N/A'}`,
+    '\n### Situations:',
+    '| Context | Sentence | Translation | Grammar Tool | Blueprint ID |',
+    '|---|---|---|---|---|',
   ];
 
-  scenarioContext.situations.forEach((situation, index) => {
+  scenarioContext.situations.forEach((situation) => {
     lines.push(
-      `${index + 1}. Context: ${situation.context}`,
-      `   Sentence: ${situation.targetSentence}`,
-      `   Translation: ${situation.translation}`,
-      `   Grammar Tool: ${situation.grammarToolUsed || 'N/A'}`,
-      `   Blueprint ID: ${situation.blueprintId || 'N/A'}`,
+      `| ${situation.context} | ${situation.targetSentence} | ${situation.translation} | ${
+        situation.grammarToolUsed || ''
+      } | ${situation.blueprintId || ''} |`,
     );
   });
 
@@ -430,23 +412,20 @@ export function buildWorldContextSection(worldContext: {
 }): string {
   const characterLines =
     worldContext.characters.length > 0
-      ? worldContext.characters.flatMap((character, index) => [
-          `${index + 1}. ${character.id} — ${character.name}`,
-          `   Personality: ${character.personality}`,
-          `   Role: ${character.role}`,
-          `   Background: ${character.background || 'N/A'}`,
-          `   Speech Style: ${character.speechStyle || 'N/A'}`,
-          `   Catchphrase: ${character.catchphrase || 'N/A'}`,
-        ])
+      ? [
+          '| ID | Name | Personality | Role | Background | Speech Style | Catchphrase |',
+          '|---|---|---|---|---|---|---|',
+          ...worldContext.characters.map((c) => `| ${c.id} | ${c.name} | ${c.personality} | ${c.role} | ${c.background || ''} | ${c.speechStyle || ''} | ${c.catchphrase || ''} |`)
+        ]
       : ['None'];
 
   const culturalLines =
     worldContext.culturalNotes.length > 0
-      ? worldContext.culturalNotes.flatMap((note, index) => [
-          `${index + 1}. ${note.topic}`,
-          `   Description: ${note.description}`,
-          `   Real-World Application: ${note.realWorldApplication || 'N/A'}`,
-        ])
+      ? [
+          '| Topic | Description | Real-World Application |',
+          '|---|---|---|',
+          ...worldContext.culturalNotes.map((n) => `| ${n.topic} | ${n.description} | ${n.realWorldApplication || ''} |`)
+        ]
       : ['None'];
 
   return [
@@ -457,9 +436,9 @@ export function buildWorldContextSection(worldContext: {
     `Sub-Themes: ${(worldContext.subThemes || []).join(', ') || 'None'}`,
     `Summary: ${worldContext.summary || 'N/A'}`,
     `Grammar Patterns: ${(worldContext.grammarPatterns || []).join(', ') || 'None'}`,
-    'Characters:',
+    '\nCharacters:',
     ...characterLines,
-    'Cultural Notes:',
+    '\nCultural Notes:',
     ...culturalLines,
   ].join('\n');
 }
@@ -478,14 +457,10 @@ export function buildFormulaLinksSection(
     return '## FORMULA LINKS\nNone provided.';
   }
 
-  const lines = formulaLinks.flatMap((link, index) => [
-    `${index + 1}. Sentence ID: ${link.sentenceId}`,
-    `   Blueprint ID: ${link.blueprintId}`,
-    `   Blueprint Name: ${link.blueprintName}`,
-    `   Formula: ${link.structureFormula}`,
-    `   Link Strength: ${link.linkStrength}`,
-    `   Rationale: ${link.rationale || 'N/A'}`,
-  ]);
+  const lines = formulaLinks.map(
+    (link) =>
+      `- [${link.linkStrength}] **${link.sentenceId}** -> **${link.blueprintId}** (${link.blueprintName}) | Formula: ${link.structureFormula}`,
+  );
 
   return ['## FORMULA LINKS', ...lines].join('\n');
 }

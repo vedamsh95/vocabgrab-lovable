@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { getFormattedExclusionList, getAllSets, getFormattedGrammarExclusionList } from './storage';
 import { studySetService } from './studySetService';
 import { supersetService } from './supersetService';
 import type {
@@ -188,12 +189,30 @@ export async function runSupersetGeneration(
   emitProgress(onProgress, {
     step: 'vocab',
     status: 'running',
-    message: 'Generating shared vocabulary seed...',
+    message: 'Analyzing your history to prevent duplicates...',
     progressPercent: 10,
+  });
+
+  // Calculate deduplication block
+  const allVocabSets = getAllSets(userId).filter(
+    (s) =>
+      Array.isArray(s.vocabulary) &&
+      s.vocabulary.length > 0 &&
+      s.targetLanguage?.toLowerCase() === params.targetLanguage?.toLowerCase(),
+  );
+
+  const excludedWordsText = getFormattedExclusionList(userId, allVocabSets);
+
+  emitProgress(onProgress, {
+    step: 'vocab',
+    status: 'running',
+    message: 'Generating shared vocabulary seed...',
+    progressPercent: 15,
   });
 
   const vocabResponse = await supersetService.generateVocab({
     ...params,
+    excludedWordsText,
   });
   context.vocab = vocabResponse.data;
 
@@ -217,6 +236,7 @@ export async function runSupersetGeneration(
     topicDNA: context.vocab.topicDNA,
     anchorVocabulary: context.vocab.anchorVocabulary,
     reuseGuidance: context.reuseGuidance,
+    excludedGrammarText: getFormattedGrammarExclusionList(userId, params.targetLanguage),
   });
   context.cheatCodes = cheatCodesResponse.data;
 

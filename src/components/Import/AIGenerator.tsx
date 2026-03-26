@@ -22,7 +22,7 @@ import {
   Save,
   Layers,
 } from 'lucide-react';
-import { addStudySet, getAllSets } from '../../lib/storage';
+import { addStudySet, getAllSets, getFormattedExclusionList } from '../../lib/storage';
 import { logAIGeneration } from '../../lib/analyticsStorage';
 import { calculateCost } from '../../lib/pricingUtils';
 import { supabase } from '../../lib/auth';
@@ -187,51 +187,6 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
     }
   };
 
-  // Build an alphabetized exclusion list of previous words to prevent duplicates
-  const getFormattedExclusionList = (filteredSets?: StudySet[]): string | undefined => {
-    if (!userId) return undefined;
-    const allSets = filteredSets || getAllSets(userId);
-    if (!allSets || allSets.length === 0) return undefined;
-
-    const wordSet = new Set<string>();
-    // Collect up to last 1000 words to keep prompt reasonable
-    let count = 0;
-    for (let i = allSets.length - 1; i >= 0; i--) {
-      const set = allSets[i];
-      if (set.vocabulary) {
-        for (const v of set.vocabulary) {
-          if (v.word) wordSet.add(v.word.toLowerCase().trim());
-          count++;
-          if (count >= 1000) break;
-        }
-      }
-      if (count >= 1000) break;
-    }
-
-    if (wordSet.size === 0) return undefined;
-
-    const words = Array.from(wordSet).sort();
-    const grouped: Record<string, string[]> = {};
-
-    words.forEach((w) => {
-      let groupKey = w.charAt(0).toUpperCase();
-      // Use Unicode property escapes to match letters from ANY language script (CJK, Cyrillic, Devanagari, Latin, etc.)
-      const isLetter = /^\p{L}$/u.test(groupKey);
-      if (!isLetter) {
-        groupKey = '#';
-      }
-      if (!grouped[groupKey]) grouped[groupKey] = [];
-      grouped[groupKey].push(w);
-    });
-
-    let exclusionText = '';
-    for (const letter of Object.keys(grouped).sort()) {
-      exclusionText += `${letter}: ${grouped[letter].join(', ')}\n`;
-    }
-
-    return exclusionText;
-  };
-
   // handleKeyChange and handleKeyBlur removed as they are now inline
 
   const handleGenerate = async () => {
@@ -318,7 +273,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
               }
             }
 
-            const excludedWordsText = getFormattedExclusionList(setsForExclusion);
+            const excludedWordsText = getFormattedExclusionList(userId, setsForExclusion);
             console.log(
               `[DEDUP] Exclusion list: ${excludedWordsText ? excludedWordsText.split('\n').length + ' groups' : 'NONE (no prior vocab)'}`,
             );
@@ -380,7 +335,7 @@ const AIGenerator: React.FC<AIGeneratorProps> = ({ onSuccess }) => {
         }
 
         const cefrInfo = CEFR_LEVELS[cefrLevel];
-        const excludedWordsText = mode === 'vocab' ? getFormattedExclusionList() : undefined;
+        const excludedWordsText = mode === 'vocab' ? getFormattedExclusionList(userId) : undefined;
 
         let userPrompt = `
                 ${excludedWordsText ? `CRITICAL - AVOID DUPLICATES: The user already knows the following words. Do NOT include them in your output. Review this alphabetical list carefully:\n${excludedWordsText}\n\n` : ''}Topic: ${topic}

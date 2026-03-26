@@ -1,4 +1,9 @@
 set -e
+
+# Load Volta if it exists
+export VOLTA_HOME="$HOME/.volta"
+export PATH="$VOLTA_HOME/bin:$PATH"
+
 npm run format
 git add -u
 npm run lint

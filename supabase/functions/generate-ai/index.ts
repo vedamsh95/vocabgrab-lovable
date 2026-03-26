@@ -933,6 +933,14 @@ Output ONLY this JSON:
       }
     }
 
+    if (body.reusedVocabulary && Array.isArray(body.reusedVocabulary) && body.reusedVocabulary.length > 0) {
+      const vocabList = body.reusedVocabulary.join(', ');
+      userPrompt = `SUPERSET MODE - SEEDED VOCABULARY INJECTION
+You are generating content as part of a connected Superset.
+CRITICAL MANDATE: Weave the following Target Language words smoothly into your examples, scenarios, and drills wherever possible. Do NOT force them unnaturally, but prioritize using them over random vocabulary.
+Seeded Words: ${vocabList}\n\n` + userPrompt;
+    }
+
     // Build content parts (handle multimodal if image provided)
     const contentParts: any[] = [{ text: userPrompt }];
 

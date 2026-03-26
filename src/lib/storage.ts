@@ -397,3 +397,102 @@ export const saveInProgressQuiz = (
 
   if (updated) saveSetsToStorage(userId, sets);
 };
+
+// Build an alphabetized exclusion list of previous words to prevent AI duplicates
+export const getFormattedExclusionList = (
+  userId: string | undefined,
+  filteredSets?: StudySet[],
+): string | undefined => {
+  if (!userId) return undefined;
+  const allSets = filteredSets || getAllSets(userId);
+  if (!allSets || allSets.length === 0) return undefined;
+
+  const wordSet = new Set<string>();
+  // Collect up to last 1000 words to keep prompt reasonable
+  let count = 0;
+  for (let i = allSets.length - 1; i >= 0; i--) {
+    const set = allSets[i];
+    if (set.vocabulary) {
+      for (const v of set.vocabulary) {
+        if (v.word) wordSet.add(v.word.toLowerCase().trim());
+        count++;
+        if (count >= 1000) break;
+      }
+    }
+    if (count >= 1000) break;
+  }
+
+  if (wordSet.size === 0) return undefined;
+
+  const words = Array.from(wordSet).sort();
+  const grouped: Record<string, string[]> = {};
+
+  words.forEach((w) => {
+    let groupKey = w.charAt(0).toUpperCase();
+    // Use Unicode property escapes to match letters from ANY language script
+    const isLetter = /^\p{L}$/u.test(groupKey);
+    if (!isLetter) {
+      groupKey = '#';
+    }
+    if (!grouped[groupKey]) grouped[groupKey] = [];
+    grouped[groupKey].push(w);
+  });
+
+  let exclusionText = '';
+  for (const letter of Object.keys(grouped).sort()) {
+    exclusionText += `${letter}: ${grouped[letter].join(', ')}\n`;
+  }
+
+  return exclusionText;
+};
+
+// Build a flat list of previously learned grammar formulas and concepts
+export const getFormattedGrammarExclusionList = (
+  userId: string | undefined,
+  targetLanguage: string,
+  filteredSets?: StudySet[],
+): string | undefined => {
+  if (!userId) return undefined;
+  let allSets = filteredSets || getAllSets(userId);
+  if (!allSets || allSets.length === 0) return undefined;
+
+  // Filter deeply by target language if requested
+  if (targetLanguage) {
+    allSets = allSets.filter(
+      (s) => s.targetLanguage?.toLowerCase() === targetLanguage.toLowerCase(),
+    );
+  }
+
+  const grammarSet = new Set<string>();
+  let count = 0;
+
+  for (let i = allSets.length - 1; i >= 0; i--) {
+    const set = allSets[i];
+
+    // Check Cheat Code Sets
+    if (set.grammarLessons && Array.isArray(set.grammarLessons) && set.grammarLessons.length > 0) {
+      set.grammarLessons.forEach((lesson) => {
+        // 1. Master Builder Flow (Blueprint Constructor)
+        const blueprints = lesson.pedagogy.grammar_constructor?.blueprints || [];
+        blueprints.forEach((bp) => {
+          if (bp.name) grammarSet.add(bp.name.trim());
+        });
+
+        // 2. Legacy / Shared Concept Breakdown
+        const mechanics = lesson.pedagogy.concept_breakdown?.mechanics || [];
+        mechanics.forEach((mech) => {
+          if (mech.pattern_name) grammarSet.add(mech.pattern_name.trim());
+        });
+      });
+
+      count++;
+      // Cap at 10 past sets to keep AI prompt highly focused and token-efficient.
+      if (count >= 10) break;
+    }
+  }
+
+  if (grammarSet.size === 0) return undefined;
+
+  // Returning a comma-separated string of the concepts is usually enough for the LLM
+  return Array.from(grammarSet).filter(Boolean).sort().join(', ');
+};

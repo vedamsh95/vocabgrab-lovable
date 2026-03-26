@@ -206,12 +206,19 @@ const CheatCodeView: React.FC<{
     setIsGeneratingPhase2(true);
     setGenerationError(null);
 
+    const activeSet = userId ? getActiveSet(userId) : null;
+    const reusedVocabulary =
+      activeSet?.isSuperset && activeSet?.supersetMeta?.anchorVocabulary
+        ? activeSet.supersetMeta.anchorVocabulary.map((a: any) => a.word)
+        : activeSet?.vocabulary?.slice(0, 10).map((v: any) => v.word);
+
     const params = {
       targetLanguage: lesson.target_language,
       difficulty: lesson.difficulty,
       cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
       topic: lesson.title,
       blueprints: correctBlueprints, // Only the 5 correct formulas, not all 15
+      ...(reusedVocabulary && reusedVocabulary.length > 0 ? { reusedVocabulary } : {}),
     };
 
     // Phase 2 calls: Concepts + Drills (both part of Lab 02)
@@ -357,12 +364,19 @@ const CheatCodeView: React.FC<{
     setIsGeneratingPhase4(true);
     setGenerationError(null);
 
+    const activeSet = userId ? getActiveSet(userId) : null;
+    const reusedVocabulary =
+      activeSet?.isSuperset && activeSet?.supersetMeta?.anchorVocabulary
+        ? activeSet.supersetMeta.anchorVocabulary.map((a: any) => a.word)
+        : activeSet?.vocabulary?.slice(0, 10).map((v: any) => v.word);
+
     const params = {
       targetLanguage: lesson.target_language,
       difficulty: lesson.difficulty,
       cefrLevel: lesson.cefr_level as 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
       topic: lesson.title,
       blueprints: correctBlueprints, // Only the 5 correct formulas, not all 15
+      ...(reusedVocabulary && reusedVocabulary.length > 0 ? { reusedVocabulary } : {}),
     };
 
     // Phase 3+4 calls: Syntax Assembly (Lab 03) + Real World (Lab 04)

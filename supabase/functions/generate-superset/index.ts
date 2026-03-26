@@ -171,14 +171,26 @@ function deriveTopicDNA(params: {
   };
 }
 
-function deriveAnchorVocabulary(vocabulary: any[]): any[] {
-  const items = Array.isArray(vocabulary) ? vocabulary.slice(0, 8) : [];
-  return items.map((item) => ({
-    word: item.word,
-    translation: item.translation,
-    role: inferAnchorRole(item),
-    reason: "High reuse potential across explanation, reading, and conversation.",
-  }));
+function deriveAnchorVocabulary(vocabulary: any[], rawAnchors?: any[]): any[] {
+  const vocabMap = new Map((vocabulary || []).map((v) => [v.word?.toLowerCase(), v]));
+
+  // If AI provided raw strings, use them. Otherwise fallback to first 8.
+  const source = Array.isArray(rawAnchors) && rawAnchors.length > 0 ? rawAnchors : vocabulary.slice(0, 8);
+
+  return source
+    .map((item) => {
+      const word = typeof item === "string" ? item : item?.word;
+      if (!word) return null;
+
+      const mainEntry = vocabMap.get(word.toLowerCase());
+      return {
+        word: word,
+        translation: mainEntry?.translation || item?.translation || "",
+        role: item?.role || inferAnchorRole(mainEntry || item),
+        reason: item?.reason || "High reuse potential across explanation, reading, and conversation.",
+      };
+    })
+    .filter(Boolean);
 }
 
 function collectReusedVocabularyFromText(text: string, wordBank: any[]): string[] {
@@ -322,10 +334,7 @@ function normalizeVocabStage(parsed: any, body: any): any {
     vocabulary,
     flashcards: Array.isArray(data.flashcards) ? data.flashcards : [],
     topicDNA: data.topicDNA || deriveTopicDNA({ ...body, vocabulary }),
-    anchorVocabulary:
-      Array.isArray(data.anchorVocabulary) && data.anchorVocabulary.length > 0
-        ? data.anchorVocabulary
-        : deriveAnchorVocabulary(vocabulary),
+    anchorVocabulary: deriveAnchorVocabulary(vocabulary, data.anchorVocabulary),
   };
 }
 
@@ -473,7 +482,7 @@ function normalizeStageResponse(stage: string, parsed: any, body: any): any {
 function buildVocabUserPrompt(body: any, cefrLabel: string, difficultyLabel: string): string {
   const levelMeta = CEFR_LEVELS[cefrLabel as keyof typeof CEFR_LEVELS] || CEFR_LEVELS.B1;
 
-  return `
+  let prompt = `
 Generate connected superset vocabulary content.
 
 Target Language: ${body.targetLanguage}
@@ -488,7 +497,13 @@ IMPORTANT:
 - ALSO include "topicDNA" and "anchorVocabulary" at the top level.
 - Anchor vocabulary should be the most reusable subset, not the entire vocabulary set.
 - Return one valid JSON object only.
-`.trim();
+`;
+
+  if (body.excludedWordsText) {
+    prompt = `CRITICAL - AVOID DUPLICATES: The user already knows the following words. Do NOT include them in your output. Review this alphabetical list carefully:\n${body.excludedWordsText}\n\n` + prompt;
+  }
+
+  return prompt.trim();
 }
 
 function buildCheatCodesUserPrompt(body: any, cefrLabel: string, difficultyLabel: string): string {
@@ -776,6 +791,17 @@ Deno.serve(async (req: Request) => {
         });
 
         systemPrompt = buildSupersetCheatCodesSystemPrompt(baseSystemPrompt);
+        if (body.excludedGrammarText) {
+          systemPrompt = `GRAMMAR CURRICULUM AWARENESS
+The learner has already been introduced to the following grammar concepts:
+${body.excludedGrammarText}
+
+INSTRUCTION:
+1. PRIORITIZE teaching new, verified grammar structures appropriate for their CEFR level.
+2. Maintain academic rigor: NEVER invent, hallucinate, or fabricate grammar rules. Only teach standard, documented ${targetLanguage} grammar.
+3. If the topic requires it, you MAY reuse previously learned concepts, but you MUST present them in a more advanced, nuanced, or complex context (e.g., edge cases, exceptions, or combinations).
+\n` + systemPrompt;
+        }
         userPrompt = buildCheatCodesUserPrompt(body, cefrLabel, difficultyLabel);
         break;
       }

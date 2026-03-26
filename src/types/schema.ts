@@ -262,6 +262,12 @@ export interface StudySet {
     proficiencyLevel: string;
     learningStyle?: string;
   };
+  // Superset Metadata
+  isSuperset?: boolean;
+  supersetMeta?: {
+    topicDNA?: any;
+    anchorVocabulary?: any[];
+  };
 }
 
 export interface DialogueLine {

@@ -394,6 +394,11 @@ const LessonDetail: React.FC<{
       setIsGeneratingPhase2(true);
       setGenerationError(null);
 
+      const reusedVocabulary =
+        activeSet?.isSuperset && activeSet?.supersetMeta?.anchorVocabulary
+          ? activeSet.supersetMeta.anchorVocabulary.map((a: any) => a.word)
+          : activeSet?.vocabulary?.slice(0, 10).map((v: any) => v.word);
+
       try {
         const response: any = await aiService.generateBlueprintArchetype({
           targetLanguage: targetLanguage || 'en',
@@ -403,6 +408,7 @@ const LessonDetail: React.FC<{
           archetypeId: selectedId,
           archetypeContext: lesson.init_data.archetype_previews[activePathIndex],
           situationDescription: lesson.init_data.situation_description,
+          ...(reusedVocabulary && reusedVocabulary.length > 0 ? { reusedVocabulary } : {}),
         });
 
         const newPhaseData =
