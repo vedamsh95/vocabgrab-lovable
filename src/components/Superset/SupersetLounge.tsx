@@ -349,7 +349,7 @@ const SupersetLounge: React.FC = () => {
                   Anchor Vocabulary
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {anchorWords.map((item, index) => (
+                  {anchorWords.map((item: any, index: number) => (
                     <span
                       key={`${item.word}-${index}`}
                       className="rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning"
@@ -368,7 +368,7 @@ const SupersetLounge: React.FC = () => {
                   Theme Keywords
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {keywordList.map((keyword, index) => (
+                  {keywordList.map((keyword: string, index: number) => (
                     <span
                       key={`${keyword}-${index}`}
                       className="rounded-full border border-info/20 bg-info/10 px-2 py-0.5 text-[10px] font-medium text-info"
