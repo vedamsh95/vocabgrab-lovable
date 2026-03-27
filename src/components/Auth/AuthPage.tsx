@@ -16,6 +16,7 @@ import {
 import { Logo } from '../Common/Logo';
 import FloatingScripts from '../Common/FloatingScripts';
 import AuthOnboardingShell from '../Layout/AuthOnboardingShell';
+import { Capacitor } from '@capacitor/core';
 
 const AuthPage: React.FC = () => {
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
@@ -61,7 +62,9 @@ const AuthPage: React.FC = () => {
           password,
           options: {
             data: { name },
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: Capacitor.isNativePlatform()
+              ? 'langapp://auth-callback'
+              : `${window.location.origin}/auth/callback`,
           },
         });
         if (error) throw error;
@@ -85,7 +88,9 @@ const AuthPage: React.FC = () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: Capacitor.isNativePlatform()
+          ? 'langapp://auth-callback'
+          : `${window.location.origin}/auth/callback`,
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
@@ -103,7 +108,9 @@ const AuthPage: React.FC = () => {
     setError(null);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
+        redirectTo: Capacitor.isNativePlatform()
+          ? 'langapp://reset-password'
+          : `${window.location.origin}/auth/reset-password`,
       });
       if (error) throw error;
       setSuccessMessage(`We've sent a password reset link to ${email}. Check your inbox.`);

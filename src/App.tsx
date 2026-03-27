@@ -25,6 +25,8 @@ import BloomPackImporter from './components/BloomScroll/BloomPackImporter';
 import SupersetStudio from './components/Superset/SupersetStudio';
 import SupersetLounge from './components/Superset/SupersetLounge';
 import AdminRoute from './components/Layout/AdminRoute';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 
 import { useEffect } from 'react';
 import { useProgressStore } from './store/useProgressStore';
@@ -98,6 +100,50 @@ function AppContent() {
       if (subscription) subscription.unsubscribe();
     };
   }, [checkStreak, setUser]);
+
+  // Handle Capacitor Deep Links (OAuth Redirects)
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const setupDeepLinkListener = async () => {
+      const { supabase } = await import('./lib/auth');
+
+      CapacitorApp.addListener('appUrlOpen', async (data) => {
+        console.log('App: Deep link opened:', data.url);
+
+        // Standard Supabase OAuth URL: langapp://auth-callback#access_token=...&refresh_token=...
+        const url = new URL(data.url);
+        const hash = url.hash.substring(1); // remove #
+
+        if (hash) {
+          const params = new URLSearchParams(hash);
+          const accessToken = params.get('access_token');
+          const refreshToken = params.get('refresh_token');
+
+          if (accessToken && refreshToken) {
+            console.log('App: Setting session from deep link...');
+            const { error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+
+            if (!error) {
+              // Redirect to dashboard after successful session set
+              window.location.href = '/dashboard';
+            } else {
+              console.error('App: Error setting session:', error.message);
+            }
+          }
+        }
+      });
+    };
+
+    setupDeepLinkListener();
+
+    return () => {
+      CapacitorApp.removeAllListeners();
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
