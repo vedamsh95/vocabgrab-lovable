@@ -11,7 +11,6 @@ interface ProfileStatus {
 }
 
 const ProtectedRoute: React.FC = () => {
-  // Start true, but we try to flip it fast
   const [isLoading, setIsLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [profileStatus, setProfileStatus] = useState<ProfileStatus | null>(null);
@@ -20,71 +19,72 @@ const ProtectedRoute: React.FC = () => {
   useEffect(() => {
     let mounted = true;
 
-    const checkAuth = async () => {
-      try {
-        // 1. Check session (Fast, local storage)
-        const {
-          data: { session: currentSession },
-        } = await supabase.auth.getSession();
-
-        if (!mounted) return;
-
-        if (currentSession?.user) {
-          setSession(currentSession);
-
-          // OPTIMIZATION: Check Metadata FIRST (Zero Latency)
-          const metadata = currentSession.user.user_metadata;
-          if (metadata?.onboarding_completed) {
-            setProfileStatus({
-              exists: true,
-              onboardingCompleted: true,
-              emailVerified: currentSession.user.email_confirmed_at != null,
-            });
-            setIsLoading(false);
-            return; // Exit early, no DB call needed
-          }
-
-          // Fallback: Check Profile DB (Only if metadata is missing/stale)
-          console.log('Metadata missing flag, checking DB...');
-          const { data: profile, error } = await supabase
-            .from('profiles')
-            .select('onboarding_completed')
-            .eq('id', currentSession.user.id)
-            .maybeSingle();
-
-          if (error) console.error('Profile fetch error:', error);
-
-          if (mounted) {
-            const isCompleted = profile?.onboarding_completed ?? false;
-            setProfileStatus({
-              exists: !!profile,
-              onboardingCompleted: isCompleted,
-              emailVerified: currentSession.user.email_confirmed_at != null,
-            });
-
-            // Sync Metadata for next time if DB says complete
-            if (isCompleted) {
-              supabase.auth.updateUser({ data: { onboarding_completed: true } });
-            }
-          }
-        } else {
-          if (mounted) setSession(null);
+    /**
+     * Helper: once we have a session, resolve onboarding status.
+     * Uses user_metadata first (zero latency), falls back to DB.
+     */
+    const resolveProfile = async (currentSession: Session) => {
+      const metadata = currentSession.user.user_metadata;
+      if (metadata?.onboarding_completed) {
+        if (mounted) {
+          setProfileStatus({
+            exists: true,
+            onboardingCompleted: true,
+            emailVerified: currentSession.user.email_confirmed_at != null,
+          });
         }
-      } catch (e) {
-        console.error('Auth check failed', e);
-      } finally {
-        if (mounted) setIsLoading(false);
+        return;
+      }
+
+      // Fallback: Check Profile DB (only if metadata is missing/stale)
+      console.log('ProtectedRoute: metadata flag missing, checking DB…');
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('onboarding_completed')
+        .eq('id', currentSession.user.id)
+        .maybeSingle();
+
+      if (error) console.error('Profile fetch error:', error);
+
+      if (mounted) {
+        const isCompleted = profile?.onboarding_completed ?? false;
+        setProfileStatus({
+          exists: !!profile,
+          onboardingCompleted: isCompleted,
+          emailVerified: currentSession.user.email_confirmed_at != null,
+        });
+
+        // Sync metadata for next time if DB says complete
+        if (isCompleted) {
+          supabase.auth.updateUser({ data: { onboarding_completed: true } });
+        }
       }
     };
 
-    checkAuth();
-
+    /**
+     * Use onAuthStateChange as the SINGLE source of truth.
+     *
+     * The Supabase SDK fires INITIAL_SESSION after it finishes
+     * restoring the session from localStorage. This eliminates
+     * the race condition where getSession() returns null before
+     * the SDK has hydrated.
+     */
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    } = supabase.auth.onAuthStateChange(async (event, newSession) => {
       if (!mounted) return;
+
+      console.log('ProtectedRoute: auth event', event, newSession?.user?.id ?? 'none');
+
       setSession(newSession);
-      setIsLoading(false); // Auth state change means we know who they are
+
+      if (newSession) {
+        await resolveProfile(newSession);
+      } else {
+        setProfileStatus(null);
+      }
+
+      if (mounted) setIsLoading(false);
     });
 
     return () => {

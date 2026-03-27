@@ -57,15 +57,10 @@ const Library: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [userId, setUserId] = useState<string | undefined>();
 
-  // Auth & Sync Hook
-  // Auth & Sync Hook
+  // Auth & Sync Hook — onAuthStateChange is the single source of truth.
+  // Its INITIAL_SESSION event fires after the SDK restores from localStorage,
+  // avoiding the race condition where getSession() returns null too early.
   useEffect(() => {
-    // Initial check
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUserId(session?.user?.id);
-    });
-
-    // Listener for async restore
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {

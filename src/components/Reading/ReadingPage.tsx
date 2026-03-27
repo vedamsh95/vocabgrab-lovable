@@ -69,8 +69,7 @@ const ReadingPage: React.FC = () => {
             sourceSupersetId: set.isSuperset ? set.id : undefined,
           })),
         );
-        const uniqueSections = Array.from(new Map(allSections.map((s) => [s.id, s])).values());
-        setSections(uniqueSections);
+        setSections(allSections);
 
         // Let component render after state populates
         setShowGrid(sectionParam ? false : true);
@@ -91,10 +90,13 @@ const ReadingPage: React.FC = () => {
     setSelectedId(sectionParam);
   }, [sectionParam]);
 
-  const selectedSection = useMemo(
-    () => sections.find((s) => s.id === selectedId),
-    [sections, selectedId],
-  );
+  const selectedSection = useMemo(() => {
+    if (!selectedId) return null;
+    if (fromSupersetParam) {
+      return sections.find((s) => s.id === selectedId && s.sourceSetId === fromSupersetParam);
+    }
+    return sections.find((s) => s.id === selectedId);
+  }, [sections, selectedId, fromSupersetParam]);
 
   const handleBackFromSection = () => {
     if (fromSupersetParam) {
@@ -190,10 +192,10 @@ const ReadingPage: React.FC = () => {
             subtitle="Explore stories and conversations"
             onSelect={(set) => {
               if (set.readingSections && set.readingSections.length > 0) {
-                // If it's a collection or has multiple sections, we might need a sub-selector,
-                // but for now we follow the existing pattern of jumping to the first section.
-                setSelectedId(set.readingSections[0].id);
-                setShowGrid(false);
+                const sectionId = set.readingSections[0].id;
+                navigate(
+                  `/reading?section=${encodeURIComponent(sectionId)}&fromSuperset=${encodeURIComponent(set.id)}`,
+                );
               }
             }}
           />
