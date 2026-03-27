@@ -6,7 +6,6 @@ import {
   Mail,
   Lock,
   ArrowRight,
-  Github,
   Loader2,
   User,
   Eye,
@@ -79,18 +78,6 @@ const AuthPage: React.FC = () => {
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleGitHubSignIn = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'github',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) {
-      setError(error.message);
     }
   };
 
@@ -402,11 +389,10 @@ const AuthPage: React.FC = () => {
                   <div className="flex-1 h-px bg-white/10"></div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="mt-4">
                   <button
                     onClick={handleGoogleSignIn}
-                    className="flex h-12 items-center justify-center border border-white/10 rounded-xl bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all group"
-                    title="Google"
+                    className="w-full h-12 flex items-center justify-center gap-3 border border-white/10 rounded-xl bg-white/5 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all group"
                   >
                     <svg
                       className="w-5 h-5 group-hover:scale-110 transition-transform"
@@ -429,13 +415,7 @@ const AuthPage: React.FC = () => {
                         d="M5.266 14.234l-4.021 3.11A11.95 11.95 0 0 0 12 24c1.35 0 2.646-.223 3.864-.633L12 18.234a7.042 7.042 0 0 1-6.734-4z"
                       />
                     </svg>
-                  </button>
-                  <button
-                    onClick={handleGitHubSignIn}
-                    className="flex h-12 items-center justify-center border border-white/10 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all"
-                    title="GitHub"
-                  >
-                    <Github className="h-5 w-5 hover:scale-110 transition-transform" />
+                    Continue with Google
                   </button>
                 </div>
               </div>
