@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
-import { Brain, Volume2, RotateCcw, X, Puzzle, Heart } from 'lucide-react';
+import { Brain, Volume2, RotateCcw, X, Puzzle, Heart, Target, ScanSearch } from 'lucide-react';
 import { useProgressStore } from '../../store/useProgressStore';
 import { useTTS } from '../../hooks/useTTS';
 import { useUIStore } from '../../store/useUIStore';
@@ -39,7 +39,7 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({
   const [showShareModal, setShowShareModal] = useState(false);
 
   // NEW: UI Overhaul States
-  const { readingSelectionMode: selectionMode } = useUIStore();
+  const { readingSelectionMode: selectionMode, setReadingSelectionMode } = useUIStore();
   const [isAutoplay, setIsAutoplay] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
   const [selectedWord, setSelectedWord] = useState<{
@@ -252,6 +252,31 @@ const ReadingLounge: React.FC<ReadingLoungeProps> = ({
         >
           <Brain size={14} fill="currentColor" /> Quiz
         </button>
+
+        <div className="flex bg-bg-surface p-1 rounded-xl border border-border-default overflow-hidden shadow-inner shrink-0">
+          <button
+            onClick={() => setReadingSelectionMode('sentence')}
+            className={clsx(
+              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
+              selectionMode === 'sentence'
+                ? 'bg-bg-elevated text-primary shadow-sm border border-primary/20'
+                : 'text-text-muted hover:text-text-secondary',
+            )}
+          >
+            <Target size={12} /> Sentence
+          </button>
+          <button
+            onClick={() => setReadingSelectionMode('word')}
+            className={clsx(
+              'flex items-center gap-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
+              selectionMode === 'word'
+                ? 'bg-bg-elevated text-primary shadow-sm border border-primary/20'
+                : 'text-text-muted hover:text-text-secondary',
+            )}
+          >
+            <ScanSearch size={12} /> Word
+          </button>
+        </div>
 
         <div className="w-px h-6 bg-border-subtle shrink-0" />
 

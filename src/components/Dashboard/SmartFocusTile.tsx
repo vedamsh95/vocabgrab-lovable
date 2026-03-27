@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+
 import { Target, Zap, Clock, Sparkles, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { StudySet } from '../../types/schema';
@@ -76,12 +76,7 @@ const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets, onA
   const recommendation = getSmartRecommendation();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.4 }}
-      className="glass-card p-6 rounded-2xl border border-border-default shadow-lg relative overflow-hidden group"
-    >
+    <div className="glass-card p-6 rounded-2xl border border-border-default shadow-lg relative overflow-hidden group">
       {/* Background Glow */}
       <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full blur-3xl opacity-10 bg-primary pointer-events-none" />
 
@@ -108,7 +103,7 @@ const SmartFocusTile: React.FC<SmartFocusTileProps> = ({ activeSet, allSets, onA
           <ArrowRight size={18} />
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

@@ -104,6 +104,13 @@ const BlueprintView: React.FC = () => {
         });
       }
       setGroups(loadedGroups);
+
+      // Auto-open if not a collection
+      if (!currentSet.childSetIds || currentSet.childSetIds.length === 0) {
+        if (loadedGroups.length > 0 && loadedGroups[0].blueprints.length > 0) {
+          setActiveLesson(loadedGroups[0].blueprints[0]);
+        }
+      }
     } else {
       setShowGrid(true);
     }

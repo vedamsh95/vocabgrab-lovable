@@ -60,6 +60,13 @@ const CheatCodePage: React.FC = () => {
     }
     setGroups(loadedGroups);
     setShowGrid(false);
+
+    // Auto-open if not a collection
+    if (!activeSet.childSetIds || activeSet.childSetIds.length === 0) {
+      if (loadedGroups.length > 0 && loadedGroups[0].lessons.length > 0) {
+        setActiveLesson(loadedGroups[0].lessons[0]);
+      }
+    }
   };
 
   useEffect(() => {

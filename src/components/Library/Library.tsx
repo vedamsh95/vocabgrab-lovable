@@ -680,7 +680,7 @@ const Library: React.FC = () => {
         </div>
         {/* Collections Modal (Simple) */}
         {showNameModal && (
-          <div className="fixed inset-0 z-100 flex items-center justify-center bg-bg-base/80 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-bg-base/80 backdrop-blur-sm p-4">
             <div className="bg-bg-surface border border-border-default p-6 rounded-2xl w-full max-w-md shadow-2xl">
               <h3 className="text-xl font-bold text-text-primary mb-4">Create Collection</h3>
               <p className="text-sm text-text-muted mb-4">

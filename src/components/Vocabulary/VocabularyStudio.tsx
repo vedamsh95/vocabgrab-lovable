@@ -16,6 +16,7 @@ import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 type Tab = 'lexicon' | 'flashcards' | 'practice';
 
 import { supabase } from '../../lib/auth';
+import { getActiveSet } from '../../lib/storage';
 
 const VocabularyStudio: React.FC = () => {
   const [activeSet, setActiveSet] = useState<any>(null);
@@ -39,7 +40,13 @@ const VocabularyStudio: React.FC = () => {
     supabase.auth.getUser().then(({ data }) => {
       const uid = data.user?.id;
       if (uid) {
-        setShowGrid(true);
+        const active = getActiveSet(uid);
+        if (active) {
+          setActiveSet(active);
+          setShowGrid(false);
+        } else {
+          setShowGrid(true);
+        }
       }
     });
   }, []);
