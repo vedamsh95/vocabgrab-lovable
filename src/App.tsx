@@ -41,6 +41,7 @@ import ProfilePage from './components/Profile/ProfilePage';
 
 import LandingPage from './components/Landing/LandingPage';
 import ScrollToTop from './components/Common/ScrollToTop';
+import PublicOnlyRoute from './components/Layout/PublicOnlyRoute';
 
 import { AdminLayout } from './components/Admin/AdminLayout';
 import { AdminUsersPage } from './components/Admin/AdminUsersPage';
@@ -187,7 +188,10 @@ function AppContent() {
     <Routes location={location}>
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<AuthPage />} />
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/signup" element={<AuthPage initialMode="signup" />} />
+      </Route>
       <Route path="/auth/reset-password" element={<ResetPassword />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
       {/* Admin Routes (Protected by AdminLayout internal check) */}

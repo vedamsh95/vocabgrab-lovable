@@ -39,7 +39,11 @@ const RotatingText = ({ className = '' }: { className?: string }) => {
   );
 };
 
+import { useProgressStore } from '../../store/useProgressStore';
+
 export const Hero: React.FC = () => {
+  const userId = useProgressStore((state) => state.userId);
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-almond-50 pt-20">
       <FloatingLexicon />
@@ -60,8 +64,6 @@ export const Hero: React.FC = () => {
         </div>
 
         {/* Welcoming Kinetic Typography */}
-        {/* Welcoming Kinetic Typography */}
-        {/* Welcoming Kinetic Typography */}
         <h1
           className="font-display font-bold leading-none tracking-normal mb-8 animate-fade-in-up text-ink-900"
           style={{ animationDelay: '0.4s' }}
@@ -72,7 +74,6 @@ export const Hero: React.FC = () => {
           />
         </h1>
 
-        {/* Value Proposition with Rotating Animation - Decoupled sizing */}
         {/* Value Proposition with Rotating Animation - Decoupled sizing */}
         <h2
           className="font-display text-ink-800 leading-tight mb-8 animate-fade-in-up text-3xl md:text-[60px] tracking-wide"
@@ -95,10 +96,10 @@ export const Hero: React.FC = () => {
           style={{ animationDelay: '0.8s' }}
         >
           <a
-            href="/login"
+            href={userId ? '/dashboard' : '/login'}
             className="bg-emerald-500 hover:bg-emerald-600 text-white text-lg font-bold font-sans px-10 py-5 rounded-full animate-breathe flex items-center gap-3 transition-colors"
           >
-            Start Learning for Free
+            {userId ? 'Go to Dashboard' : 'Start Learning for Free'}
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"

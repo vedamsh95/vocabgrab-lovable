@@ -4,9 +4,11 @@ import { FeaturesSection } from './FeaturesSection';
 import { PricingSection } from './PricingSection';
 import { Footer } from './Footer';
 import { Logo } from '../Common/Logo';
+import { useProgressStore } from '../../store/useProgressStore';
 
 const LandingPage: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
+  const userId = useProgressStore((state) => state.userId);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,10 +46,10 @@ const LandingPage: React.FC = () => {
             Pricing
           </button>
           <a
-            href="/login"
+            href={userId ? '/dashboard' : '/login'}
             className="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-full font-sans text-sm font-bold shadow-lg shadow-emerald-500/20 transform hover:-translate-y-0.5 transition-all duration-300"
           >
-            Start Free
+            {userId ? 'Go to Dashboard' : 'Start Free'}
           </a>
         </div>
       </nav>

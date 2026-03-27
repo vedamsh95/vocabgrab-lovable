@@ -18,10 +18,15 @@ import FloatingScripts from '../Common/FloatingScripts';
 import AuthOnboardingShell from '../Layout/AuthOnboardingShell';
 import { Capacitor } from '@capacitor/core';
 
-const AuthPage: React.FC = () => {
-  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
+interface AuthPageProps {
+  initialMode?: 'signin' | 'signup' | 'forgot';
+}
+
+const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) => {
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
   const [name, setName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
