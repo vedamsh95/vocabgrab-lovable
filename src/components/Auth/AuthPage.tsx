@@ -94,6 +94,22 @@ const AuthPage: React.FC = () => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'consent',
+        },
+      },
+    });
+    if (error) {
+      setError(error.message);
+    }
+  };
+
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -386,13 +402,40 @@ const AuthPage: React.FC = () => {
                   <div className="flex-1 h-px bg-white/10"></div>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <button
+                    onClick={handleGoogleSignIn}
+                    className="flex h-12 items-center justify-center border border-white/10 rounded-xl bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all group"
+                    title="Google"
+                  >
+                    <svg
+                      className="w-5 h-5 group-hover:scale-110 transition-transform"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        fill="#EA4335"
+                        d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582L19.91 3C17.782 1.145 15.055 0 12 0 7.273 0 3.191 2.691 1.245 6.655l4.021 3.11z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M16.04 18.013c-1.09.803-2.43 1.287-3.69 1.41-1.35.132-2.73 0-3.95-.411L4.318 22.122A11.96 11.96 0 0 0 12 24c3.273 0 6.136-1.091 8.245-2.973l-4.205-3.014z"
+                      />
+                      <path
+                        fill="#4285F4"
+                        d="M19.834 21.027c2.591-2.318 4.166-5.727 4.166-9.227 0-.75-.068-1.459-.205-2.159H12v4.582h6.709c-.291 1.573-1.182 2.909-2.523 3.791l4.205 3.014-4.205-3.014z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.266 14.234l-4.021 3.11A11.95 11.95 0 0 0 12 24c1.35 0 2.646-.223 3.864-.633L12 18.234a7.042 7.042 0 0 1-6.734-4z"
+                      />
+                    </svg>
+                  </button>
                   <button
                     onClick={handleGitHubSignIn}
-                    className="w-full flex items-center justify-center px-4 py-3 border border-white/10 rounded-xl bg-white/5 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all gap-2.5"
+                    className="flex h-12 items-center justify-center border border-white/10 rounded-xl bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white hover:border-white/20 transition-all"
+                    title="GitHub"
                   >
-                    <Github className="h-4 w-4" />
-                    Continue with GitHub
+                    <Github className="h-5 w-5 hover:scale-110 transition-transform" />
                   </button>
                 </div>
               </div>
