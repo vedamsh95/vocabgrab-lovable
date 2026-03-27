@@ -103,13 +103,28 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
     currentPage * itemsPerPage,
   );
 
-  // Helper to scroll the correct region
   const scrollToTop = () => {
     const scrollRegion = document.getElementById('app-scroll-region');
     if (scrollRegion) {
       scrollRegion.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNextWord = () => {
+    if (!selectedConstellationWord) return;
+    const currentIndex = filteredVocab.findIndex((v) => v.word === selectedConstellationWord.word);
+    if (currentIndex < filteredVocab.length - 1) {
+      setSelectedConstellationWord(filteredVocab[currentIndex + 1]);
+    }
+  };
+
+  const handlePrevWord = () => {
+    if (!selectedConstellationWord) return;
+    const currentIndex = filteredVocab.findIndex((v) => v.word === selectedConstellationWord.word);
+    if (currentIndex > 0) {
+      setSelectedConstellationWord(filteredVocab[currentIndex - 1]);
     }
   };
 
@@ -270,6 +285,8 @@ const VocabTable: React.FC<{ embedded?: boolean; activeSet?: StudySet }> = ({
             isOpen={!!selectedConstellationWord}
             targetLanguage={activeSet.targetLanguage}
             onClose={() => setSelectedConstellationWord(null)}
+            onNext={handleNextWord}
+            onPrev={handlePrevWord}
           />
         )}
       </AnimatePresence>
