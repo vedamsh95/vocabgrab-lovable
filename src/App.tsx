@@ -187,8 +187,8 @@ function AppContent() {
   return (
     <Routes location={location}>
       {/* Public Routes */}
-      <Route path="/" element={<LandingPage />} />
       <Route element={<PublicOnlyRoute />}>
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/signup" element={<AuthPage initialMode="signup" />} />
       </Route>
