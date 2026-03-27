@@ -55,28 +55,31 @@ export const VocabDetailModal: React.FC<Props> = ({ vocab, isOpen, onClose, targ
 
         {/* ── Bento Grid Container ── */}
         <div className="p-4 sm:p-5 pb-[calc(5.5rem+var(--safe-bottom,0px))] grid grid-cols-2 gap-3">
-          {/* ━━━ HERO: Compact Horizontal Word + TTS + POS ━━━ */}
-          <div className="col-span-2 bg-primary/8 border border-primary/20 rounded-2xl p-4 flex items-center justify-between gap-6">
-            <div className="flex items-center gap-4 flex-1 min-w-0">
+          {/* ━━━ HERO: Vertical Word + TTS + Translation ━━━ */}
+          <div className="col-span-2 bg-primary/8 border border-primary/20 rounded-2xl p-5 flex flex-col items-start gap-4">
+            <div className="flex items-start gap-4 w-full">
               <button
                 onClick={() => speak(vocab.word, targetLanguage)}
-                className="w-11 h-11 rounded-full bg-primary/15 text-primary flex items-center justify-center hover:bg-primary/25 active:scale-95 transition-all shrink-0"
+                className="w-12 h-12 rounded-full bg-primary/15 text-primary flex items-center justify-center hover:bg-primary/25 active:scale-95 transition-all shrink-0 mt-1"
               >
-                <Volume2 size={22} />
+                <Volume2 size={24} />
               </button>
-              <div className="min-w-0">
-                <h2 className="text-2xl sm:text-3xl font-black text-text-primary tracking-tight leading-tight break-words">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-3xl sm:text-4xl font-black text-text-primary tracking-tight leading-none break-words whitespace-normal">
                   {vocab.word}
                 </h2>
                 {vocab.pronunciation && (
-                  <p className="text-[10px] font-mono text-primary/70 dark:text-primary/60 font-semibold leading-none mt-1">
+                  <p className="text-xs font-mono text-primary/70 dark:text-primary/60 font-semibold leading-none mt-2">
                     /{vocab.pronunciation}/
                   </p>
                 )}
               </div>
             </div>
-            <div className="text-right flex-1 min-w-0">
-              <p className="text-base sm:text-lg text-text-primary font-bold leading-tight break-words">
+
+            <div className="w-full h-px bg-primary/10 mx-auto" />
+
+            <div className="w-full pl-1">
+              <p className="text-lg sm:text-xl text-text-primary font-bold leading-tight break-words whitespace-normal opacity-90">
                 {vocab.translation}
               </p>
             </div>
