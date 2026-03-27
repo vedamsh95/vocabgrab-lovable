@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useProgressStore } from '../../store/useProgressStore';
 import { Table, Layers, Zap } from 'lucide-react';
 import { clsx } from 'clsx';
 
@@ -16,17 +17,20 @@ import ModuleEntryGrid from '../Common/ModuleEntryGrid';
 type Tab = 'lexicon' | 'flashcards' | 'practice';
 
 import { supabase } from '../../lib/auth';
-import { getActiveSet } from '../../lib/storage';
+import { getActiveSet, setActiveSetId } from '../../lib/storage';
 
 const VocabularyStudio: React.FC = () => {
   const [activeSet, setActiveSet] = useState<any>(null);
-  const [showGrid, setShowGrid] = useState(true);
+  const [showGrid, setShowGrid] = useState<boolean | null>(null);
   const navigate = useNavigate();
+
+  const userId = useProgressStore((state) => state.userId);
 
   const handleBack = () => {
     if (activeSet?.isSuperset) {
       navigate(`/superset/${activeSet.id}`);
     } else {
+      if (userId) setActiveSetId(null, userId);
       setShowGrid(true);
     }
   };
@@ -47,6 +51,8 @@ const VocabularyStudio: React.FC = () => {
         } else {
           setShowGrid(true);
         }
+      } else {
+        setShowGrid(true);
       }
     });
   }, []);
@@ -61,6 +67,8 @@ const VocabularyStudio: React.FC = () => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
+
+  if (showGrid === null) return null;
 
   if (showGrid || !activeSet) {
     return (

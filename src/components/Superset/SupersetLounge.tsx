@@ -223,7 +223,7 @@ const SupersetLounge: React.FC = () => {
         onClick: () =>
           activateAndGo(
             primaryReadingSectionId
-              ? `/reading?sectionId=${encodeURIComponent(primaryReadingSectionId)}&fromSuperset=${encodeURIComponent(supersetSet.id)}`
+              ? `/reading?section=${encodeURIComponent(primaryReadingSectionId)}&fromSuperset=${encodeURIComponent(supersetSet.id)}`
               : `/reading?fromSuperset=${encodeURIComponent(supersetSet.id)}`,
           ),
       },
@@ -467,7 +467,10 @@ const SupersetLounge: React.FC = () => {
           <MobileTopBar
             leading={
               <button
-                onClick={() => navigate('/library')}
+                onClick={() => {
+                  if (userId) setActiveSetId(null, userId);
+                  navigate('/library');
+                }}
                 className="inline-flex items-center justify-center rounded-lg border border-border-default bg-bg-surface p-2 text-text-muted transition-colors hover:text-text-primary"
                 aria-label="Back to Library"
               >
@@ -481,7 +484,10 @@ const SupersetLounge: React.FC = () => {
             leading={
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => navigate('/library')}
+                  onClick={() => {
+                    if (userId) setActiveSetId(null, userId);
+                    navigate('/library');
+                  }}
                   className="inline-flex items-center justify-center rounded-lg border border-border-default bg-bg-surface p-2 text-text-muted transition-colors hover:text-text-primary"
                   aria-label="Back to Library"
                 >

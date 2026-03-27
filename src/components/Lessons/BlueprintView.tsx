@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { getAllSets, updateStudySet } from '../../lib/storage';
+import { getAllSets, updateStudySet, setActiveSetId } from '../../lib/storage';
 import { supabase } from '../../lib/supabaseClient';
 import { aiService } from '../../lib/aiService';
 import {
@@ -57,7 +57,7 @@ const BlueprintView: React.FC = () => {
   // In a bigger app, we'd split them (BlueprintIndex, BlueprintPlayer).
 
   const navigate = useNavigate();
-  const [showGrid, setShowGrid] = useState(false);
+  const [showGrid, setShowGrid] = useState<boolean | null>(null);
   const [activeLesson, setActiveLesson] = useState<BlueprintLesson | null>(null);
   const [groups, setGroups] = useState<LessonGroup[]>([]);
   const [activeSet, setActiveSet] = useState<any | null>(null);
@@ -66,6 +66,9 @@ const BlueprintView: React.FC = () => {
     if (activeSet?.isSuperset) {
       navigate(`/superset/${activeSet.id}`);
     } else {
+      const uid = activeSet?.userId;
+      if (uid) setActiveSetId(null, uid);
+      setActiveLesson(null);
       setShowGrid(true);
     }
   };
@@ -122,6 +125,8 @@ const BlueprintView: React.FC = () => {
     window.addEventListener('storage-update', handleStorageUpdate);
     return () => window.removeEventListener('storage-update', handleStorageUpdate);
   }, []);
+
+  if (showGrid === null) return null;
 
   if (showGrid || !activeSet) {
     return (

@@ -5,7 +5,7 @@ import StandardAppShell from '../Layout/StandardAppShell';
 import ReadingLounge from './ReadingLounge';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
 import { Logo } from '../Common/Logo';
-import { getAllSets } from '../../lib/storage';
+import { getAllSets, setActiveSetId } from '../../lib/storage';
 import HelpButton from '../Common/HelpButton';
 import { useProgressStore } from '../../store/useProgressStore';
 import type { ReadingContent, StudySet, VocabItem } from '../../types/schema';
@@ -46,8 +46,9 @@ type SupersetLikeSet = StudySet & {
 const ReadingPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(searchParams.get('section'));
   const [sections, setSections] = useState<ReadingSectionWithSource[]>([]);
+  const [showGrid, setShowGrid] = useState<boolean | null>(null);
 
   const userId = useProgressStore((state) => state.userId);
   const sectionParam = searchParams.get('section');
@@ -70,6 +71,14 @@ const ReadingPage: React.FC = () => {
         );
         const uniqueSections = Array.from(new Map(allSections.map((s) => [s.id, s])).values());
         setSections(uniqueSections);
+
+        // Let component render after state populates
+        setShowGrid(sectionParam ? false : true);
+      } else {
+        // Only set to true if we definitively lack a user
+        if (userId === '') {
+          setShowGrid(true);
+        }
       }
     };
 
@@ -92,9 +101,13 @@ const ReadingPage: React.FC = () => {
       navigate(`/superset/${fromSupersetParam}`);
       return;
     }
+    if (userId) setActiveSetId(null, userId);
     setSelectedId(null);
+    setShowGrid(true);
     navigate('/reading');
   };
+
+  if (showGrid === null && sectionParam) return null;
 
   return (
     <StandardAppShell
@@ -170,7 +183,7 @@ const ReadingPage: React.FC = () => {
               />
             </div>
           </ErrorBoundary>
-        ) : (
+        ) : showGrid ? (
           <ModuleEntryGrid
             contentType="reading"
             title="Reading Lounge"
@@ -180,10 +193,11 @@ const ReadingPage: React.FC = () => {
                 // If it's a collection or has multiple sections, we might need a sub-selector,
                 // but for now we follow the existing pattern of jumping to the first section.
                 setSelectedId(set.readingSections[0].id);
+                setShowGrid(false);
               }
             }}
           />
-        )}
+        ) : null}
       </div>
     </StandardAppShell>
   );

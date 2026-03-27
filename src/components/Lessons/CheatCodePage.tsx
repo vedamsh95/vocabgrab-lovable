@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import CheatCodeView from './CheatCodeView';
+import { useNavigate } from 'react-router-dom';
 import { getDifficultyText } from '../../utils/difficulty';
-import { getActiveSet, getAllSets } from '../../lib/storage';
+import { getActiveSet, getAllSets, setActiveSetId } from '../../lib/storage';
 import type { CheatCodeLesson } from '../../types/schema';
 import { Brain, Layers, ChevronLeft } from 'lucide-react';
 import { ErrorBoundary } from '../Common/ErrorBoundary';
@@ -28,10 +29,16 @@ const CheatCodePage: React.FC = () => {
   const [userId, setUserId] = useState<string | undefined>(undefined);
   const { mobileViewMode } = useUIStore();
   const [activeSet, setActiveSet] = useState<any>(null);
-  const [showGrid, setShowGrid] = useState(true);
+  const [showGrid, setShowGrid] = useState<boolean | null>(null);
+
+  const navigate = useNavigate();
 
   const handleBack = () => {
     if (activeSet?.isSuperset) {
+      navigate(`/superset/${activeSet.id}`);
+    } else {
+      if (userId) setActiveSetId(null, userId);
+      setActiveLesson(null);
       setShowGrid(true);
     }
   };
@@ -70,35 +77,50 @@ const CheatCodePage: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleStorageUpdate = () => {
-      if (!userId) return;
-      const activeSet = getActiveSet(userId);
-      setActiveSet(activeSet);
-      if (activeSet) {
-        loadLessons(activeSet, userId);
+    let mounted = true;
 
-        // If there's an active lesson, refresh it too
+    const handleStorageUpdate = (uidToUse?: string) => {
+      const currentUid = uidToUse || userId;
+      if (!currentUid) return;
+      const active = getActiveSet(currentUid);
+      setActiveSet(active);
+      if (active) {
+        loadLessons(active, currentUid);
+
         if (activeLesson) {
-          const allSets = getAllSets(userId);
+          const allSets = getAllSets(currentUid);
           let foundLesson: CheatCodeLesson | null = null;
           allSets.forEach((s) => {
             const l = s.grammarLessons?.find((gl) => gl.topic_id === activeLesson.topic_id);
             if (l) foundLesson = l;
           });
-          if (foundLesson) setActiveLesson(foundLesson);
+          if (foundLesson && mounted) setActiveLesson(foundLesson);
         }
+      } else {
+        if (mounted) setShowGrid(true);
       }
     };
 
-    supabase.auth.getUser().then(({ data }) => {
-      const uid = data.user?.id;
-      if (!uid) return;
-      setUserId(uid);
-      setShowGrid(true);
-    });
+    if (!userId) {
+      supabase.auth.getUser().then(({ data }) => {
+        const uid = data.user?.id;
+        if (!mounted) return;
+        if (!uid) {
+          setShowGrid(true);
+          return;
+        }
+        setUserId(uid);
+        handleStorageUpdate(uid);
+      });
+    }
 
-    window.addEventListener('storage-update', handleStorageUpdate);
-    return () => window.removeEventListener('storage-update', handleStorageUpdate);
+    const onStorageEvent = () => handleStorageUpdate();
+    window.addEventListener('storage-update', onStorageEvent);
+
+    return () => {
+      mounted = false;
+      window.removeEventListener('storage-update', onStorageEvent);
+    };
   }, [userId, activeLesson?.topic_id]);
 
   if (activeLesson) {
@@ -112,6 +134,8 @@ const CheatCodePage: React.FC = () => {
       </ErrorBoundary>
     );
   }
+
+  if (showGrid === null) return null;
 
   if (showGrid || !activeSet) {
     return (
